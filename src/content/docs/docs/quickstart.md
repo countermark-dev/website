@@ -6,7 +6,7 @@ description: From nothing to your agent's score in about 15 minutes.
 ## 1. Install
 
 ```
-$ curl -fsSL countermark.sh | sh
+$ curl -fsSL countermark.sh/install | sh
 ```
 
 On Windows: `irm countermark.sh/install.ps1 | iex`, `scoop install countermark` or `winget install Countermark.Countermark`. Every option is on [Install](/docs/install). They're all available at launch.

@@ -26,7 +26,7 @@ That's the point of grouping failures by cause. Once you can see the pattern, yo
 ## Try it
 
 ```
-curl -fsSL countermark.sh | sh
+curl -fsSL countermark.sh/install | sh
 countermark demo
 ```
 

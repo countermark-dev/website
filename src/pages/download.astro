@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 const ways = [
-  { name: 'macOS and Linux', cmd: 'curl -fsSL countermark.sh | sh', note: 'Finds your system, checks the checksum, installs to ~/.local/bin. No sudo.' },
+  { name: 'macOS and Linux', cmd: 'curl -fsSL countermark.sh/install | sh', note: 'Finds your system, checks the checksum, installs to ~/.local/bin. No sudo.' },
   { name: 'Windows (PowerShell)', cmd: 'irm countermark.sh/install.ps1 | iex', note: 'Installs to your user folder. No admin rights.' },
   { name: 'Homebrew', cmd: 'brew install --cask countermark-dev/tap/countermark', note: 'Updates with brew upgrade.' },
   { name: 'Windows (Scoop)', cmd: 'scoop install countermark', note: 'Add the bucket first: see the install docs.' },

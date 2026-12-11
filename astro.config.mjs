@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { sidebar } from './src/docs-sidebar.mjs';
 import scrollFocus from './src/plugins/scroll-focus.mjs';
+import swaConfig from './src/plugins/swa-config.mjs';
+import { indexing } from './src/site.config.ts';
 
 // Static output only: no server, no cookies, no third-party scripts.
 export default defineConfig({
@@ -15,6 +17,8 @@ export default defineConfig({
   },
   integrations: [
     scrollFocus(),
+    // After scrollFocus, so the script hashes are of the final HTML.
+    swaConfig({ indexing }),
     starlight({
       title: 'Countermark docs',
       description: 'How to install Countermark, connect your data agent and read the results.',

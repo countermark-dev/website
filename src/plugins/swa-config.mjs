@@ -1,0 +1,108 @@
+// Writes dist/staticwebapp.config.json, the Azure Static Web Apps config:
+// the 404 page, the install script routes, cache headers and security
+// headers. It's written after the build so the Content-Security-Policy can
+// list a hash for each inline script, and allow no other script source than
+// the site itself.
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+function htmlFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) htmlFiles(p, out);
+    else if (name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}
+
+/** The sha256 source of every inline script that runs (not JSON data blocks). */
+export function inlineScriptHashes(htmls) {
+  const hashes = new Set();
+  for (const html of htmls) {
+    for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
+      const attrs = m[1] ?? '';
+      if (/\bsrc=/i.test(attrs)) continue;
+      const type = attrs.match(/\btype=["']?([^"'\s>]+)/i)?.[1]?.toLowerCase();
+      if (type && !['module', 'text/javascript', 'application/javascript'].includes(type)) continue;
+      if (!m[2]) continue;
+      hashes.add(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
+    }
+  }
+  return [...hashes].sort();
+}
+
+/** Inline event handlers (onclick= and the like) would need 'unsafe-inline'. */
+export function inlineHandlers(htmls) {
+  return htmls.flatMap((h) => [...h.matchAll(/<[a-z][^>]*\son[a-z]+=/gi)].map((m) => m[0].slice(0, 80)));
+}
+
+export function config({ indexing, scriptHashes }) {
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
+    // The design sets many style="" attributes; styles can't run code.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data:", // Vite inlines small font files as data: URLs
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ');
+  const short = 'public, max-age=300';
+  const headers = {
+    'Content-Security-Policy': csp,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+    // No preload: that's a launch decision.
+    'Strict-Transport-Security': 'max-age=31536000',
+    'Cache-Control': short,
+  };
+  if (!indexing) headers['X-Robots-Tag'] = 'noindex, nofollow';
+  const script = { 'Cache-Control': short };
+  return {
+    trailingSlash: 'auto',
+    routes: [
+      // `curl -fsSL countermark.sh/install | sh` gets the script, as text.
+      { route: '/install', rewrite: '/install.sh', headers: script },
+      { route: '/install.sh', headers: script },
+      { route: '/install.ps1', headers: script },
+      // File names under /_astro carry a hash of their content.
+      { route: '/_astro/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    ],
+    responseOverrides: { 404: { rewrite: '/404.html' } },
+    mimeTypes: {
+      '.sh': 'text/plain; charset=utf-8',
+      '.ps1': 'text/plain; charset=utf-8',
+      '.json': 'application/json',
+      '.xml': 'application/xml',
+      '.txt': 'text/plain; charset=utf-8',
+    },
+    globalHeaders: headers,
+  };
+}
+
+export default function swaConfig({ indexing }) {
+  return {
+    name: 'swa-config',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        const out = fileURLToPath(dir);
+        const htmls = htmlFiles(out).map((f) => readFileSync(f, 'utf8'));
+        const handlers = inlineHandlers(htmls);
+        if (handlers.length) throw new Error(`Inline event handlers would break the CSP: ${handlers.slice(0, 3).join(' | ')}`);
+        const cfg = config({ indexing, scriptHashes: inlineScriptHashes(htmls) });
+        const json = JSON.stringify(cfg, null, 2) + '\n';
+        // Static Web Apps refuses a config over 20 KB.
+        if (json.length > 20000) throw new Error(`staticwebapp.config.json is ${json.length} bytes; the limit is 20,000.`);
+        writeFileSync(join(out, 'staticwebapp.config.json'), json);
+      },
+    },
+  };
+}

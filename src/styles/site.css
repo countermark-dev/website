@@ -55,3 +55,8 @@ pre.astro-code{background-color:#16181D !important}
 .Lwhy{opacity:1;clip-path:inset(0 100% 0 0);transition:clip-path .5s,transform .5s}
 .Lproof.go .Lwhy,html:not(.js) .Lproof .Lwhy{clip-path:inset(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.Lproof .Lwhy{clip-path:none;transform:none}}
+
+/* Landing page: the browser skips layout and paint for sections far below
+   the first screen until they're close to view. The first layout of the
+   whole page was most of its main-thread time. */
+.L .Ls{content-visibility:auto;contain-intrinsic-size:auto 900px}

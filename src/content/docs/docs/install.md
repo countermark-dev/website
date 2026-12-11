@@ -9,7 +9,7 @@ description: One binary. No runtime, no account. Pick whichever you already use.
 
 ```
 # the install script
-curl -fsSL countermark.sh | sh
+curl -fsSL countermark.sh/install | sh
 
 # Homebrew
 brew install --cask countermark-dev/tap/countermark

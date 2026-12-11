@@ -1,0 +1,23 @@
+name: up
+
+# Weekly: the site answers, and its certificate has more than 21 days left.
+on:
+  schedule:
+    - cron: '23 7 * * 1'  # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  up:
+    name: site up, certificate current
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/check-up.mjs
+          sparse-checkout-cone-mode: false
+      - run: node scripts/check-up.mjs "${{ vars.SITE_URL }}"

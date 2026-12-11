@@ -63,7 +63,7 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Lighthouse, 95 or more in every category
-        run: npx lhci autorun
+        run: npx lhci autorun --config=lighthouserc.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Lighthouse scores
@@ -77,3 +77,83 @@ jobs:
           jobSummary: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Keep the built site for the deploy
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+
+  # main goes to the live site. A pull request from this repo goes to a
+  # preview (the Free plan has 3; preview-close.yml frees one when the pull
+  # request closes). Forks and Dependabot get no preview: no secrets.
+  deploy:
+    name: deploy
+    needs: [drift, site]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      url: ${{ steps.deploy.outputs.static_web_app_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Upload to Azure Static Web Apps
+        id: deploy
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+      - name: Address
+        env:
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: echo "Deployed to $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The deployed site: headers, install scripts, noindex, 404, HTTPS. On main
+  # also Lighthouse against the live address.
+  live:
+    name: check the deployed site
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      URL: ${{ github.event_name == 'pull_request' && needs.deploy.outputs.url || vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # install.sh and install.ps1 as the CLI repo's main branch has them.
+      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+        with:
+          out: ${{ runner.temp }}/cli
+      - name: Headers, install scripts, noindex, 404 and HTTPS
+        run: |
+          if grep -q 'export const indexing = true;' src/site.config.ts; then export INDEXING=true; fi
+          node scripts/check-live.mjs "$URL" "$RUNNER_TEMP/cli"
+      - if: github.event_name != 'pull_request'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - if: github.event_name != 'pull_request'
+        run: npm ci
+      - name: Lighthouse on the live site, 95 or more in every category
+        if: github.event_name != 'pull_request'
+        run: npx lhci autorun --config=lighthouserc.cjs
+        env:
+          LIVE_URL: ${{ env.URL }}
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Lighthouse scores
+        if: always() && github.event_name != 'pull_request'
+        run: node scripts/lighthouse-summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
