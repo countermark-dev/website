@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
 import { sidebar } from './src/docs-sidebar.mjs';
 import scrollFocus from './src/plugins/scroll-focus.mjs';
 import swaConfig from './src/plugins/swa-config.mjs';
@@ -16,6 +17,9 @@ export default defineConfig({
     shikiConfig: { theme: 'github-dark-default' },
   },
   integrations: [
+    // Starlight adds a sitemap by itself, but it leaves out pages that aren't
+    // .astro files, like the example report.
+    sitemap({ customPages: ['https://countermark.sh/example-report/'] }),
     scrollFocus(),
     // After scrollFocus, so the script hashes are of the final HTML.
     swaConfig({ indexing }),
@@ -27,11 +31,17 @@ export default defineConfig({
       pagefind: false,
       expressiveCode: false,
       tableOfContents: false,
-      editLink: { baseUrl: 'https://github.com/countermark-dev/website/edit/main/' },
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon-64.png', type: 'image/png', sizes: '64x64' } },
+        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0E0F12' } },
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://countermark.sh/social-card.png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Countermark: tests for data agents' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://countermark.sh/social-card.png' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'script', content: "document.documentElement.classList.add('js')" },
       ],

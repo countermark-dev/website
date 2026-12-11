@@ -2,11 +2,10 @@
 // Only real releases go here.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { repo } from '../site.config';
 ---
 <Base title="Changelog · Countermark" description="Every Countermark release, in plain words.">
 <div class="L">
-<PageHero eyebrow="Changelog" title="What's new." lede={`Every release, in plain words. Also on <a href="${repo}/releases">GitHub Releases</a>.`} />
+<PageHero eyebrow="Changelog" title="What's new." lede="Every release, in plain words." />
 <div class="Lwrap mbody"><div class="clog">
 <div class="crow"><div class="cdate"><b>Unreleased</b><span>v0.1.0 comes at launch</span></div><div><h2 style="font:800 26px var(--head);margin:0">Nothing released yet</h2><ul><li>The first public release will be v0.1.0. Its notes go here on the day it ships.</li><li>Until then, see the <a href="/roadmap">roadmap</a> for what's in it.</li></ul></div></div>
 </div></div></div>

@@ -7,12 +7,11 @@ const links = [
   { href: '/platforms', label: 'Platforms' },
   { href: '/docs/quickstart', label: 'Docs' },
   { href: '/changelog', label: 'Changelog' },
-  { href: '/blog', label: 'Blog' },
 ];
 const strip = (p: string) => p.replace(/\/$/, '') || '/';
 const here = strip(path);
 const on = (href: string, label: string) =>
-  here === href || (label === 'Docs' && here.startsWith('/docs') && here !== '/docs/how-it-works') || (label === 'Blog' && here.startsWith('/blog'));
+  here === href || (label === 'Docs' && here.startsWith('/docs') && here !== '/docs/how-it-works');
 ---
 <header class="L gh-head">
   <div class="Lnav">
@@ -21,14 +20,18 @@ const on = (href: string, label: string) =>
       {links.map((l) => <a href={l.href} class={on(l.href, l.label) ? 'on' : undefined} aria-current={on(l.href, l.label) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
     <div class="Lnr">
-      <a class="Lgl" href="/open-source">GitHub</a>
+      <a class="Lgl" href="/open-source">Open source</a>
       <a class="Linstall" href="/download">Install</a>
       <details class="mnav">
         <summary class="mtoggle" aria-label="Menu"><span aria-hidden="true">☰</span></summary>
         <nav class="mmenu" aria-label="Menu">
-          <a href="/">Home</a><a href="/docs/how-it-works">How it works</a><a href="/platforms">Platforms</a><a href="/docs/quickstart">Docs</a><a href="/download">Install</a><a href="/changelog">Changelog</a><a href="/blog">Blog</a><a href="/open-source">Open source</a>
+          <a href="/">Home</a><a href="/docs/how-it-works">How it works</a><a href="/platforms">Platforms</a><a href="/docs/quickstart">Docs</a><a href="/download">Install</a><a href="/changelog">Changelog</a><a href="/open-source">Open source</a>
         </nav>
       </details>
     </div>
   </div>
 </header>
+<script>
+  import { escapeClosesMenus } from '../scripts/menus';
+  escapeClosesMenus();
+</script>
