@@ -92,10 +92,9 @@ export function config({ indexing, scriptHashes }) {
       { route: '/install', rewrite: '/install.sh', headers: script },
       { route: '/install.sh', headers: script },
       { route: '/install.ps1', headers: script },
-      ...Object.entries(redirects).flatMap(([from, to]) => [
-        { route: from, redirect: to, statusCode: 301 },
-        { route: from + '/', redirect: to, statusCode: 301 },
-      ]),
+      // One rule each: Static Web Apps treats /docs and /docs/ as the same
+      // route, and refuses the config if both are listed.
+      ...Object.entries(redirects).map(([from, to]) => ({ route: from, redirect: to, statusCode: 301 })),
       // The usual sitemap address, for crawlers that guess it.
       { route: '/sitemap.xml', rewrite: '/sitemap-index.xml' },
       // File names under /_astro carry a hash of their content.
@@ -124,6 +123,12 @@ export default function swaConfig({ indexing }) {
         const handlers = inlineHandlers(htmls);
         if (handlers.length) throw new Error(`Inline event handlers would break the CSP: ${handlers.slice(0, 3).join(' | ')}`);
         const cfg = config({ indexing, scriptHashes: inlineScriptHashes(htmls) });
+        const seen = new Set();
+        for (const r of cfg.routes) {
+          const key = r.route.replace(/\/$/, '').toLowerCase();
+          if (seen.has(key)) throw new Error(`staticwebapp.config.json would list the route ${r.route} twice; Static Web Apps refuses that.`);
+          seen.add(key);
+        }
         const json = JSON.stringify(cfg, null, 2) + '\n';
         // Static Web Apps refuses a config over 20 KB.
         if (json.length > 20000) throw new Error(`staticwebapp.config.json is ${json.length} bytes; the limit is 20,000.`);
