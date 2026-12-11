@@ -1,0 +1,11 @@
+---
+title: Why it failed
+description: Every cause Countermark can name for a wrong answer, with a real example of each.
+---
+import Causes from '../../../components/ref/Causes.astro';
+
+When a test fails, the report groups it with others that failed the same way, under "Why it failed". Fix the top cause first: one fix often clears ten failures. In the sample run, 11 of the 24 failures were one wrong measure.
+
+Countermark names a cause by comparing the agent's query with the right one when the platform shares it, and by checking the agent's number against common wrong answers it works out ahead of time. When neither tells it anything, the cause is "unknown".
+
+<Causes />

@@ -1,0 +1,4 @@
+---
+const wide = Astro.locals.starlightRoute.entry.data.tableOfContents === false && Astro.locals.starlightRoute.entry.id.endsWith('output');
+---
+<div class:list={['dart', { wide }]}><slot /></div>

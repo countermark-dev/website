@@ -1,0 +1,57 @@
+/* What the static site adds to the design: links between real pages,
+   a skip link, a menu that opens without JavaScript, and contrast fixes. */
+
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:#2FA37A;color:#04150E;font-weight:700;padding:10px 14px;border-radius:9px;text-decoration:none}
+.skip:focus{top:12px}
+main:focus{outline:none}
+
+/* Dark pages need a focus ring that shows on dark backgrounds. */
+.L :focus-visible,.page.dark :focus-visible{outline-color:#2FA37A}
+
+/* Mobile menu: a <details>, so it works without JavaScript. */
+.mnav{position:static}
+.mnav summary{list-style:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav .mmenu{position:absolute;left:0;right:0;top:100%;background:rgba(14,15,18,.97);border-bottom:1px solid #262A31}
+@media (min-width:901px){.mnav{display:none}}
+.gh-head .Lnav{position:relative}
+
+/* Links in dark body copy. */
+.page.dark a:not([class]){color:#2FA37A}
+.Lfoot a{color:#C9CED6}
+.fbot a{color:inherit}
+
+/* Buttons that only work with JavaScript stay hidden without it. */
+.js-only{display:none}
+.js .js-only{display:revert}
+
+/* Nothing may scroll sideways. */
+html,body{overflow-x:clip}
+pre{max-width:100%}
+
+/* Without JavaScript, show the receipt's end state: slashed, stamped, explained. */
+html:not(.js) .Lproof .Lslash path{stroke-dashoffset:0}
+html:not(.js) .Lproof #pStamp{opacity:1;transform:rotate(-9deg)}
+html:not(.js) .Lproof .Lwhy{opacity:1;transform:none}
+
+/* Text for screen readers only. */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.badge{display:inline-flex}
+.badge svg{display:block}
+
+/* Contrast: the design's gray (#8A9099) is too light in these two places. */
+.Lmsg.u .who{color:#A3A9B2}
+.Lbadgeview .Lsmall{color:#5C626B}
+.Lbadgeview .Lsmall code{color:#16181D}
+
+/* Code blocks in blog posts look like the ones in the docs. */
+.post pre{background:#16181D;color:#E8E6E1;border-radius:12px;padding:16px 18px;font:13.5px/1.75 var(--mono);white-space:pre;overflow-x:auto;margin:14px 0}
+.post pre code{background:none;padding:0;font-size:inherit;color:inherit}
+pre.astro-code{background-color:#16181D !important}
+
+/* The "why" line under the receipt is revealed with a wipe, not a fade, so
+   its text is never shown at partial opacity (low contrast mid-animation). */
+.Lwhy{opacity:1;clip-path:inset(0 100% 0 0);transition:clip-path .5s,transform .5s}
+.Lproof.go .Lwhy,html:not(.js) .Lproof .Lwhy{clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.Lproof .Lwhy{clip-path:none;transform:none}}

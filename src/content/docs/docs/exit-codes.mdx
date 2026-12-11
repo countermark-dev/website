@@ -1,0 +1,9 @@
+---
+title: Exit codes
+description: So CI can trust the result.
+---
+import ExitCodes from '../../../components/ref/ExitCodes.astro';
+
+<ExitCodes />
+
+Code 1 only happens with a gate: `--gate 75` on the command line, or `score.gate` in `countermark.yaml`. Code 2 includes a secret that isn't set and a question file with a missing column. Code 4 keeps every finished answer: run the same command with `--resume` to pick up.

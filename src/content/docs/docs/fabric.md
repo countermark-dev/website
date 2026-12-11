@@ -1,0 +1,157 @@
+---
+title: Microsoft Fabric data agents
+description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
+---
+
+Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
+
+| Source | Grade | How the right answer is worked out |
+|---|---|---|
+| Example queries in the agent | A | Each example query is run as written: DAX on the semantic model, T-SQL on the lakehouse or warehouse |
+| Semantic model | A | Countermark writes the DAX from the model's measures, columns and date table, and runs it with the Power BI `executeQueries` API |
+| Lakehouse or warehouse tables | C | Row counts, sums and distinct counts in T-SQL on the SQL analytics endpoint. Shown, not scored |
+| Question files | B | Your own questions and answers |
+
+Example queries in KQL (Eventhouse) or GQL (graph) sources can't be checked yet. `doctor` says how many there are.
+
+## Before you start
+
+You need:
+
+1. **A published data agent.** Only published agents can be called. Data agents need an F2 or higher capacity (or P1 or higher), and the Fabric tenant settings for Copilot and data agents turned on.
+2. **The tenant setting "Dataset Execute Queries REST API"** turned on. A Fabric or Power BI admin sets it in the admin portal, under Tenant settings, Integration settings.
+3. **Read and Build permission on each semantic model** the agent uses. `executeQueries` needs both.
+4. **Optional: the Contributor role (or higher) in the workspace**, so Countermark can find the agent's sources and example queries by itself. Microsoft's API for reading an agent's or a model's setup needs write permission on it, though Countermark only reads. Without it, name the sources by hand (see below). Countermark still asks the agent, but it can't read the example queries.
+5. **Port 1433 open** to `*.datawarehouse.fabric.microsoft.com`, for table mode. Skip this if you don't use `tables:` sources.
+
+## Set it up
+
+```sh
+countermark init --agent fabric:"Sales Agent" --workspace "Sales Analytics"
+countermark doctor
+```
+
+`init` writes `countermark.yaml`:
+
+```yaml
+version: 1
+agent:
+  kind: fabric
+  workspace: Sales Analytics   # the workspace name or ID
+  name: Sales Agent            # the data agent name or ID
+sources:
+  - auto                       # every source in the agent's definition
+```
+
+`doctor` checks each step and says how to fix what fails: sign-in, the workspace, the agent, the agent's definition, each model's definition, `executeQueries` on each model, and the SQL endpoint of each lakehouse.
+
+### Without write permission
+
+Countermark never changes anything in Fabric. But to find an agent's sources by itself (`auto`), it reads the agent's setup and the model's setup with Microsoft's "get definition" APIs, and those APIs ask for a write permission:
+
+| What's read | Permission Microsoft asks for | Role it needs |
+|---|---|---|
+| The agent's setup: its sources and example queries | `Item.ReadWrite.All` | Contributor on the workspace |
+| A semantic model's setup: its measures, columns and date table | `SemanticModel.ReadWrite.All` | Contributor, or write permission on the model |
+
+Your first sign-in asks only for read permissions. The first time Countermark needs one of these, it says why, and asks before Microsoft's sign-in asks you. Say no, and name your sources by hand instead.
+
+To never be asked, turn discovery off and name the sources:
+
+```sh
+countermark init --agent fabric:"Sales Agent" --workspace "Sales Analytics" --no-discovery \
+  --source model="Sales Model" --measures "Revenue,Orders,Gross Margin %" --source tables=SalesLakehouse
+```
+
+```yaml
+agent:
+  kind: fabric
+  workspace: Sales Analytics
+  name: Sales Agent
+  discovery: false
+sources:
+  - model: Sales Model
+    measures: [Revenue, Orders, Gross Margin %]
+  - tables: SalesLakehouse
+```
+
+Without the model's setup, Countermark finds its tables, columns and date table by running `COLUMNSTATISTICS()`, which needs only Read and Build. It can't see measure definitions, so a failed test's cause is less precise, and it can't read the fiscal start month from DAX: set `fiscal_start_month` if your fiscal year doesn't start in January. `doctor` shows what it found.
+
+With only the Viewer role and discovery on, `init` asks for the model, its measures and the lakehouse, and `doctor` shows the definition check as a warning, not a failure.
+
+## Sign in
+
+Set `auth.method`:
+
+| Method | Use it for | Settings |
+|---|---|---|
+| `user` (default) | You, on your own machine | Optional `tenant`. Countermark opens your browser and you sign in to the "Countermark" app. Over SSH, in a container or in CI, or with `--device-code`, it shows a code to enter at microsoft.com/devicelogin instead |
+| `service-principal` | CI and servers | `tenant`, `client_id`, and `client_secret` or `certificate` (PEM or PFX), with `certificate_password` if the file has one |
+| `env` | CI that already sets Azure variables | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` (or `AZURE_CLIENT_CERTIFICATE_PATH`) |
+| `azure-cli` | Machines where you've run `az login` | Optional `tenant` |
+
+Never write a secret in the file. Use an environment variable:
+
+```yaml
+auth:
+  method: service-principal
+  tenant: contoso.onmicrosoft.com
+  client_id: ${FABRIC_CLIENT_ID}
+  client_secret: ${FABRIC_CLIENT_SECRET}
+```
+
+**Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
+
+**What you're asked to allow.** The first sign-in asks you (or an admin) to consent to read permissions only:
+- read workspaces, lakehouses and warehouses;
+- read semantic models and run queries on them;
+- run data agents;
+- query SQL endpoints as you.
+
+The write permissions above are asked for later, one at a time, only if Countermark reads a definition. You can say no.
+
+**"Unverified" on the consent screen.** It means Microsoft hasn't yet checked the company that publishes the app, not that the app is unsafe.
+
+**If your tenant blocks the Countermark app.** Some tenants block apps that are unverified, or need an admin to consent. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
+
+```yaml
+auth:
+  method: user
+  client_id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46
+```
+
+**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
+
+**Row-level security.** To check answers as a given user sees them, set `agent.impersonate: someone@contoso.com`. Countermark passes it to `executeQueries` as `impersonatedUserName`. Your own account needs permission to impersonate on the model.
+
+## Sources
+
+`auto` uses everything the agent's definition lists. Add or replace sources:
+
+```yaml
+sources:
+  - auto
+  - model: Finance Model         # another semantic model in the workspace
+    fiscal_start_month: 7        # only if Countermark can't tell
+  - tables: SalesLakehouse       # table mode on a lakehouse or warehouse
+  - file: tests/questions.xlsx
+```
+
+**Date tables and fiscal years.** Countermark uses the table marked as a date table in the model (or the one most relationships point at). It reads the fiscal start month from the fiscal year column's DAX, in the two common forms `IF(MONTH([Date]) >= 4, YEAR([Date]) + 1, YEAR([Date]))` and `YEAR(EDATE([Date], 9))`. If the column comes from Power Query instead, set `fiscal_start_month`. It reads a few real values of the year, quarter and month columns, so questions use the model's own labels (`FY2026`, `FY26` or `2026`). A fiscal year written as `2025-26` isn't supported yet: those questions are left out.
+
+## Limits Countermark keeps to
+
+| Limit | Value | What Countermark does |
+|---|---|---|
+| `executeQueries` calls | 120 a minute per user | Waits when it reaches the limit. Puts up to 25 one-number questions in one query, so a few hundred tests take a few calls |
+| `executeQueries` result | 100,000 rows, 1,000,000 values, 15 MB | Its queries return one number or a short list |
+| Fabric API calls | 200 a minute for definitions, 500 for item lists | Retries throttled calls after the time in `Retry-After` |
+| Data agent | No published limit | Asks 4 questions at a time by default. Lower it with `run.concurrency` |
+
+## What's in the report
+
+When a test fails, the report shows the agent's answer next to the right one. The Fabric docs don't say whether a data agent sends back the query it ran. Countermark looks for it in the reply's structured content and run steps, then in a fenced code block in the reply text. When it finds one, it names the cause, such as a wrong measure or a missing filter. Some causes need no query, because Countermark works out the common wrong answers when it writes the tests: a fiscal year read as a calendar year (or the reverse), an answer for a different period, and a change given as a count when a percent was asked. When the agent's number matches one of those exactly, the report names it. When nothing matches, the cause shows as unknown.
+
+## Debug logs
+
+`--debug` writes every request and answer with the values taken out: you see URLs, status codes, timings and the shape of each answer, but no questions, results or agent replies. That's the log to send us. `--debug=full` keeps everything, says so first, and stays on your machine.

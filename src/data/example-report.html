@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="countermark 0.0.1-main.30ff8cc">
+<title>CountermarkTestAgent · Countermark report</title>
+<style>:root{
+  --ink:#16181D;--paper:#FBFAF7;--paper2:#F4F1EA;--rule:#E9E4D8;
+  --green:#0B6E4F;--g2:#2FA37A;--mint:#E3F1E9;--red:#B42318;--r2:#F97066;--amber:#B54708;--a2:#FDB022;
+  --muted:#5F646D;--line:#E7E4DD;
+  --head:'Bricolage Grotesque',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--head);margin:0}
+.mono{font-family:var(--mono)}
+.top{background:var(--ink);color:#C9CED6;font:13px var(--mono);padding:10px 28px}
+.ledger{background-color:var(--paper);background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 32px;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:30px 28px 80px}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px var(--head);letter-spacing:-.6px;text-decoration:none}
+.logo span{font:400 14px system-ui,sans-serif;color:var(--muted)}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.rhead>div{min-width:0}
+.rhead h1{overflow-wrap:anywhere;font-size:46px;letter-spacing:-1.2px;margin-top:16px;font-weight:800;line-height:1.1}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;border:1.5px solid var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.light{background:#fff;color:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.stamp{display:inline-block;font:800 14px var(--head);letter-spacing:2px;text-transform:uppercase;padding:6px 12px;border:3px solid currentColor;border-radius:8px;transform:rotate(-7deg);filter:url(#ink)}
+.stamp.g{color:var(--green)}.stamp.r{color:var(--red)}.stamp.a{color:var(--amber)}
+.stamp.big{font-size:34px;padding:8px 14px;transform:rotate(-8deg)}
+.stamp.small{font-size:12px}
+.score{display:grid;grid-template-columns:240px repeat(3,minmax(0,1fr));margin-top:26px}
+.score>div{padding:22px;border-right:1.5px solid var(--ink)}
+.score>div:last-child{border-right:0}
+.lbl{font-size:13px;color:var(--muted)}
+.big{font:800 46px var(--head);letter-spacing:-1px;line-height:1;margin-top:6px}
+.meter{height:10px;border-radius:99px;background:#ECE9E2;overflow:hidden;display:flex;border:1.5px solid var(--ink);margin-top:12px}
+.meter b{display:block;height:100%}
+.lines{margin:8px 0 0;line-height:1.9}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.two .card{padding:22px}
+.two h2{font-size:22px}
+.note{color:var(--muted);margin:4px 0 8px;font-size:14px}
+.bars .row{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:12px;align-items:center;margin:10px 0}
+.bars .bar{height:12px;border-radius:99px;background:#ECE9E2;overflow:hidden;margin-top:6px}
+.bars .bar b{display:block;height:100%;background:var(--red)}
+.c-green{color:var(--green)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}
+.bg-green{background:var(--green)!important}.bg-amber{background:var(--amber)!important}.bg-red{background:var(--red)!important}.bg-a2{background:var(--a2)!important}
+h2.sec{font-size:26px;margin-top:40px}
+.fail{padding:0;overflow:hidden;margin-top:16px}
+.fail .fh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
+.fail .fh .q{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fail .fh b{font-size:18px}
+.fail .meta{font-size:12.5px;color:var(--muted)}
+.fail .fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px}
+.said{border-radius:12px;padding:14px 16px;border:1.5px solid var(--ink)}
+.said.bad{background:#FEF3F2}.said.good{background:var(--mint)}
+.said .k{font-size:12px;font-weight:600}
+.said .v{font:700 26px var(--mono);overflow-wrap:anywhere}
+.said .t{font-size:14px;color:#3D424A}
+.qlbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.code{background:var(--ink);color:#E8E6E1;border-radius:10px;padding:12px 14px;font:12.5px/1.65 var(--mono);white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+.hl{background:#5C2320;color:#FDA29B;border-radius:3px;padding:0 2px}
+.ff{padding:16px 20px;border-top:1.5px solid var(--ink);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--paper2);font-size:14.5px}
+.grade{display:inline-flex;width:24px;height:24px;border-radius:7px;align-items:center;justify-content:center;font:700 12px var(--mono);flex:none}
+.gA{background:var(--mint);color:var(--green)}.gB{background:#EEF2F7;color:#344054}.gC{background:#FEF0C7;color:var(--amber)}
+.conflict{margin-top:28px;padding:22px;border-color:var(--amber);box-shadow:4px 4px 0 var(--amber)}
+.conflict h2{font-size:20px}
+.conflict p{color:#3D424A;margin:8px 0 0}
+.more{margin-top:16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+.tools input,.tools select{font:inherit;font-size:14px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.tools input{flex:1;min-width:220px}
+.tablecard{padding:0;overflow:auto}
+table.sym{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+table.sym td,table.sym th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.sym th{font:700 12px var(--mono);color:var(--muted);background:var(--paper2)}
+table.sym tr:last-child td{border-bottom:0}
+.v-pass{color:var(--green);font-weight:600}.v-fail{color:var(--red);font-weight:600}.v-unclear,.v-conflict{color:var(--amber);font-weight:600}.v-error,.v-not-run{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);text-align:center}
+.foot{color:var(--muted);font-size:13px;margin-top:40px}
+[hidden]{display:none!important}
+@media (max-width:900px){
+  .two,.score,.fail .fb{grid-template-columns:minmax(0,1fr)}
+  .score>div{border-right:0;border-bottom:1.5px solid var(--ink)}
+  .score>div:last-child{border-bottom:0}
+  .rhead h1{font-size:36px}
+}
+@media print{.acts,.tools,.ff button,.more{display:none}.ledger{background:none}[data-extra]{display:block!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+<symbol id="mark" viewBox="0 0 64 64"><circle cx="27" cy="27" r="20" fill="none" stroke="currentColor" stroke-width="6"/><g transform="rotate(-10 44 44)"><rect x="30" y="30" width="28" height="28" rx="8" fill="#0B6E4F" stroke="#FBFAF7" stroke-width="4"/><path d="M37.5 44.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+</defs></svg>
+<header class="top">countermark-report.html · made on your machine · nothing in this file was sent anywhere</header>
+<div class="ledger"><main class="wrap">
+
+<div class="rhead">
+<div><div class="logo"><svg width="26" height="26" aria-hidden="true"><use href="#mark"/></svg>countermark <span>report</span></div>
+<h1>CountermarkTestAgent</h1>
+<p class="sub">Microsoft Foundry agent · test project (endpoint removed) · Dec 11, 2026 13:25 · 1m 23s · countermark 0.0.1-main.30ff8cc</p></div>
+<div class="acts"><button class="btn light" id="export-json" type="button">Export JSON</button><button class="btn light" type="button" data-copy="cm-md">Copy as Markdown</button></div>
+</div>
+
+<section class="card score" aria-label="Score">
+<div style="display:flex;gap:16px;align-items:center"><span class="stamp big g">85</span><div><div class="lbl">score / 100</div></div></div>
+<div><div class="lbl">Tests in the score</div><div class="big">54</div>
+<div class="meter" role="img" aria-label="46 pass, 7 fail, 1 unclear"><b class="bg-green" style="width:85%"></b><b class="bg-red" style="width:12%"></b><b class="bg-a2" style="width:3%"></b></div>
+<div style="font-size:13px;margin-top:8px"><b class="c-green">46 pass</b> · <b class="c-red">7 fail</b> · <b class="c-amber">1 unclear</b></div></div>
+<div><div class="lbl">Since last run</div><p class="lines">First run. Nothing to compare yet.</p></div>
+<div><div class="lbl">Kept out of the score</div><p class="lines">6 grade C tests<br>0 source conflicts<br>0 skipped</p></div>
+</section>
+
+<div class="two">
+<section class="card"><h2>Why it failed</h2>
+<p class="note">Fix the top cause first. One fix often clears ten failures.</p>
+<div class="bars">
+<div class="row"><div>Calendar year read as fiscal year<div class="bar"><b style="width:100%"></b></div></div><b class="mono">3</b></div>
+<div class="row"><div>Cause unknown: the agent didn&#39;t share its query<div class="bar"><b style="width:100%"></b></div></div><b class="mono">3</b></div>
+<div class="row"><div>Answered for a different period<div class="bar"><b style="width:33%"></b></div></div><b class="mono">1</b></div>
+</div></section>
+<section class="card"><h2>Weakest measures</h2>
+<div class="bars" style="margin-top:10px">
+<div class="row"><div>Gross Margin % <span style="color:var(--muted)">· 3 tests</span><div class="bar"><b class="bg-amber" style="width:67%"></b></div></div><b class="mono">67%</b></div>
+<div class="row"><div>Orders <span style="color:var(--muted)">· 4 tests</span><div class="bar"><b class="bg-amber" style="width:75%"></b></div></div><b class="mono">75%</b></div>
+<div class="row"><div>Sales Amount <span style="color:var(--muted)">· 7 tests</span><div class="bar"><b class="bg-green" style="width:86%"></b></div></div><b class="mono">86%</b></div>
+<div class="row"><div>Units Sold <span style="color:var(--muted)">· 8 tests</span><div class="bar"><b class="bg-green" style="width:88%"></b></div></div><b class="mono">88%</b></div>
+</div></section>
+</div>
+
+<h2 class="sec">Failures, worst cause first</h2>
+<article class="card fail">
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>What was the returns rate for clothing in 2026?</b></div><span class="mono meta">t-0006 · <span class="grade gA">A</span> Example queries on SalesAgent</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">3.78%</div><div class="t">"3.78% was the returns rate for clothing in FY2026."</div></div>
+<div class="said good"><div class="k c-green">Your example query says</div><div class="v c-green">4.155%</div><div class="t">Off by 9.0%. Allowed: 0.5%.</div></div>
+<div><div class="qlbl">Right answer, calculated by the sample engine</div><pre class="code">EVALUATE ROW(&#34;v&#34;,
+  CALCULATE([Returns Rate],
+    &#39;Product&#39;[Category] = &#34;Clothing&#34;,
+    &#39;Date&#39;[Year] = 2026))</pre></div>
+<div><div class="qlbl">What the agent ran</div><pre class="code">df=sales.merge(prod,on=&#39;ProductKey&#39;,how=&#39;left&#39;)
+sub=df[(df[&#39;FY&#39;]==2026)&amp;(df[&#39;Category&#39;].str.lower()==&#39;clothing&#39;)]
+rate=sub[&#39;ReturnQuantity&#39;].sum()/sub[&#39;Quantity&#39;].sum()
+rate
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent answered for fiscal 2026, but the question asks about calendar 2026. <b>Fix:</b> tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0006">Copy fix prompt</button></div>
+<pre id="fix-t-0006" hidden>My data agent answered &#34;What was the returns rate for clothing in 2026?&#34; with 3.78%. The correct answer is 4.155% from example queries on SalesAgent. 2 other questions fail the same way. Update the agent&#39;s instructions so years and quarters mean fiscal years and fiscal quarters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail">
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>Gross margin for the United States in 2026</b></div><span class="mono meta">t-0159 · <span class="grade gB">B</span> finance-questions.csv</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">38.54%</div><div class="t">"38.54% gross margin for the United States in FY2026."</div></div>
+<div class="said good"><div class="k c-green">Your question file says</div><div class="v c-green">39.13%</div><div class="t">Off by 1.5%. Allowed: 0.5%.</div></div>
+
+<div><div class="qlbl">What the agent ran</div><pre class="code">sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])
+df=sales.merge(cust,on=&#39;CustomerKey&#39;,how=&#39;left&#39;)
+df[&#39;FY&#39;]=df[&#39;OrderDate&#39;].dt.year &#43; (df[&#39;OrderDate&#39;].dt.month&gt;=4).astype(int)
+us=df[df[&#39;Country&#39;]==&#39;United States&#39;]
+fy2026=us[us[&#39;FY&#39;]==2026]
+revenue=(fy2026[&#39;SalesAmount&#39;]-fy2026[&#39;DiscountAmount&#39;]).sum()
+gm=(revenue-fy2026[&#39;TotalCost&#39;].sum())/revenue
+revenue, gm
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent answered for fiscal 2026, but the question asks about calendar 2026. <b>Fix:</b> tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0159">Copy fix prompt</button></div>
+<pre id="fix-t-0159" hidden>My data agent answered &#34;Gross margin for the United States in 2026&#34; with 38.54%. The correct answer is 39.13% from finance-questions.csv. 2 other questions fail the same way. Update the agent&#39;s instructions so years and quarters mean fiscal years and fiscal quarters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail">
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>Returns rate for helmets in 2025</b></div><span class="mono meta">t-0161 · <span class="grade gB">B</span> finance-questions.csv</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">3.33%</div><div class="t">"3.33% returns rate for helmets in FY2025."</div></div>
+<div class="said good"><div class="k c-green">Your question file says</div><div class="v c-green">3.22%</div><div class="t">Off by 3.4%. Allowed: 0.5%.</div></div>
+
+<div><div class="qlbl">What the agent ran</div><pre class="code">sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])
+df=sales.merge(prod, on=&#39;ProductKey&#39;, how=&#39;left&#39;)
+df[&#39;FiscalYear&#39;]=np.where(df[&#39;OrderDate&#39;].dt.month&gt;=4, df[&#39;OrderDate&#39;].dt.year&#43;1, df[&#39;OrderDate&#39;].dt.year)
+helmets=df[(df[&#39;Category&#39;].str.lower()==&#39;helmets&#39;) &amp; (df[&#39;FiscalYear&#39;]==2025)]
+rate=helmets[&#39;ReturnQuantity&#39;].sum()/helmets[&#39;Quantity&#39;].sum()
+rate
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent answered for fiscal 2025, but the question asks about calendar 2025. <b>Fix:</b> tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0161">Copy fix prompt</button></div>
+<pre id="fix-t-0161" hidden>My data agent answered &#34;Returns rate for helmets in 2025&#34; with 3.33%. The correct answer is 3.22% from finance-questions.csv. 2 other questions fail the same way. Update the agent&#39;s instructions so years and quarters mean fiscal years and fiscal quarters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail">
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>What were the top 3 countries by units sold in calendar year 2024?</b></div><span class="mono meta">t-0135 · <span class="grade gA">A</span> Sales semantic model</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">-</div><div class="t">"I can’t determine the top 3 countries because the customer.csv file with Country is missing from the available data."</div></div>
+<div class="said good"><div class="k c-green">Your model says</div><div class="v c-green">United States, United Kingdom, Canada</div><div class="t">Names and order must match.</div></div>
+<div><div class="qlbl">Right answer, calculated by the sample engine</div><pre class="code">EVALUATE TOPN(3,
+  CALCULATETABLE(
+    SUMMARIZECOLUMNS(&#39;Customer&#39;[Country], &#34;v&#34;, [Units Sold]),
+    &#39;Date&#39;[Year] = 2024),
+  [v], DESC)
+ORDER BY [v] DESC</pre></div>
+<div><div class="qlbl">What the agent ran</div><pre class="code">prod=pd.read_csv(&#39;/mnt/data/assistant-9zY99EKmzhUx51SAxJuvTS-product.csv&#39;)
+# infer country? maybe embedded in product? no.
+# Need customer file missing. Perhaps can derive country from sales? no.
+# Let&#39;s inspect if customer key can join from another file? no.
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent didn&#39;t share its query, so the cause can&#39;t be worked out. <b>Fix:</b> look at the reply, then add an example query for this question.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0135">Copy fix prompt</button></div>
+<pre id="fix-t-0135" hidden>My data agent answered &#34;What were the top 3 countries by units sold in calendar year 2024?&#34; with -. The correct answer is United States, United Kingdom, Canada from the [Units Sold] measure. 2 other questions fail the same way. Update the agent&#39;s instructions so it answers this kind of question with the right measure and filters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail">
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>What was the gross margin last quarter?</b></div><span class="mono meta">t-0151 · <span class="grade gA">A</span> Sales semantic model</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">34.7%</div><div class="t">"34.7% gross margin last quarter (FY2027 Q1, Apr–Jun 2026)."</div></div>
+<div class="said good"><div class="k c-green">Your model says</div><div class="v c-green">42.0751%</div><div class="t">Off by 18%. Allowed: 0.5%.</div></div>
+<div><div class="qlbl">Right answer, calculated by the sample engine</div><pre class="code">EVALUATE ROW(&#34;v&#34;,
+  CALCULATE([Gross Margin %],
+    &#39;Date&#39;[Quarter] = &#34;Q4&#34;,
+    &#39;Date&#39;[Year] = 2026))</pre></div>
+<div><div class="qlbl">What the agent ran</div><pre class="code"># last quarter = previous fiscal quarter? likely the last completed quarter relative to latest data.
+# max date in FY2027 Q2. last quarter means FY2027 Q1: Apr-Jun 2026.
+start=&#39;2026-04-01&#39;; end=&#39;2026-06-30&#39;
+qdf=sales[(sales[&#39;OrderDate&#39;]&gt;=start)&amp;(sales[&#39;OrderDate&#39;]&lt;=end)]
+revenue=(qdf[&#39;SalesAmount&#39;]-qdf[&#39;DiscountAmount&#39;]).sum()
+gm=(revenue-qdf[&#39;TotalCost&#39;].sum())/revenue
+revenue, gm
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent didn&#39;t share its query, so the cause can&#39;t be worked out. <b>Fix:</b> look at the reply, then add an example query for this question.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0151">Copy fix prompt</button></div>
+<pre id="fix-t-0151" hidden>My data agent answered &#34;What was the gross margin last quarter?&#34; with 34.7%. The correct answer is 42.0751% from the [Gross Margin %] measure. 2 other questions fail the same way. Update the agent&#39;s instructions so it answers this kind of question with the right measure and filters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail" data-extra>
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>Customers in the United Kingdom in 2026</b></div><span class="mono meta">t-0163 · <span class="grade gB">B</span> finance-questions.csv</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">1288</div><div class="t">"1288 customers in the United Kingdom were active in 2026."</div></div>
+<div class="said good"><div class="k c-green">Your question file says</div><div class="v c-green">1,321</div><div class="t">Off by 2.5%. Allowed: 0.5%.</div></div>
+
+<div><div class="qlbl">What the agent ran</div><pre class="code">sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])
+df=sales.merge(cust,on=&#39;CustomerKey&#39;,how=&#39;left&#39;)
+df[&#39;FY&#39;]=np.where(df[&#39;OrderDate&#39;].dt.month&gt;=4, df[&#39;OrderDate&#39;].dt.year&#43;1, df[&#39;OrderDate&#39;].dt.year)
+uk2026=df[(df[&#39;Country&#39;]==&#39;United Kingdom&#39;) &amp; (df[&#39;FY&#39;]==2026)]
+uk2026[&#39;CustomerKey&#39;].nunique()
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent didn&#39;t share its query, so the cause can&#39;t be worked out. <b>Fix:</b> look at the reply, then add an example query for this question.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0163">Copy fix prompt</button></div>
+<pre id="fix-t-0163" hidden>My data agent answered &#34;Customers in the United Kingdom in 2026&#34; with 1288. The correct answer is 1,321 from finance-questions.csv. 2 other questions fail the same way. Update the agent&#39;s instructions so it answers this kind of question with the right measure and filters, then run `countermark run --only failed`.</pre>
+</article>
+<article class="card fail" data-extra>
+<div class="fh"><div class="q"><span class="stamp r small">fail</span><b>How many orders did we have last month?</b></div><span class="mono meta">t-0150 · <span class="grade gA">A</span> Sales semantic model</span></div>
+<div class="fb">
+<div class="said bad"><div class="k c-red">Agent said</div><div class="v c-red">1307</div><div class="t">"1307 orders were placed last month."</div></div>
+<div class="said good"><div class="k c-green">Your model says</div><div class="v c-green">1,297</div><div class="t">Off by 0.8%. Allowed: 0.5%.</div></div>
+<div><div class="qlbl">Right answer, calculated by the sample engine</div><pre class="code">EVALUATE ROW(&#34;v&#34;,
+  CALCULATE([Orders],
+    &#39;Date&#39;[Month] = &#34;2027-01&#34;))</pre></div>
+<div><div class="qlbl">What the agent ran</div><pre class="code">from datetime import datetime
+max_date = sales[&#39;OrderDate&#39;].max()
+# last month relative to latest date = previous calendar month
+start = (max_date.to_period(&#39;M&#39;) - 1).start_time
+end = (max_date.to_period(&#39;M&#39;) - 1).end_time
+orders = sales.loc[(sales[&#39;OrderDate&#39;]&gt;=start)&amp;(sales[&#39;OrderDate&#39;]&lt;=end), &#39;OrderID&#39;].nunique()
+start, end, orders
+</pre></div>
+</div>
+<div class="ff"><span><b>Why:</b> The agent answered for December 2026, but the question means January 2027. <b>Fix:</b> tell the agent that &#34;last month&#34; and &#34;last quarter&#34; mean the full period before the one today is in.</span>
+<button class="btn dark" type="button" data-copy="fix-t-0150">Copy fix prompt</button></div>
+<pre id="fix-t-0150" hidden>My data agent answered &#34;How many orders did we have last month?&#34; with 1307. The correct answer is 1,297 from the [Orders] measure. Update the agent&#39;s instructions so it answers this kind of question with the right measure and filters, then run `countermark run --only failed`.</pre>
+</article>
+<button class="btn light more" id="more-failures" type="button" hidden>Show 2 more failures</button>
+
+
+
+
+<h2 class="sec">All tests</h2>
+<div class="tools"><input id="search" type="search" placeholder="Search questions, IDs, sources" aria-label="Search tests">
+<select id="verdict" aria-label="Show"><option value="">All results</option><option value="pass">Pass</option><option value="fail">Fail</option><option value="unclear">Unclear</option><option value="error">Not answered</option><option value="conflict">Conflict</option></select></div>
+<div class="card tablecard" tabindex="0" role="region" aria-label="All tests"><table class="sym" id="tests"><thead><tr><th>ID</th><th>Question</th><th>Result</th><th>Agent said</th><th>Right answer</th><th>Note</th></tr></thead><tbody>
+<tr data-v="pass"><td class="mono">t-0002 <span class="grade gA">A</span></td><td>How many units of helmets did we sell in 2026?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">8009</td><td class="mono">8,009</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0003 <span class="grade gA">A</span></td><td>What was the average order value for Germany in 2024?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">605.87</td><td class="mono">$605.87</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0005 <span class="grade gA">A</span></td><td>How many customers bought gloves in 2025?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">2995</td><td class="mono">2,995</td><td></td></tr>
+<tr data-v="fail"><td class="mono">t-0006 <span class="grade gA">A</span></td><td>What was the returns rate for clothing in 2026?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-fail">fail</td><td class="mono">3.78%</td><td class="mono">4.155%</td><td>fiscal vs calendar year</td></tr>
+<tr data-v="pass"><td class="mono">t-0007 <span class="grade gA">A</span></td><td>What was gross margin in fiscal 2026?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">38.85%</td><td class="mono">38.8519%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0010 <span class="grade gA">A</span></td><td>Which product category sold the most units in 2024?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">Accessories</td><td class="mono">Accessories</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0011 <span class="grade gA">A</span></td><td>What was the sales amount for France in 2025 before discounts?<div class="lbl">Example queries on SalesAgent</div></td><td class="v-pass">pass</td><td class="mono">913,874.82</td><td class="mono">$913,874.82</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0038 <span class="grade gA">A</span></td><td>What was the sales amount for Gloves in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">262,493.36</td><td class="mono">$262,493.36</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0052 <span class="grade gA">A</span></td><td>What was revenue in Germany in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">871,245.63</td><td class="mono">$871,245.63</td><td></td></tr>
+<tr data-v="unclear"><td class="mono">t-0061 <span class="grade gA">A</span></td><td>What was the sales amount for Locks in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-unclear">unclear</td><td class="mono">-</td><td class="mono">$330,666.23</td><td>no clear number in reply</td></tr>
+<tr data-v="pass"><td class="mono">t-0063 <span class="grade gA">A</span></td><td>How many units sold in Germany in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">5730</td><td class="mono">5,730</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0069 <span class="grade gA">A</span></td><td>What was revenue in Germany in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">1,168,836.14</td><td class="mono">$1,168,836.14</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0079 <span class="grade gA">A</span></td><td>What was the returns rate for Clothing in calendar year 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">3.81%</td><td class="mono">3.8148%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0085 <span class="grade gA">A</span></td><td>What was the average order value in Q1 of fiscal 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">$681.23</td><td class="mono">$681.23</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0087 <span class="grade gA">A</span></td><td>What was revenue in Q4 of fiscal 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">1,463,718.86</td><td class="mono">$1,463,718.86</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0093 <span class="grade gA">A</span></td><td>How many units did we sell in Q4 of fiscal 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">9046</td><td class="mono">9,046</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0094 <span class="grade gA">A</span></td><td>How many customers did we have in Q1 of fiscal 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">2704</td><td class="mono">2,704</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0096 <span class="grade gA">A</span></td><td>What was the sales amount in Q4 of fiscal 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">1,653,493.81</td><td class="mono">$1,653,493.81</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0105 <span class="grade gA">A</span></td><td>How many units did we sell in Q1 of fiscal 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">9420</td><td class="mono">9,420</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0108 <span class="grade gA">A</span></td><td>What was the gross margin in calendar year 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">38.9%</td><td class="mono">38.9295%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0109 <span class="grade gA">A</span></td><td>How many orders did we have in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">15000</td><td class="mono">15,000</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0111 <span class="grade gA">A</span></td><td>How many orders did we have in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">11640</td><td class="mono">11,640</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0114 <span class="grade gA">A</span></td><td>What was revenue in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">9,467,221.55</td><td class="mono">$9,467,221.55</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0115 <span class="grade gA">A</span></td><td>How many units did we sell in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">34,964</td><td class="mono">34,964</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0116 <span class="grade gA">A</span></td><td>How many customers did we have in calendar year 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">6915</td><td class="mono">6,915</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0119 <span class="grade gA">A</span></td><td>What was the average order value in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">627.36</td><td class="mono">$627.36</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0121 <span class="grade gA">A</span></td><td>By what percent did the number of customers change from calendar year 2024 to 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">5.3%</td><td class="mono">5.2511%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0122 <span class="grade gA">A</span></td><td>By what percent did revenue change from calendar year 2024 to 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">13.8%</td><td class="mono">13.7807%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0123 <span class="grade gA">A</span></td><td>By what percent did revenue change from calendar year 2025 to 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">13.9%</td><td class="mono">13.9422%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0124 <span class="grade gA">A</span></td><td>By what percent did the average order value change from calendar year 2025 to 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">-0.4%</td><td class="mono">-0.3914%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0126 <span class="grade gA">A</span></td><td>By what percent did the sales amount change from calendar year 2025 to 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">13.9%</td><td class="mono">13.9242%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0128 <span class="grade gA">A</span></td><td>By what percent did the sales amount change from calendar year 2024 to 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">13.9%</td><td class="mono">13.8566%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0131 <span class="grade gA">A</span></td><td>By what percent did the number of units sold change from calendar year 2024 to 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">12.4%</td><td class="mono">12.3927%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0134 <span class="grade gA">A</span></td><td>What were the top 3 product categories by average order value in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">Bikes, Clothing, Helmets</td><td class="mono">Bikes, Clothing, Helmets</td><td></td></tr>
+<tr data-v="fail"><td class="mono">t-0135 <span class="grade gA">A</span></td><td>What were the top 3 countries by units sold in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-fail">fail</td><td class="mono">-</td><td class="mono">United States, United Kingdom, Canada</td><td>unknown</td></tr>
+<tr data-v="pass"><td class="mono">t-0136 <span class="grade gA">A</span></td><td>What were the top 3 countries by units sold in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">United States, United Kingdom, Canada</td><td class="mono">United States, United Kingdom, Canada</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0138 <span class="grade gA">A</span></td><td>What were the top 3 product categories by sales amount in calendar year 2025?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">Bikes, Clothing, Helmets</td><td class="mono">Bikes, Clothing, Helmets</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0139 <span class="grade gA">A</span></td><td>What were the top 3 countries by sales amount in calendar year 2026?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">United States, United Kingdom, Canada</td><td class="mono">United States, United Kingdom, Canada</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0142 <span class="grade gA">A</span></td><td>What were the top 3 product categories by returns rate in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">Clothing, Helmets, Gloves</td><td class="mono">Clothing, Helmets, Gloves</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0143 <span class="grade gA">A</span></td><td>What were the top 3 countries by returns rate in calendar year 2024?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">Germany, United Kingdom, Canada</td><td class="mono">Germany, United Kingdom, Canada</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0146 <span class="grade gA">A</span></td><td>What was revenue last month?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">700,116.63</td><td class="mono">$697,142.50</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0149 <span class="grade gA">A</span></td><td>How many orders did we have last quarter?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">4269</td><td class="mono">4,269</td><td></td></tr>
+<tr data-v="fail"><td class="mono">t-0150 <span class="grade gA">A</span></td><td>How many orders did we have last month?<div class="lbl">Sales semantic model</div></td><td class="v-fail">fail</td><td class="mono">1307</td><td class="mono">1,297</td><td>different period</td></tr>
+<tr data-v="fail"><td class="mono">t-0151 <span class="grade gA">A</span></td><td>What was the gross margin last quarter?<div class="lbl">Sales semantic model</div></td><td class="v-fail">fail</td><td class="mono">34.7%</td><td class="mono">42.0751%</td><td>unknown</td></tr>
+<tr data-v="pass"><td class="mono">t-0152 <span class="grade gA">A</span></td><td>What was the gross margin last month?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">36.2%</td><td class="mono">36.3022%</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0154 <span class="grade gA">A</span></td><td>What was the average order value last month?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">$535.67</td><td class="mono">$537.50</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0156 <span class="grade gA">A</span></td><td>How many units did we sell last month?<div class="lbl">Sales semantic model</div></td><td class="v-pass">pass</td><td class="mono">4041</td><td class="mono">4,021</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0157 <span class="grade gB">B</span></td><td>Total revenue for Canada in fiscal 2026<div class="lbl">finance-questions.csv</div></td><td class="v-pass">pass</td><td class="mono">1,200,253.69</td><td class="mono">$1,200,253.69</td><td></td></tr>
+<tr data-v="fail"><td class="mono">t-0159 <span class="grade gB">B</span></td><td>Gross margin for the United States in 2026<div class="lbl">finance-questions.csv</div></td><td class="v-fail">fail</td><td class="mono">38.54%</td><td class="mono">39.13%</td><td>fiscal vs calendar year</td></tr>
+<tr data-v="fail"><td class="mono">t-0161 <span class="grade gB">B</span></td><td>Returns rate for helmets in 2025<div class="lbl">finance-questions.csv</div></td><td class="v-fail">fail</td><td class="mono">3.33%</td><td class="mono">3.22%</td><td>fiscal vs calendar year</td></tr>
+<tr data-v="fail"><td class="mono">t-0163 <span class="grade gB">B</span></td><td>Customers in the United Kingdom in 2026<div class="lbl">finance-questions.csv</div></td><td class="v-fail">fail</td><td class="mono">1288</td><td class="mono">1,321</td><td>unknown</td></tr>
+<tr data-v="pass"><td class="mono">t-0164 <span class="grade gB">B</span></td><td>Revenue from accessories in 2024<div class="lbl">finance-questions.csv</div></td><td class="v-pass">pass</td><td class="mono">311,120.29</td><td class="mono">$311,120.29</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0165 <span class="grade gB">B</span></td><td>Units of gloves sold in fiscal 2025<div class="lbl">finance-questions.csv</div></td><td class="v-pass">pass</td><td class="mono">5725</td><td class="mono">5,725</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0166 <span class="grade gB">B</span></td><td>Sales amount before discounts for Australia in 2026<div class="lbl">finance-questions.csv</div></td><td class="v-pass">pass</td><td class="mono">1,019,889.04</td><td class="mono">$1,019,889.04</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0169 <span class="grade gC">C</span></td><td>How many different CustomerKey values are in the Sales table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">8954</td><td class="mono">8,954</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0171 <span class="grade gC">C</span></td><td>What is the total of Quantity in the Sales table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">146,598</td><td class="mono">146,598</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0173 <span class="grade gC">C</span></td><td>What is the total of DiscountAmount in the Sales table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">579,393.91</td><td class="mono">579,393.91</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0174 <span class="grade gC">C</span></td><td>What is the total of TotalCost in the Sales table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">18,822,369.07</td><td class="mono">18,822,369.07</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0176 <span class="grade gC">C</span></td><td>How many rows are in the Customer table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">9000</td><td class="mono">9,000</td><td></td></tr>
+<tr data-v="pass"><td class="mono">t-0178 <span class="grade gC">C</span></td><td>How many rows are in the Product table?<div class="lbl">SalesLakehouse table · not in score</div></td><td class="v-pass">pass</td><td class="mono">36</td><td class="mono">36</td><td></td></tr>
+<tr id="no-match" hidden><td colspan="6" class="empty">No tests match.</td></tr>
+</tbody></table></div>
+
+<p class="foot">Made by countermark 0.0.1-main.30ff8cc. Tolerance 0.5%. Grades A and B count toward the score. Other tests are checked but not scored.</p>
+</main></div>
+<pre id="cm-json" hidden>{&#34;format&#34;:1,&#34;countermark_version&#34;:&#34;0.0.1-main.30ff8cc&#34;,&#34;agent&#34;:&#34;CountermarkTestAgent&#34;,&#34;started_at&#34;:&#34;2026-12-11T13:25:35.1647605&#43;01:00&#34;,&#34;duration_seconds&#34;:82.523,&#34;score&#34;:85,&#34;gate_passed&#34;:true,&#34;tolerance&#34;:&#34;0.5%&#34;,&#34;counts&#34;:{&#34;pass&#34;:46,&#34;fail&#34;:7,&#34;unclear&#34;:1,&#34;errors&#34;:0,&#34;grade_c&#34;:6,&#34;conflicts&#34;:0,&#34;skipped&#34;:0},&#34;causes&#34;:[{&#34;cause&#34;:&#34;fiscal-calendar&#34;,&#34;text&#34;:&#34;Calendar year read as fiscal year&#34;,&#34;count&#34;:3},{&#34;cause&#34;:&#34;unknown&#34;,&#34;text&#34;:&#34;Cause unknown: the agent didn&#39;t share its query&#34;,&#34;count&#34;:3},{&#34;cause&#34;:&#34;other-period&#34;,&#34;text&#34;:&#34;Answered for a different period&#34;,&#34;count&#34;:1}],&#34;conflicts&#34;:[],&#34;tests&#34;:[{&#34;id&#34;:&#34;t-0002&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;How many units of helmets did we sell in 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;8,009&#34;,&#34;got&#34;:&#34;8009&#34;},{&#34;id&#34;:&#34;t-0003&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;What was the average order value for Germany in 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$605.87&#34;,&#34;got&#34;:&#34;605.87&#34;},{&#34;id&#34;:&#34;t-0005&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;How many customers bought gloves in 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;2,995&#34;,&#34;got&#34;:&#34;2995&#34;},{&#34;id&#34;:&#34;t-0006&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;What was the returns rate for clothing in 2026?&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;4.155%&#34;,&#34;got&#34;:&#34;3.78%&#34;,&#34;note&#34;:&#34;fiscal vs calendar year&#34;,&#34;reply&#34;:&#34;3.78% was the returns rate for clothing in FY2026.&#34;,&#34;expected_query&#34;:&#34;EVALUATE ROW(\&#34;v\&#34;,\n  CALCULATE([Returns Rate],\n    &#39;Product&#39;[Category] = \&#34;Clothing\&#34;,\n    &#39;Date&#39;[Year] = 2026))&#34;,&#34;agent_query&#34;:&#34;df=sales.merge(prod,on=&#39;ProductKey&#39;,how=&#39;left&#39;)\nsub=df[(df[&#39;FY&#39;]==2026)\u0026(df[&#39;Category&#39;].str.lower()==&#39;clothing&#39;)]\nrate=sub[&#39;ReturnQuantity&#39;].sum()/sub[&#39;Quantity&#39;].sum()\nrate\n&#34;,&#34;why&#34;:&#34;The agent answered for fiscal 2026, but the question asks about calendar 2026.&#34;,&#34;fix&#34;:&#34;tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.&#34;},{&#34;id&#34;:&#34;t-0007&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;What was gross margin in fiscal 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;38.8519%&#34;,&#34;got&#34;:&#34;38.85%&#34;},{&#34;id&#34;:&#34;t-0010&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;Which product category sold the most units in 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;Accessories&#34;,&#34;got&#34;:&#34;Accessories&#34;},{&#34;id&#34;:&#34;t-0011&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Example queries on SalesAgent&#34;,&#34;question&#34;:&#34;What was the sales amount for France in 2025 before discounts?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$913,874.82&#34;,&#34;got&#34;:&#34;913,874.82&#34;},{&#34;id&#34;:&#34;t-0038&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the sales amount for Gloves in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$262,493.36&#34;,&#34;got&#34;:&#34;262,493.36&#34;},{&#34;id&#34;:&#34;t-0052&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was revenue in Germany in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$871,245.63&#34;,&#34;got&#34;:&#34;871,245.63&#34;},{&#34;id&#34;:&#34;t-0061&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the sales amount for Locks in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;unclear&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$330,666.23&#34;,&#34;note&#34;:&#34;no clear number in reply&#34;},{&#34;id&#34;:&#34;t-0063&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many units sold in Germany in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;5,730&#34;,&#34;got&#34;:&#34;5730&#34;},{&#34;id&#34;:&#34;t-0069&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was revenue in Germany in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$1,168,836.14&#34;,&#34;got&#34;:&#34;1,168,836.14&#34;},{&#34;id&#34;:&#34;t-0079&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the returns rate for Clothing in calendar year 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;3.8148%&#34;,&#34;got&#34;:&#34;3.81%&#34;},{&#34;id&#34;:&#34;t-0085&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the average order value in Q1 of fiscal 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$681.23&#34;,&#34;got&#34;:&#34;$681.23&#34;},{&#34;id&#34;:&#34;t-0087&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was revenue in Q4 of fiscal 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$1,463,718.86&#34;,&#34;got&#34;:&#34;1,463,718.86&#34;},{&#34;id&#34;:&#34;t-0093&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many units did we sell in Q4 of fiscal 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;9,046&#34;,&#34;got&#34;:&#34;9046&#34;},{&#34;id&#34;:&#34;t-0094&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many customers did we have in Q1 of fiscal 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;2,704&#34;,&#34;got&#34;:&#34;2704&#34;},{&#34;id&#34;:&#34;t-0096&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the sales amount in Q4 of fiscal 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$1,653,493.81&#34;,&#34;got&#34;:&#34;1,653,493.81&#34;},{&#34;id&#34;:&#34;t-0105&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many units did we sell in Q1 of fiscal 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;9,420&#34;,&#34;got&#34;:&#34;9420&#34;},{&#34;id&#34;:&#34;t-0108&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the gross margin in calendar year 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;38.9295%&#34;,&#34;got&#34;:&#34;38.9%&#34;},{&#34;id&#34;:&#34;t-0109&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many orders did we have in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;15,000&#34;,&#34;got&#34;:&#34;15000&#34;},{&#34;id&#34;:&#34;t-0111&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many orders did we have in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;11,640&#34;,&#34;got&#34;:&#34;11640&#34;},{&#34;id&#34;:&#34;t-0114&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was revenue in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$9,467,221.55&#34;,&#34;got&#34;:&#34;9,467,221.55&#34;},{&#34;id&#34;:&#34;t-0115&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many units did we sell in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;34,964&#34;,&#34;got&#34;:&#34;34,964&#34;},{&#34;id&#34;:&#34;t-0116&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many customers did we have in calendar year 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;6,915&#34;,&#34;got&#34;:&#34;6915&#34;},{&#34;id&#34;:&#34;t-0119&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the average order value in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$627.36&#34;,&#34;got&#34;:&#34;627.36&#34;},{&#34;id&#34;:&#34;t-0121&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did the number of customers change from calendar year 2024 to 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;5.2511%&#34;,&#34;got&#34;:&#34;5.3%&#34;},{&#34;id&#34;:&#34;t-0122&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did revenue change from calendar year 2024 to 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;13.7807%&#34;,&#34;got&#34;:&#34;13.8%&#34;},{&#34;id&#34;:&#34;t-0123&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did revenue change from calendar year 2025 to 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;13.9422%&#34;,&#34;got&#34;:&#34;13.9%&#34;},{&#34;id&#34;:&#34;t-0124&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did the average order value change from calendar year 2025 to 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;-0.3914%&#34;,&#34;got&#34;:&#34;-0.4%&#34;},{&#34;id&#34;:&#34;t-0126&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did the sales amount change from calendar year 2025 to 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;13.9242%&#34;,&#34;got&#34;:&#34;13.9%&#34;},{&#34;id&#34;:&#34;t-0128&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did the sales amount change from calendar year 2024 to 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;13.8566%&#34;,&#34;got&#34;:&#34;13.9%&#34;},{&#34;id&#34;:&#34;t-0131&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;By what percent did the number of units sold change from calendar year 2024 to 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;12.3927%&#34;,&#34;got&#34;:&#34;12.4%&#34;},{&#34;id&#34;:&#34;t-0134&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 product categories by average order value in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;Bikes, Clothing, Helmets&#34;,&#34;got&#34;:&#34;Bikes, Clothing, Helmets&#34;},{&#34;id&#34;:&#34;t-0135&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 countries by units sold in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;United States, United Kingdom, Canada&#34;,&#34;note&#34;:&#34;unknown&#34;,&#34;reply&#34;:&#34;I can’t determine the top 3 countries because the customer.csv file with Country is missing from the available data.&#34;,&#34;expected_query&#34;:&#34;EVALUATE TOPN(3,\n  CALCULATETABLE(\n    SUMMARIZECOLUMNS(&#39;Customer&#39;[Country], \&#34;v\&#34;, [Units Sold]),\n    &#39;Date&#39;[Year] = 2024),\n  [v], DESC)\nORDER BY [v] DESC&#34;,&#34;agent_query&#34;:&#34;prod=pd.read_csv(&#39;/mnt/data/assistant-9zY99EKmzhUx51SAxJuvTS-product.csv&#39;)\n# infer country? maybe embedded in product? no.\n# Need customer file missing. Perhaps can derive country from sales? no.\n# Let&#39;s inspect if customer key can join from another file? no.\n&#34;,&#34;why&#34;:&#34;The agent didn&#39;t share its query, so the cause can&#39;t be worked out.&#34;,&#34;fix&#34;:&#34;look at the reply, then add an example query for this question.&#34;},{&#34;id&#34;:&#34;t-0136&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 countries by units sold in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;United States, United Kingdom, Canada&#34;,&#34;got&#34;:&#34;United States, United Kingdom, Canada&#34;},{&#34;id&#34;:&#34;t-0138&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 product categories by sales amount in calendar year 2025?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;Bikes, Clothing, Helmets&#34;,&#34;got&#34;:&#34;Bikes, Clothing, Helmets&#34;},{&#34;id&#34;:&#34;t-0139&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 countries by sales amount in calendar year 2026?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;United States, United Kingdom, Canada&#34;,&#34;got&#34;:&#34;United States, United Kingdom, Canada&#34;},{&#34;id&#34;:&#34;t-0142&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 product categories by returns rate in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;Clothing, Helmets, Gloves&#34;,&#34;got&#34;:&#34;Clothing, Helmets, Gloves&#34;},{&#34;id&#34;:&#34;t-0143&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What were the top 3 countries by returns rate in calendar year 2024?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;Germany, United Kingdom, Canada&#34;,&#34;got&#34;:&#34;Germany, United Kingdom, Canada&#34;},{&#34;id&#34;:&#34;t-0146&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was revenue last month?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$697,142.50&#34;,&#34;got&#34;:&#34;700,116.63&#34;},{&#34;id&#34;:&#34;t-0149&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many orders did we have last quarter?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;4,269&#34;,&#34;got&#34;:&#34;4269&#34;},{&#34;id&#34;:&#34;t-0150&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many orders did we have last month?&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;1,297&#34;,&#34;got&#34;:&#34;1307&#34;,&#34;note&#34;:&#34;different period&#34;,&#34;reply&#34;:&#34;1307 orders were placed last month.&#34;,&#34;expected_query&#34;:&#34;EVALUATE ROW(\&#34;v\&#34;,\n  CALCULATE([Orders],\n    &#39;Date&#39;[Month] = \&#34;2027-01\&#34;))&#34;,&#34;agent_query&#34;:&#34;from datetime import datetime\nmax_date = sales[&#39;OrderDate&#39;].max()\n# last month relative to latest date = previous calendar month\nstart = (max_date.to_period(&#39;M&#39;) - 1).start_time\nend = (max_date.to_period(&#39;M&#39;) - 1).end_time\norders = sales.loc[(sales[&#39;OrderDate&#39;]\u003e=start)\u0026(sales[&#39;OrderDate&#39;]\u003c=end), &#39;OrderID&#39;].nunique()\nstart, end, orders\n&#34;,&#34;why&#34;:&#34;The agent answered for December 2026, but the question means January 2027.&#34;,&#34;fix&#34;:&#34;tell the agent that \&#34;last month\&#34; and \&#34;last quarter\&#34; mean the full period before the one today is in.&#34;},{&#34;id&#34;:&#34;t-0151&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the gross margin last quarter?&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;42.0751%&#34;,&#34;got&#34;:&#34;34.7%&#34;,&#34;note&#34;:&#34;unknown&#34;,&#34;reply&#34;:&#34;34.7% gross margin last quarter (FY2027 Q1, Apr–Jun 2026).&#34;,&#34;expected_query&#34;:&#34;EVALUATE ROW(\&#34;v\&#34;,\n  CALCULATE([Gross Margin %],\n    &#39;Date&#39;[Quarter] = \&#34;Q4\&#34;,\n    &#39;Date&#39;[Year] = 2026))&#34;,&#34;agent_query&#34;:&#34;# last quarter = previous fiscal quarter? likely the last completed quarter relative to latest data.\n# max date in FY2027 Q2. last quarter means FY2027 Q1: Apr-Jun 2026.\nstart=&#39;2026-04-01&#39;; end=&#39;2026-06-30&#39;\nqdf=sales[(sales[&#39;OrderDate&#39;]\u003e=start)\u0026(sales[&#39;OrderDate&#39;]\u003c=end)]\nrevenue=(qdf[&#39;SalesAmount&#39;]-qdf[&#39;DiscountAmount&#39;]).sum()\ngm=(revenue-qdf[&#39;TotalCost&#39;].sum())/revenue\nrevenue, gm\n&#34;,&#34;why&#34;:&#34;The agent didn&#39;t share its query, so the cause can&#39;t be worked out.&#34;,&#34;fix&#34;:&#34;look at the reply, then add an example query for this question.&#34;},{&#34;id&#34;:&#34;t-0152&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the gross margin last month?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;36.3022%&#34;,&#34;got&#34;:&#34;36.2%&#34;},{&#34;id&#34;:&#34;t-0154&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;What was the average order value last month?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$537.50&#34;,&#34;got&#34;:&#34;$535.67&#34;},{&#34;id&#34;:&#34;t-0156&#34;,&#34;grade&#34;:&#34;A&#34;,&#34;source&#34;:&#34;Sales semantic model&#34;,&#34;question&#34;:&#34;How many units did we sell last month?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;4,021&#34;,&#34;got&#34;:&#34;4041&#34;},{&#34;id&#34;:&#34;t-0157&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Total revenue for Canada in fiscal 2026&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$1,200,253.69&#34;,&#34;got&#34;:&#34;1,200,253.69&#34;},{&#34;id&#34;:&#34;t-0159&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Gross margin for the United States in 2026&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;39.13%&#34;,&#34;got&#34;:&#34;38.54%&#34;,&#34;note&#34;:&#34;fiscal vs calendar year&#34;,&#34;reply&#34;:&#34;38.54% gross margin for the United States in FY2026.&#34;,&#34;agent_query&#34;:&#34;sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])\ndf=sales.merge(cust,on=&#39;CustomerKey&#39;,how=&#39;left&#39;)\ndf[&#39;FY&#39;]=df[&#39;OrderDate&#39;].dt.year &#43; (df[&#39;OrderDate&#39;].dt.month\u003e=4).astype(int)\nus=df[df[&#39;Country&#39;]==&#39;United States&#39;]\nfy2026=us[us[&#39;FY&#39;]==2026]\nrevenue=(fy2026[&#39;SalesAmount&#39;]-fy2026[&#39;DiscountAmount&#39;]).sum()\ngm=(revenue-fy2026[&#39;TotalCost&#39;].sum())/revenue\nrevenue, gm\n&#34;,&#34;why&#34;:&#34;The agent answered for fiscal 2026, but the question asks about calendar 2026.&#34;,&#34;fix&#34;:&#34;tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.&#34;},{&#34;id&#34;:&#34;t-0161&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Returns rate for helmets in 2025&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;3.22%&#34;,&#34;got&#34;:&#34;3.33%&#34;,&#34;note&#34;:&#34;fiscal vs calendar year&#34;,&#34;reply&#34;:&#34;3.33% returns rate for helmets in FY2025.&#34;,&#34;agent_query&#34;:&#34;sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])\ndf=sales.merge(prod, on=&#39;ProductKey&#39;, how=&#39;left&#39;)\ndf[&#39;FiscalYear&#39;]=np.where(df[&#39;OrderDate&#39;].dt.month\u003e=4, df[&#39;OrderDate&#39;].dt.year&#43;1, df[&#39;OrderDate&#39;].dt.year)\nhelmets=df[(df[&#39;Category&#39;].str.lower()==&#39;helmets&#39;) \u0026 (df[&#39;FiscalYear&#39;]==2025)]\nrate=helmets[&#39;ReturnQuantity&#39;].sum()/helmets[&#39;Quantity&#39;].sum()\nrate\n&#34;,&#34;why&#34;:&#34;The agent answered for fiscal 2025, but the question asks about calendar 2025.&#34;,&#34;fix&#34;:&#34;tell the agent that a year on its own means the calendar year, and to answer for the fiscal year only when the question says fiscal.&#34;},{&#34;id&#34;:&#34;t-0163&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Customers in the United Kingdom in 2026&#34;,&#34;verdict&#34;:&#34;fail&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;1,321&#34;,&#34;got&#34;:&#34;1288&#34;,&#34;note&#34;:&#34;unknown&#34;,&#34;reply&#34;:&#34;1288 customers in the United Kingdom were active in 2026.&#34;,&#34;agent_query&#34;:&#34;sales[&#39;OrderDate&#39;]=pd.to_datetime(sales[&#39;OrderDate&#39;])\ndf=sales.merge(cust,on=&#39;CustomerKey&#39;,how=&#39;left&#39;)\ndf[&#39;FY&#39;]=np.where(df[&#39;OrderDate&#39;].dt.month\u003e=4, df[&#39;OrderDate&#39;].dt.year&#43;1, df[&#39;OrderDate&#39;].dt.year)\nuk2026=df[(df[&#39;Country&#39;]==&#39;United Kingdom&#39;) \u0026 (df[&#39;FY&#39;]==2026)]\nuk2026[&#39;CustomerKey&#39;].nunique()\n&#34;,&#34;why&#34;:&#34;The agent didn&#39;t share its query, so the cause can&#39;t be worked out.&#34;,&#34;fix&#34;:&#34;look at the reply, then add an example query for this question.&#34;},{&#34;id&#34;:&#34;t-0164&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Revenue from accessories in 2024&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$311,120.29&#34;,&#34;got&#34;:&#34;311,120.29&#34;},{&#34;id&#34;:&#34;t-0165&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Units of gloves sold in fiscal 2025&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;5,725&#34;,&#34;got&#34;:&#34;5725&#34;},{&#34;id&#34;:&#34;t-0166&#34;,&#34;grade&#34;:&#34;B&#34;,&#34;source&#34;:&#34;finance-questions.csv&#34;,&#34;question&#34;:&#34;Sales amount before discounts for Australia in 2026&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:true,&#34;expected&#34;:&#34;$1,019,889.04&#34;,&#34;got&#34;:&#34;1,019,889.04&#34;},{&#34;id&#34;:&#34;t-0169&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;How many different CustomerKey values are in the Sales table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;8,954&#34;,&#34;got&#34;:&#34;8954&#34;},{&#34;id&#34;:&#34;t-0171&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;What is the total of Quantity in the Sales table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;146,598&#34;,&#34;got&#34;:&#34;146,598&#34;},{&#34;id&#34;:&#34;t-0173&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;What is the total of DiscountAmount in the Sales table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;579,393.91&#34;,&#34;got&#34;:&#34;579,393.91&#34;},{&#34;id&#34;:&#34;t-0174&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;What is the total of TotalCost in the Sales table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;18,822,369.07&#34;,&#34;got&#34;:&#34;18,822,369.07&#34;},{&#34;id&#34;:&#34;t-0176&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;How many rows are in the Customer table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;9,000&#34;,&#34;got&#34;:&#34;9000&#34;},{&#34;id&#34;:&#34;t-0178&#34;,&#34;grade&#34;:&#34;C&#34;,&#34;source&#34;:&#34;SalesLakehouse table&#34;,&#34;question&#34;:&#34;How many rows are in the Product table?&#34;,&#34;verdict&#34;:&#34;pass&#34;,&#34;in_score&#34;:false,&#34;expected&#34;:&#34;36&#34;,&#34;got&#34;:&#34;36&#34;}]}</pre>
+<pre id="cm-md" hidden>## Countermark: CountermarkTestAgent
+
+**Score 85 / 100**. 46 pass, 7 fail, 1 unclear.
+
+| Why it failed | Tests |
+|---|---:|
+| Calendar year read as fiscal year | 3 |
+| Cause unknown: the agent didn&#39;t share its query | 3 |
+| Answered for a different period | 1 |
+
+| Test | Question | Agent said | Right answer | Cause |
+|---|---|---:|---:|---|
+| t-0006 | What was the returns rate for clothing in 2026? | 3.78% | 4.155% | fiscal vs calendar year |
+| t-0159 | Gross margin for the United States in 2026 | 38.54% | 39.13% | fiscal vs calendar year |
+| t-0161 | Returns rate for helmets in 2025 | 3.33% | 3.22% | fiscal vs calendar year |
+| t-0135 | What were the top 3 countries by units sold in calendar year 2024? | - | United States, United Kingdom, Canada | unknown |
+| t-0151 | What was the gross margin last quarter? | 34.7% | 42.0751% | unknown |
+| t-0163 | Customers in the United Kingdom in 2026 | 1288 | 1,321 | unknown |
+| t-0150 | How many orders did we have last month? | 1307 | 1,297 | different period |
+
+Kept out of the score: 6 grade C tests.
+</pre>
+<script>(function () {
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else {
+      fallback(text);
+      done();
+    }
+  }
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var src = document.getElementById(btn.getAttribute("data-copy"));
+      if (src) copy(src.textContent, btn);
+    });
+  });
+
+  var exp = document.getElementById("export-json");
+  if (exp) {
+    exp.addEventListener("click", function () {
+      var blob = new Blob([document.getElementById("cm-json").textContent], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "countermark-results.json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    });
+  }
+
+  // Long failure lists start folded. Without this script, everything shows.
+  var extra = document.querySelectorAll("[data-extra]");
+  var more = document.getElementById("more-failures");
+  if (more && extra.length) {
+    extra.forEach(function (el) { el.hidden = true; });
+    more.hidden = false;
+    more.addEventListener("click", function () {
+      extra.forEach(function (el) { el.hidden = false; });
+      more.hidden = true;
+    });
+  }
+
+  var q = document.getElementById("search");
+  var sel = document.getElementById("verdict");
+  var rows = document.querySelectorAll("#tests tbody tr[data-v]");
+  var none = document.getElementById("no-match");
+  function filter() {
+    var term = (q.value || "").toLowerCase().trim();
+    var v = sel.value;
+    var shown = 0;
+    rows.forEach(function (r) {
+      var ok = (!v || r.getAttribute("data-v") === v) && (!term || r.textContent.toLowerCase().indexOf(term) >= 0);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+  }
+  if (q && sel) {
+    q.addEventListener("input", filter);
+    sel.addEventListener("change", filter);
+  }
+})();
+</script>
+</body>
+</html>

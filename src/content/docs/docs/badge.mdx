@@ -1,0 +1,22 @@
+---
+title: README badge
+description: Show your agent's score where people look.
+---
+import badge from '../../../data/cli/badge.svg?raw';
+import { score } from '../../../data/demo';
+
+<p><span class="badge" role="img" aria-label={`countermark: ${score}/100`} set:html={badge} /></p>
+
+That's the badge `countermark run --badge` writes for the sample run's score of {score}.
+
+```
+$ countermark run --badge
+```
+
+It writes `countermark-badge.svg` (change the path with `report.badge`). Put it in your README:
+
+```
+![countermark score](./countermark-badge.svg)
+```
+
+Green from 85, amber from 70, red below. Commit it from CI on merges to `main` so it stays current. No server involved.

@@ -1,0 +1,6 @@
+---
+import { reference, sentence } from '../../data/reference';
+---
+<div class="tblw"><table tabindex="0"><thead><tr><th>Code</th><th>Means</th></tr></thead><tbody>
+{reference.exit_codes.map((e) => <tr><td><code>{e.code}</code></td><td>{sentence(e.meaning)}</td></tr>)}
+</tbody></table></div>

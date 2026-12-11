@@ -1,0 +1,26 @@
+---
+title: Troubleshooting
+description: Every problem doctor, run and the other commands can print, and the fix.
+---
+import Messages from '../../../components/ref/Messages.astro';
+
+Start with `countermark doctor`. It checks every connection and permission, and says how to fix each one that fails. Add `--debug` to see each request without your data in it, or `--debug=full` to keep everything (it stays on your machine).
+
+A few things people hit most:
+
+| You see | Do this |
+|---|---|
+| `403` from executeQueries | Ask your Fabric admin to turn on "Dataset Execute Queries REST API", then run `doctor` |
+| Every Power BI test is unclear | You may be signed in as a service principal on a model with row-level security. Sign in as a user: `init --auth user` |
+| `429` from Genie | `run --concurrency 1`, then `run --resume` |
+| Numbers are close but fail | Check `score.tolerance`, or the agent may be rounding. The report shows both numbers |
+| HTTP agent: no answer found | Your `answer` path doesn't match the reply. Run with `--debug` to see the reply's shape |
+| "The connection to … was cut off" | Usually the network. Countermark already tried again. Run it again |
+
+## Every message
+
+Text shown as … is filled in when it runs, such as a name or the platform's own error.
+
+<Messages />
+
+Still stuck? [Ask on GitHub Discussions](/community).

@@ -1,0 +1,257 @@
+---
+// The landing page, ported from design/website.html. Every number and every
+// example on it comes from a real `countermark demo --full` run (src/data/demo.ts).
+import Base from '../layouts/Base.astro';
+import { demo, asked, sources, counts, score, inScore, topCause, examples, conflictGap, parseNumber } from '../data/demo';
+import badge from '../data/cli/badge.svg?raw';
+
+const hero = examples.hero;
+const heroTime = demo.started_at.slice(11, 16);
+const sameCause = topCause.cause === 'wrong-measure' ? topCause.count - 1 : 0;
+
+// The "Try it" chat: three failures and a pass, straight from the run.
+const tries = [
+  { label: 'Revenue for one category?', t: examples.wrongMeasure, stamp: 'wrong measure' },
+  { label: 'Orders from the UK?', t: examples.filterValue, stamp: 'filter value' },
+  { label: 'A fiscal quarter?', t: examples.fiscal, stamp: 'fiscal year' },
+  { label: 'Average order value?', t: examples.pass, stamp: 'pass' },
+].map(({ label, t, stamp }) => ({
+  label,
+  q: t.question,
+  a: t.reply ?? t.got ?? '',
+  ok: t.verdict === 'pass',
+  right: t.expected ?? '',
+  query: t.expected_query ?? '',
+  why: t.verdict === 'pass' ? 'Right measure, right filter, right number.' : (t.why ?? ''),
+  stamp,
+}));
+
+// The grid: one square per question asked, in run order.
+const cells = asked.map((t) => ({
+  k: !t.in_score ? 'c' : t.verdict === 'pass' ? 'p' : t.verdict === 'fail' ? 'f' : 'u',
+  id: t.id,
+  q: t.question,
+  note: t.note ?? '',
+}));
+
+const wall = [
+  { t: examples.wrongMeasure, stamp: 'wrong measure', cls: 'red', small: examples.wrongMeasure.why },
+  { t: examples.fiscal, stamp: 'fiscal year', cls: 'red', small: examples.fiscal.why },
+  { t: examples.filterValue, stamp: 'filter value', cls: 'red', small: examples.filterValue.why },
+  { t: examples.units, stamp: 'units', cls: 'red', small: examples.units.why },
+  { t: examples.doubleCount, stamp: 'double count', cls: 'red', small: examples.doubleCount.why },
+  { t: examples.unclear, stamp: 'unsure', cls: 'amber', small: 'No clear answer in the reply. Counted as unclear, not fail.' },
+  { t: examples.conflict, stamp: 'conflict', cls: 'amber', small: `Your example query and your model differ by ${conflictGap}. Left out of the score.` },
+  { t: examples.pass, stamp: 'pass', cls: 'green', small: 'Right measure, right filter, right number.' },
+];
+
+const prompt = `Add Countermark tests to this project.
+
+1. Install it:
+   curl -fsSL countermark.sh | sh
+2. Connect the agent:
+   countermark init --agent http --workspace http://localhost:8000/ask \\
+     --source file=tests/questions.xlsx
+   Set answer: in countermark.yaml to where the reply has the answer.
+3. Write and run the tests:
+   countermark gen && countermark run
+4. Read countermark-report.html. Fix the top cause.
+   Run again until the score is above 85.
+
+Never change the expected answers. Change the agent.`;
+
+const install = {
+  curl: 'curl -fsSL countermark.sh | sh',
+  brew: 'brew install countermark-dev/tap/countermark',
+  scoop: 'scoop install countermark',
+  docker: 'docker run --rm ghcr.io/countermark-dev/countermark demo',
+};
+---
+<Base title="Countermark: tests for data agents" description="Countermark tests the AI that answers questions about your company's data. It checks every answer against your own numbers and shows which ones are wrong and why.">
+<div class="L">
+
+<section class="Lhero">
+<div class="Lwrap Lherogrid">
+<div>
+<p class="Lkicker"><span class="Lpulse"></span>v0.1 · open source · runs on your machine</p>
+<h1 class="Lh1">Catch your data agent's wrong numbers <span class="Lstrike">before your CFO does.</span></h1>
+<p class="Llede">Countermark tests the AI that answers questions about your company's data. It checks every answer against your own numbers, then shows you which ones are wrong and why.</p>
+<div class="Lcmd"><span class="Lprompt" aria-hidden="true">$</span><code id="heroCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="heroCmd">Copy</button></div>
+<div class="Lalt js-only" role="group" aria-label="Install with">
+  <button type="button" data-os="curl" aria-pressed="true">macOS · Linux</button><button type="button" data-os="brew" aria-pressed="false">brew</button><button type="button" data-os="scoop" aria-pressed="false">Windows</button><button type="button" data-os="docker" aria-pressed="false">Docker</button>
+</div>
+<p class="Lsmall">Then <code>countermark demo</code>. One minute, no account, nothing leaves your laptop. Every install option is available at launch: <a href="/download">see them all</a>. <span class="Lkbd js-only">press <kbd>C</kbd> to copy</span></p>
+</div>
+
+<div class="Lproof" id="proof" role="figure" aria-label={`A sample agent's answer being checked. It said ${hero.got}. The model says ${hero.expected}.`}>
+<div class="Lreceipt">
+<div class="Lrhead"><span>{demo.agent} · Fabric (sample)</span><span>{heroTime}</span></div>
+<p class="Lq">"{hero.question}"</p>
+<div class="Lsaid"><span class="Llabel">agent said</span><span class="Lbad">{hero.got}</span><svg class="Lslash" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 30 L196 8"/></svg></div>
+<div class="Lstampwrap"><span class="Lstamp red" id="pStamp">Wrong number</span></div>
+<div class="Lsaid good"><span class="Llabel">your model says</span><span class="Lgood" id="pGood" data-to={parseNumber(hero.expected)}>{hero.expected}</span></div>
+<p class="Lwhy" id="pWhy">{hero.why}{sameCause > 0 && <> <b>{sameCause} more questions fail the same way.</b></>}</p>
+<button class="Lreplay js-only" type="button" id="pReplay">↻ again</button>
+</div>
+</div>
+</div>
+</section>
+
+<div class="Lmarquee" role="region" aria-label="Works with">
+<div class="Ltrack">
+<span>Microsoft Fabric</span><span>Power BI</span><span>Databricks Genie</span><span>Snowflake Cortex Analyst</span><span>Snowflake Cortex Agents</span><span>Microsoft Foundry</span><span>any HTTP agent</span><span>any MCP server</span>
+<span aria-hidden="true">Microsoft Fabric</span><span aria-hidden="true">Power BI</span><span aria-hidden="true">Databricks Genie</span><span aria-hidden="true">Snowflake Cortex Analyst</span><span aria-hidden="true">Snowflake Cortex Agents</span><span aria-hidden="true">Microsoft Foundry</span><span aria-hidden="true">any HTTP agent</span><span aria-hidden="true">any MCP server</span>
+</div></div>
+
+<section class="Lnums" aria-label="One sample run in numbers"><div class="Lwrap">
+<div class="Lnumgrid">
+<div><b>{asked.length}</b><span>tests written for you<br>from {sources.length} sources of truth</span></div>
+<div><b>{score}<small>/100</small></b><span>score for the sample<br>agent, {inScore} tests counted</span></div>
+<div><b class="red">{counts.fail}</b><span>wrong numbers found<br>{topCause.count} with the same cause</span></div>
+<div><b>{counts.conflicts}</b><span>place where two sources<br>disagree, kept out of the score</span></div>
+</div>
+<p class="Lsmall" style="text-align:center;margin-top:18px">From the sample run in <code>countermark demo --full</code>. Every number on this page comes from it.</p>
+</div></section>
+
+<section class="Ls" id="try" aria-labelledby="try-h">
+<div class="Lwrap">
+<p class="Leyebrow">Try it right here</p>
+<h2 class="Lh2" id="try-h">Ask the agent something.<br>We'll check it.</h2>
+<p class="Llede" style="max-width:640px">The sample sales agent from the demo, with its sample model. Pick a question. You'll see what the agent said, then the right answer Countermark got from the model.</p>
+<div class="Ltry">
+<div class="Lchips" role="group" aria-label="Pick a question">
+{tries.map((d, i) => <button type="button" data-q={i} aria-pressed={i === 0 ? 'true' : 'false'}>{d.label}</button>)}
+</div>
+<div class="Lchat" id="chat" aria-live="polite">
+<div class="Lmsg u"><span class="who">you</span>{tries[0].q}</div>
+<div class="Lmsg a"><span class="who">{demo.agent}</span>{tries[0].a}</div>
+<div class="Lrun">$ countermark checks it against your model…</div>
+<div class="Lverdict"><div class="vh"><span class="Lstamp sm red" style="font-size:13px">{tries[0].stamp}</span><span>right answer <span class="num" style="color:#0B6E4F">{tries[0].right}</span></span></div><p>{tries[0].why}</p></div>
+</div>
+</div>
+<p class="Lsmall" style="margin-top:14px">Recorded from the sample run, played back in your browser. On your agent it's <code>countermark run</code>.</p>
+<script type="application/json" id="tries" set:html={JSON.stringify(tries).replace(/</g, '\\u003c')}></script>
+</div></section>
+
+<section class="Ls Lpaper" id="grid" aria-labelledby="grid-h">
+<div class="Lwrap">
+<div class="Lgridhead">
+<div><p class="Leyebrow dk">One run</p><h2 class="Lh2 dk" id="grid-h">{asked.length} questions.<br>Every square is one.</h2>
+<p class="Llede dk" style="max-width:520px">Countermark reads your model, writes the questions, gets each right answer from your platform, then asks your agent. Hover or focus a square to see the question.</p></div>
+<div class="Lscorebox"><span class="Lsc" id="gScore">{score}</span><span class="Lsc-l">/ 100</span>
+<div class="Lcounts"><span class="g">✓ <b id="gP">{counts.pass}</b> pass</span><span class="r">✗ <b id="gF">{counts.fail}</b> fail</span><span class="a">? <b id="gU">{counts.unclear}</b> unclear</span></div></div>
+</div>
+<div class="Lcells" id="cells" role="list" aria-label={`Grid of ${asked.length} tests: ${counts.pass} pass, ${counts.fail} fail, ${counts.unclear} unclear, ${counts.grade_c} not scored`}>
+{cells.map((c) => <i role="listitem" tabindex="0" class={c.k} data-id={c.id} data-q={c.q} data-note={c.note} aria-label={`${c.id}: ${c.q} ${c.k === 'p' ? 'pass' : c.k === 'f' ? 'fail, ' + c.note : c.k === 'u' ? 'unclear' : 'grade C, not in the score'}`}></i>)}
+</div>
+<div class="Ltip" id="tip" role="status">Hover or focus a square.</div>
+<div class="Lsteps">
+<div><b>1 · Write the tests</b><span>From your semantic model, the agent's example queries, your CSV and Excel files, and your tables.</span></div>
+<div><b>2 · Get the right answer</b><span>DAX, Databricks SQL or Snowflake SQL, run on your platform.</span></div>
+<div><b>3 · Score the agent</b><span>Numbers against numbers. Failures grouped by cause.</span></div>
+</div>
+</div></section>
+
+<section class="Ls" aria-labelledby="wall-h">
+<div class="Lwrap">
+<p class="Leyebrow">What it catches</p>
+<h2 class="Lh2" id="wall-h">The mistakes agents make every day.</h2>
+<p class="Llede" style="max-width:640px">From the sample run. Your agent probably makes at least one of these.</p>
+<div class="Lwall">
+{wall.map(({ t, stamp, cls, small }) => (
+  <div class="Lcard"><span class={`Lstamp ${cls} sm`}>{stamp}</span><p>"{t.question}"</p>
+  <div>{t.verdict === 'fail' && <><s>{t.got}</s> </>}{t.verdict === 'conflict' ? <b>2 sources disagree</b> : <b>{t.expected}</b>}</div>
+  <small>{small}</small></div>
+))}
+</div></div></section>
+
+<section class="Ls" style="padding-top:0" aria-labelledby="vs-h">
+<div class="Lwrap">
+<p class="Leyebrow">Today vs with Countermark</p>
+<h2 class="Lh2" id="vs-h">Most teams test their agent with a spreadsheet and a prayer.</h2>
+<div class="Lvs" role="table" aria-label="How it's done today compared with Countermark">
+<div role="row" style="display:contents"><div class="Lvsh" role="columnheader"><span class="sr">Topic</span></div><div class="Lvsh old" role="columnheader">How it's done today</div><div class="Lvsh new" role="columnheader">With Countermark</div></div>
+<div role="row" style="display:contents"><div role="rowheader">Questions</div><div class="old" role="cell">20 to 50, typed by an analyst</div><div class="new" role="cell">Hundreds, written from your model in minutes</div></div>
+<div role="row" style="display:contents"><div role="rowheader">Right answers</div><div class="old" role="cell">Worked out by hand, sometimes wrong</div><div class="new" role="cell">Calculated by your own platform</div></div>
+<div role="row" style="display:contents"><div role="rowheader">Checking</div><div class="old" role="cell">Someone reads every reply</div><div class="new" role="cell">Numbers compared to numbers, automatically</div></div>
+<div role="row" style="display:contents"><div role="rowheader">When</div><div class="old" role="cell">Once, before launch</div><div class="new" role="cell">On every change, in CI</div></div>
+<div role="row" style="display:contents"><div role="rowheader">Platforms</div><div class="old" role="cell">One tool per platform</div><div class="new" role="cell">Fabric, Databricks, Snowflake, Foundry, your own</div></div>
+<div role="row" style="display:contents"><div role="rowheader">What you learn</div><div class="old" role="cell">"It seems mostly fine"</div><div class="new" role="cell">{score}/100, and the causes behind the failures</div></div>
+</div></div></section>
+
+<section class="Ls" id="any" style="padding-top:0" aria-labelledby="any-h">
+<div class="Lwrap">
+<p class="Leyebrow">Any platform, any agent</p>
+<h2 class="Lh2" id="any-h">Bring what you trust.<br>Point it at what you built.</h2>
+<div class="Lplug">
+<div class="Lcol">
+<p class="Lcolh">where the right answers come from</p>
+<span>Power BI · Fabric semantic models <i>A</i></span><span>Databricks metric views <i>A</i></span><span>Snowflake semantic views <i>A</i></span><span>Your agent's example queries <i>A</i></span><span>CSV and Excel question files <i>B</i></span><span>Lakehouse and warehouse tables <i class="c">C</i></span><span>dbt MetricFlow <i class="soon">later</i></span>
+</div>
+<div class="Lhub"><svg viewBox="0 0 200 320" class="Lwires" aria-hidden="true">
+<path d="M0 40 C90 40 70 160 100 160"/><path d="M0 100 C80 100 70 160 100 160"/><path d="M0 160 L100 160"/><path d="M0 220 C80 220 70 160 100 160"/><path d="M0 280 C90 280 70 160 100 160"/>
+<path d="M200 40 C110 40 130 160 100 160"/><path d="M200 100 C120 100 130 160 100 160"/><path d="M200 160 L100 160"/><path d="M200 220 C120 220 130 160 100 160"/><path d="M200 280 C110 280 130 160 100 160"/></svg>
+<div class="Lhubmark"><svg width="76" height="76" style="color:#16181D" aria-hidden="true" focusable="false"><use href="#mark"/></svg></div></div>
+<div class="Lcol r">
+<p class="Lcolh">the agent being tested</p>
+<span>Microsoft Fabric data agents</span><span>Databricks Genie spaces</span><span>Snowflake Cortex Analyst</span><span>Snowflake Cortex Agents</span><span>Microsoft Foundry agents</span><span>Your own agent over HTTP</span><span>Anything that speaks MCP</span>
+</div></div>
+<p class="Lsmall" style="text-align:center;margin-top:18px">No semantic model? It still works. Every test is graded <b>A</b>, <b>B</b> or <b>C</b> so you know how far to trust it.</p>
+</div></section>
+
+<section class="Ls Lpaper" id="build" aria-labelledby="build-h">
+<div class="Lwrap Ltwo">
+<div>
+<p class="Leyebrow dk">For everyone who builds</p>
+<h2 class="Lh2 dk" id="build-h">Vibe-coded your agent? Paste this.</h2>
+<p class="Llede dk">Give this to Cursor, Claude Code or whatever you build with. It installs Countermark, points it at your agent and keeps fixing until the score is good.</p>
+<p class="Llede dk">Every failure in the report has a <b>Copy fix prompt</b> button too: the question, both numbers and the query that went wrong, ready to paste.</p>
+<div class="Lbadge"><div class="Lprh">Show your score in your README <button class="js-only" type="button" data-copy="bmd">Copy</button></div>
+<div class="Lbadgeview"><span class="badge" role="img" aria-label={`countermark: ${score}/100`} set:html={badge} />
+<span class="Lsmall" style="margin:0">The badge <code>countermark run --badge</code> wrote for the sample run. Commit it from CI. No server.</span></div>
+<pre tabindex="0" id="bmd">![countermark score](./countermark-badge.svg)</pre></div>
+<div class="Lpr"><div class="Lprh">GitHub Actions<span>every pull request gets a score</span></div><pre tabindex="0">- uses: countermark-dev/setup-countermark@v1
+- run: countermark run --gate 75</pre></div>
+</div>
+<div class="Lpcard">
+<div class="Lprh">Prompt for your coding tool <button class="js-only" type="button" data-copy="vp">Copy</button></div>
+<pre tabindex="0" id="vp">{prompt}</pre>
+</div></div></section>
+
+<section class="Ls" aria-label="How Countermark treats your data">
+<div class="Lwrap">
+<div class="Ltrust">
+<div><b>Runs on your machine</b><span>Talks to your platform and your agent. Nothing else, except anonymous usage counts you can turn off.</span></div>
+<div><b>No AI grading AI</b><span>Right answers come from your own platform. Numbers are compared to numbers.</span></div>
+<div><b>Open source</b><span>Apache 2.0. Anonymous usage counts, off with <code>DO_NOT_TRACK=1</code>.</span></div>
+</div>
+<div class="Lquote">A real quote from a beta team goes here, with their permission.</div>
+</div></section>
+
+<section class="Ls" style="padding-top:0" aria-labelledby="faq-h">
+<div class="Lwrap" style="max-width:860px">
+<h2 class="Lh2" id="faq-h">Questions</h2>
+<div class="Lfaq">
+<details open><summary>Is it free?</summary><p>Yes. The CLI is free and open source under Apache 2.0 and does the whole job on your machine. A paid team version with history and alerts may come later.</p></details>
+<details><summary>Do we need a semantic model?</summary><p>No. It also uses your agent's example queries, CSV or Excel files of questions, and plain tables. Each test shows where it came from and how much to trust it.</p></details>
+<details><summary>Does any data leave our network?</summary><p>No. The CLI talks to your platform and your agent. The only other thing it sends is anonymous usage counts with no data in them, and you can turn those off. See <a href="/docs/usage-data">Usage data</a>.</p></details>
+<details><summary>We built our own agent. Will it work?</summary><p>If it has an HTTP endpoint or speaks MCP, yes. Tell Countermark where to send the question and where the answer is in the reply.</p></details>
+<details><summary>How is this different from Genie benchmarks or Fabric's evaluation SDK?</summary><p>Those run tests you write by hand, on one platform. Countermark writes the tests for you and works across platforms.</p></details>
+</div></div></section>
+
+<section class="Lfinal" aria-labelledby="final-h">
+<div class="Lwrap">
+<p class="Leyebrow" id="final-h">One minute from now</p>
+<div class="Lbig"><span class="Lprompt" aria-hidden="true">$</span> countermark demo<span class="Lcur" aria-hidden="true"></span></div>
+<p class="Llede" style="margin:18px auto 30px;max-width:560px">Install it, run the demo, watch it catch a wrong number. Then point it at yours.</p>
+<div class="Lcmd" style="max-width:560px;margin:0 auto"><span class="Lprompt" aria-hidden="true">$</span><code id="finCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="finCmd">Copy</button></div>
+</div></section>
+
+<div class="Lsticky js-only" id="sticky" aria-hidden="true"><span class="Lprompt">$</span><code>{install.curl}</code><button type="button" data-copy="heroCmd" tabindex="-1">Copy</button></div>
+</div>
+<script type="application/json" id="installs" set:html={JSON.stringify(install)}></script>
+<script>
+  import { landing } from '../scripts/landing';
+  landing();
+</script>
+</Base>

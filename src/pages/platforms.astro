@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+const cards = [
+  { href: '/docs/fabric', tag: 'v0.1', name: 'Microsoft Fabric and Power BI', text: 'Fabric data agents, tested against semantic models, example queries and lakehouse tables.' },
+  { href: '/docs/databricks', tag: 'v0.1', name: 'Databricks Genie', text: 'Genie spaces, tested against metric views, example SQL and tables.' },
+  { href: '/docs/snowflake', tag: 'v0.1', name: 'Snowflake Cortex Analyst', text: 'Cortex Analyst, tested against semantic views and verified queries.' },
+  { href: '/docs/cortex-agents', tag: 'v0.1', name: 'Snowflake Cortex Agents', text: 'Cortex Agents, tested against the semantic views their Analyst tools use.' },
+  { href: '/docs/foundry', tag: 'v0.1', name: 'Microsoft Foundry', text: 'Prompt agents, hosted agents and published agent applications.' },
+  { href: '/docs/http', tag: 'v0.1', name: 'Your own agent', text: 'LangGraph, CrewAI, OpenAI Agents SDK, a FastAPI service, or any HTTP endpoint.' },
+  { href: '/docs/mcp', tag: 'v0.1', name: 'MCP agents', text: 'Anything that answers questions through an MCP tool.' },
+  { href: '/docs/dbt', tag: 'later', soon: true, name: 'dbt', text: 'MetricFlow metrics as a source of truth. Not in v0.1.' },
+];
+---
+<Base title="Platforms · Countermark" description="Countermark tests Fabric data agents, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents, Microsoft Foundry agents, and your own HTTP or MCP agents.">
+<div class="L">
+<PageHero eyebrow="Platforms" title="Every major data agent. Your own too." lede="Countermark works with the agents companies buy and the ones they build. Pick yours for the setup guide." />
+<div class="Lwrap mbody"><div class="pgrid">
+{cards.map((c) => <a class="pcard" href={c.href}><span class:list={['tag', { soon: c.soon }]}>{c.tag}</span><b>{c.name}</b><span>{c.text}</span><i>Setup guide →</i></a>)}
+</div>
+<p class="Lsmall" style="margin-top:24px">Missing one? <a href="/community">Ask for a platform on GitHub</a>. The most requested go first.</p></div></div>
+</Base>

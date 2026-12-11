@@ -1,0 +1,26 @@
+---
+// Every problem doctor, run and the other commands can print, with its fix.
+// Found in the CLI's source by tools/siteref. "…" is a value only known when
+// it runs, like a name or the platform's own error.
+import { reference, type Message } from '../../data/reference';
+const order = ['Commands', 'countermark.yaml', 'Question files', 'Microsoft sign-in', 'Fabric and Power BI', 'Databricks Genie', 'Snowflake Cortex Analyst', 'Snowflake Cortex Agents', 'Microsoft Foundry', 'HTTP agents', 'MCP agents', 'Other'];
+const areas = order.filter((a) => reference.messages.some((m) => m.area === a));
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const kindLabel: Record<Message['kind'], string> = { check: 'doctor check', config: 'config', problem: 'error', file: 'question file' };
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<p>{reference.messages.length} messages, in {areas.length} groups: {areas.map((a, i) => <>{i > 0 && ', '}<a href={`#${slug(a)}`}>{a}</a></>)}.</p>
+{areas.map((a) => (
+  <>
+    <h2 id={slug(a)}>{a}</h2>
+    {reference.messages.filter((m) => m.area === a).map((m) => (
+      <div class="ref-msg">
+        <h3><span class="k">{kindLabel[m.kind]}</span>{m.kind === 'check' ? `${m.title}: failed` : cap(m.title)}</h3>
+        {m.what && m.what !== '…' && <p><span class="k">Shows</span>{m.what}</p>}
+        {m.why && m.why.filter((w) => w !== '…').map((w) => <p><span class="k">Why</span>{w}</p>)}
+        {m.fix && m.fix.map((f) => <p><span class="k">Fix</span>{cap(f)}</p>)}
+      </div>
+    ))}
+  </>
+))}
+<p class="ref-src">Found in the CLI's source code, so this list changes when the code does.</p>

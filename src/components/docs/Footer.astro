@@ -1,0 +1,11 @@
+---
+// Edit link, then previous and next, as in the design.
+const { editUrl, pagination } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+const clean = (h: string) => h.replace(/\/$/, '');
+---
+{editUrl && <p class="edit"><a href={editUrl.toString()}>Edit this page on GitHub</a></p>}
+<div class="pn">
+  {prev ? <a href={clean(prev.href)} rel="prev"><small>Previous</small>{prev.label}</a> : <span></span>}
+  {next && <a class="r" href={clean(next.href)} rel="next"><small>Next</small>{next.label}</a>}
+</div>

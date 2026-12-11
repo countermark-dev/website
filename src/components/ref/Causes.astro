@@ -1,0 +1,50 @@
+---
+// Every failure cause the CLI can name, with a real example of each.
+// Titles, reasons and fixes come from the CLI (score/cause.go). Examples come
+// from the demo run or from the CLI's tests, named next to each one.
+import { reference } from '../../data/reference';
+import { demo, find } from '../../data/demo';
+interface Example { from: string; question: string; agent: string; right: string; why?: string; agentQuery?: string; rightQuery?: string }
+const fromDemo = (note: string): Example => {
+  const t = find(`${note} failure`, (x) => x.verdict === 'fail' && x.note === note);
+  return { from: `countermark demo --full, test ${t.id}`, question: t.question, agent: t.got ?? '', right: t.expected ?? '', why: t.why, agentQuery: t.agent_query, rightQuery: t.expected_query };
+};
+const examples: Record<string, Example> = {
+  'wrong-measure': fromDemo('wrong measure'),
+  'fiscal-calendar': fromDemo('fiscal vs calendar year'),
+  'filter-value': fromDemo('filter value'),
+  'missed-filter': fromDemo('missed filter'),
+  units: fromDemo('units'),
+  'double-count': fromDemo('double count'),
+  // Not in the demo. The first two are replies from a live run on Microsoft
+  // Foundry over the demo data, kept as CLI tests; the last two are CLI tests.
+  'other-period': { from: 'a live Foundry run over the demo data, kept as the CLI test TestLiveRunMistakesAreNamed', question: 'What was the gross margin last month?', agent: '"39.0% was the gross margin last month." The number is for December 2026', right: 'the gross margin for the month the question means' },
+  'change-count': { from: 'a live Foundry run over the demo data, kept as the CLI test TestLiveRunMistakesAreNamed', question: 'By what percent did the number of customers change from calendar year 2024 to 2025?', agent: '"345 more customers in 2025 than in 2024 (6,915 vs 6,570)."', right: 'a percent change. This one is scored unclear, not fail, since the question can be read either way' },
+  rounding: { from: 'the CLI test TestExplainFailure ("rounding")', question: 'A revenue question whose right answer is 100', agent: '103, from the same query as the right answer', right: '100. Allowed: 0.5%' },
+  unknown: { from: 'the CLI test TestExplainFailure ("unknown")', question: 'A revenue question whose right answer is 100', agent: '170, from the same query as the right answer, so the queries show no difference', right: '100' },
+};
+const slug = (k: string) => k;
+---
+{reference.causes.map((c) => {
+  const e = examples[c.key];
+  if (!e) throw new Error(`Failure cause ${c.key} has no example on the Why it failed page. Add one in Causes.astro.`);
+  const title = c.key === 'unknown' ? c.title : c.title.replace(/<[^>]+>/g, '…');
+  return (
+    <>
+      <h2 id={slug(c.key)}>{c.label.charAt(0).toUpperCase() + c.label.slice(1)}</h2>
+      <p><b>The report says:</b> "{title}". <code>{c.key}</code> in JSON output.</p>
+      {c.why && <p><b>Why:</b> {c.why.replace(/<[^>]+>/g, '…')}</p>}
+      {c.fix && <p><b>Fix:</b> {c.fix.charAt(0).toUpperCase() + c.fix.slice(1).replace(/<[^>]+>/g, '…')}</p>}
+      <div class="ref-msg">
+        <p><span class="k">Example</span>{e.question}</p>
+        <p><span class="k">Agent said</span>{e.agent}</p>
+        <p><span class="k">Right answer</span>{e.right}</p>
+        {e.why && <p><span class="k">Report</span>{e.why}</p>}
+        <p class="ref-src">From {e.from}.</p>
+      </div>
+      {e.agentQuery && e.rightQuery && (
+        <details><summary>Both queries</summary><p>Right answer, worked out by the platform:</p><pre tabindex="0"><code>{e.rightQuery}</code></pre><p>What the agent ran:</p><pre tabindex="0"><code>{e.agentQuery}</code></pre></details>
+      )}
+    </>
+  );
+})}

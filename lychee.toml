@@ -1,0 +1,21 @@
+# Link check for the built site (dist). Internal links are checked as files.
+# Not checked, and why:
+exclude = [
+  # The org's repos are private until launch, so these links 404 for now.
+  # They're the issue, discussion and source links that work once public.
+  '^https://github\.com/countermark-dev/',
+  # The site itself: not deployed yet. Its pages are checked as files instead.
+  '^https?://(www\.)?countermark\.sh',
+  # Examples in the docs, not real addresses.
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  '\.example\.com',
+  '<',
+]
+include_mail = false
+max_retries = 3
+timeout = 30
+accept = [200, 206, 429]
+include_fragments = "anchor-only"
+# Pages are folders with an index.html, as the site serves them.
+index_files = ["index.html"]

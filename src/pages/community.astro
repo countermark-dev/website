@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { repo, email } from '../site.config';
+---
+<Base title="Community · Countermark" description="Ask questions, report bugs and ask for platforms on GitHub.">
+<div class="L">
+<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede="Everything happens on GitHub so answers help the next person." />
+<div class="Lwrap mbody"><div class="sgrid">
+<a href={`${repo}/discussions`}><b>GitHub Discussions</b><span>Questions, ideas, show what you tested.</span></a>
+<a href={`${repo}/issues/new?template=bug_report.md`}><b>Report a bug</b><span>With the output of <code>countermark doctor --json</code>.</span></a>
+<a href={`${repo}/issues/new?template=platform_request.md`}><b>Request a platform</b><span>Tell us the agent and the source of truth.</span></a>
+<a href={`mailto:${email}`}><b>Email</b><span>{email}</span></a>
+</div>
+<p class="Lsmall" style="margin-top:24px">The GitHub links work once the repository is public, at launch.</p>
+</div></div>
+</Base>

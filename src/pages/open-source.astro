@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { conductEmail } from '../site.config';
+---
+<Base title="Open source · Countermark" description="The Countermark CLI is Apache 2.0. How the project works: licence, contributing, governance, trademarks and conduct.">
+<div class="L">
+<PageHero eyebrow="Open source" title="Free, forever, for everyone." lede="The CLI is Apache 2.0. Here's how the project works." />
+<div class="Lwrap mbody"><div class="sgrid">
+<div><b>Licence</b><span>Apache 2.0. Use it at work, change it, ship it inside your own tools.</span></div>
+<div><b>Contributing</b><span>Read CONTRIBUTING.md, sign off your commits (DCO), open a pull request. Platform adapters are the best place to start.</span></div>
+<div><b>Governance</b><span>Maintainers decide on changes in public issues. Decisions are written down in the repo.</span></div>
+<div><b>Trademarks</b><span>The code is open. The Countermark name and logo aren't: forks need a different name. See TRADEMARKS.md.</span></div>
+<div><b>Code of conduct</b><span>Contributor Covenant 2.1. Report to <a href={`mailto:${conductEmail}`}>{conductEmail}</a>.</span></div>
+<div><b>What stays paid</b><span>Only a hosted version for teams that want score history and alerts, if it happens. The CLI never loses features to it.</span></div>
+</div>
+<p class="Lsmall" style="margin-top:24px">The code is on GitHub when the project launches. Until then the repository is private.</p>
+</div></div>
+</Base>
