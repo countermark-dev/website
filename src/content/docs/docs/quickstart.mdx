@@ -1,7 +1,10 @@
 ---
 title: Quickstart
-description: From nothing to your agent's score in about 15 minutes.
+description: From install to your agent's score, step by step.
 ---
+import NotYet from '../../../components/NotYet.astro';
+
+<NotYet />
 
 ## 1. Install
 
@@ -9,18 +12,22 @@ description: From nothing to your agent's score in about 15 minutes.
 $ curl -fsSL countermark.sh/install | sh
 ```
 
-On Windows: `irm countermark.sh/install.ps1 | iex`, `scoop install countermark` or `winget install Countermark.Countermark`. Every option is on [Install](/docs/install). They're all available at launch.
+On Windows: `irm countermark.sh/install.ps1 | iex`, `scoop install countermark` or `winget install Countermark.Countermark`. Every option is on [Install](/docs/install).
 
 ## 2. Try the demo
 
 ```
 $ countermark demo
-  Wrote 48 tests from 3 sources
-  score=77 pass=37 fail=8 unclear=3
-  Report  ./countermark-demo-report.html
+Using the built-in sample: a sales model and a sample agent
+[ok] Wrote 48 tests from 3 sources
+[....] asking 48 questions.
+[ok] done in 115ms
+wrote countermark-demo-report.html
+wrote /home/you/.cache/countermark/demo/quick/20261211-164403.882.json
+score=77 pass=37 fail=8 unclear=3 gate=0
 ```
 
-The demo uses a built-in sample model and a sample agent. No accounts, no setup. Those are the numbers the demo prints: see [Run the demo](/docs/demo).
+The demo uses a built-in sample model and a sample agent. No accounts, no setup. That's the plain output, from a real run. In a terminal it draws progress in colour instead. See [Run the demo](/docs/demo).
 
 ## 3. Connect your agent
 

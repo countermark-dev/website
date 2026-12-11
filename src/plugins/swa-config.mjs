@@ -38,6 +38,25 @@ export function inlineHandlers(htmls) {
   return htmls.flatMap((h) => [...h.matchAll(/<[a-z][^>]*\son[a-z]+=/gi)].map((m) => m[0].slice(0, 80)));
 }
 
+// Addresses people guess or remember, sent to the page they most likely want.
+// /blog isn't here on purpose: there's no blog, so it gives the normal 404.
+export const redirects = {
+  '/docs': '/docs/quickstart/',
+  '/docs/getting-started': '/docs/quickstart/',
+  '/quickstart': '/docs/quickstart/',
+  '/getting-started': '/docs/quickstart/',
+  '/get-started': '/docs/quickstart/',
+  '/installation': '/download/',
+  '/docs/installation': '/docs/install/',
+  '/pricing': '/open-source/',
+  '/about': '/open-source/',
+  '/github': '/open-source/',
+  '/source': '/open-source/',
+  '/contact': '/community/',
+  '/support': '/community/',
+  '/help': '/docs/troubleshooting/',
+};
+
 export function config({ indexing, scriptHashes }) {
   const csp = [
     "default-src 'self'",
@@ -73,6 +92,11 @@ export function config({ indexing, scriptHashes }) {
       { route: '/install', rewrite: '/install.sh', headers: script },
       { route: '/install.sh', headers: script },
       { route: '/install.ps1', headers: script },
+      // One rule each: Static Web Apps treats /docs and /docs/ as the same
+      // route, and refuses the config if both are listed.
+      ...Object.entries(redirects).map(([from, to]) => ({ route: from, redirect: to, statusCode: 301 })),
+      // The usual sitemap address, for crawlers that guess it.
+      { route: '/sitemap.xml', rewrite: '/sitemap-index.xml' },
       // File names under /_astro carry a hash of their content.
       { route: '/_astro/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     ],
@@ -83,6 +107,7 @@ export function config({ indexing, scriptHashes }) {
       '.json': 'application/json',
       '.xml': 'application/xml',
       '.txt': 'text/plain; charset=utf-8',
+      '.webmanifest': 'application/manifest+json',
     },
     globalHeaders: headers,
   };
@@ -98,6 +123,12 @@ export default function swaConfig({ indexing }) {
         const handlers = inlineHandlers(htmls);
         if (handlers.length) throw new Error(`Inline event handlers would break the CSP: ${handlers.slice(0, 3).join(' | ')}`);
         const cfg = config({ indexing, scriptHashes: inlineScriptHashes(htmls) });
+        const seen = new Set();
+        for (const r of cfg.routes) {
+          const key = r.route.replace(/\/$/, '').toLowerCase();
+          if (seen.has(key)) throw new Error(`staticwebapp.config.json would list the route ${r.route} twice; Static Web Apps refuses that.`);
+          seen.add(key);
+        }
         const json = JSON.stringify(cfg, null, 2) + '\n';
         // Static Web Apps refuses a config over 20 KB.
         if (json.length > 20000) throw new Error(`staticwebapp.config.json is ${json.length} bytes; the limit is 20,000.`);

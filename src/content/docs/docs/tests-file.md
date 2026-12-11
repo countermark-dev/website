@@ -3,7 +3,7 @@ title: Test file format
 description: Written by gen. Plain YAML, safe to edit and review.
 ---
 
-`countermark gen` writes `tests/countermark.tests.yaml` (change the path with `gen.tests`). This is one test from the demo:
+`countermark gen` writes `tests/countermark.tests.yaml` (change the path with `gen.tests`). This is one test, as `gen` writes it for the demo's sample data. The demo uses a fixed date, February 3, 2027, so its answers stay the same, and that's the date in `computed_at`:
 
 ```yaml
 - id: t-0013
@@ -29,6 +29,21 @@ description: Written by gen. Plain YAML, safe to edit and review.
   computed_by: sample-engine-dax
   computed_at: 2027-02-03T09:14:00Z
   source_hash: c4638e6bfa6e
+  alternates:
+    - cause: fiscal-calendar
+      agent: fiscal 2025
+      right: calendar 2025
+      query:
+        measure: Customers
+        filters:
+          Date[Fiscal Year]: FY2025
+          Product[Category]: Locks
+      query_text: |-
+        EVALUATE ROW("v",
+          CALCULATE([Customers],
+            'Product'[Category] = "Locks",
+            'Date'[Fiscal Year] = "FY2025"))
+      value: 2526
 ```
 
 | Field | What it is |
@@ -43,6 +58,7 @@ description: Written by gen. Plain YAML, safe to edit and review.
 | `expected` | The right answer |
 | `computed_by`, `computed_at` | What worked it out, and when |
 | `source_hash` | Lets `gen` tell when the source changed |
+| `alternates` | Common wrong answers, worked out in advance. If the agent's number matches one, the report names the cause: here, 2025 read as a fiscal year |
 
 ## Adding your own test
 

@@ -14,9 +14,11 @@ const img = new URL(image, siteUrl).toString();
 <link rel="canonical" href={canonical} />
 {!indexing && <meta name="robots" content="noindex, nofollow" />}
 <FontPreload />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <meta name="theme-color" content="#0E0F12" />
 <meta property="og:type" content="website" />
@@ -29,4 +31,8 @@ const img = new URL(image, siteUrl).toString();
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Countermark: tests for data agents" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={img} />
+<meta name="twitter:image:alt" content="Countermark: tests for data agents" />
 <script is:inline>document.documentElement.classList.add('js')</script>

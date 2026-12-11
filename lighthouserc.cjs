@@ -1,4 +1,5 @@
-// Lighthouse CI: 95 or more in every category, median of 3 runs, on the
+// Lighthouse CI, on a phone with throttling: 95 or more in every category,
+// median of 3 runs, on the
 // landing page, /download, one docs page and the example report.
 // Without LIVE_URL it checks the built site in dist; with LIVE_URL (like
 // https://countermark.sh) it checks the deployed site.
@@ -18,7 +19,10 @@ module.exports = {
     collect: {
       ...(live ? { url: pages.map((p) => live + p) } : { staticDistDir: './dist', url: pages.map((p) => 'http://localhost' + p) }),
       numberOfRuns: 3,
+      // A phone on a slow 4G connection, Lighthouse's mobile defaults.
       settings: {
+        formFactor: 'mobile',
+        throttlingMethod: 'simulate',
         chromeFlags: '--no-sandbox --headless=new',
         ...(indexing ? {} : { skipAudits: ['is-crawlable'] }),
       },

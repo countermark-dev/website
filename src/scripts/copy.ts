@@ -17,3 +17,24 @@ export function copyButtons(): void {
     setTimeout(() => { b.textContent = before; }, 1400);
   });
 }
+
+// A Copy button on every code block in the docs. Added by script, so pages
+// without JavaScript show no button that can't work.
+export function codeBlockButtons(root: ParentNode = document): void {
+  let n = 0;
+  for (const pre of root.querySelectorAll<HTMLPreElement>('.dbody pre')) {
+    if (pre.parentElement?.classList.contains('codewrap') || pre.closest('.Lpcard')) continue;
+    pre.id ||= `code-${++n}`;
+    const wrap = document.createElement('div');
+    wrap.className = 'codewrap';
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'codecopy';
+    b.dataset.copy = pre.id;
+    b.textContent = 'Copy';
+    b.setAttribute('aria-label', 'Copy this code');
+    wrap.append(b);
+  }
+}

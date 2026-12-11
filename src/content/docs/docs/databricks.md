@@ -3,6 +3,8 @@ title: Databricks Genie
 description: Test a Genie space against its own metric views, example SQL and tables.
 ---
 
+<div class="notyet" role="note"><p><span class="tag beta">beta</span> <b>Built from Databricks's documented APIs. Beta: we're testing it on real workspaces now.</b></p><p>Countermark's Genie support has run against a fake Genie built from Databricks' documentation, not yet against a real workspace.</p></div>
+
 Countermark asks a Genie space questions and checks each answer against the space's own sources of truth:
 
 | Source | Grade | How the right answer is worked out |

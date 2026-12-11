@@ -10,10 +10,14 @@
 // - while indexing is off: noindex on every page in the sitemap, the
 //   X-Robots-Tag header, and a robots.txt that disallows everything;
 // - a missing page gets the 404 page with status 404;
-// - plain HTTP redirects to HTTPS.
+// - plain HTTP redirects to HTTPS, and www to the bare domain;
+// - old or likely addresses (/docs, /quickstart, /pricing...) redirect to a
+//   page that exists, and the blog's old addresses give the 404;
+// - the sitemap, web manifest and icons are served.
 // Node's own fetch only, so it runs without npm ci.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { redirects } from '../src/plugins/swa-config.mjs';
 
 const [base0, scriptsDir] = process.argv.slice(2);
 if (!base0 || !scriptsDir) {
@@ -75,7 +79,7 @@ const sitemap = await (await get('/sitemap-0.xml')).text();
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 if (pages.length < 30) fail(`the sitemap lists only ${pages.length} pages`);
 // The 404 page is checked below, through a page that doesn't exist.
-pages.push('/example-report/');
+if (!pages.includes('/example-report/')) pages.push('/example-report/');
 
 let asset = '';
 for (const path of pages) {
@@ -126,6 +130,37 @@ for (const [path, file] of [['/install', 'install.sh'], ['/install.sh', 'install
   if (r.status !== 404) fail(`a missing page returned ${r.status}, not 404`);
   else if (!/Page not found|404/i.test(await r.text())) fail('a missing page doesn\'t show the 404 page');
   checkSecurity('(404)', r.headers);
+}
+
+// Old or likely addresses go somewhere useful.
+for (const [from, to] of Object.entries(redirects)) {
+  for (const path of [from, from + '/']) {
+    const r = await get(path);
+    const loc = r.headers.get('location') ?? '';
+    if (r.status !== 301 || new URL(loc, base + '/').pathname !== to) { fail(`${path}: ${r.status} to "${loc}", not a 301 to ${to}`); continue; }
+  }
+  const t = await get(to);
+  if (t.status !== 200) fail(`${from} redirects to ${to}, which returns ${t.status}`);
+}
+
+// The blog is off (decision 0057): its addresses give the normal 404.
+for (const path of ['/blog', '/blog/', '/blog/launch/', '/blog/fiscal-year/']) {
+  const r = await get(path);
+  if (r.status !== 404) fail(`${path}: status ${r.status}, not 404`);
+}
+
+// The sitemap, the web manifest and the icons.
+for (const [path, type] of [['/sitemap.xml', /xml/], ['/sitemap-index.xml', /xml/], ['/site.webmanifest', /manifest\+json/], ['/favicon.ico', /icon/], ['/favicon.svg', /svg/], ['/social-card.png', /png/], ['/apple-touch-icon.png', /png/]]) {
+  const r = await get(path);
+  if (r.status !== 200) fail(`${path}: status ${r.status}`);
+  else if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
+}
+
+// www goes to the bare domain, keeping the path.
+if (base === 'https://countermark.sh') {
+  const r = await fetch('https://www.countermark.sh/docs/quickstart/?x=1', { redirect: 'manual' });
+  const to = r.headers.get('location') ?? '';
+  if (r.status !== 301 || to !== 'https://countermark.sh/docs/quickstart/?x=1') fail(`www.countermark.sh returned ${r.status} ${to}, not a 301 to the same path on countermark.sh`);
 }
 
 // Plain HTTP goes to HTTPS.

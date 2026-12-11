@@ -1,17 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { repo, email } from '../site.config';
+import { launchDate } from '../site.config';
 ---
-<Base title="Community · Countermark" description="Ask questions, report bugs and ask for platforms on GitHub.">
+<Base title="Community · Countermark" description="Where to ask questions, report bugs and ask for platforms, from launch day.">
 <div class="L">
-<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede="Everything happens on GitHub so answers help the next person." />
+<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede={`Questions, bugs and platform requests go on GitHub, so answers help the next person. The repository opens on ${launchDate}.`} />
 <div class="Lwrap mbody"><div class="sgrid">
-<a href={`${repo}/discussions`}><b>GitHub Discussions</b><span>Questions, ideas, show what you tested.</span></a>
-<a href={`${repo}/issues/new?template=bug_report.md`}><b>Report a bug</b><span>With the output of <code>countermark doctor --json</code>.</span></a>
-<a href={`${repo}/issues/new?template=platform_request.md`}><b>Request a platform</b><span>Tell us the agent and the source of truth.</span></a>
-<a href={`mailto:${email}`}><b>Email</b><span>{email}</span></a>
-</div>
-<p class="Lsmall" style="margin-top:24px">The GitHub links work once the repository is public, at launch.</p>
-</div></div>
+<div><b>GitHub Discussions</b><span>Questions, ideas, and what you tested. Opens on launch day.</span></div>
+<div><b>Report a bug</b><span>Issues open on launch day. Include the output of <code>countermark doctor --json</code>.</span></div>
+<div><b>Request a platform</b><span>Issues open on launch day. Name the agent and the source of truth you'd test it against.</span></div>
+<div><b>Until then</b><span><a href="/docs/troubleshooting">Troubleshooting</a> lists every message the CLI prints, with its fix. <a href="/example-report">The example report</a> shows what a run finds.</span></div>
+</div></div></div>
 </Base>

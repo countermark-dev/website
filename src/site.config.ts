@@ -18,13 +18,17 @@ export const copyrightHolder: string = person;
 export const indexing = false;
 
 export const siteUrl = 'https://countermark.sh';
-export const github = 'https://github.com/countermark-dev';
-export const repo = `${github}/countermark`;
-export const websiteRepo = `${github}/website`;
-export const actionRepo = `${github}/setup-countermark`;
-export const email = 'hello@countermark.sh';
-export const securityEmail = 'security@countermark.sh';
-export const conductEmail = 'conduct@countermark.sh';
+
+// Launch. Until then the repositories are private and there's no release, so
+// no page links to GitHub and every install command says when it starts
+// working. runbooks/launch-links.md in the internal repo lists what to put
+// back on the day.
+export const launched = false;
+export const launchDate = 'January 31, 2027';
+
+// No email address appears on the site until countermark.sh receives mail.
+// It has no MX records yet. Set to true once mail is delivered.
+export const mailWorks = false;
 
 /** The footer line, for example "© 2026 Abdulrafiu Izuafa · Apache 2.0". */
 export function copyrightLine(on: Date = new Date()): string {

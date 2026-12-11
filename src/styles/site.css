@@ -45,9 +45,6 @@ html:not(.js) .Lproof .Lwhy{opacity:1;transform:none}
 .Lbadgeview .Lsmall{color:#5C626B}
 .Lbadgeview .Lsmall code{color:#16181D}
 
-/* Code blocks in blog posts look like the ones in the docs. */
-.post pre{background:#16181D;color:#E8E6E1;border-radius:12px;padding:16px 18px;font:13.5px/1.75 var(--mono);white-space:pre;overflow-x:auto;margin:14px 0}
-.post pre code{background:none;padding:0;font-size:inherit;color:inherit}
 pre.astro-code{background-color:#16181D !important}
 
 /* The "why" line under the receipt is revealed with a wipe, not a fade, so
@@ -60,3 +57,35 @@ pre.astro-code{background-color:#16181D !important}
    the first screen until they're close to view. The first layout of the
    whole page was most of its main-thread time. */
 .L .Ls{content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+/* Platform status tags: tested live (green), beta (amber), later (grey). */
+.tag.beta{background:rgba(253,176,34,.15);color:#FDB022}
+.tag.later{background:#2A2F37;color:#B4BAC2}
+.page.light .tag.beta,.dbody .tag.beta{background:#FEF0C7;color:#8A4B00}
+.plegend{display:grid;gap:8px;margin:0 0 24px;color:#B4BAC2;font-size:15px}
+.plegend p{margin:0}
+.plegend .tag{display:inline-block;margin-right:8px;vertical-align:1px}
+
+/* "Not released yet", on the install pages. */
+.notyet{border:1px solid #6B4E16;background:rgba(253,176,34,.08);border-radius:12px;padding:16px 18px;margin:0 0 24px;color:#E8E6E1;font-size:15px;line-height:1.6}
+.notyet p{margin:0}.notyet p+p{margin-top:8px}
+.notyet a{color:#FDB022}
+.dbody .notyet,.page.light .notyet{border-color:#E9C46A;background:#FFF8E6;color:#16181D}
+.dbody .notyet a,.page.light .notyet a{color:#8A4B00}
+.status{border:1px solid var(--line,#E7E4DD);background:#E3F1E9;border-radius:12px;padding:14px 18px;margin:0 0 24px;color:#16181D;font-size:15px;line-height:1.6}
+.status p{margin:0}
+.status .tag,.notyet .tag{display:inline-block;margin-right:6px;vertical-align:1px}
+
+/* Copy buttons on docs code blocks. */
+.codewrap{position:relative}
+.codecopy{position:absolute;top:8px;right:8px;background:#2A2F37;color:#E8E6E1;border:1px solid #3A3F47;border-radius:7px;padding:4px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
+.codecopy:hover{background:#3A3F47}
+.codecopy:focus-visible{outline:2px solid #2FA37A;outline-offset:2px}
+.Lnext{margin:26px 0 0}.Lnext .Linstall{text-decoration:none;display:inline-block}
+
+/* Narrow phones: the header fits at 320 pixels, and the stamp stays on the receipt. */
+@media (max-width:380px){.gh-head .Lnav{padding:14px 14px}.Lnr{gap:8px}.Linstall{padding-left:12px;padding-right:12px}}
+@media (max-width:480px){#pStamp{left:6%}}
+@media (max-width:420px){.Lproof .Lgood{font-size:28px}.Lbig{font-size:26px}}
+.Llede a{color:#2FA37A}
+.pn a{overflow-wrap:anywhere}

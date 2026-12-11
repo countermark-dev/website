@@ -4,6 +4,8 @@
 import Base from '../layouts/Base.astro';
 import { demo, asked, sources, counts, score, inScore, topCause, examples, conflictGap, parseNumber } from '../data/demo';
 import badge from '../data/cli/badge.svg?raw';
+import { launchDate } from '../site.config';
+const liveNames = 'Microsoft Foundry, your own HTTP agents and MCP agents';
 
 const hero = examples.hero;
 const heroTime = demo.started_at.slice(11, 16);
@@ -73,19 +75,19 @@ const install = {
 <section class="Lhero">
 <div class="Lwrap Lherogrid">
 <div>
-<p class="Lkicker"><span class="Lpulse"></span>v0.1 · open source · runs on your machine</p>
+<p class="Lkicker"><span class="Lpulse"></span>v0.1 on {launchDate} · Apache 2.0 · runs on your machine</p>
 <h1 class="Lh1">Catch your data agent's wrong numbers <span class="Lstrike">before your CFO does.</span></h1>
 <p class="Llede">Countermark tests the AI that answers questions about your company's data. It checks every answer against your own numbers, then shows you which ones are wrong and why.</p>
 <div class="Lcmd"><span class="Lprompt" aria-hidden="true">$</span><code id="heroCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="heroCmd">Copy</button></div>
 <div class="Lalt js-only" role="group" aria-label="Install with">
   <button type="button" data-os="curl" aria-pressed="true">macOS · Linux</button><button type="button" data-os="brew" aria-pressed="false">brew</button><button type="button" data-os="scoop" aria-pressed="false">Windows</button><button type="button" data-os="docker" aria-pressed="false">Docker</button>
 </div>
-<p class="Lsmall">Then <code>countermark demo</code>. One minute, no account, nothing leaves your laptop. Every install option is available at launch: <a href="/download">see them all</a>. <span class="Lkbd js-only">press <kbd>C</kbd> to copy</span></p>
+<p class="Lsmall">Then <code>countermark demo</code>: no account, nothing to set up. <b>Not released yet:</b> this works from {launchDate}. Until then, open <a href="/example-report">the example report</a> or <a href="#try">try the sample below</a>. <a href="/download">All install options</a>. <span class="Lkbd js-only">press <kbd>C</kbd> to copy</span></p>
 </div>
 
 <div class="Lproof" id="proof" role="figure" aria-label={`A sample agent's answer being checked. It said ${hero.got}. The model says ${hero.expected}.`}>
 <div class="Lreceipt">
-<div class="Lrhead"><span>{demo.agent} · Fabric (sample)</span><span>{heroTime}</span></div>
+<div class="Lrhead"><span>{demo.agent} · sample agent</span><span>{heroTime}</span></div>
 <p class="Lq">"{hero.question}"</p>
 <div class="Lsaid"><span class="Llabel">agent said</span><span class="Lbad">{hero.got}</span><svg class="Lslash" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 30 L196 8"/></svg></div>
 <div class="Lstampwrap"><span class="Lstamp red" id="pStamp">Wrong number</span></div>
@@ -97,7 +99,7 @@ const install = {
 </div>
 </section>
 
-<div class="Lmarquee" role="region" aria-label="Works with">
+<div class="Lmarquee" role="region" aria-label="Built for">
 <div class="Ltrack">
 <span>Microsoft Fabric</span><span>Power BI</span><span>Databricks Genie</span><span>Snowflake Cortex Analyst</span><span>Snowflake Cortex Agents</span><span>Microsoft Foundry</span><span>any HTTP agent</span><span>any MCP server</span>
 <span aria-hidden="true">Microsoft Fabric</span><span aria-hidden="true">Power BI</span><span aria-hidden="true">Databricks Genie</span><span aria-hidden="true">Snowflake Cortex Analyst</span><span aria-hidden="true">Snowflake Cortex Agents</span><span aria-hidden="true">Microsoft Foundry</span><span aria-hidden="true">any HTTP agent</span><span aria-hidden="true">any MCP server</span>
@@ -155,8 +157,8 @@ const install = {
 <section class="Ls" aria-labelledby="wall-h">
 <div class="Lwrap">
 <p class="Leyebrow">What it catches</p>
-<h2 class="Lh2" id="wall-h">The mistakes agents make every day.</h2>
-<p class="Llede" style="max-width:640px">From the sample run. Your agent probably makes at least one of these.</p>
+<h2 class="Lh2" id="wall-h">The mistakes it names.</h2>
+<p class="Llede" style="max-width:640px">From the sample run. The sample agent is built to make these mistakes. A real Foundry agent made the fiscal year one in a live test.</p>
 <div class="Lwall">
 {wall.map(({ t, stamp, cls, small }) => (
   <div class="Lcard"><span class={`Lstamp ${cls} sm`}>{stamp}</span><p>"{t.question}"</p>
@@ -168,10 +170,10 @@ const install = {
 <section class="Ls" style="padding-top:0" aria-labelledby="vs-h">
 <div class="Lwrap">
 <p class="Leyebrow">Today vs with Countermark</p>
-<h2 class="Lh2" id="vs-h">Most teams test their agent with a spreadsheet and a prayer.</h2>
-<div class="Lvs" role="table" aria-label="How it's done today compared with Countermark">
-<div role="row" style="display:contents"><div class="Lvsh" role="columnheader"><span class="sr">Topic</span></div><div class="Lvsh old" role="columnheader">How it's done today</div><div class="Lvsh new" role="columnheader">With Countermark</div></div>
-<div role="row" style="display:contents"><div role="rowheader">Questions</div><div class="old" role="cell">20 to 50, typed by an analyst</div><div class="new" role="cell">Hundreds, written from your model in minutes</div></div>
+<h2 class="Lh2" id="vs-h">Testing by hand, and with Countermark.</h2>
+<div class="Lvs" role="table" aria-label="Testing by hand compared with Countermark">
+<div role="row" style="display:contents"><div class="Lvsh" role="columnheader"><span class="sr">Topic</span></div><div class="Lvsh old" role="columnheader">By hand</div><div class="Lvsh new" role="columnheader">With Countermark</div></div>
+<div role="row" style="display:contents"><div role="rowheader">Questions</div><div class="old" role="cell">Typed one by one</div><div class="new" role="cell">Written from your model: {asked.length} for the sample</div></div>
 <div role="row" style="display:contents"><div role="rowheader">Right answers</div><div class="old" role="cell">Worked out by hand, sometimes wrong</div><div class="new" role="cell">Calculated by your own platform</div></div>
 <div role="row" style="display:contents"><div role="rowheader">Checking</div><div class="old" role="cell">Someone reads every reply</div><div class="new" role="cell">Numbers compared to numbers, automatically</div></div>
 <div role="row" style="display:contents"><div role="rowheader">When</div><div class="old" role="cell">Once, before launch</div><div class="new" role="cell">On every change, in CI</div></div>
@@ -183,6 +185,7 @@ const install = {
 <div class="Lwrap">
 <p class="Leyebrow">Any platform, any agent</p>
 <h2 class="Lh2" id="any-h">Bring what you trust.<br>Point it at what you built.</h2>
+<p class="Llede" style="max-width:760px">Tested live: {liveNames}. In beta: Fabric, Power BI, Databricks and Snowflake, built from their documented APIs and tested against fakes built from those docs. We're testing them on real workspaces now. <a href="/platforms">Status of each</a>.</p>
 <div class="Lplug">
 <div class="Lcol">
 <p class="Lcolh">where the right answers come from</p>
@@ -223,9 +226,8 @@ const install = {
 <div class="Ltrust">
 <div><b>Runs on your machine</b><span>Talks to your platform and your agent. Nothing else, except anonymous usage counts you can turn off.</span></div>
 <div><b>No AI grading AI</b><span>Right answers come from your own platform. Numbers are compared to numbers.</span></div>
-<div><b>Open source</b><span>Apache 2.0. Anonymous usage counts, off with <code>DO_NOT_TRACK=1</code>.</span></div>
+<div><b>Open source</b><span>Apache 2.0, public from {launchDate}. Anonymous usage counts, off with <code>DO_NOT_TRACK=1</code>.</span></div>
 </div>
-<div class="Lquote">A real quote from a beta team goes here, with their permission.</div>
 </div></section>
 
 <section class="Ls" style="padding-top:0" aria-labelledby="faq-h">
@@ -241,9 +243,9 @@ const install = {
 
 <section class="Lfinal" aria-labelledby="final-h">
 <div class="Lwrap">
-<p class="Leyebrow" id="final-h">One minute from now</p>
+<p class="Leyebrow" id="final-h">From {launchDate}</p>
 <div class="Lbig"><span class="Lprompt" aria-hidden="true">$</span> countermark demo<span class="Lcur" aria-hidden="true"></span></div>
-<p class="Llede" style="margin:18px auto 30px;max-width:560px">Install it, run the demo, watch it catch a wrong number. Then point it at yours.</p>
+<p class="Llede" style="margin:18px auto 30px;max-width:560px">Install it, run the demo, watch it catch a wrong number. Then point it at yours. Until launch, see <a href="/example-report">the example report</a>.</p>
 <div class="Lcmd" style="max-width:560px;margin:0 auto"><span class="Lprompt" aria-hidden="true">$</span><code id="finCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="finCmd">Copy</button></div>
 </div></section>
 
