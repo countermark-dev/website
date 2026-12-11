@@ -1,0 +1,19 @@
+---
+// One CLI screen, exactly as the CLI's golden tests print it, with its
+// colours turned into the design's terminal classes.
+interface Props { name: string; title: string; plain?: boolean }
+const files = import.meta.glob('../../data/cli/screens/*.txt', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const { name, title, plain = false } = Astro.props;
+const key = `../../data/cli/screens/${name}.${plain ? 'plain' : 'color'}.txt`;
+const raw = files[key];
+if (raw === undefined) throw new Error(`No CLI screen ${key}. Run the CLI's tools/siteref again.`);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const cls: Record<string, string> = { '1': 't-w', '97': 't-w', '31': 't-r', '32': 't-g', '33': 't-a', '34': 't-b', '90': 't-d', '42;30': 't-gb', '43;30': 't-ab', '41;30': 't-rb' };
+let open = 0;
+const html = esc(raw.replace(/\s+$/, '')).replace(/\x1b\[([0-9;]*)m/g, (_, code: string) => {
+  if (code === '0' || code === '') { const out = '</span>'.repeat(open); open = 0; return out; }
+  open++;
+  return `<span class="${cls[code] ?? ''}">`;
+}) + '</span>'.repeat(open);
+---
+<div class="tw"><div class="tt"><i></i><i></i><i></i>&nbsp;{title}</div><pre tabindex="0" set:html={html} /></div>

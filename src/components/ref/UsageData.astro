@@ -1,0 +1,33 @@
+---
+// The exact usage data event, field by field, from the CLI's telemetry code.
+import { reference } from '../../data/reference';
+const u = reference.usage_data;
+const props = u.example.properties as Record<string, unknown>;
+const what: Record<string, string> = {
+  install_id: 'A random ID made the first time the CLI runs, kept in your user config folder. Not tied to you, your machine or your company.',
+  version: 'The CLI version.',
+  os: 'The operating system: linux, darwin or windows.',
+  arch: 'The CPU type: amd64 or arm64.',
+  command: 'The command name, like run or gen.',
+  platform: 'The agent kind, like fabric or http. Never the agent\'s name.',
+  tests: 'How many tests ran.',
+  score_band: `The score as a band, never the score: ${u.score_bands.join(', ')}.`,
+  run_seconds: 'How long the command took, in whole seconds.',
+  error_code: 'A short code when something failed, like auth or unreachable. Never the message.',
+  ci: 'true when the CI environment variable is set to anything but 0, false or no. Only true or false.',
+  $process_person_profile: 'Always false. Tells PostHog not to build a profile from the event.',
+};
+const top: Record<string, string> = {
+  api_key: 'The PostHog project key, set in release builds. Builds without it send nothing.',
+  event: 'Always "command".',
+  distinct_id: 'The same random install ID.',
+};
+for (const k of u.allowed_fields) if (!what[k]) throw new Error(`Usage data field ${k} has no description on the docs page. Add it in UsageData.astro.`);
+const json = JSON.stringify(u.example, null, 2);
+---
+<pre tabindex="0"><code>{json}</code></pre>
+<div class="tblw"><table tabindex="0"><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody>
+{Object.keys(top).map((k) => <tr><td><code>{k}</code></td><td>{top[k]}</td></tr>)}
+{u.allowed_fields.map((k) => <tr><td><code>properties.{k}</code></td><td>{what[k] ?? ''}{!(k in props) && ' Sent only when there is one.'}</td></tr>)}
+</tbody></table></div>
+<p class="ref-src">From <code>internal/telemetry/telemetry.go</code>. A test in the CLI fails if any other field is ever sent. It goes to <code>{u.endpoint}</code>, and a send never waits more than {u.timeout}.</p>

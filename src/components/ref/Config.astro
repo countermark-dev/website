@@ -1,0 +1,34 @@
+---
+// Every key in countermark.yaml, from the CLI's JSON schema.
+import { reference } from '../../data/reference';
+const schema = reference.config_schema;
+type Row = { key: string; type: string; def: string; desc: string };
+const typeOf = (v: any): string =>
+  v.enum ? v.enum.join(' | ') : Array.isArray(v.type) ? v.type.join(' or ') : v.type === 'array' && v.items?.enum ? `list of ${v.items.enum.join(', ')}` : v.type ?? (v.oneOf ? 'one of several forms' : '');
+const show = (d: any) => (d === undefined ? '' : Array.isArray(d) ? `[${d.join(', ')}]` : String(d));
+function rows(prefix: string, node: any): Row[] {
+  const out: Row[] = [];
+  for (const [k, v] of Object.entries<any>(node.properties ?? {})) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    out.push({ key, type: typeOf(v), def: show(v.default ?? v.const), desc: v.description ?? '' });
+    if (v.properties) out.push(...rows(key, v));
+  }
+  return out;
+}
+const all = rows('', schema);
+const groups = ['version', 'agent', 'sources', 'engine', 'auth', 'gen', 'score', 'run', 'report'];
+const sourceForms = (schema.properties.sources.items.oneOf ?? []).map((f: any) => (f.const ? f.const : Object.keys(f.properties ?? {})[0])).filter(Boolean);
+---
+{groups.map((g) => {
+  const list = all.filter((r) => r.key === g || r.key.startsWith(g + '.'));
+  return (
+    <>
+      <h2 id={g}><code>{g}</code></h2>
+      {g === 'sources' && <p>Each entry is one of: {sourceForms.map((f: string, i: number) => <>{i > 0 && ', '}<code>{f}</code></>)}.</p>}
+      <div class="tblw"><table tabindex="0"><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>What it is</th></tr></thead><tbody>
+        {list.map((r) => <tr><td><code>{r.key}</code></td><td>{r.type}</td><td>{r.def && <code>{r.def}</code>}</td><td>{r.desc}</td></tr>)}
+      </tbody></table></div>
+    </>
+  );
+})}
+<p class="ref-src">From <code>internal/config/schema.json</code> in the CLI. Editors that read JSON schemas can use it: <code>{schema.$id}</code>.</p>
