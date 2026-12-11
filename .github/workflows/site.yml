@@ -1,0 +1,76 @@
+name: site
+
+# Linux only. Markdown changes outside the site (README and the like) don't
+# run it; the site's own pages under src/ always do.
+on:
+  pull_request:
+    paths: ['**', '!**.md', 'src/**']
+  push:
+    branches: [main]
+    paths: ['**', '!**.md', 'src/**']
+  schedule:
+    - cron: '17 6 * * 1'  # Mondays: is the copy of the CLI's facts still current?
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: reference matches the CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Writes the commands, flags, config keys, exit codes, messages, demo
+      # run and install scripts from the CLI's main branch.
+      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+        with:
+          out: src/data/cli
+      - name: Fail if the site's copy is out of date
+        run: |
+          if ! git diff --exit-code --stat -- src/data/cli || [ -n "$(git status --porcelain -- src/data/cli)" ]; then
+            git status --short -- src/data/cli
+            echo "::error::src/data/cli doesn't match the CLI's main branch. In the CLI repo run: go run ./tools/siteref -out ../website/src/data/cli"
+            exit 1
+          fi
+
+  site:
+    name: build and check
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Words and em dashes
+        run: node scripts/check-copy.mjs
+      - name: Every page with axe, at 390 and 1400 pixels, by keyboard and without JavaScript
+        run: node scripts/check-pages.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Lighthouse, 95 or more in every category
+        run: npx lhci autorun
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Links, inside the site and out
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
+          fail: true
+          jobSummary: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
