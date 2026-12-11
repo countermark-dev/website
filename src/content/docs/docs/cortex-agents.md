@@ -54,7 +54,7 @@ Each test is one agent run. `run` says how many questions it will send and asks 
 | What | What the source says | Source |
 |---|---|---|
 | Orchestration | "Orchestration is charged based on the tokens used." "Cortex Agents are billed in AI Credits per million tokens processed", at a rate that depends on the agent's orchestration model | [Cortex Agents docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents), [Cortex pricing](https://docs.snowflake.com/en/user-guide/snowflake-cortex/pricing) |
-| Rates per model | Table 6(d) lists input, output and cache rates in AI Credits per one million tokens for each model. Two examples: claude-sonnet-4-6 is 1.95 input and 9.76 output; openai-gpt-5-mini is 0.16 input and 1.30 output | [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf), "Effective: December 10, 2026", Table 6(d) |
+| Rates per model | Table 6(d) lists input, output and cache rates in AI Credits per one million tokens for each model. Two examples: openai-gpt-5.4 is 1.63 input and 9.76 output; openai-gpt-5-mini is 0.16 input and 1.30 output | [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf), "Effective: December 10, 2026", Table 6(d) |
 | AI Credit price | "$2.00" with global routing, "$2.20" with regional routing | [Cortex pricing](https://docs.snowflake.com/en/user-guide/snowflake-cortex/pricing) |
 | Cortex Analyst tools | "Cortex Analyst is charged per token" when an agent calls it, at the same Table 6(d) rates | [Cortex Agents docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents) |
 | Cortex Search tools | "6.3 AI Credits per GB/mo of indexed data" | Service Consumption Table, Table 6(e) |
