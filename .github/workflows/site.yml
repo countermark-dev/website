@@ -66,6 +66,9 @@ jobs:
         run: npx lhci autorun
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: Lighthouse scores
+        if: always()
+        run: node scripts/lighthouse-summary.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Links, inside the site and out
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
