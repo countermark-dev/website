@@ -162,13 +162,16 @@ for (const [path, type] of [['/sitemap.xml', /xml/], ['/sitemap-index.xml', /xml
 
 // The browser demo: gzipped WebAssembly (the host doesn't compress .wasm),
 // and its loader.
-for (const [path, type] of [['/demo/countermark.wasm.gz', /^application\/gzip/], ['/demo/wasm_exec.js', /javascript/]]) {
+// Static Web Apps treats the .gz as a precompressed countermark.wasm: to a
+// client that accepts gzip it sends Content-Encoding: gzip, and the client
+// unpacks it. To others it sends the gzip file as is. The page handles both.
+for (const [path, type] of [['/demo/countermark.wasm.gz', /^application\/(gzip|wasm)/], ['/demo/wasm_exec.js', /javascript/]]) {
   const r = await get(path);
   if (r.status !== 200) { fail(`${path}: status ${r.status}`); continue; }
   if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
-  const body = Buffer.from(await r.arrayBuffer());
-  if (path.endsWith('.gz') && !(body[0] === 0x1f && body[1] === 0x8b)) fail(`${path}: not gzip`);
-  if (path.endsWith('.gz') && gunzipSync(body).subarray(0, 4).toString('latin1') !== '\0asm') fail(`${path}: doesn't unpack to WebAssembly`);
+  let body = Buffer.from(await r.arrayBuffer());
+  if (path.endsWith('.gz') && body[0] === 0x1f && body[1] === 0x8b) body = gunzipSync(body);
+  if (path.endsWith('.gz') && body.subarray(0, 4).toString('latin1') !== '\0asm') fail(`${path}: isn't WebAssembly, packed or not`);
   console.log(`${path}: ${r.headers.get('content-encoding') ?? 'no content encoding'}, ${(Number(r.headers.get('content-length') ?? body.length) / 1e6).toFixed(1)} MB sent`);
 }
 
