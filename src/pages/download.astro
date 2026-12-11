@@ -1,0 +1,33 @@
+---
+// The install page. It lives at /download because /install serves the install script.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+const ways = [
+  { name: 'macOS and Linux', cmd: 'curl -fsSL countermark.sh | sh', note: 'Finds your system, checks the checksum, installs to ~/.local/bin. No sudo.' },
+  { name: 'Windows (PowerShell)', cmd: 'irm countermark.sh/install.ps1 | iex', note: 'Installs to your user folder. No admin rights.' },
+  { name: 'Homebrew', cmd: 'brew install --cask countermark-dev/tap/countermark', note: 'Updates with brew upgrade.' },
+  { name: 'Windows (Scoop)', cmd: 'scoop install countermark', note: 'Add the bucket first: see the install docs.' },
+  { name: 'Windows (winget)', cmd: 'winget install Countermark.Countermark', note: 'Built into Windows 11.' },
+  { name: 'Docker', cmd: 'docker run --rm ghcr.io/countermark-dev/countermark demo', note: 'For CI systems without a package manager.' },
+  { name: 'GitHub Actions', cmd: 'uses: countermark-dev/setup-countermark@v1', note: 'Installs the CLI, checks it, runs it and comments on pull requests.' },
+];
+---
+<Base title="Install · Countermark" description="Install Countermark with a script, Homebrew, Scoop, winget, Docker or the GitHub Action. One binary, no account.">
+<div class="L">
+<PageHero eyebrow="Install" title="One binary. Under a minute." lede="No runtime, no account, nothing to configure first. Then run <code>countermark demo</code>." />
+<div class="Lwrap mbody">
+<p class="Lsmall" style="margin:0 0 22px">Every option below is <b>available at launch</b>. There's no public release yet.</p>
+<div class="igrid">
+{ways.map((w, i) => (
+  <div class="icard"><b>{w.name}</b> <span class="tag soon" style="display:inline-block;margin-left:8px;vertical-align:3px">available at launch</span>
+  <div class="Lcmd" style="margin-top:12px;box-shadow:none"><span class="Lprompt" aria-hidden="true">$</span><code id={`ic${i}`} tabindex="0">{w.cmd}</code><button class="js-only" type="button" data-copy={`ic${i}`}>Copy</button></div>
+  <span>{w.note}</span></div>
+))}
+</div>
+<p class="Lsmall" style="margin-top:22px">Every release is built by GitHub Actions from the public source, with checksums and Sigstore signatures. <a href="/docs/install">Install docs</a> · <a href="/security">Security</a> · Read the scripts first: <a href="/install">install</a>, <a href="/install.ps1">install.ps1</a></p>
+</div></div>
+<script>
+  import { copyButtons } from '../scripts/copy';
+  copyButtons();
+</script>
+</Base>
