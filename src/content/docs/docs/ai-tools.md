@@ -7,7 +7,7 @@ description: Built your agent with Cursor, Claude Code or similar? Let it set Co
 
 <pre id="aiprompt" tabindex="0">Add Countermark tests to this project.
 
-1. Install it: curl -fsSL countermark.sh | sh
+1. Install it: curl -fsSL countermark.sh/install | sh
 2. Connect the agent:
    countermark init --agent http --workspace http://localhost:8000/ask \
      --source file=tests/questions.xlsx

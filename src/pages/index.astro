@@ -48,7 +48,7 @@ const wall = [
 const prompt = `Add Countermark tests to this project.
 
 1. Install it:
-   curl -fsSL countermark.sh | sh
+   curl -fsSL countermark.sh/install | sh
 2. Connect the agent:
    countermark init --agent http --workspace http://localhost:8000/ask \\
      --source file=tests/questions.xlsx
@@ -61,7 +61,7 @@ const prompt = `Add Countermark tests to this project.
 Never change the expected answers. Change the agent.`;
 
 const install = {
-  curl: 'curl -fsSL countermark.sh | sh',
+  curl: 'curl -fsSL countermark.sh/install | sh',
   brew: 'brew install countermark-dev/tap/countermark',
   scoop: 'scoop install countermark',
   docker: 'docker run --rm ghcr.io/countermark-dev/countermark demo',

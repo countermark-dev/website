@@ -5,7 +5,7 @@ description: Same idea, in an Azure pipeline.
 
 ```yaml
 steps:
-  - script: curl -fsSL countermark.sh | sh && echo "##vso[task.prependpath]$HOME/.local/bin"
+  - script: curl -fsSL countermark.sh/install | sh && echo "##vso[task.prependpath]$HOME/.local/bin"
     displayName: Install Countermark
   - script: countermark run --gate 75
     displayName: Run Countermark
