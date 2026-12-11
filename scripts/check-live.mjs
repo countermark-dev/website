@@ -47,7 +47,10 @@ function checkSecurity(path, h) {
   if (d['default-src']?.join(' ') !== "'self'") fail(`${path}: default-src isn't 'self'`);
   const scripts = d['script-src'] ?? [];
   if (!scripts.includes("'self'")) fail(`${path}: script-src doesn't allow the site's own scripts`);
-  const others = scripts.filter((s) => s !== "'self'" && !/^'sha256-[A-Za-z0-9+/=]+'$/.test(s));
+  // Only the home page may run WebAssembly: it runs the CLI's demo when asked.
+  const wasmOk = path === '/' || path === '/index.html';
+  const others = scripts.filter((s) => s !== "'self'" && !/^'sha256-[A-Za-z0-9+/=]+'$/.test(s) && !(wasmOk && s === "'wasm-unsafe-eval'"));
+  if (wasmOk && !scripts.includes("'wasm-unsafe-eval'")) fail(`${path}: script-src doesn't allow WebAssembly, so the browser demo can't run`);
   if (others.length) fail(`${path}: script-src allows more than the site and hashed inline scripts: ${others.join(' ')}`);
   if (d['frame-ancestors']?.join(' ') !== "'none'") fail(`${path}: frame-ancestors isn't 'none'`);
   if (d['object-src']?.join(' ') !== "'none'") fail(`${path}: object-src isn't 'none'`);
@@ -154,6 +157,16 @@ for (const [path, type] of [['/sitemap.xml', /xml/], ['/sitemap-index.xml', /xml
   const r = await get(path);
   if (r.status !== 200) fail(`${path}: status ${r.status}`);
   else if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
+}
+
+// The browser demo: WebAssembly, served as such, and its loader.
+for (const [path, type] of [['/demo/countermark.wasm', /^application\/wasm/], ['/demo/wasm_exec.js', /javascript/]]) {
+  const r = await get(path);
+  if (r.status !== 200) { fail(`${path}: status ${r.status}`); continue; }
+  if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
+  const body = Buffer.from(await r.arrayBuffer());
+  if (path.endsWith('.wasm') && body.subarray(0, 4).toString('latin1') !== '\0asm') fail(`${path}: not a WebAssembly file`);
+  console.log(`${path}: ${r.headers.get('content-encoding') ?? 'not compressed'}, ${(Number(r.headers.get('content-length') ?? 0) / 1e6).toFixed(1)} MB sent`);
 }
 
 // www goes to the bare domain, keeping the path.

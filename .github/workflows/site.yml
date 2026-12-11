@@ -55,16 +55,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The CLI from its main branch: the binary, to run the commands the
+      # pages show, and the browser demo the home page runs when asked.
+      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+        with:
+          out: ${{ runner.temp }}/cli
+          binary: ${{ runner.temp }}/countermark
+          wasm: public/demo
       - run: npm run build
       - name: Words and em dashes
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
         run: node scripts/check-site.mjs
-      # The CLI from its main branch, to run the commands the pages show.
-      - uses: countermark-dev/countermark/.github/actions/site-reference@main
-        with:
-          out: ${{ runner.temp }}/cli
-          binary: ${{ runner.temp }}/countermark
       - name: Every command, flag, config key and output on the site, against the CLI
         run: node scripts/check-snippets.mjs "$RUNNER_TEMP/countermark"
       - name: Firefox and WebKit

@@ -65,7 +65,10 @@ function serve() {
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     else if (!existsSync(file) && existsSync(file + '/index.html')) file = join(file, 'index.html');
     if (!existsSync(file)) { res.writeHead(404, { ...headers, 'Content-Type': 'text/html' }); res.end(readFileSync(join(DIST, '404.html'))); return; }
-    res.writeHead(200, { ...headers, 'Content-Type': types[extname(file)] ?? 'text/plain' });
+    // Route headers, like the home page's own policy, replace the global ones.
+    const route = swa.routes.find((r) => r.headers && !r.route.includes('*') && r.route === path);
+    const own = route ? Object.fromEntries(Object.entries(route.headers).map(([k, v]) => [k, k === 'Content-Security-Policy' ? v.replace(/;\s*upgrade-insecure-requests/, '') : v])) : {};
+    res.writeHead(200, { ...headers, ...own, 'Content-Type': types[extname(file)] ?? 'text/plain' });
     res.end(readFileSync(file));
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
@@ -342,6 +345,37 @@ async function skipAndMenu(browser, name, base) {
 const list = pages();
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
+// The home page runs `countermark demo` as WebAssembly. Its result must match
+// the output shown before it runs, which check-snippets.mjs checks against the
+// CLI. Started from the keyboard, in every browser.
+async function browserDemo(browser, name, base) {
+  if (!existsSync(join(DIST, 'demo', 'countermark.wasm'))) {
+    if (process.env.CI) fail('/', 'the build has no browser demo (dist/demo/countermark.wasm)');
+    return;
+  }
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  try {
+    await p.goto(base + '/', { waitUntil: 'networkidle' });
+    const shown = (await p.textContent('#run pre')).match(/score=(\d+) pass=(\d+) fail=(\d+) unclear=(\d+)/);
+    if (!shown) { fail(`/ (${name})`, 'the demo output shown has no score= line'); return; }
+    await p.focus('[data-run]');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => /^(Done|.*Reload)/.test(document.querySelector('#run [role=status]')?.textContent ?? ''), null, { timeout: 120000 });
+    const status = await p.textContent('#run [role=status]');
+    const got = status.match(/Score (\d+) out of 100: (\d+) pass, (\d+) fail, (\d+) unclear/);
+    if (!got) { fail(`/ (${name})`, `the browser demo didn't finish: ${status}`); return; }
+    if (got.slice(1).join() !== shown.slice(1).join()) fail(`/ (${name})`, `the browser demo gives ${got.slice(1).join(' ')}, the output shown says ${shown.slice(1).join(' ')}`);
+    if (!(await p.textContent('#run pre')).includes(`Score ${got[1]} / 100`)) fail(`/ (${name})`, "the browser demo's screen has no result block");
+    if (await p.isDisabled('[data-save]')) fail(`/ (${name})`, "the report can't be saved after the browser demo");
+    for (const e of errors) fail(`/ (${name})`, `error while running the browser demo: ${e.slice(0, 200)}`);
+  } finally {
+    await p.close();
+  }
+}
+
 const engines = { chromium: () => chromium.launch({ executablePath: chromePath() }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 try {
   for (const name of wanted) {
@@ -361,6 +395,7 @@ try {
       }
       for (const j of journeys) await journey(browser, name, base, j);
       await skipAndMenu(browser, name, base);
+      await browserDemo(browser, name, base);
     } finally {
       await browser.close();
     }
@@ -388,4 +423,4 @@ if (problems.length) {
   process.exit(1);
 }
 const chromiumOnly = wanted.includes('chromium') ? ` In Chromium also: axe in light and dark, 200% and 400% zoom, reduced motion, no JavaScript, and ${stops} Tab stops, each with a visible focus ring.` : '';
-console.log(`Checked ${list.length} pages in ${wanted.join(', ')}: ${layouts} layouts, the skip link, the phone menu and ${journeys.length} keyboard journeys in each browser.${chromiumOnly} No problems.`);
+console.log(`Checked ${list.length} pages in ${wanted.join(', ')}: ${layouts} layouts, the skip link, the phone menu and ${journeys.length} keyboard journeys and the browser demo in each browser.${chromiumOnly} No problems.`);

@@ -152,6 +152,9 @@ if (!platformsPage.includes("tested against fakes built from those docs")) fail(
 
 // 4. Private things, in every file a visitor can fetch.
 const allowedIds = new Set([
+  // Fixed IDs in the Excel library's workbook templates, in the browser demo.
+  '78c0d931-6437-407d-a8ee-f0aad7539e65',
+  '00000000-0001-0000-0000-000000000000',
   '04b07795-8ddb-461a-bbee-02f9e1bf7b46', // the Azure CLI's public client ID, in the Fabric docs
 ]);
 const secrets = [
@@ -175,9 +178,10 @@ const secrets = [
 for (const f of files) {
   const ext = extname(f);
   if (ext === '.map') { fail(rel(f), 'source map in the build'); continue; }
-  if (!['.html', '.js', '.css', '.json', '.xml', '.txt', '.sh', '.ps1', '.svg', '.webmanifest'].includes(ext)) continue;
-  // Databricks' own documented example workspace, used in the docs.
-  const src = readFileSync(f, 'utf8').replaceAll('adb-1234567890123456.7.azuredatabricks.net', '');
+  if (!['.html', '.js', '.css', '.json', '.xml', '.txt', '.sh', '.ps1', '.svg', '.webmanifest', '.wasm'].includes(ext)) continue;
+  // Databricks' own documented example workspace, used in the docs. The
+  // browser demo is binary, so it's read byte for byte for the same strings.
+  const src = readFileSync(f, ext === '.wasm' ? 'latin1' : 'utf8').replaceAll('adb-1234567890123456.7.azuredatabricks.net', '');
   if (/sourceMappingURL=/.test(src)) fail(rel(f), 'points to a source map');
   for (const [re, what] of secrets) {
     for (const m of src.matchAll(re)) {

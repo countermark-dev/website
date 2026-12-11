@@ -58,9 +58,12 @@ export const redirects = {
 };
 
 export function config({ indexing, scriptHashes }) {
-  const csp = [
+  const policy = (wasm) => [
     "default-src 'self'",
-    `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
+    // The home page runs the CLI's demo as WebAssembly when asked, which
+    // needs 'wasm-unsafe-eval'. It allows WebAssembly only, not eval, and
+    // only on that page.
+    `script-src 'self'${wasm ? " 'wasm-unsafe-eval'" : ''} ${scriptHashes.join(' ')}`.trim(),
     // The design sets many style="" attributes; styles can't run code.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
@@ -72,6 +75,7 @@ export function config({ indexing, scriptHashes }) {
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
+  const csp = policy(false);
   const short = 'public, max-age=300';
   const headers = {
     'Content-Security-Policy': csp,
@@ -88,6 +92,8 @@ export function config({ indexing, scriptHashes }) {
   return {
     trailingSlash: 'auto',
     routes: [
+      { route: '/', headers: { 'Content-Security-Policy': policy(true) } },
+      { route: '/index.html', headers: { 'Content-Security-Policy': policy(true) } },
       // `curl -fsSL countermark.sh/install | sh` gets the script, as text.
       { route: '/install', rewrite: '/install.sh', headers: script },
       { route: '/install.sh', headers: script },
@@ -108,6 +114,7 @@ export function config({ indexing, scriptHashes }) {
       '.xml': 'application/xml',
       '.txt': 'text/plain; charset=utf-8',
       '.webmanifest': 'application/manifest+json',
+      '.wasm': 'application/wasm',
     },
     globalHeaders: headers,
   };
