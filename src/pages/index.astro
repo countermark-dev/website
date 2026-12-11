@@ -88,51 +88,16 @@ const beta = platforms.filter((p) => p.status === 'beta');
 <div class="L H">
 
 <section class="Hhero" aria-labelledby="hero-h">
-<div class="Lwrap Hherogrid">
-<div class="Hpitch">
-<p class="Hkicker">Tests for data agents · free and open source</p>
-<h1 class="Hh1" id="hero-h">Know when your data agent is wrong, and why.</h1>
-<ol class="Hsteps">
-<li><b>Point it at your agent.</b> Fabric, Databricks, Snowflake, Foundry, or your own.</li>
-<li><b>It writes the tests from your semantic model.</b></li>
-<li><b>It gets the right answers from your platform.</b> DAX or SQL on your own data, not another AI's opinion.</li>
-<li><b>It tells you why each wrong answer is wrong.</b></li>
-</ol>
-<div class="Hinstall">
-<div class="Htabs js-only" role="group" aria-label="Install with">
-<button type="button" data-os="curl" aria-pressed="true">macOS · Linux</button><button type="button" data-os="ps" aria-pressed="false">Windows</button><button type="button" data-os="brew" aria-pressed="false">Homebrew</button><button type="button" data-os="scoop" aria-pressed="false">Scoop</button>
+<div class="Lwrap" style="max-width:1100px">
+<p class="Hkicker">A live test of a Microsoft Foundry agent, {liveDate}</p>
+<p style="font:700 clamp(22px,3vw,34px)/1.25 var(--head);margin:0;color:#C9C6C0">"{hook.question}"</p>
+<div style="display:flex;flex-wrap:wrap;gap:18px 56px;align-items:end;margin:26px 0 8px">
+<div><p class="Hlabel" style="color:var(--mut)">The agent said</p><p style="font:700 clamp(64px,11vw,140px)/1 var(--mono);color:#F97066;margin:6px 0 0;text-decoration:line-through;text-decoration-thickness:6px">{hook.got}</p></div>
+<div><p class="Hlabel" style="color:var(--mut)">The right answer</p><p style="font:700 clamp(64px,11vw,140px)/1 var(--mono);color:#3FB984;margin:6px 0 0">{hook.expected}</p></div>
 </div>
-<div class="Hcmd"><span aria-hidden="true">$</span><code id="heroCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="heroCmd" aria-label="Copy the install command">Copy</button></div>
-{!launched ? (
-<p class="Hnote"><b>Not released yet.</b> v0.1.0 comes out on {launchDate}; until then the script stops with "couldn't find the latest release". You can <a href="#try">run the demo in your browser</a> now, or read <a href="/example-report">a real report</a>.</p>
-) : (
-<p class="Hnote">Then <code>countermark demo</code>. No account. <a href="/download">Every way to install</a>.</p>
-)}
-</div>
-</div>
-
-<figure class="Hcatch" aria-labelledby="catch-h">
-<figcaption class="Hcatchhead"><span class="Hlive">Live run</span><span>Microsoft Foundry agent · {liveDate}</span></figcaption>
-<p class="Hq" id="catch-h">"{hook.question}"</p>
-<div class="Hsbs">
-<div class="Hside bad">
-<p class="Hlabel">The agent said</p>
-<p class="Hnum">{hook.got}</p>
-<p class="Hquote">"{hook.reply}"</p>
-<p class="Hlabel">It ran</p>
-<pre class="Hcode wrap" tabindex="0" aria-label="The Python the agent ran"><Fragment set:html={hookAgent} /></pre>
-</div>
-<div class="Hside good">
-<p class="Hlabel">The right answer</p>
-<p class="Hnum">{hook.expected}</p>
-<p class="Hquote">Source: {hook.source}.</p>
-<p class="Hlabel">Countermark ran</p>
-<pre class="Hcode wrap" tabindex="0" aria-label="The DAX Countermark ran"><Fragment set:html={hookRight} /></pre>
-</div>
-</div>
-<p class="Hwhy"><span class="Hstamp">Why</span> {hook.why}</p>
-<p class="Hcatchfoot">One of {live.counts.fail} wrong answers in a {asked}-question run. <a href="#live">See them all</a>.</p>
-</figure>
+<h1 class="Hh1" id="hero-h" style="margin-top:34px;max-width:900px">It answered for fiscal 2026. Countermark told us why.</h1>
+<p class="Hlede">Point Countermark at your data agent. It writes tests from your semantic model, gets the right answers from your platform, and tells you why each wrong answer is wrong.</p>
+<div class="Hcmd" style="max-width:560px;margin-top:26px"><span aria-hidden="true">$</span><code id="heroCmd" tabindex="0">{install.curl}</code><button class="js-only" type="button" data-copy="heroCmd" aria-label="Copy the install command">Copy</button></div>
 </div>
 </section>
 
