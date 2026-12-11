@@ -12,8 +12,16 @@ It's a real run of a test agent we built on Microsoft Foundry, over the demo's s
 Not a customer. The project endpoint was removed.</aside>`;
 
 // The site adds a description and its icons to the report's head too.
-const head = `<meta name="description" content="A real Countermark report: 60 questions asked of a test agent on Microsoft Foundry, over sample sales data.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://countermark.sh/example-report/">${indexing ? '' : '<meta name="robots" content="noindex, nofollow">'}`;
+const title = 'Example report · Countermark';
+const description = 'A real Countermark report: 60 questions asked of a test agent on Microsoft Foundry, over sample sales data.';
+const url = 'https://countermark.sh/example-report/';
+const card = 'https://countermark.sh/social-card.png';
+const head = `<meta name="description" content="${description}">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="${url}">${indexing ? '' : '<meta name="robots" content="noindex, nofollow">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Countermark"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Countermark: tests for data agents">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${card}">`;
 
 export function GET() {
   const body = report.match(/<body[^>]*>/);
