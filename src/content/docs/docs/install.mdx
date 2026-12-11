@@ -3,7 +3,9 @@ title: Install
 description: One binary. No runtime, no account. Pick whichever you already use.
 ---
 
-> Every option on this page is **available at launch**. Until then there's no public release to install.
+import NotYet from '../../../components/NotYet.astro';
+
+<NotYet />
 
 ## macOS and Linux
 
@@ -81,7 +83,7 @@ $ countermark version
 
 ## Verify a download
 
-Every release has `checksums.txt` and a Sigstore signature for it, `checksums.txt.sigstore.json`, so you can check the files were built by the release workflow in the public repo:
+Every release has `checksums.txt` and a Sigstore signature for it, `checksums.txt.sigstore.json`, so you can check the files were built by the release workflow in the public repo (public from launch day):
 
 ```
 cosign verify-blob checksums.txt \

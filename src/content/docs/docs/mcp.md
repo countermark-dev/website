@@ -48,6 +48,8 @@ Right answers come from `engine:` and your sources, as for [HTTP agents](/docs/h
 
 ## Try it with the example agent
 
+The source code opens on launch day. It has an example MCP agent over the sample data:
+
 ```sh
 go build -o mcp-agent ./testdata/mcp-agent
 countermark init --agent mcp --workspace ./mcp-agent --engine demo

@@ -19,7 +19,7 @@ One thing needs saying plainly. On Microsoft Fabric, the API that reads an agent
 
 ## Logs
 
-`--debug` writes requests and answers with every value replaced by its type and length, and with tokens and auth headers taken out. It's safe to share with us. `--debug=full` keeps questions, queries, results and answers, warns you first, and is for your eyes only.
+`--debug` writes requests and answers with every value replaced by its type and length, and with tokens and auth headers taken out. It's safe to attach to a bug report. `--debug=full` keeps questions, queries, results and answers, warns you first, and is for your eyes only.
 
 ## Your results
 
@@ -31,4 +31,4 @@ Countermark sends anonymous usage data: the command, the platform kind, the numb
 
 ## Report a problem
 
-Email security@countermark.sh. See SECURITY.md in the repository for what to include and how fast we answer.
+A private way to report a security problem is being set up. Its address will be on the [Security](/security) page. Please don't post security problems in public.
