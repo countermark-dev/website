@@ -11,6 +11,10 @@
 // Then every page again with JavaScript off: still no sideways scroll, and the
 // main content is there.
 //
+// Pages are served with the headers in dist/staticwebapp.config.json, the
+// Content-Security-Policy included, so a script the CSP would block fails here.
+// While indexing is off, every page must also carry noindex.
+//
 // Uses Chrome: CHROME_PATH, or the usual install path.
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -21,6 +25,8 @@ import { chromium } from 'playwright-core';
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const DIST = 'dist';
+const swa = JSON.parse(readFileSync(join(DIST, 'staticwebapp.config.json'), 'utf8'));
+const noindex = 'X-Robots-Tag' in swa.globalHeaders;
 
 // Pages: every index.html, plus the 404.
 function pages(dir = DIST, out = []) {
@@ -43,7 +49,7 @@ function serve() {
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     else if (!existsSync(file) && existsSync(file + '/index.html')) file = join(file, 'index.html');
     if (!existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/html' }); res.end(readFileSync(join(DIST, '404.html'))); return; }
-    res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'text/plain' });
+    res.writeHead(200, { ...swa.globalHeaders, 'Content-Type': types[extname(file)] ?? 'text/plain' });
     res.end(readFileSync(file));
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
@@ -69,12 +75,16 @@ async function check(browser, base, page, width) {
   p.on('request', (r) => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && u.protocol.startsWith('http')) outside.push(r.url()); });
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await p.goto(base + page, { waitUntil: 'networkidle' });
   const at = `${page} at ${width}px`;
 
   for (const e of errors) fail(at, `script error: ${e}`);
   for (const u of outside) fail(at, `loads from another site: ${u}`);
   if ((await context.cookies()).length) fail(at, 'sets a cookie');
+
+  if (noindex && !(await p.evaluate(() => /noindex/.test(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? ''))))
+    fail(at, 'no noindex, while indexing is off');
 
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) {
@@ -85,7 +95,8 @@ async function check(browser, base, page, width) {
   const noAlt = await p.evaluate(() => [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.src));
   for (const src of noAlt) fail(at, `image without alt text: ${src}`);
 
-  await p.addScriptTag({ content: axeSource });
+  // Through the DevTools protocol: the page's CSP rightly blocks an injected <script>.
+  await p.evaluate(axeSource);
   const result = await p.evaluate(async () =>
     // @ts-ignore
     await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }),
