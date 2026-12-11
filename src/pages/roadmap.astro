@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+const cols = [
+  { when: 'Now · v0.1', h: 'January 2027', items: ['Fabric data agents, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents, Microsoft Foundry, and any HTTP or MCP agent', 'Semantic models, verified queries, question files, tables', 'HTML, Markdown, JSON and JUnit reports, a README badge, and a GitHub Action'] },
+  { when: 'Next · v0.2', h: 'February 2027', items: ['dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery, KQL', 'Signed Windows builds'] },
+  { when: 'Later · v0.3', h: 'March 2027', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
+  { when: 'After that', h: 'No date', items: ['A hosted version for teams: score history, alerts, team admin. The CLI never loses features to it'] },
+];
+---
+<Base title="Roadmap · Countermark" description="What Countermark does now, and what comes next. Dates are targets, not promises.">
+<div class="L">
+<PageHero eyebrow="Roadmap" title="Where it's going." lede="Built in the open. Dates are targets, not promises. Vote on GitHub issues with a thumbs up: the most-wanted platforms go first." />
+<div class="Lwrap mbody"><div class="rgrid">
+{cols.map((c) => <div class="rcol"><p class="Leyebrow">{c.when}</p><h2 style="font:800 22px var(--head);margin:6px 0 0">{c.h}</h2><ul>{c.items.map((i) => <li>{i}</li>)}</ul></div>)}
+</div></div></div>
+</Base>

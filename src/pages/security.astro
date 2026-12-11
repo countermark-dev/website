@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { securityEmail } from '../site.config';
+---
+<Base title="Security · Countermark" description="How Countermark handles your data, your credentials and its releases, and how to report a security problem.">
+<div class="L">
+<PageHero eyebrow="Security" title="Built for teams who can't send data anywhere." lede="How Countermark handles your data, your credentials and its releases." />
+<div class="Lwrap mbody"><div class="sgrid">
+<div><b>Your data stays with you</b><span>The CLI runs on your machine or your CI. It talks to your platform and your agent. Nothing goes to us except anonymous usage counts, which you can turn off.</span></div>
+<div><b>Read-only access</b><span>Countermark only reads. It never writes to your models, tables or agents. Use a read-only role or a user with Viewer and Build.</span></div>
+<div><b>Credentials</b><span>Secrets are read from environment variables, and sign-ins are kept encrypted with a key in your OS keychain. Never written to countermark.yaml, the report or logs.</span></div>
+<div><b>Signed releases</b><span>Built by GitHub Actions from the public repo. Checksums and Sigstore signatures on every release.</span></div>
+<div><b>Open source</b><span>Apache 2.0. Every line, including the usage data code, is public.</span></div>
+<div><b>Reporting a problem</b><span>Email <a href={`mailto:${securityEmail}`}>{securityEmail}</a>. We reply within 2 working days. Please don't open a public issue for security problems.</span></div>
+</div>
+<p class="Lsmall" style="margin-top:24px">The details, per platform: <a href="/docs/security">Security and privacy</a> in the docs.</p>
+</div></div>
+</Base>

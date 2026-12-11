@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { email } from '../site.config';
+---
+<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and runs no analytics or third-party scripts.">
+<div class="L">
+<PageHero eyebrow="Privacy" title="This website's privacy policy." lede="Short, because we collect nothing." />
+<div class="Lwrap mbody"><div class="prose">
+<p>countermark.sh sets no cookies, runs no analytics and loads no third-party scripts, fonts or images. Every file comes from this site. We don't run ads or sell anything.</p>
+<p>The site is static files on Azure Static Web Apps. Like any web server, Azure handles your IP address to send you the page. We don't collect or look at those logs.</p>
+<p>The Countermark CLI is separate. It sends anonymous usage counts you can turn off. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field.</p>
+<p>If you email us, we keep your email to reply and delete it when you ask. Questions: <a href={`mailto:${email}`}>{email}</a>.</p>
+</div></div></div>
+</Base>
