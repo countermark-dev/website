@@ -74,7 +74,8 @@ function maxAge(h) {
 const sitemap = await (await get('/sitemap-0.xml')).text();
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 if (pages.length < 30) fail(`the sitemap lists only ${pages.length} pages`);
-pages.push('/example-report/', '/404.html');
+// The 404 page is checked below, through a page that doesn't exist.
+pages.push('/example-report/');
 
 let asset = '';
 for (const path of pages) {
