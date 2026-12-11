@@ -4,6 +4,8 @@ The Countermark website: the landing page, docs, blog, changelog and the install
 
 Built with Astro and Starlight. The output is static HTML: no cookies, no analytics, no third-party scripts or fonts. Every page works without JavaScript.
 
+Hosted on Azure Static Web Apps (Free plan, `countermark-site` in `rg-countermark`). Pushes to `main` deploy after every check passes. A pull request from this repo gets a preview; it's removed when the pull request closes.
+
 ## Run it
 
 ```sh
@@ -14,10 +16,13 @@ npm run build     # writes dist/
 
 ## Where things live
 
+- `src/plugins/swa-config.mjs`: writes `dist/staticwebapp.config.json` after the build: the 404 page, `/install` serving the script as text, cache headers and security headers. The Content-Security-Policy allows the site's own scripts and a hash of each inline one, nothing else.
 - `src/pages/`: the landing page and the other site pages. `/install`, `/install.sh` and `/install.ps1` serve the install scripts; the install page is `/download`.
 - `src/content/docs/docs/`: the docs, served at `/docs/...`. The sidebar is in `src/docs-sidebar.mjs`.
 - `src/content/blog/`: blog posts. A post dated in the future is a draft: it builds, but isn't listed and asks search engines not to index it.
-- `src/site.config.ts`: the product name, the person, the company and the copyright line, in one place.
+- `src/site.config.ts`: the product name, the person, the company and the copyright line, in one place. Two switches live there too:
+  - `copyrightHolder`: who the footer's copyright names. Change it by hand when the company is registered.
+  - `indexing`: off until launch. While it's off, every page has `noindex`, every response has `X-Robots-Tag: noindex`, and `robots.txt` disallows everything. Don't turn it on without Abdulrafiu's say-so.
 - `src/data/cli/`: facts copied from the CLI. Don't edit these by hand (see below).
 - `src/data/example-report.html`: the example report, from a live run.
 
@@ -48,11 +53,18 @@ CI runs these on Linux for every pull request that touches the site:
 
 - `node scripts/check-copy.mjs`: no em dashes and none of the words we don't use, in pages and docs.
 - `node scripts/check-pages.mjs`: every page in Chrome. No axe problems, nothing scrolls sideways at 390 or 1400 pixels, every image has alt text, every Tab stop shows a focus ring, no cookies, nothing loaded from another site, and the page still works without JavaScript. Set `CHROME_PATH` if Chrome isn't in the usual place.
-- `npx lhci autorun`: Lighthouse scores of 95 or more for performance, accessibility, best practices and SEO, on the landing page, `/download`, `/docs/quickstart` and `/example-report`.
+- `npx lhci autorun --config=lighthouserc.cjs`: Lighthouse scores of 95 or more for performance, accessibility, best practices and SEO, on the landing page, `/download`, `/docs/quickstart` and `/example-report`.
 - lychee: every link, inside the site and out (see `lychee.toml` for what's skipped and why).
 - The reference drift check described above.
 
-Run the first three after `npm run build`.
+Run the first three after `npm run build`. `check-pages` serves the pages with the real headers, so a script the CSP would block fails it.
+
+After each deploy, CI checks the deployed site:
+
+- `node scripts/check-live.mjs <url> <folder>`: security and cache headers, `/install`, `/install.sh` and `/install.ps1` byte for byte against the CLI repo's scripts and served as text, `noindex` on every page while indexing is off, the 404 page, and HTTP going to HTTPS.
+- Lighthouse again, against the live address (`LIVE_URL=<url> npx lhci autorun --config=lighthouserc.cjs`).
+
+Every Monday, `up.yml` checks the site answers and its certificate has more than 21 days left (`node scripts/check-up.mjs <url>`).
 
 ## Secrets
 
