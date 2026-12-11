@@ -1,6 +1,6 @@
 ---
 // Shared <head> tags: title, description, canonical link, sharing card, icons.
-import { siteUrl, product } from '../site.config';
+import { siteUrl, product, indexing } from '../site.config';
 import FontPreload from './FontPreload.astro';
 interface Props { title: string; description: string; image?: string }
 const { title, description, image = '/social-card.png' } = Astro.props;
@@ -12,6 +12,7 @@ const img = new URL(image, siteUrl).toString();
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{!indexing && <meta name="robots" content="noindex, nofollow" />}
 <FontPreload />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
