@@ -1,0 +1,39 @@
+// The docs menu, in the design's order. Labels are what the menu shows.
+const page = (slug, label) => ({ slug: `docs/${slug}`, label });
+
+export const sidebar = [
+  { label: 'Start', items: [page('quickstart', 'Quickstart'), page('install', 'Install'), page('demo', 'Run the demo')] },
+  {
+    label: 'Concepts',
+    items: [page('how-it-works', 'How it works'), page('sources', 'Sources of truth'), page('scoring', 'Grades and scoring'), page('why-it-failed', 'Why it failed')],
+  },
+  {
+    label: 'Platforms',
+    items: [
+      page('fabric', 'Fabric and Power BI'),
+      page('databricks', 'Databricks Genie'),
+      page('snowflake', 'Snowflake Cortex Analyst'),
+      page('cortex-agents', 'Snowflake Cortex Agents'),
+      page('foundry', 'Microsoft Foundry'),
+      page('http', 'Your own agent (HTTP)'),
+      page('mcp', 'MCP agents'),
+      page('dbt', 'dbt'),
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [page('commands', 'Commands'), page('config', 'countermark.yaml'), page('tests-file', 'Test file format'), page('exit-codes', 'Exit codes'), page('output', 'Reading the output')],
+  },
+  {
+    label: 'Guides',
+    items: [
+      page('github-actions', 'GitHub Actions'),
+      page('azure-devops', 'Azure DevOps'),
+      page('ai-tools', 'Using AI coding tools'),
+      page('badge', 'README badge'),
+      page('security', 'Security and privacy'),
+      page('usage-data', 'Usage data'),
+      page('troubleshooting', 'Troubleshooting'),
+    ],
+  },
+];
