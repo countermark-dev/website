@@ -38,6 +38,25 @@ export function inlineHandlers(htmls) {
   return htmls.flatMap((h) => [...h.matchAll(/<[a-z][^>]*\son[a-z]+=/gi)].map((m) => m[0].slice(0, 80)));
 }
 
+// Addresses people guess or remember, sent to the page they most likely want.
+// /blog isn't here on purpose: there's no blog, so it gives the normal 404.
+export const redirects = {
+  '/docs': '/docs/quickstart/',
+  '/docs/getting-started': '/docs/quickstart/',
+  '/quickstart': '/docs/quickstart/',
+  '/getting-started': '/docs/quickstart/',
+  '/get-started': '/docs/quickstart/',
+  '/installation': '/download/',
+  '/docs/installation': '/docs/install/',
+  '/pricing': '/open-source/',
+  '/about': '/open-source/',
+  '/github': '/open-source/',
+  '/source': '/open-source/',
+  '/contact': '/community/',
+  '/support': '/community/',
+  '/help': '/docs/troubleshooting/',
+};
+
 export function config({ indexing, scriptHashes }) {
   const csp = [
     "default-src 'self'",
@@ -73,6 +92,12 @@ export function config({ indexing, scriptHashes }) {
       { route: '/install', rewrite: '/install.sh', headers: script },
       { route: '/install.sh', headers: script },
       { route: '/install.ps1', headers: script },
+      ...Object.entries(redirects).flatMap(([from, to]) => [
+        { route: from, redirect: to, statusCode: 301 },
+        { route: from + '/', redirect: to, statusCode: 301 },
+      ]),
+      // The usual sitemap address, for crawlers that guess it.
+      { route: '/sitemap.xml', rewrite: '/sitemap-index.xml' },
       // File names under /_astro carry a hash of their content.
       { route: '/_astro/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     ],
@@ -83,6 +108,7 @@ export function config({ indexing, scriptHashes }) {
       '.json': 'application/json',
       '.xml': 'application/xml',
       '.txt': 'text/plain; charset=utf-8',
+      '.webmanifest': 'application/manifest+json',
     },
     globalHeaders: headers,
   };
