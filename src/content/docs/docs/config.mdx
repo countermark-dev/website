@@ -1,0 +1,28 @@
+---
+title: countermark.yaml
+description: Everything Countermark needs to know, in one file at the root of your repo.
+---
+import Config from '../../../components/ref/Config.astro';
+
+`countermark init` writes it. A short one:
+
+```yaml
+version: 1
+agent:
+  kind: fabric
+  workspace: Sales Analytics
+  name: Sales Agent
+sources:
+  - auto
+  - file: tests/finance-questions.xlsx
+auth:
+  method: user
+score:
+  gate: 75
+```
+
+> Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads, and if one isn't set, Countermark stops before asking anything and names it.
+
+Every key, from the CLI's schema. Each platform page has the agent and auth settings it uses.
+
+<Config />

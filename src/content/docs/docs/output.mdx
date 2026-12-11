@@ -1,0 +1,52 @@
+---
+title: Reading the output
+description: How every screen of the CLI looks, and what the colours and symbols mean.
+---
+import Screen from '../../../components/ref/Screen.astro';
+
+The terminal is the product. Same rules everywhere: one line says what's happening, colour only means pass, fail or unsure, every error says how to fix it, and anything a script needs is one flag away (`--json`).
+
+The screens below are the CLI's own screen tests, so they're exactly what it prints. Their numbers are test data.
+
+## Colours and symbols
+
+<div class="sw" style="margin-top:18px">
+<div><b style="background:#2FA37A"></b><span><strong>Green</strong><br/>pass, done, ready</span></div>
+<div><b style="background:#F97066"></b><span><strong>Red</strong><br/>fail, error</span></div>
+<div><b style="background:#FDB022"></b><span><strong>Amber</strong><br/>unclear, warning</span></div>
+<div><b style="background:#7CC4FA"></b><span><strong>Blue</strong><br/>links, file paths</span></div>
+<div><b style="background:#8A9099"></b><span><strong>Grey</strong><br/>hints, secondary</span></div>
+<div><b style="background:#FFFFFF;border-bottom:1.5px solid #16181D"></b><span><strong>Bold white</strong><br/>the one number that matters</span></div>
+</div>
+
+| Symbol | Means | Plain fallback (NO_COLOR, CI, no terminal) |
+|---|---|---|
+| ✓ | Done or passed | `[ok]` |
+| ✗ | Failed | `[fail]` |
+| ! | Warning, still works | `[warn]` |
+| ? | Unclear answer | `[unclear]` |
+| ◆ | A step that's running or finished | `*` |
+| ▰▱ | Progress | `[#####-----]` |
+| → | What to do next | `->` |
+
+Plain mode turns on by itself when the output isn't a terminal, when `CI=true`, or with `NO_COLOR` or `--no-color`. It prints one line per step and ends with a `key=value` line scripts can read.
+
+## Every screen
+
+<div class="ds"><div class="grid2">
+<div><p class="tlabel">1 · countermark (no arguments)</p><Screen name="01-help" title="help" /></div>
+<div><p class="tlabel">2 · countermark init</p><Screen name="03-init-found" title="init" /></div>
+<div><p class="tlabel">3 · countermark doctor</p><Screen name="04-doctor" title="doctor" /></div>
+<div><p class="tlabel">4 · countermark gen</p><Screen name="05-gen" title="gen" /></div>
+<div><p class="tlabel">5 · countermark run, while it runs</p><Screen name="06-run-live" title="run" /></div>
+<div><p class="tlabel">6 · countermark run, the result</p><Screen name="07-result" title="run" /></div>
+<div><p class="tlabel">7 · countermark diff</p><Screen name="08-diff" title="diff" /></div>
+<div><p class="tlabel">8 · an error</p><Screen name="09-error" title="run" /></div>
+<div><p class="tlabel">9 · the result in CI (plain)</p><Screen name="07-result" title="CI" plain /></div>
+</div></div>
+
+## Writing rules for every message
+
+**Do.** Start with what happened: "Can't reach Genie". Use the user's names: their agent, their measure, their workspace. End every problem with an exact command to run. Show times and counts so people know it's moving.
+
+**Don't.** No "Error: unexpected EOF" without a plain sentence first. No emojis, no exclamation marks, no jokes in errors. No colour that doesn't mean pass, fail or unsure. No spinners or colours when output isn't a terminal.

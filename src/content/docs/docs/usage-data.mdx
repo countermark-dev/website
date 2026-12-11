@@ -1,0 +1,24 @@
+---
+title: Usage data
+description: What the CLI sends, what it never sends, and how to turn it off.
+---
+import UsageData from '../../../components/ref/UsageData.astro';
+
+The CLI sends one small event when a command finishes, so we can count how it's used. This is the whole event, exactly as `countermark telemetry status` prints it, with the random ID and key left out:
+
+<UsageData />
+
+## Never sent
+
+Names, emails, company or workspace names, agent names, questions, answers, queries, numbers, file paths, anything from the report, and credentials of any kind.
+
+## Turn it off
+
+```
+$ countermark telemetry off      # or set DO_NOT_TRACK=1
+$ countermark telemetry status   # shows whether it's on and the exact event
+```
+
+The Docker image has it off. Builds without a project key, like builds from source, send nothing. The first run prints a notice once, so nobody is surprised.
+
+The website sends nothing at all: see [Privacy](/privacy).
