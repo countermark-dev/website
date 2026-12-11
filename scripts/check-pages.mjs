@@ -1,32 +1,48 @@
-// Checks every built page in a real browser. Any failure fails CI.
+// Checks every built page in real browsers. Any failure fails CI.
 //
 //   node scripts/check-pages.mjs        (after npm run build)
 //
-// For every page, at 390 and 1400 pixels wide:
-// - axe finds no accessibility problems (WCAG 2.2 A and AA, and best practices);
-// - nothing scrolls sideways;
-// - every image has alt text (or is marked as decoration);
+// Chromium, every page:
+// - axe finds no problems (WCAG 2.2 A and AA, and best practices), at 390
+//   pixels with a dark colour scheme and at 1400 with a light one;
 // - every element Tab reaches shows a visible focus ring;
-// - no cookies are set and nothing is loaded from another site.
-// Then every page again with JavaScript off: still no sideways scroll, and the
-// main content is there.
+// - every image has alt text; no cookies; nothing loaded from another site;
+// - with reduced motion, nothing moves: no running animation, and two
+//   screenshots a moment apart are the same;
+// - what the page weighs (page-budget.json sets the landing page's limit);
+// - without JavaScript: no sideways scroll, and every section can be seen.
+// Chromium, Firefox and WebKit, every page, at 320, 390, 768 and 1400 pixels,
+// and Chromium at 200% and 400% zoom: no script errors, no sideways scroll,
+// no text cut off.
+// Then, in all three browsers, the visitor journeys, with the keyboard only:
+// Tab, Enter and Escape, the skip link, and the phone menu.
 //
 // Pages are served with the headers in dist/staticwebapp.config.json, the
 // Content-Security-Policy included, so a script the CSP would block fails here.
 // While indexing is off, every page must also carry noindex.
 //
-// Uses Chrome: CHROME_PATH, or the usual install path.
+// Chromium: CHROME_PATH, or the usual install path. Firefox and WebKit: the
+// builds from `npx playwright-core install firefox webkit`. BROWSERS=chromium
+// runs one browser only. WEIGHTS=1 prints the page weights.
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, appendFileSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
-import { chromium } from 'playwright-core';
+import { brotliCompressSync } from 'node:zlib';
+import { chromium, firefox, webkit } from 'playwright-core';
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const DIST = 'dist';
 const swa = JSON.parse(readFileSync(join(DIST, 'staticwebapp.config.json'), 'utf8'));
 const noindex = 'X-Robots-Tag' in swa.globalHeaders;
+// The test server is plain HTTP on 127.0.0.1. WebKit, unlike Chromium and
+// Firefox, applies upgrade-insecure-requests to localhost, so every file would
+// fail to load. Only that one directive is left out here; check-live.mjs
+// checks it on the real site.
+const headers = { ...swa.globalHeaders, 'Content-Security-Policy': swa.globalHeaders['Content-Security-Policy'].replace(/;\s*upgrade-insecure-requests/, '') };
+const budget = JSON.parse(readFileSync('page-budget.json', 'utf8'));
+const wanted = (process.env.BROWSERS ?? 'chromium,firefox,webkit').split(',');
 
 // Pages: every index.html, plus the 404.
 function pages(dir = DIST, out = []) {
@@ -41,15 +57,15 @@ function pages(dir = DIST, out = []) {
   return out.sort();
 }
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
 function serve() {
   const server = createServer((req, res) => {
-    let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let file = join(DIST, path);
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     else if (!existsSync(file) && existsSync(file + '/index.html')) file = join(file, 'index.html');
-    if (!existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/html' }); res.end(readFileSync(join(DIST, '404.html'))); return; }
-    res.writeHead(200, { ...swa.globalHeaders, 'Content-Type': types[extname(file)] ?? 'text/plain' });
+    if (!existsSync(file)) { res.writeHead(404, { ...headers, 'Content-Type': 'text/html' }); res.end(readFileSync(join(DIST, '404.html'))); return; }
+    res.writeHead(200, { ...headers, 'Content-Type': types[extname(file)] ?? 'text/plain' });
     res.end(readFileSync(file));
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
@@ -65,33 +81,101 @@ function chromePath() {
 }
 
 const problems = [];
-let stops = 0;
-const fail = (page, what) => problems.push(`${page}: ${what}`);
+let stops = 0, layouts = 0;
+const fail = (where, what) => problems.push(`${where}: ${what}`);
+const weights = [];
 
-async function check(browser, base, page, width) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+// In the page: is the focused element visibly focused?
+const focusInfo = () => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const s = getComputedStyle(el);
+  const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
+  const r = el.getBoundingClientRect();
+  return { id: el.outerHTML.slice(0, 90), href: el.getAttribute('href'), tag: el.tagName.toLowerCase(), cls: String(el.className || ''), text: (el.textContent || '').trim().slice(0, 40), ring, visible: r.width > 0 && r.height > 0 };
+};
+
+// In the page: sideways scroll, and text cut off by a box that hides overflow.
+const layoutInfo = () => {
+  const doc = document.documentElement;
+  const overflow = doc.scrollWidth - doc.clientWidth;
+  const name = (el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '');
+  const wide = overflow > 0 ? [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > doc.clientWidth + 1 && getComputedStyle(el).position !== 'fixed').slice(0, 3).map(name) : [];
+  // Text a box cuts off: a piece of visible text that reaches past the edge
+  // of an ancestor that hides overflow. Decoration and scrolling code blocks
+  // don't count.
+  const cut = [];
+  const skip = '[aria-hidden="true"], .Lmarquee, .skip, .sl-skip-link, script, style, svg, pre, table, .sr, .sr-only, details:not([open]) > :not(summary)';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n && cut.length < 3; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(skip)) continue;
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    // A box that scrolls shows the rest when you scroll it: from there on,
+    // what has to fit is the scrolling box itself.
+    let box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      const rect = a.getBoundingClientRect();
+      if (a !== el) {
+        const cx = ['hidden', 'clip'].includes(cs.overflowX), cy = ['hidden', 'clip'].includes(cs.overflowY);
+        if ((cx && (box.left < rect.left - 1 || box.right > rect.right + 1)) || (cy && (box.top < rect.top - 1 || box.bottom > rect.bottom + 1))) {
+          cut.push(`${name(el)} "${n.textContent.trim().slice(0, 30)}" inside ${name(a)}`);
+          break;
+        }
+      }
+      if (['auto', 'scroll'].includes(cs.overflowX)) { box.left = rect.left; box.right = rect.right; }
+      if (['auto', 'scroll'].includes(cs.overflowY)) { box.top = rect.top; box.bottom = rect.bottom; }
+    }
+  }
+  return { overflow, wide, cut };
+};
+
+async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+  const p = await context.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await p.goto(base + page, { waitUntil: 'load' });
+  await p.waitForTimeout(100);
+  const at = `${page} in ${name} at ${zoom ? `${zoom} zoom (${width}px)` : `${width}px`}`;
+  for (const e of errors) fail(at, `script error: ${e}`);
+  const l = await p.evaluate(layoutInfo);
+  if (l.overflow > 0) fail(at, `scrolls sideways by ${l.overflow}px (${l.wide.join(', ')})`);
+  for (const c of l.cut) fail(at, `text cut off: ${c}`);
+  layouts++;
+  await context.close();
+}
+
+async function full(browser, base, page, width, scheme) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme });
   const p = await context.newPage();
   const outside = [];
+  let bytes = 0, packed = 0;
+  const bodies = [];
   p.on('request', (r) => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && u.protocol.startsWith('http')) outside.push(r.url()); });
+  p.on('response', (r) => bodies.push(r.body().then((b) => { bytes += b.length; packed += /\.(png|woff2?|ico|wasm)$/.test(new URL(r.url()).pathname) ? b.length : brotliCompressSync(b).length; }).catch(() => {})));
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await p.goto(base + page, { waitUntil: 'networkidle' });
-  const at = `${page} at ${width}px`;
+  const at = `${page} at ${width}px (${scheme})`;
 
   for (const e of errors) fail(at, `script error: ${e}`);
   for (const u of outside) fail(at, `loads from another site: ${u}`);
   if ((await context.cookies()).length) fail(at, 'sets a cookie');
-
   if (noindex && !(await p.evaluate(() => /noindex/.test(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? ''))))
     fail(at, 'no noindex, while indexing is off');
-
-  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (overflow > 0) {
-    const wide = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && getComputedStyle(el).position !== 'fixed').slice(0, 3).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '')));
-    fail(at, `scrolls sideways by ${overflow}px (${wide.join(', ')})`);
-  }
-
+  const l = await p.evaluate(layoutInfo);
+  if (l.overflow > 0) fail(at, `scrolls sideways by ${l.overflow}px (${l.wide.join(', ')})`);
+  for (const c of l.cut) fail(at, `text cut off: ${c}`);
   const noAlt = await p.evaluate(() => [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.src));
   for (const src of noAlt) fail(at, `image without alt text: ${src}`);
 
@@ -103,20 +187,27 @@ async function check(browser, base, page, width) {
   );
   for (const v of result.violations) fail(at, `axe ${v.id} (${v.impact}): ${v.help}. ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
 
+  if (width === 1400) {
+    // Reduced motion: scroll through so anything that starts on view starts,
+    // then nothing may be running.
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });
+    await p.waitForTimeout(400);
+    const running = await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.animationName || a.transitionProperty || 'animation'} on ${a.effect?.target?.className || a.effect?.target?.tagName}`));
+    for (const r of running.slice(0, 3)) fail(at, `moves with reduced motion: ${r}`);
+    const one = await p.screenshot();
+    await p.waitForTimeout(700);
+    const two = await p.screenshot();
+    if (!one.equals(two)) fail(at, 'the screen changes on its own with reduced motion');
+    await Promise.all(bodies);
+    weights.push({ page, bytes, packed });
+  }
+
   // Keyboard: Tab through the page; each stop must show a focus ring.
   const seen = new Set();
   for (let i = 0; i < 60; i++) {
     await p.keyboard.press('Tab');
-    const f = await p.evaluate(() => {
-      const el = document.activeElement;
-      if (!el || el === document.body) return null;
-      const s = getComputedStyle(el);
-      const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
-      const r = el.getBoundingClientRect();
-      return { id: el.outerHTML.slice(0, 90), ring, visible: r.width > 0 && r.height > 0 };
-    });
-    if (!f) break;
-    if (seen.has(f.id)) break;
+    const f = await p.evaluate(focusInfo);
+    if (!f || seen.has(f.id)) break;
     seen.add(f.id);
     stops++;
     if (!f.visible) fail(at, `Tab reaches something you can't see: ${f.id}`);
@@ -125,7 +216,7 @@ async function check(browser, base, page, width) {
   await context.close();
 }
 
-async function checkNoJs(browser, base, page) {
+async function noJs(browser, base, page) {
   const context = await browser.newContext({ viewport: { width: 390, height: 900 }, javaScriptEnabled: false });
   const p = await context.newPage();
   await p.goto(base + page, { waitUntil: 'load' });
@@ -133,28 +224,168 @@ async function checkNoJs(browser, base, page) {
   const r = await p.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     text: (document.querySelector('main')?.textContent ?? document.body.textContent ?? '').trim().length,
+    hidden: [...document.querySelectorAll('main h1, main h2, main h3')].filter((h) => h.getBoundingClientRect().height === 0 || getComputedStyle(h).visibility === 'hidden' || parseFloat(getComputedStyle(h).opacity) === 0).map((h) => h.textContent.trim().slice(0, 40)),
   }));
   if (r.overflow > 0) fail(at, `scrolls sideways by ${r.overflow}px`);
   if (r.text < 100) fail(at, 'shows almost no content');
+  for (const h of r.hidden) fail(at, `a section can't be seen: "${h}"`);
   await context.close();
+}
+
+// The journeys, keyboard only. Each step is a link to follow from the page
+// you're on: Tab until it's focused, then Enter.
+const journeys = [
+  { name: 'First visit', steps: ['/download', '/docs/quickstart', '/docs/demo', '/example-report'] },
+  { name: 'A Fabric user', steps: ['/platforms', '/docs/fabric', '/docs/commands#doctor'] },
+  { name: 'A CI user', steps: ['/docs/github-actions'], then: 'copy' },
+  { name: 'Checking it is safe', steps: ['/security', '/docs/security', '/docs/usage-data', '/privacy'] },
+  { name: 'Someone who hits an error', steps: ['/docs/troubleshooting', '#every-message'] },
+];
+// WebKit, like Safari by default, skips links when you press Tab, and
+// Playwright can't turn on Safari's "Press Tab to highlight each item". So in
+// WebKit each link is focused directly, and must still show a focus ring and
+// follow on Enter. Chromium and Firefox check the Tab order itself.
+const tabKey = () => 'Tab';
+async function focusLink(p, want) {
+  return p.evaluate((want) => {
+    const local = (u) => { const x = new URL(u, location.href); return (x.pathname.replace(/\/$/, '') || '/') + x.hash; };
+    const a = [...document.querySelectorAll('a[href]')].find((el) => local(el.href) === want && el.getClientRects().length);
+    if (!a) return false;
+    a.focus();
+    return document.activeElement === a;
+  }, want);
+}
+const local = (u) => { const x = new URL(u, 'http://x'); return (x.pathname.replace(/\/$/, '') || '/') + x.hash; };
+
+async function journey(browser, name, base, j) {
+  const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce' });
+  if (name === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const p = await context.newPage();
+  await p.goto(base + '/', { waitUntil: 'load' });
+  const at = `${j.name} in ${name}`;
+  for (const step of j.steps) {
+    const want = step.startsWith('#') ? local(new URL(p.url()).pathname) + step : local(step);
+    let found = false;
+    if (name === 'webkit') {
+      found = await focusLink(p, want);
+      const f = found && (await p.evaluate(focusInfo));
+      if (f && !f.ring) { fail(at, `no visible focus on ${f.id}`); found = false; }
+    }
+    for (let i = 0; !found && i < 400; i++) {
+      await p.keyboard.press(tabKey(name));
+      const f = await p.evaluate(focusInfo);
+      if (!f) continue;
+      if (!f.ring) { fail(at, `no visible focus on ${f.id}`); break; }
+      if (f.href && local(new URL(f.href, p.url()).href) === want) { found = true; break; }
+    }
+    if (!found) { fail(at, `can't reach a link to ${step} with Tab from ${local(p.url())}`); return context.close(); }
+    if (step.startsWith('#')) await p.keyboard.press('Enter');
+    else await Promise.all([p.waitForURL((u) => local(u.href) === local(step)), p.keyboard.press('Enter')]);
+    await p.waitForLoadState('load');
+  }
+  if (j.then === 'copy') {
+    let copied = false;
+    for (let i = 0; i < 200; i++) {
+      await p.keyboard.press(tabKey(name));
+      const f = await p.evaluate(focusInfo);
+      if (f && f.tag === 'button' && /codecopy/.test(f.cls)) {
+        await p.keyboard.press('Enter');
+        await p.waitForTimeout(150);
+        copied = /Copied|Select and copy/.test((await p.evaluate(() => document.activeElement?.textContent)) ?? '');
+        break;
+      }
+    }
+    if (!copied) fail(at, 'no Copy button on the workflow that works by keyboard');
+  }
+  await context.close();
+}
+
+async function skipAndMenu(browser, name, base) {
+  for (const page of ['/', '/docs/quickstart']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
+    const p = await context.newPage();
+    await p.goto(base + page, { waitUntil: 'load' });
+    const at = `${page} in ${name}`;
+    if (name === 'webkit') await p.evaluate(() => document.querySelector('a.skip, a.sl-skip-link')?.focus());
+    else await p.keyboard.press(tabKey(name));
+    const first = await p.evaluate(focusInfo);
+    if (!first || !/skip/i.test(first.cls + ' ' + first.text)) fail(at, `the first Tab doesn't reach the skip link (it reaches ${first?.id})`);
+    else {
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(100);
+      const inMain = await p.evaluate(() => { const m = document.querySelector('main'); const a = document.activeElement; return !!m && (m === a || m.contains(a)); });
+      if (!inMain) fail(at, "the skip link doesn't move focus to the content");
+    }
+    // The phone menu opens with Enter and closes with Escape.
+    await p.goto(base + page, { waitUntil: 'load' });
+    let reached = false;
+    for (let i = 0; i < 30; i++) {
+      await p.keyboard.press(tabKey(name));
+      const f = await p.evaluate(focusInfo);
+      if (f?.tag === 'summary' && /mtoggle/.test(f.cls)) {
+        reached = true;
+        await p.keyboard.press('Enter');
+        const opened = await p.evaluate(() => document.querySelector('details.mnav')?.open);
+        await p.keyboard.press('Escape');
+        const after = await p.evaluate(() => ({ open: document.querySelector('details.mnav')?.open, focus: String(document.activeElement?.className) }));
+        if (!opened) fail(at, "Enter doesn't open the menu");
+        else if (after.open) fail(at, "Escape doesn't close the menu");
+        else if (!/mtoggle/.test(after.focus)) fail(at, "after Escape, focus isn't back on the menu button");
+        break;
+      }
+    }
+    if (!reached) fail(at, "can't reach the menu button with Tab");
+    await context.close();
+  }
 }
 
 const list = pages();
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ executablePath: chromePath() });
+const engines = { chromium: () => chromium.launch({ executablePath: chromePath() }), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
 try {
-  for (const page of list) {
-    for (const width of [390, 1400]) await check(browser, base, page, width);
-    await checkNoJs(browser, base, page);
+  for (const name of wanted) {
+    const browser = await engines[name]();
+    try {
+      for (const page of list) {
+        if (name === 'chromium') {
+          await full(browser, base, page, 390, 'dark');
+          await full(browser, base, page, 1400, 'light');
+          for (const width of [320, 768]) await layout(browser, name, base, page, { width });
+          await layout(browser, name, base, page, { width: 640, scale: 2, zoom: '200%' });
+          await layout(browser, name, base, page, { width: 320, scale: 4, zoom: '400%' });
+          await noJs(browser, base, page);
+        } else {
+          for (const width of [320, 390, 768, 1400]) await layout(browser, name, base, page, { width });
+        }
+      }
+      for (const j of journeys) await journey(browser, name, base, j);
+      await skipAndMenu(browser, name, base);
+    } finally {
+      await browser.close();
+    }
   }
 } finally {
-  await browser.close();
   server.close();
 }
+
+// Page weight, with text files compressed as the server sends them.
+if (weights.length) {
+  const kb = (n) => (n / 1024).toFixed(1);
+  const rows = [...weights].sort((a, b) => b.packed - a.packed).map((w) => `| ${w.page} | ${kb(w.packed)} | ${kb(w.bytes)} |`);
+  const table = `### Page weight\n\n| Page | KB sent | KB unpacked |\n|---|---|---|\n${rows.join('\n')}\n`;
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table + '\n');
+  if (process.env.WEIGHTS) console.log(table);
+  for (const [page, limit] of Object.entries(budget.pages)) {
+    const w = weights.find((x) => x.page === page);
+    if (w && w.packed > limit) fail(page, `weighs ${w.packed} bytes sent; the budget in page-budget.json is ${limit}`);
+  }
+}
+
 if (problems.length) {
   console.log(problems.join('\n'));
   console.log(`\n${problems.length} problems on ${list.length} pages.`);
   process.exit(1);
 }
-console.log(`Checked ${list.length} pages at 390 and 1400 pixels, and without JavaScript: no problems. ${stops} Tab stops, each with a visible focus ring.`);
+const chromiumOnly = wanted.includes('chromium') ? ` In Chromium also: axe in light and dark, 200% and 400% zoom, reduced motion, no JavaScript, and ${stops} Tab stops, each with a visible focus ring.` : '';
+console.log(`Checked ${list.length} pages in ${wanted.join(', ')}: ${layouts} layouts, the skip link, the phone menu and ${journeys.length} keyboard journeys in each browser.${chromiumOnly} No problems.`);

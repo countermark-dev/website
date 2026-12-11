@@ -51,16 +51,18 @@ The script removes the project endpoint and fails if any Azure host, ID, email o
 CI runs these on Linux for every pull request that touches the site:
 
 - `node scripts/check-copy.mjs`: no em dashes and none of the words we don't use, in pages and docs.
-- `node scripts/check-pages.mjs`: every page in Chrome. No axe problems, nothing scrolls sideways at 390 or 1400 pixels, every image has alt text, every Tab stop shows a focus ring, no cookies, nothing loaded from another site, and the page still works without JavaScript. Set `CHROME_PATH` if Chrome isn't in the usual place.
+- `node scripts/check-site.mjs`: what a stranger would trip over. Notes to ourselves (TODO, "goes here", example.com), claims about customers or a team, the beta note on every beta platform page, links to private repos and email addresses before they work, IDs, Azure names, local paths, tokens and source maps, and the title, description, canonical URL, share tags and icons of every page.
+- `node scripts/check-snippets.mjs <countermark binary>`: every `countermark` command on the site run with `--help`, every flag and config key in the prose, every `countermark.yaml` snippet against the CLI's schema, and the demo output and test file example against a real run.
+- `node scripts/check-pages.mjs`: every page in Chromium, Firefox and WebKit at 320, 390, 768 and 1400 pixels: no sideways scroll, no text cut off, no script errors. In Chromium also axe in light and dark, 200% and 400% zoom, reduced motion, no JavaScript, focus rings, no cookies or outside requests, and the page weights (the landing page's budget is in `page-budget.json`). Then five visitor journeys by keyboard in each browser, the skip link and Escape on the menus. Needs `npx playwright-core install firefox webkit`, and `CHROME_PATH` if Chrome isn't in the usual place.
 - `npx lhci autorun --config=lighthouserc.cjs`: Lighthouse scores of 95 or more for performance, accessibility, best practices and SEO, on the landing page, `/download`, `/docs/quickstart` and `/example-report`.
 - lychee: every link, inside the site and out (see `lychee.toml` for what's skipped and why).
 - The reference drift check described above.
 
-Run the first three after `npm run build`. `check-pages` serves the pages with the real headers, so a script the CSP would block fails it.
+Run them after `npm run build`. `check-pages` serves the pages with the real headers, so a script the CSP would block fails it.
 
 After each deploy, CI checks the deployed site:
 
-- `node scripts/check-live.mjs <url> <folder>`: security and cache headers, `/install`, `/install.sh` and `/install.ps1` byte for byte against the CLI repo's scripts and served as text, `noindex` on every page while indexing is off, the 404 page, and HTTP going to HTTPS.
+- `node scripts/check-live.mjs <url> <folder>`: security and cache headers, `/install`, `/install.sh` and `/install.ps1` byte for byte against the CLI repo's scripts and served as text, `noindex` on every page while indexing is off, the 404 page, HTTP going to HTTPS and www to the bare domain, the redirects for likely addresses, the blog's old addresses giving a 404, and the sitemap, manifest and icons.
 - Lighthouse again, against the live address (`LIVE_URL=<url> npx lhci autorun --config=lighthouserc.cjs`).
 
 Every Monday, `up.yml` checks the site answers and its certificate has more than 21 days left (`node scripts/check-up.mjs <url>`).
