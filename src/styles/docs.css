@@ -1,0 +1,54 @@
+/* The docs pages: Markdown content drawn the way the design draws docs.
+   Starlight's own styles sit in cascade layers, so these win. */
+
+:root{--sl-main-pad:0;--sl-content-width:100%;--sl-nav-height:0px}
+.docs-page main{padding:0}
+.dmain{min-width:0}
+.dart{max-width:780px}
+.dart.wide{max-width:none}
+
+/* Starlight's skip link, in the site's colours. */
+.sl-skip-link{background:#2FA37A;color:#04150E;font-weight:700;border-radius:9px;padding:10px 14px;text-decoration:none}
+
+/* Markdown elements, matching the design's hand-written docs. */
+.dbody h2{font:800 24px var(--head);margin:36px 0 10px;letter-spacing:-.3px;color:#16181D}
+.dbody h3{font:800 19px var(--head);margin:28px 0 8px;color:#16181D}
+.dbody p,.dbody li{color:#3D424A;font-size:16px;line-height:1.7}
+.dbody ul,.dbody ol{padding-left:22px}
+.dbody a{color:#0B6E4F}
+.dbody strong{color:#16181D}
+.dbody code{font-family:var(--mono);font-size:.9em;background:#EFEBE3;padding:1px 6px;border-radius:5px}
+.dbody pre{background:#16181D;color:#E8E6E1;border-radius:12px;padding:16px 18px;font:13.5px/1.75 var(--mono);white-space:pre;overflow-x:auto;margin:14px 0}
+.dbody pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.dbody table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;font-size:14.5px;display:block;overflow-x:auto}
+.dbody table td,.dbody table th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dbody table th{font:700 12px var(--mono);color:#5F646D;background:var(--paper2)}
+.dbody table code{white-space:nowrap}
+.dbody blockquote{margin:18px 0;border:1.5px solid var(--ink);border-radius:12px;padding:4px 16px;background:var(--mint)}
+.dbody hr{border:0;border-top:1.5px solid #E7E4DD;margin:32px 0}
+.dbody .callout p{margin:0}
+.dbody .t-d{color:#8A9099}.dbody .t-g{color:#2FA37A}.dbody .t-r{color:#F97066}.dbody .t-a{color:#FDB022}.dbody .t-b{color:#7CC4FA}.dbody .t-w{color:#fff;font-weight:700}
+
+/* Generated reference tables. */
+.ref-msg{border:1.5px solid #E7E4DD;border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.ref-msg h3{margin:0 0 6px;font:700 16px Inter}
+.ref-msg p{margin:4px 0;font-size:15px}
+.ref-msg .k{font:700 11px var(--mono);color:#5F646D;text-transform:uppercase;letter-spacing:.6px;margin-right:6px}
+.ref-src{font:12px var(--mono);color:#5F646D}
+
+/* Menu: the open/closed toggle only shows on phones, or when JavaScript is off. */
+.dmenu summary{cursor:pointer;font-weight:700;padding:6px 0}
+@media (min-width:901px){
+  .js .dmenu[open] > summary{display:none}
+  html:not(.js) .dmenu summary{display:list-item}
+}
+
+/* Docs pages use the dark header; give its links a visible ring on dark. */
+.docs-page :focus-visible{outline-color:#0B6E4F}
+
+/* Starlight's heading links: on the heading's line, shown on hover or focus. */
+.sl-heading-wrapper{display:flex;align-items:baseline;gap:8px}
+.sl-heading-wrapper h2,.sl-heading-wrapper h3{margin-right:0}
+.sl-anchor-link{color:#5F646D;opacity:0;font-size:14px}
+.sl-heading-wrapper:hover .sl-anchor-link,.sl-anchor-link:focus-visible{opacity:1}
+.sl-anchor-link svg{width:16px;height:16px;vertical-align:middle}
