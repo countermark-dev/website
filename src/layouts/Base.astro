@@ -1,0 +1,28 @@
+---
+// Every page outside the docs: the dark header, the page, the footer.
+import '../styles/fonts';
+import '../styles/design.css';
+import '../styles/site.css';
+import Head from '../components/Head.astro';
+import Defs from '../components/Defs.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description: string; light?: boolean }
+const { title, description, light = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} description={description} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Defs />
+    <Header />
+    <main id="main" tabindex="-1" class:list={['page', light ? 'light' : 'dark']}>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

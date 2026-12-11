@@ -1,0 +1,12 @@
+---
+import { copyrightLine, email } from '../site.config';
+---
+<footer class="L Lfoot">
+  <div class="Lwrap Lfgrid">
+    <div><a class="Llogo" href="/"><svg width="24" height="24" style="color:#EDEBE6" aria-hidden="true" focusable="false"><use href="#mark"/></svg>countermark</a><p>Tests for data agents.<br>Open source, made in Abuja.</p></div>
+    <div><b>Product</b><a href="/download">Install</a><a href="/platforms">Platforms</a><a href="/example-report">Example report</a><a href="/changelog">Changelog</a><a href="/roadmap">Roadmap</a></div>
+    <div><b>Docs</b><a href="/docs/quickstart">Quickstart</a><a href="/docs/commands">Commands</a><a href="/docs/github-actions">CI setup</a><a href="/docs/ai-tools">AI coding tools</a><a href="/docs/troubleshooting">Troubleshooting</a></div>
+    <div><b>Project</b><a href="/open-source">Open source</a><a href="/community">Community</a><a href="/blog">Blog</a><a href="/security">Security</a><a href="/brand">Brand</a><a href="/privacy">Privacy</a></div>
+  </div>
+  <div class="Lwrap fbot">{copyrightLine()} · <a href={`mailto:${email}`}>{email}</a></div>
+</footer>
