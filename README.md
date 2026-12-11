@@ -1,6 +1,6 @@
 # countermark.sh
 
-The Countermark website: the landing page, docs, blog, changelog and the install scripts.
+The Countermark website: the landing page, docs, changelog and the install scripts.
 
 Built with Astro and Starlight. The output is static HTML: no cookies, no analytics, no third-party scripts or fonts. Every page works without JavaScript.
 
@@ -19,7 +19,6 @@ npm run build     # writes dist/
 - `src/plugins/swa-config.mjs`: writes `dist/staticwebapp.config.json` after the build: the 404 page, `/install` serving the script as text, cache headers and security headers. The Content-Security-Policy allows the site's own scripts and a hash of each inline one, nothing else.
 - `src/pages/`: the landing page and the other site pages. `/install`, `/install.sh` and `/install.ps1` serve the install scripts; the install page is `/download`.
 - `src/content/docs/docs/`: the docs, served at `/docs/...`. The sidebar is in `src/docs-sidebar.mjs`.
-- `src/content/blog/`: blog posts. A post dated in the future is a draft: it builds, but isn't listed and asks search engines not to index it.
 - `src/site.config.ts`: the product name, the person, the company and the copyright line, in one place. Two switches live there too:
   - `copyrightHolder`: who the footer's copyright names. Change it by hand when the company is registered.
   - `indexing`: off until launch. While it's off, every page has `noindex`, every response has `X-Robots-Tag: noindex`, and `robots.txt` disallows everything. Don't turn it on without Abdulrafiu's say-so.
