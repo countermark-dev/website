@@ -1,0 +1,7 @@
+---
+// Starlight's head, plus the font preloads the rest of the site uses.
+import Default from '@astrojs/starlight/components/Head.astro';
+import FontPreload from '../FontPreload.astro';
+---
+<Default><slot /></Default>
+<FontPreload />

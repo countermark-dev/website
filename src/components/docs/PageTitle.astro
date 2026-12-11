@@ -1,0 +1,8 @@
+---
+// "Docs / Start", the title, and the page's one-line summary.
+const { entry, sidebar } = Astro.locals.starlightRoute;
+const group = sidebar.find((g) => g.type === 'group' && g.entries.some((e) => e.type === 'link' && e.isCurrent));
+---
+<p class="crumb">Docs{group && ` / ${group.label}`}</p>
+<h1 id="_top">{entry.data.title}</h1>
+{entry.data.description && <p class="dlede">{entry.data.description}</p>}
