@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const draft = post.data.date > new Date();
+---
+<Base title={`${post.data.title} · Countermark`} description={post.data.description} light>
+<Fragment slot="head">{draft && <meta name="robots" content="noindex" />}</Fragment>
+<article class="Lwrap post">
+<p class="crumb"><a href="/blog">Blog</a> · {draft ? `Draft for ${date}` : date} · {post.data.author}</p>
+<h1>{post.data.title}</h1>
+<p class="dlede">{post.data.description}</p>
+<div class="dbody"><Content /></div>
+<p class="edit"><a href="/blog">← All posts</a></p>
+</article>
+</Base>
