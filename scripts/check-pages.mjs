@@ -57,7 +57,7 @@ function pages(dir = DIST, out = []) {
   return out.sort();
 }
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.gz': 'application/gzip' };
 function serve() {
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -349,8 +349,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // the output shown before it runs, which check-snippets.mjs checks against the
 // CLI. Started from the keyboard, in every browser.
 async function browserDemo(browser, name, base) {
-  if (!existsSync(join(DIST, 'demo', 'countermark.wasm'))) {
-    if (process.env.CI) fail('/', 'the build has no browser demo (dist/demo/countermark.wasm)');
+  if (!existsSync(join(DIST, 'demo', 'countermark.wasm.gz'))) {
+    if (process.env.CI) fail('/', 'the build has no browser demo (dist/demo/countermark.wasm.gz)');
     return;
   }
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

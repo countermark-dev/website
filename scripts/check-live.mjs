@@ -17,6 +17,7 @@
 // Node's own fetch only, so it runs without npm ci.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { redirects } from '../src/plugins/swa-config.mjs';
 
 const [base0, scriptsDir] = process.argv.slice(2);
@@ -159,14 +160,16 @@ for (const [path, type] of [['/sitemap.xml', /xml/], ['/sitemap-index.xml', /xml
   else if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
 }
 
-// The browser demo: WebAssembly, served as such, and its loader.
-for (const [path, type] of [['/demo/countermark.wasm', /^application\/wasm/], ['/demo/wasm_exec.js', /javascript/]]) {
+// The browser demo: gzipped WebAssembly (the host doesn't compress .wasm),
+// and its loader.
+for (const [path, type] of [['/demo/countermark.wasm.gz', /^application\/gzip/], ['/demo/wasm_exec.js', /javascript/]]) {
   const r = await get(path);
   if (r.status !== 200) { fail(`${path}: status ${r.status}`); continue; }
   if (!type.test(r.headers.get('content-type') ?? '')) fail(`${path}: Content-Type is "${r.headers.get('content-type')}"`);
   const body = Buffer.from(await r.arrayBuffer());
-  if (path.endsWith('.wasm') && body.subarray(0, 4).toString('latin1') !== '\0asm') fail(`${path}: not a WebAssembly file`);
-  console.log(`${path}: ${r.headers.get('content-encoding') ?? 'not compressed'}, ${(Number(r.headers.get('content-length') ?? 0) / 1e6).toFixed(1)} MB sent`);
+  if (path.endsWith('.gz') && !(body[0] === 0x1f && body[1] === 0x8b)) fail(`${path}: not gzip`);
+  if (path.endsWith('.gz') && gunzipSync(body).subarray(0, 4).toString('latin1') !== '\0asm') fail(`${path}: doesn't unpack to WebAssembly`);
+  console.log(`${path}: ${r.headers.get('content-encoding') ?? 'no content encoding'}, ${(Number(r.headers.get('content-length') ?? body.length) / 1e6).toFixed(1)} MB sent`);
 }
 
 // www goes to the bare domain, keeping the path.

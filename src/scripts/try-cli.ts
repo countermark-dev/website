@@ -67,9 +67,16 @@ function load(base: string): Promise<void> {
     s.onload = async () => {
       try {
         const go = new window.Go!();
-        const res = await fetch(base + 'countermark.wasm');
-        if (!res.ok) throw new Error(`The download failed (${res.status}).`);
-        const { instance } = await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
+        const res = await fetch(base + 'countermark.wasm.gz');
+        if (!res.ok || !res.body) throw new Error(`The download failed (${res.status}).`);
+        // Gzipped, as the host doesn't compress .wasm. Unpacked here, unless
+        // something on the way already did.
+        let bytes = new Uint8Array(await res.arrayBuffer());
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          const out = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          bytes = new Uint8Array(await new Response(out).arrayBuffer());
+        }
+        const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
         void go.run(instance);
         resolve();
       } catch (e) { reject(e); }

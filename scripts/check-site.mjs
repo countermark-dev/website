@@ -19,6 +19,7 @@
 // 6. The blog is off (decision 0057): no blog pages and no mention of one.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep, extname } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 const DIST = 'dist';
 const SITE = 'https://countermark.sh';
@@ -178,10 +179,10 @@ const secrets = [
 for (const f of files) {
   const ext = extname(f);
   if (ext === '.map') { fail(rel(f), 'source map in the build'); continue; }
-  if (!['.html', '.js', '.css', '.json', '.xml', '.txt', '.sh', '.ps1', '.svg', '.webmanifest', '.wasm'].includes(ext)) continue;
+  if (!['.html', '.js', '.css', '.json', '.xml', '.txt', '.sh', '.ps1', '.svg', '.webmanifest', '.wasm', '.gz'].includes(ext)) continue;
   // Databricks' own documented example workspace, used in the docs. The
   // browser demo is binary, so it's read byte for byte for the same strings.
-  const src = readFileSync(f, ext === '.wasm' ? 'latin1' : 'utf8').replaceAll('adb-1234567890123456.7.azuredatabricks.net', '');
+  const src = (ext === '.gz' ? gunzipSync(readFileSync(f)).toString('latin1') : readFileSync(f, ext === '.wasm' ? 'latin1' : 'utf8')).replaceAll('adb-1234567890123456.7.azuredatabricks.net', '');
   if (/sourceMappingURL=/.test(src)) fail(rel(f), 'points to a source map');
   for (const [re, what] of secrets) {
     for (const m of src.matchAll(re)) {

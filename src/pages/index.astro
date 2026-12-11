@@ -4,7 +4,7 @@
 // The sample numbers in "Run it here" come from the CLI's demo, which runs in
 // the browser when asked (src/scripts/try-cli.ts).
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync } from 'node:zlib';
 import Base from '../layouts/Base.astro';
 import { live, liveDate, liveDuration, scored, asked, failures, causeOf, test } from '../data/live';
 import { platforms, statusText } from '../data/platforms';
@@ -54,10 +54,10 @@ const rows = [...failures].sort((a, b) => order.indexOf(causeOf(a)) - order.inde
 const handFiscal = Object.entries(byHand).filter(([, n]) => /fiscal/.test(n.text)).length;
 
 // The browser demo, if this build has it (CI builds it from the CLI).
-const wasmFile = 'public/demo/countermark.wasm';
+const wasmFile = 'public/demo/countermark.wasm.gz';
 const hasWasm = existsSync(wasmFile);
 const mb = (n: number) => (n / 1e6).toFixed(1) + ' MB';
-const wasmSize = hasWasm ? `${mb(gzipSync(readFileSync(wasmFile), { level: 9 }).length)} compressed, ${mb(statSync(wasmFile).size)} unpacked` : '';
+const wasmSize = hasWasm ? `${mb(statSync(wasmFile).size)} compressed, ${mb(gunzipSync(readFileSync(wasmFile)).length)} unpacked` : '';
 
 const install = {
   curl: 'curl -fsSL countermark.sh/install | sh',

@@ -115,6 +115,7 @@ export function config({ indexing, scriptHashes }) {
       '.txt': 'text/plain; charset=utf-8',
       '.webmanifest': 'application/manifest+json',
       '.wasm': 'application/wasm',
+      '.gz': 'application/gzip',
     },
     globalHeaders: headers,
   };
