@@ -3,6 +3,8 @@ title: Microsoft Fabric data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
+<div class="notyet" role="note"><p><span class="tag beta">beta</span> <b>Built from Microsoft's documented APIs. Beta: we're testing it on real workspaces now.</b></p><p>Countermark's Fabric and Power BI support has run against a fake Fabric built from Microsoft's documentation, not yet against a real workspace. Microsoft Foundry, HTTP and MCP agents have run against real systems.</p></div>
+
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
 | Source | Grade | How the right answer is worked out |
@@ -16,7 +18,7 @@ Example queries in KQL (Eventhouse) or GQL (graph) sources can't be checked yet.
 
 ## Before you start
 
-You need:
+You need the permissions below. [`countermark doctor`](/docs/commands#doctor) checks each one, and [Troubleshooting](/docs/troubleshooting#fabric-and-power-bi) lists every Fabric message with its fix.
 
 1. **A published data agent.** Only published agents can be called. Data agents need an F2 or higher capacity (or P1 or higher), and the Fabric tenant settings for Copilot and data agents turned on.
 2. **The tenant setting "Dataset Execute Queries REST API"** turned on. A Fabric or Power BI admin sets it in the admin portal, under Tenant settings, Integration settings.
@@ -43,7 +45,7 @@ sources:
   - auto                       # every source in the agent's definition
 ```
 
-`doctor` checks each step and says how to fix what fails: sign-in, the workspace, the agent, the agent's definition, each model's definition, `executeQueries` on each model, and the SQL endpoint of each lakehouse.
+[`doctor`](/docs/commands#doctor) checks each step and says how to fix what fails: sign-in, the workspace, the agent, the agent's definition, each model's definition, `executeQueries` on each model, and the SQL endpoint of each lakehouse.
 
 ### Without write permission
 
@@ -154,4 +156,4 @@ When a test fails, the report shows the agent's answer next to the right one. Th
 
 ## Debug logs
 
-`--debug` writes every request and answer with the values taken out: you see URLs, status codes, timings and the shape of each answer, but no questions, results or agent replies. That's the log to send us. `--debug=full` keeps everything, says so first, and stays on your machine.
+`--debug` writes every request and answer with the values taken out: you see URLs, status codes, timings and the shape of each answer, but no questions, results or agent replies. That's the log to attach to a bug report. `--debug=full` keeps everything, says so first, and stays on your machine.

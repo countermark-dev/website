@@ -10,14 +10,14 @@ export const sidebar = [
   {
     label: 'Platforms',
     items: [
-      page('fabric', 'Fabric and Power BI'),
-      page('databricks', 'Databricks Genie'),
-      page('snowflake', 'Snowflake Cortex Analyst'),
-      page('cortex-agents', 'Snowflake Cortex Agents'),
+      page('fabric', 'Fabric and Power BI (beta)'),
+      page('databricks', 'Databricks Genie (beta)'),
+      page('snowflake', 'Snowflake Cortex Analyst (beta)'),
+      page('cortex-agents', 'Snowflake Cortex Agents (beta)'),
       page('foundry', 'Microsoft Foundry'),
       page('http', 'Your own agent (HTTP)'),
       page('mcp', 'MCP agents'),
-      page('dbt', 'dbt'),
+      page('dbt', 'dbt (later)'),
     ],
   },
   {
