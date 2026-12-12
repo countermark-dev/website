@@ -7,14 +7,16 @@ export function copyButtons(): void {
     if (!b) return;
     const el = document.getElementById(b.dataset.copy ?? '');
     if (!el) return;
-    const before = b.textContent;
+    // The label can sit in a [data-label] span, so an icon beside it stays.
+    const label = b.querySelector<HTMLElement>('[data-label]') ?? b;
+    const before = label.textContent;
     try {
       await navigator.clipboard.writeText(el.textContent ?? '');
-      b.textContent = 'Copied';
+      label.textContent = 'Copied';
     } catch {
-      b.textContent = 'Select and copy';
+      label.textContent = 'Select and copy';
     }
-    setTimeout(() => { b.textContent = before; }, 1400);
+    setTimeout(() => { label.textContent = before; }, 1400);
   });
 }
 
@@ -23,7 +25,7 @@ export function copyButtons(): void {
 export function codeBlockButtons(root: ParentNode = document): void {
   let n = 0;
   for (const pre of root.querySelectorAll<HTMLPreElement>('.dbody pre')) {
-    if (pre.parentElement?.classList.contains('codewrap') || pre.closest('.Lpcard')) continue;
+    if (pre.parentElement?.classList.contains('codewrap') || pre.closest('.prompt')) continue;
     pre.id ||= `code-${++n}`;
     const wrap = document.createElement('div');
     wrap.className = 'codewrap';

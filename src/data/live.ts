@@ -62,14 +62,22 @@ export function test(id: string): LiveTest {
 export const failures = live.tests.filter((t) => t.verdict === 'fail');
 if (failures.length !== live.counts.fail) throw new Error('The live run lists a different number of failures than it counts.');
 
-/** Cause key for each failure, from the cause text the report gave it. */
+/** Cause key for each failure, from the cause label the report gave it. */
+const noteToCause: Record<string, string> = {
+  'fiscal vs calendar year': 'fiscal-calendar',
+  'different period': 'other-period',
+  'no answer in query': 'no-answer',
+  'unreadable query': 'unreadable',
+  unclear: 'unclear',
+  unknown: 'unknown',
+};
 export function causeOf(t: LiveTest): string {
-  if (!t.why) return 'unknown';
-  if (/fiscal \d{4}, but the question asks about calendar/.test(t.why)) return 'fiscal-calendar';
-  if (/answered for .+, but the question means/.test(t.why)) return 'other-period';
-  if (/didn't share its query/.test(t.why)) return 'unknown';
-  return 'other';
+  return noteToCause[t.note ?? ''] ?? 'other';
 }
+/** The cause names, as the report heads them. */
+export const causeName = Object.fromEntries(live.causes.map((c) => [c.cause, c.text]));
+/** Failures with a named cause, and those Countermark marked unclear. */
+export const namedCount = failures.filter((t) => !['no-answer', 'unreadable', 'unclear', 'unknown'].includes(causeOf(t))).length;
 for (const c of live.causes) {
   const n = failures.filter((t) => causeOf(t) === c.cause).length;
   if (n !== c.count) throw new Error(`The live run counts ${c.count} for ${c.cause}, but ${n} failures have that cause.`);
