@@ -3,7 +3,7 @@ title: GitHub Actions
 description: Score every pull request and comment the result.
 ---
 
-`countermark-dev/setup-countermark` installs Countermark, checks the download's checksum and signature, runs `countermark run`, writes a job summary, uploads the report, and can comment on the pull request. It's available from launch day, with the first release.
+`countermark-dev/setup-countermark` installs Countermark, checks the download's checksum and signature, runs `countermark run`, writes a job summary, uploads the report, and can comment on the pull request. Its source is at [countermark-dev/setup-countermark](https://github.com/countermark-dev/setup-countermark).
 
 ```yaml
 name: countermark
