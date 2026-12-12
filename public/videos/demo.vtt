@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.793
+This is Countermark, start to finish, on a clean Linux machine.
+
+00:00:05.543 --> 00:00:07.683
+One command installs it.
+
+00:00:07.683 --> 00:00:10.797
+The script downloads the release for this machine,
+
+00:00:10.797 --> 00:00:14.347
+checks the checksum, and installs it in your home folder.
+
+00:00:14.347 --> 00:00:15.165
+No sudo.
+
+00:00:15.165 --> 00:00:19.093
+It says that folder isn't on my path yet, so I add it.
+
+00:00:19.093 --> 00:00:22.512
+countermark version says 0.1.0.
+
+00:00:23.262 --> 00:00:25.402
+Now, countermark demo.
+
+00:00:25.402 --> 00:00:28.322
+It runs on a built-in sample: a sales model,
+
+00:00:28.322 --> 00:00:32.624
+and a sample agent that makes the mistakes real agents make.
+
+00:00:32.624 --> 00:00:35.488
+It writes 48 tests from three sources,
+
+00:00:35.488 --> 00:00:39.651
+then asks the agent every question, four at a time.
+
+00:00:39.651 --> 00:00:42.702
+The score is 77 out of 100.
+
+00:00:42.702 --> 00:00:46.976
+37 pass, 8 fail, and 3 are unclear.
+
+00:00:46.976 --> 00:00:49.569
+Why it failed groups the misses by cause.
+
+00:00:49.569 --> 00:00:52.414
+The biggest is the wrong measure, four times.
+
+00:00:53.164 --> 00:00:55.881
+The demo also writes an HTML report.
+
+00:00:55.881 --> 00:00:58.917
+It's one file, made on your machine.
+
+00:00:58.917 --> 00:01:02.366
+At the top is the score, and how many tests passed,
+
+00:01:02.366 --> 00:01:04.309
+failed, or were unclear.
+
+00:01:04.309 --> 00:01:08.289
+Then the misses, grouped by cause, worst first.
+
+00:01:08.289 --> 00:01:09.408
+Take this one.
+
+00:01:09.408 --> 00:01:14.043
+What was the average order value in Q1 of fiscal 2025?
+
+00:01:14.043 --> 00:01:23.304
+The agent said $542.38. The model says $681.23.
+
+00:01:23.304 --> 00:01:25.138
+The two queries show why.
+
+00:01:25.138 --> 00:01:27.926
+The right answer filters on fiscal Q1.
+
+00:01:27.926 --> 00:01:30.740
+The agent filtered on calendar Q1.
+
+00:01:30.740 --> 00:01:33.764
+So the report names the cause, and gives a fix:
+
+00:01:33.764 --> 00:01:37.174
+tell the agent which month the fiscal year starts in.
+
+00:01:37.924 --> 00:01:41.714
+To test your own agent, you write a countermark.yaml.
+
+00:01:41.714 --> 00:01:45.061
+This one uses the same built-in sample agent,
+
+00:01:45.061 --> 00:01:49.248
+finds the sources on its own, and sets a gate of 75.
+
+00:01:49.248 --> 00:01:53.063
+countermark doctor checks the setup before anything runs.
+
+00:01:53.063 --> 00:01:54.536
+All three checks pass.
+
+00:01:55.286 --> 00:02:00.229
+In CI, the GitHub Action runs your tests on every pull request.
+
+00:02:00.229 --> 00:02:03.242
+This is a scratch repo with the same setup.
+
+00:02:03.242 --> 00:02:07.485
+On a pull request, the Action asks a sample of 20 tests.
+
+00:02:07.485 --> 00:02:13.079
+Here the sample scored 50, below the gate of 75, so the check failed.
+
+00:02:13.079 --> 00:02:16.272
+The comment shows the counts and the top causes,
+
+00:02:16.272 --> 00:02:18.268
+and it's updated on every run.
+
+00:02:19.018 --> 00:02:20.193
+That's Countermark.
+
+00:02:20.193 --> 00:02:23.036
+It's open source, and it runs on your machine.
+
+00:02:23.786 --> 00:02:27.887
+Install it with one line, from countermark.sh.

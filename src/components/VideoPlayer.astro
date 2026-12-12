@@ -1,0 +1,16 @@
+---
+// One video, with the browser's own controls: they work with the keyboard
+// and screen readers in every browser. Captions are on by default. Nothing
+// plays until someone presses play, and nothing loads but the poster.
+import type { Video } from '../data/videos';
+interface Props { video: Video; labelledby: string }
+const { video, labelledby } = Astro.props;
+---
+<figure class="vid">
+  <video controls playsinline preload="none" width="1920" height="1080" poster={`/videos/${video.id}-poster.webp`} aria-labelledby={labelledby} aria-describedby={`${video.id}-about`}>
+    <source src={`/videos/${video.id}.mp4`} type="video/mp4" />
+    <track kind="captions" src={`/videos/${video.id}.vtt`} srclang="en" label="English" default />
+    <p>Your browser can't play this video. <a href={`/videos/${video.id}.mp4`}>Download it (MP4)</a>, or read the transcript.</p>
+  </video>
+  <figcaption id={`${video.id}-about`}>{video.about} {video.length}. Captions are on; the CC button turns them off.</figcaption>
+</figure>

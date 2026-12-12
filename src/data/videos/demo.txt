@@ -1,0 +1,15 @@
+This is Countermark, start to finish, on a clean Linux machine.
+
+One command installs it. The script downloads the release for this machine, checks the checksum, and installs it in your home folder. No sudo. It says that folder isn't on my path yet, so I add it. countermark version says 0.1.0.
+
+Now, countermark demo. It runs on a built-in sample: a sales model, and a sample agent that makes the mistakes real agents make. It writes 48 tests from three sources, then asks the agent every question, four at a time. The score is 77 out of 100. 37 pass, 8 fail, and 3 are unclear. Why it failed groups the misses by cause. The biggest is the wrong measure, four times.
+
+The demo also writes an HTML report. It's one file, made on your machine. At the top is the score, and how many tests passed, failed, or were unclear. Then the misses, grouped by cause, worst first. Take this one. What was the average order value in Q1 of fiscal 2025? The agent said $542.38. The model says $681.23. The two queries show why. The right answer filters on fiscal Q1. The agent filtered on calendar Q1. So the report names the cause, and gives a fix: tell the agent which month the fiscal year starts in.
+
+To test your own agent, you write a countermark.yaml. This one uses the same built-in sample agent, finds the sources on its own, and sets a gate of 75. countermark doctor checks the setup before anything runs. All three checks pass.
+
+In CI, the GitHub Action runs your tests on every pull request. This is a scratch repo with the same setup. On a pull request, the Action asks a sample of 20 tests. Here the sample scored 50, below the gate of 75, so the check failed. The comment shows the counts and the top causes, and it's updated on every run.
+
+That's Countermark. It's open source, and it runs on your machine.
+
+Install it with one line, from countermark.sh.

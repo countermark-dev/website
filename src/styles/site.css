@@ -284,3 +284,16 @@ h1, h2, h3 { line-height: 1.1; }
 @media print {
   .top, .a11y-fab, .a11y, .a11y-scrim, .rguide, .pause { display: none !important; }
 }
+
+/* Videos: /videos and the home page. */
+.vid { margin: 0; }
+.vid video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0E0E12; border-radius: 14px; border: 1px solid var(--line); }
+.vid figcaption { margin-top: .75rem; color: var(--muted); font-size: .95rem; max-width: 50rem; }
+.vids { display: grid; gap: 4rem; }
+.vidsec > h2 { margin: 0 0 1rem; }
+.vidlinks { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .75rem 0 0; }
+.transcript { margin-top: 1.5rem; }
+.transcript h3 { margin: 0 0 .5rem; }
+/* Keyboard focus goes to the browser's own controls inside the video, where
+   :focus-visible doesn't reach, so the video shows the ring on any focus. */
+.vid video:focus, .vid video:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }

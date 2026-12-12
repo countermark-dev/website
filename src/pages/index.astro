@@ -14,6 +14,8 @@ import { platforms, statusName } from '../data/platforms';
 import { oneLiner } from '../data/install';
 import { launched } from '../site.config';
 import gen from '../data/cli/screens/05-gen.plain.txt?raw';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import { videos } from '../data/videos';
 import '../styles/home.css';
 
 /** "2995" -> "2,995"; anything else as it is. */
@@ -128,6 +130,12 @@ const canInstall = launched && oneLiner.works;
 <p class="small" id="win-cap">A live run on our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer. <a href="/example-report">Read the full report</a>.</p>
 <button type="button" class="pause js-only" data-what="the report animation" aria-label="Pause the report animation"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
 </div>
+</section>
+
+<section class="wrap hs" id="video" aria-labelledby="h-video">
+<h2 class="h2" id="h-video">Watch it run. <span class="dim">Install to pull request, in two and a half minutes.</span></h2>
+<VideoPlayer video={videos[0]} labelledby="h-video" />
+<p class="small vidlinks"><a href="/videos#demo-transcript">Read the transcript</a><a href="/videos">More videos</a></p>
 </section>
 
 <section class="wrap hs strip" aria-labelledby="h-strip">

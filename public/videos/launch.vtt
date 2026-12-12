@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.525
+You ask your data agent a simple question.
+
+00:00:03.525 --> 00:00:07.596
+What was the returns rate for clothing in 2026?
+
+00:00:07.596 --> 00:00:10.483
+It says 3.78%.
+
+00:00:10.483 --> 00:00:14.866
+Your own example query says 4.155%.
+
+00:00:14.866 --> 00:00:17.497
+The agent sounded sure. It was wrong.
+
+00:00:18.247 --> 00:00:22.506
+Countermark tests the AI agent that answers questions about your data.
+
+00:00:23.256 --> 00:00:26.605
+It reads your sources of truth: your semantic model,
+
+00:00:26.605 --> 00:00:29.566
+and the example queries you already have.
+
+00:00:29.566 --> 00:00:31.706
+It writes tests from them.
+
+00:00:31.706 --> 00:00:36.831
+It gets each right answer from your own platform, with real DAX or SQL.
+
+00:00:36.831 --> 00:00:39.805
+Then it asks your agent, scores every answer,
+
+00:00:39.805 --> 00:00:42.052
+and names the cause of every miss.
+
+00:00:42.802 --> 00:00:44.335
+This is a real report,
+
+00:00:44.335 --> 00:00:48.696
+from a live run against a test agent on Microsoft Foundry.
+
+00:00:48.696 --> 00:00:50.836
+It scored 85.
+
+00:00:50.836 --> 00:00:53.007
+And here's the miss from the start.
+
+00:00:53.007 --> 00:00:55.305
+The agent filtered on the fiscal year.
+
+00:00:55.305 --> 00:00:57.544
+The question meant the calendar year.
+
+00:00:58.294 --> 00:01:01.108
+Microsoft Foundry is tested live.
+
+00:01:01.108 --> 00:01:04.857
+Fabric, Databricks Genie, Snowflake Cortex,
+
+00:01:04.857 --> 00:01:09.913
+and your own agent over HTTP or MCP are in public preview.
+
+00:01:10.663 --> 00:01:12.137
+It runs on your machine.
+
+00:01:12.137 --> 00:01:15.822
+It only reads from your systems, and your data never leaves.
+
+00:01:16.572 --> 00:01:18.845
+Countermark is open source.
+
+00:01:18.845 --> 00:01:21.455
+Install it from countermark.sh.

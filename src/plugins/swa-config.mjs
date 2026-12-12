@@ -115,6 +115,9 @@ export function config({ indexing, scriptHashes }) {
       '.webmanifest': 'application/manifest+json',
       '.wasm': 'application/wasm',
       '.gz': 'application/gzip',
+      '.mp4': 'video/mp4',
+      '.vtt': 'text/vtt; charset=utf-8',
+      '.webp': 'image/webp',
     },
     globalHeaders: headers,
   };

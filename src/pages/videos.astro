@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import { videos } from '../data/videos';
+---
+<Base title="Videos · Countermark" description="Two short videos of Countermark: a walkthrough from install to a pull request check, and a short video of what it does. Captions and a full transcript for each.">
+<PageHero eyebrow="Videos" title="See it run." lede="Everything on screen is real: countermark 0.1.0 in a terminal, a live run against our own test agent, and this site. No customers, no actors." />
+<div class="wrap pbody vids">
+{videos.map((v) => (
+  <section class="vidsec" id={v.id} aria-labelledby={`${v.id}-h`}>
+    <h2 id={`${v.id}-h`}>{v.title}</h2>
+    <VideoPlayer video={v} labelledby={`${v.id}-h`} />
+    <p class="small vidlinks">
+      <a href={`/videos/${v.id}.mp4`} download>Download (MP4)</a>
+      <a href={`/videos/${v.id}.vtt`} download>Captions (WebVTT)</a>
+      {v.more?.map((m) => <a href={m.href} download>{m.label}</a>)}
+    </p>
+    <div class="transcript prose" id={`${v.id}-transcript`}>
+      <h3 id={`${v.id}-th`}>Transcript</h3>
+      {v.transcript.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+))}
+<p class="small">The music is Erik Satie's Gymnopédie No. 1, played by Robin Alciatore, from Wikimedia Commons, in the public domain.</p>
+</div>
+</Base>

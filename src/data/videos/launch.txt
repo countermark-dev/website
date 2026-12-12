@@ -1,0 +1,13 @@
+You ask your data agent a simple question. What was the returns rate for clothing in 2026? It says 3.78%. Your own example query says 4.155%. The agent sounded sure. It was wrong.
+
+Countermark tests the AI agent that answers questions about your data.
+
+It reads your sources of truth: your semantic model, and the example queries you already have. It writes tests from them. It gets each right answer from your own platform, with real DAX or SQL. Then it asks your agent, scores every answer, and names the cause of every miss.
+
+This is a real report, from a live run against a test agent on Microsoft Foundry. It scored 85. And here's the miss from the start. The agent filtered on the fiscal year. The question meant the calendar year.
+
+Microsoft Foundry is tested live. Fabric, Databricks Genie, Snowflake Cortex, and your own agent over HTTP or MCP are in public preview.
+
+It runs on your machine. It only reads from your systems, and your data never leaves.
+
+Countermark is open source. Install it from countermark.sh.
