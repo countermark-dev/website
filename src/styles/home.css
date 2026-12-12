@@ -180,11 +180,12 @@
 .endbox :focus-visible { outline-color: #8EA9FF; }
 
 /* Motion. Entrances only when home.ts asks; nothing while paused. */
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+/* A wipe, not a fade: text keeps its full contrast at every frame. */
+@keyframes rise { from { clip-path: inset(0 0 100% 0); transform: translateY(8px); } }
 @keyframes ring { from { stroke-dashoffset: 314; } }
 @keyframes drift { 50% { transform: translate(-2%, 3%) rotate(3deg); } }
 @keyframes slide { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
-@keyframes tint { from { background: var(--soft2); color: transparent; } }
+@keyframes tint { from { background: var(--soft2); clip-path: inset(0 100% 0 0); } }
 .ribbon { animation: drift 14s ease-in-out infinite; }
 [data-play] .rrow { animation: rise .5s ease calc(.25s + var(--i) * .35s) both; }
 [data-play] .arc { animation: ring 1.2s ease 1.9s both; }
