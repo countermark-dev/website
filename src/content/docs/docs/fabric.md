@@ -3,7 +3,7 @@ title: Microsoft Fabric data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
-<div class="notyet" role="note"><p><span class="tag beta">beta</span> <b>Built from Microsoft's documented APIs. Beta: we're testing it on real workspaces now.</b></p><p>Countermark's Fabric and Power BI support has run against a fake Fabric built from Microsoft's documentation, not yet against a real workspace. Microsoft Foundry, HTTP and MCP agents have run against real systems.</p></div>
+<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Microsoft's documented APIs and tested end to end against a fake Fabric built from them. There's no recorded run against a real workspace yet.</p></div>
 
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
@@ -104,15 +104,19 @@ auth:
 
 **Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
 
-**What you're asked to allow.** The first sign-in asks you (or an admin) to consent to read permissions only:
-- read workspaces, lakehouses and warehouses;
-- read semantic models and run queries on them;
-- run data agents;
-- query SQL endpoints as you.
+**What you're asked to allow.** Microsoft's consent screen shows the Countermark app as **unverified**. That means Microsoft hasn't yet checked the company that publishes the app. It doesn't mean the app is unsafe, and it doesn't change what the app can do. The first sign-in asks you (or an admin) to consent to these permissions, all read-only:
 
-The write permissions above are asked for later, one at a time, only if Countermark reads a definition. You can say no.
+| Permission | API | What Countermark does with it |
+| --- | --- | --- |
+| `Workspace.Read.All` | Power BI and Fabric | Lists your workspaces and the items in them |
+| `Lakehouse.Read.All` | Power BI and Fabric | Reads lakehouse tables, for questions and right answers |
+| `Warehouse.Read.All` | Power BI and Fabric | Reads warehouse tables, for questions and right answers |
+| `Dataset.Read.All` | Power BI and Fabric | Reads semantic models and runs DAX queries on them |
+| `DataAgent.Execute.All` | Power BI and Fabric | Asks your data agent the test questions |
+| `user_impersonation` | Azure SQL Database | Runs `SELECT` queries on SQL endpoints, as you |
+| `user_impersonation` | Azure Machine Learning Services | Asks Microsoft Foundry agents the test questions, as you |
 
-**"Unverified" on the consent screen.** It means Microsoft hasn't yet checked the company that publishes the app, not that the app is unsafe.
+Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Microsoft's API for reading an agent's or a model's setup requires them, even though Countermark only reads with it. Countermark asks for one only when it needs that setup, says why first, and goes on without it if you say no. With `--no-discovery` it never asks. See [Without write permission](#without-write-permission).
 
 **If your tenant blocks the Countermark app.** Some tenants block apps that are unverified, or need an admin to consent. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
 

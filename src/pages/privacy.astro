@@ -1,13 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { company, email } from '../site.config';
 ---
-<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and runs no analytics or third-party scripts.">
-<div class="L">
+<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and runs no analytics or third-party scripts. What the Countermark CLI sends, and who to ask.">
 <PageHero eyebrow="Privacy" title="This website's privacy policy." lede="Short, because we collect nothing." />
-<div class="Lwrap mbody"><div class="prose">
+<div class="wrap pbody prose">
+<h2>This website</h2>
 <p>countermark.sh sets no cookies, runs no analytics and loads no third-party scripts, fonts or images. Every file comes from this site. We don't run ads or sell anything.</p>
+<p>The accessibility panel saves your choices in your own browser's storage. They never leave your device.</p>
 <p>The site is static files on Azure Static Web Apps. Like any web server, Azure handles your IP address to send you the page. We don't collect or look at those logs.</p>
-<p>The Countermark CLI is separate. It sends anonymous usage counts you can turn off. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field.</p>
-</div></div></div>
+<p>The browser demo runs on your device and sends nothing.</p>
+<h2>The Countermark CLI</h2>
+<p>The CLI is separate. It talks to your platform and your agent, and your data never leaves your machine. It sends anonymous usage counts with no data in them, and you can turn those off with <code>DO_NOT_TRACK=1</code>. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field.</p>
+<h2>Who we are</h2>
+<p>Countermark and countermark.sh are run by {company}. For any question about privacy, email <a href={`mailto:${email.privacy}`}>{email.privacy}</a>.</p>
+</div>
 </Base>

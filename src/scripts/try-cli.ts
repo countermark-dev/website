@@ -90,12 +90,12 @@ function load(base: string): Promise<void> {
 export function tryCli(): void {
   const root = document.querySelector<HTMLElement>('#run');
   if (!root) return;
-  const term = root.querySelector<HTMLElement>('.Hterm pre')!;
+  const term = root.querySelector<HTMLElement>('.tbox pre')!;
   const status = root.querySelector<HTMLElement>('[role=status]')!;
   const go = root.querySelector<HTMLButtonElement>('[data-run]')!;
   const fix = root.querySelector<HTMLButtonElement>('[data-fix]')!;
   const save = root.querySelector<HTMLButtonElement>('[data-save]')!;
-  const prompt = root.querySelector<HTMLElement>('.Hterm .Hcmdline code')!;
+  const prompt = root.querySelector<HTMLElement>('.cmdline code')!;
   const base = root.dataset.base!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let report = '';

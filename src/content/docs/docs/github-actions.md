@@ -60,4 +60,4 @@ Pass secrets with `env:`, never with `with:` or in `args`: inputs are written to
 | `upload` | `true` | Upload the report as the `countermark-report` artifact |
 | `run` | `true` | `false` only installs Countermark |
 
-The action's README lists every input and output. It's on GitHub from launch day.
+The action's README lists every input and output.

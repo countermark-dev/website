@@ -1,9 +1,14 @@
 ---
-// Starlight's head, plus the font preloads the rest of the site uses.
+// Starlight's head, plus what every other page has: the script that applies
+// saved accessibility choices before paint, and the font preloads.
 import Default from '@astrojs/starlight/components/Head.astro';
 import FontPreload from '../FontPreload.astro';
+import { bootScript } from '../../scripts/boot';
 import { indexing } from '../../site.config';
 ---
+<script is:inline set:html={bootScript}></script>
 <Default><slot /></Default>
 <FontPreload />
+<meta name="theme-color" content="#FBFBFC" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0E0E12" media="(prefers-color-scheme: dark)" />
 {!indexing && <meta name="robots" content="noindex, nofollow" />}

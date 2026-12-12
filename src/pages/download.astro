@@ -1,33 +1,50 @@
 ---
-// The install page. It lives at /download because /install serves the install script.
+// The install page. It lives at /download because /install serves the
+// install script. A method shows only once it's been checked against a real
+// release (works: true in src/data/install.ts).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import NotYet from '../components/NotYet.astro';
-const ways = [
-  { name: 'macOS and Linux', cmd: 'curl -fsSL countermark.sh/install | sh', note: 'Finds your system, checks the checksum, installs to ~/.local/bin. No sudo.' },
-  { name: 'Windows (PowerShell)', cmd: 'irm countermark.sh/install.ps1 | iex', note: 'Installs to your user folder. No admin rights.' },
-  { name: 'Homebrew', cmd: 'brew install --cask countermark-dev/tap/countermark', note: 'Updates with brew upgrade.' },
-  { name: 'Windows (Scoop)', cmd: 'scoop install countermark', note: 'Add the bucket first: see the install docs.' },
-  { name: 'Windows (winget)', cmd: 'winget install Countermark.Countermark', note: 'Built into Windows 11.' },
-  { name: 'Docker', cmd: 'docker run --rm ghcr.io/countermark-dev/countermark demo', note: 'For CI systems without a package manager.' },
-  { name: 'GitHub Actions', cmd: 'uses: countermark-dev/setup-countermark@v1', note: 'Installs the CLI, checks it, runs it and comments on pull requests.' },
-];
+import Icon from '../components/Icon.astro';
+import { working } from '../data/install';
 ---
-<Base title="Install · Countermark" description="How to install Countermark: a script, Homebrew, Scoop, winget, Docker or the GitHub Action. One binary, no account. The first release is on launch day.">
-<div class="L">
-<PageHero eyebrow="Install" title="One binary. Nothing else." lede="No runtime, no account, nothing to configure first. Then run <code>countermark demo</code>." />
-<div class="Lwrap mbody">
-<NotYet />
-<div class="igrid">
-{ways.map((w, i) => (
-  <div class="icard"><b>{w.name}</b> <span class="tag soon" style="display:inline-block;margin-left:8px;vertical-align:3px">available at launch</span>
-  <div class="Lcmd" style="margin-top:12px;box-shadow:none"><span class="Lprompt" aria-hidden="true">$</span><code id={`ic${i}`} tabindex="0">{w.cmd}</code><button class="js-only" type="button" data-copy={`ic${i}`}>Copy</button></div>
-  <span>{w.note}</span></div>
+<Base title="Download · Countermark" description="How to install Countermark: one file, no server and no account. Every install method listed here has been checked against a real release.">
+<PageHero eyebrow="Download" title="Install Countermark. One file, no server." />
+<div class="wrap pbody">
+{working.length === 0 ? (
+<div class="note"><Icon name="info" /><p>No install method has been checked against a release yet, so none is listed. You can <a href="/#try">run the demo in your browser</a> or read <a href="/example-report">the example report</a>.</p></div>
+) : (
+<p class="lede top">Then run <code>countermark demo</code>. No account, nothing to set up first.</p>
+)}
+<div class="row acts"><a class="btn primary" href="/#try"><Icon name="play" size={18} />Run the demo</a><a class="btn ghost" href="/example-report">See the example report</a></div>
+{working.length > 0 && (
+<ul class="ways">
+{working.map((w) => (
+<li class="card">
+<div class="wh"><span class="tile"><Icon name={w.icon} size={20} /></span><h2>{w.name}</h2></div>
+<div class="cmd"><span class="p" aria-hidden="true">$</span><code id={`cmd-${w.id}`} tabindex="0">{w.cmd}</code><button type="button" class="js-only" data-copy={`cmd-${w.id}`} aria-label={`Copy the ${w.name} command`}><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
+<p>{w.note}</p>
+</li>
 ))}
+</ul>
+)}
+<div class="facts after">
+<div><h2>Check what you downloaded</h2><p>Every release has a checksum file signed with Sigstore. The install scripts check the checksum, and the signature too when cosign is installed. They stop if either fails. Read them first: <a href="/install">install</a>, <a href="/install.ps1">install.ps1</a>.</p></div>
+<div><h2>Works on</h2><p>macOS, Linux and Windows, on Intel and ARM. No admin rights or sudo needed.</p></div>
 </div>
-<p class="Lnext"><a class="Linstall" href="/docs/quickstart">Next: the quickstart →</a></p>
-<p class="Lsmall" style="margin-top:22px">From launch, every release is built by GitHub Actions from the public source, with checksums and Sigstore signatures. <a href="/docs/install">Install docs</a> · <a href="/security">Security</a> · Read the scripts first: <a href="/install">install</a>, <a href="/install.ps1">install.ps1</a></p>
-</div></div>
+<p class="small next"><a href="/docs/install">Install docs</a> · <a href="/docs/quickstart">Quickstart</a> · <a href="/security">Security</a></p>
+</div>
+<style>
+  .top { margin-top: 0; }
+  .acts { margin: 1.4rem 0 2.4rem; }
+  .ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .ways li { display: flex; flex-direction: column; gap: .9rem; }
+  .wh { display: flex; align-items: center; gap: .7rem; }
+  .wh h2 { margin: 0; font-size: 1.05rem; }
+  .ways .cmd code { white-space: pre; }
+  .ways p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .after { margin-top: 2.4rem; }
+  .next { margin-top: 1.6rem; }
+</style>
 <script>
   import { copyButtons } from '../scripts/copy';
   copyButtons();

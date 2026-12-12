@@ -1,5 +1,10 @@
 ---
+// The top of every page outside the home page and the docs.
 interface Props { eyebrow: string; title: string; lede?: string }
 const { eyebrow, title, lede } = Astro.props;
 ---
-<div class="mhero"><div class="Lwrap"><p class="Leyebrow">{eyebrow}</p><h1 class="Lh2" style="font-size:clamp(38px,5.5vw,68px)">{title}</h1>{lede && <p class="Llede" style="max-width:720px"><Fragment set:html={lede} /></p>}<slot /></div></div>
+<header class="wrap phero">
+  <p class="eyebrow">{eyebrow}</p>
+  <h1 class="h1">{title}</h1>
+  {lede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+</header>

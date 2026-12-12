@@ -1,0 +1,99 @@
+/* Colours, type and spacing for every page, docs included.
+   The theme follows the system until someone picks one in the accessibility
+   panel, which sets data-theme, data-contrast, data-size, data-spacing,
+   data-font and data-motion on <html> (src/scripts/prefs.ts).
+   Text colours meet WCAG AAA (7:1) on their backgrounds, apart from muted2,
+   which is only used for large headings (AAA for large text is 4.5:1). */
+
+:root {
+  --bg: #FBFBFC; --card: #FFFFFF; --soft: #F3F3F6; --soft2: #ECECF1;
+  --glass: rgba(255, 255, 255, .86);
+  --ink: #111114; --ink2: #2A2A33; --muted: #4A4A55; --muted2: #696976;
+  --line: #E2E2E9; --line2: #CACAD4;
+  --link: #1F40C7; --accent: #2E5BFF; --focus: #2E5BFF;
+  --code: #111117; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
+  --stage: linear-gradient(160deg, #15151C, #0B0B10);
+  --stageInk: #E8E8EE; --stageMuted: #B4B4C2;
+  --ok-bg: #D1FADF; --ok: #05603A;
+  --warn-bg: #FEF0C7; --warn: #7A2E0E;
+  --info-bg: #E0EAFF; --info: #1A3399;
+  --shadow: 0 40px 80px -40px rgba(20, 20, 40, .45);
+  --ribbon: .7;
+  --scale: 1; --leading: 1.55; --tracking: normal; --words: normal;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  --wrap: 72rem;
+  color-scheme: light;
+}
+
+/* Dark: chosen, or from the system when nothing is chosen. */
+:root[data-theme='dark'] {
+  --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
+  --glass: rgba(22, 22, 28, .86);
+  --ink: #F3F3F6; --ink2: #DCDCE4; --muted: #BDBDCA; --muted2: #9C9CAB;
+  --line: #2C2C37; --line2: #42424F;
+  --link: #A9BEFF; --accent: #7C9BFF; --focus: #8EA9FF;
+  --code: #08080B; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
+  --stage: linear-gradient(160deg, #1C1C26, #0B0B10);
+  --ok-bg: #0A3D27; --ok: #A6F4C5;
+  --warn-bg: #4A2A06; --warn: #FEDF89;
+  --info-bg: #17255C; --info: #C7D5FF;
+  --shadow: 0 40px 80px -40px rgba(0, 0, 0, .8);
+  --ribbon: .45;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
+    --glass: rgba(22, 22, 28, .86);
+    --ink: #F3F3F6; --ink2: #DCDCE4; --muted: #BDBDCA; --muted2: #9C9CAB;
+    --line: #2C2C37; --line2: #42424F;
+    --link: #A9BEFF; --accent: #7C9BFF; --focus: #8EA9FF;
+    --code: #08080B; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
+    --stage: linear-gradient(160deg, #1C1C26, #0B0B10);
+    --ok-bg: #0A3D27; --ok: #A6F4C5;
+    --warn-bg: #4A2A06; --warn: #FEDF89;
+    --info-bg: #17255C; --info: #C7D5FF;
+    --shadow: 0 40px 80px -40px rgba(0, 0, 0, .8);
+    --ribbon: .45;
+    color-scheme: dark;
+  }
+}
+
+/* High contrast: black and white, solid lines, no glow. */
+:root[data-contrast='high'] {
+  --bg: #FFFFFF; --card: #FFFFFF; --soft: #EDEDED; --soft2: #D6D6D6; --glass: #FFFFFF;
+  --ink: #000000; --ink2: #000000; --muted: #1F1F1F; --muted2: #333333;
+  --line: #000000; --line2: #000000; --link: #0000C8; --accent: #0000C8; --focus: #0000C8;
+  --code: #000000; --codeInk: #FFFFFF; --codeMuted: #E0E0E0;
+  --stage: #000000; --stageInk: #FFFFFF; --stageMuted: #E6E6E6;
+  --ok-bg: #FFFFFF; --ok: #004D26; --warn-bg: #FFFFFF; --warn: #6B1A00; --info-bg: #FFFFFF; --info: #00118A;
+  --shadow: none; --ribbon: 0;
+}
+:root[data-contrast='high'][data-theme='dark'] {
+  --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000;
+  --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
+  --line: #FFFFFF; --line2: #FFFFFF; --link: #FFFF66; --accent: #FFFF66; --focus: #FFFF66;
+  --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast='high']:not([data-theme]) {
+    --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000;
+    --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
+    --line: #FFFFFF; --line2: #FFFFFF; --link: #FFFF66; --accent: #FFFF66; --focus: #FFFF66;
+    --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
+  }
+}
+/* The system asks for more contrast and nothing is chosen. */
+@media (prefers-contrast: more) {
+  :root:not([data-contrast]) { --muted: var(--ink2); --muted2: var(--ink2); --line: var(--line2); --ribbon: 0; }
+}
+
+/* Text size, spacing and font. */
+:root[data-size='1.25'] { --scale: 1.25; }
+:root[data-size='1.5'] { --scale: 1.5; }
+:root[data-spacing='wide'] { --leading: 1.85; --tracking: .04em; --words: .12em; }
+:root[data-font='readable'] {
+  --sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --mono: 'Atkinson Hyperlegible', ui-monospace, monospace;
+}

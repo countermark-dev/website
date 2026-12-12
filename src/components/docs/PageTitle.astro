@@ -1,8 +1,8 @@
 ---
-// "Docs / Start", the title, and the page's one-line summary.
+// The group the page is in, the title, and the page's one-line summary.
 const { entry, sidebar } = Astro.locals.starlightRoute;
 const group = sidebar.find((g) => g.type === 'group' && g.entries.some((e) => e.type === 'link' && e.isCurrent));
 ---
-<p class="crumb">Docs{group && ` / ${group.label}`}</p>
-<h1 id="_top" tabindex="-1">{entry.data.title}</h1>
-{entry.data.description && <p class="dlede">{entry.data.description}</p>}
+<p class="eyebrow">{group ? group.label : 'Docs'}</p>
+<h1 class="h1 dtitle" id="_top" tabindex="-1">{entry.data.title}</h1>
+{entry.data.description && <p class="lede">{entry.data.description}</p>}

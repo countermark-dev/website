@@ -6,31 +6,34 @@ export const command = 'countermark';
 export const tagline = 'Tests for data agents';
 
 export const person = 'Abdulrafiu Izuafa';
-export const company = 'Izuafa Labs, Inc.';
-
-// Who the copyright line names. Change it to `company` by hand once the
-// company is registered. It doesn't switch by date.
-export const copyrightHolder: string = person;
+// The owner, named only in the footer's legal line and on the contact and
+// privacy pages.
+export const company = 'Izusoft Technologies';
+export const copyrightHolder: string = company;
 
 // Search engines. While false, every page has noindex, every response has
-// X-Robots-Tag: noindex, and robots.txt disallows everything. Turn it on
-// only at launch, when Abdulrafiu says so.
+// X-Robots-Tag: noindex, and robots.txt disallows everything. Turned on at
+// launch.
 export const indexing = false;
 
 export const siteUrl = 'https://countermark.sh';
+export const repoUrl = 'https://github.com/countermark-dev/countermark';
 
-// Launch. Until then the repositories are private and there's no release, so
-// no page links to GitHub and every install command says when it starts
-// working. runbooks/launch-links.md in the internal repo lists what to put
-// back on the day.
+// True once the repositories are public and v0.1.0 is released. Until then
+// no page links to GitHub. runbooks/launch-links.md in the internal repo
+// lists what changes on the day.
 export const launched = false;
-export const launchDate = 'January 31, 2027';
 
-// No email address appears on the site until countermark.sh receives mail.
-// It has no MX records yet. Set to true once mail is delivered.
-export const mailWorks = false;
+// Mail for countermark.sh is forwarded by ImprovMX (MX, SPF and DMARC are in
+// Vercel DNS).
+export const email = {
+  hello: 'hello@countermark.sh',
+  security: 'security@countermark.sh',
+  privacy: 'privacy@countermark.sh',
+  conduct: 'conduct@countermark.sh',
+};
 
-/** The footer line, for example "© 2026 Abdulrafiu Izuafa · Apache 2.0". */
+/** The footer's legal line, for example "© 2026 Izusoft Technologies. Countermark is open source under the Apache 2.0 licence." */
 export function copyrightLine(on: Date = new Date()): string {
-  return `© ${on.getUTCFullYear()} ${copyrightHolder} · Apache 2.0`;
+  return `© ${on.getUTCFullYear()} ${copyrightHolder}. Countermark is open source under the Apache 2.0 licence.`;
 }

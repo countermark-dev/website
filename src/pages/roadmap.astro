@@ -2,16 +2,24 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 const cols = [
-  { when: 'First release · v0.1', h: 'January 2027', items: ['Microsoft Foundry, and any HTTP or MCP agent', 'In beta: Fabric data agents, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents', 'Semantic models, verified queries, question files, tables', 'HTML, Markdown, JSON and JUnit reports, a README badge, and a GitHub Action'] },
-  { when: 'Next · v0.2', h: 'February 2027', items: ['dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery, KQL', 'Signed Windows builds'] },
-  { when: 'Later · v0.3', h: 'March 2027', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
-  { when: 'After that', h: 'No date', items: ['A hosted version for teams: score history, alerts, team admin. The CLI never loses features to it'] },
+  { when: 'Now', h: 'v0.1', items: ['Microsoft Foundry, tested live', 'In public preview: any HTTP or MCP agent, Fabric data agents, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents', 'Semantic models, example queries, question files and tables as sources', 'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action'] },
+  { when: 'Next', h: 'v0.2', items: ['dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery and KQL', 'Signed Windows builds'] },
+  { when: 'Later', h: 'v0.3', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
+  { when: 'After that', h: 'Maybe', items: ['A hosted version for teams: score history, alerts and team admin. The CLI never loses features to it'] },
 ];
 ---
-<Base title="Roadmap · Countermark" description="What Countermark does now, and what comes next. Dates are targets, not promises.">
-<div class="L">
-<PageHero eyebrow="Roadmap" title="Where it's going." lede="Dates are targets, not promises. From launch, vote on GitHub issues with a thumbs up: the most-wanted platforms go first." />
-<div class="Lwrap mbody"><div class="rgrid">
-{cols.map((c) => <div class="rcol"><p class="Leyebrow">{c.when}</p><h2 style="font:800 22px var(--head);margin:6px 0 0">{c.h}</h2><ul>{c.items.map((i) => <li>{i}</li>)}</ul></div>)}
-</div></div></div>
+<Base title="Roadmap · Countermark" description="What Countermark does now, and what comes next.">
+<PageHero eyebrow="Roadmap" title="Where it's going." lede="No dates: each part ships when it's tested. Ask for what you need on GitHub, and the most wanted go first." />
+<div class="wrap pbody">
+<ol class="cols">
+{cols.map((c) => <li class="card"><p class="eyebrow">{c.when}</p><h2>{c.h}</h2><ul>{c.items.map((i) => <li>{i}</li>)}</ul></li>)}
+</ol>
+</div>
+<style>
+  .cols { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .cols .eyebrow { margin: 0; }
+  .cols h2 { margin: .3rem 0 0; font-size: 1.4rem; }
+  .cols ul { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--ink2); }
+  .cols ul li + li { margin-top: .4rem; }
+</style>
 </Base>

@@ -1,24 +1,25 @@
 ---
-// The docs layout from the design: site header, menu on the left, page on the right,
-// site footer. The menu is a <details>: open on wide screens (set before it paints),
-// one tap to open on phones, and it works without JavaScript.
-import Defs from '../Defs.astro';
+// The docs layout: the site's header, the docs menu on the left, the page,
+// "On this page" on the right, the site's footer and accessibility panel.
+// The menu is a <details>: open on wide screens (set before it paints), one
+// tap to open on phones, and it works without JavaScript.
 import Footer from '../Footer.astro';
+import A11yPanel from '../A11yPanel.astro';
 ---
-<Defs />
 <slot name="header" />
-<div class="page light docs-page">
-  <div class="Lwrap docs2">
-    <nav class="dside" aria-label="Docs">
-      <details class="dmenu" id="dmenu"><summary>Docs menu</summary><slot name="sidebar" /></details>
-      <script is:inline>if(innerWidth>900)document.getElementById('dmenu').open=true</script>
-    </nav>
-    <div class="dmain"><slot /></div>
-  </div>
+<div class="wrap docs2">
+  <nav class="dside" aria-label="Docs">
+    <details class="dmenu" id="dmenu"><summary>Docs menu</summary><slot name="sidebar" /></details>
+    <script is:inline>if(innerWidth>900)document.getElementById('dmenu').open=true</script>
+  </nav>
+  <div class="dmain"><slot /></div>
 </div>
 <Footer />
+<A11yPanel />
 <script>
   import { copyButtons, codeBlockButtons } from '../../scripts/copy';
+  import { pauseButtons } from '../../scripts/motion';
   codeBlockButtons();
   copyButtons();
+  pauseButtons();
 </script>

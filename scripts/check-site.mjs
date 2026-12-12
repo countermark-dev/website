@@ -5,12 +5,12 @@
 //
 // 1. Copy meant for us, not visitors: TODO, TBD, lorem, "goes here",
 //    "coming soon", example.com, [FILL IN] brackets and the like.
-// 2. Claims: every beta platform's page says it's beta, the platforms page
+// 2. Claims: every preview platform's page says it's in public preview, the platforms page
 //    explains both statuses, and nothing suggests customers, users, partners,
 //    funding or a team.
 // 3. Links and addresses that don't work for a stranger: links to the
-//    private GitHub repos before launch, and any email address while
-//    countermark.sh receives no mail.
+//    private GitHub repos before launch, and email links to any address
+//    but the four in src/site.config.ts.
 // 4. Private things: tenant and subscription IDs, Azure resource names, local
 //    paths, tokens and keys, and source maps.
 // 5. Search and sharing: a unique title and description on every page, a
@@ -26,7 +26,8 @@ const SITE = 'https://countermark.sh';
 const config = readFileSync('src/site.config.ts', 'utf8');
 const launched = /export const launched = true;/.test(config);
 // Set to true in site.config.ts once mail to countermark.sh is delivered.
-const mail = /export const mailWorks = true;/.test(config);
+const mailboxes = new Set([...config.matchAll(/'([a-z]+@countermark\.sh)'/g)].map((m) => m[1]));
+if (mailboxes.size !== 4) { console.error(`src/site.config.ts should list 4 addresses; found ${mailboxes.size}.`); process.exit(2); }
 
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);
@@ -87,13 +88,13 @@ for (const f of html) {
     const href = decode(m[1]);
     if (!launched && /^https?:\/\/(www\.)?github\.com\/countermark-dev\b/i.test(href)) fail(page, `links to a private repository before launch: ${href}`);
     if (!launched && /^https?:\/\/ghcr\.io\/countermark-dev\b/i.test(href)) fail(page, `links to an image that isn't public yet: ${href}`);
-    if (/^mailto:/i.test(href) && !mail) fail(page, `has an email link, but countermark.sh receives no mail: ${href}`);
+    if (/^mailto:/i.test(href) && !mailboxes.has(href.slice(7).split('?')[0])) fail(page, `has an email link to an address that isn't ours: ${href}`);
   }
   for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g)) {
     const domain = m[0].split('@')[1].toLowerCase();
     // Microsoft's made-up company, used in examples.
     if (domain === 'contoso.com' || domain === 'contoso.onmicrosoft.com') continue;
-    if (domain === 'countermark.sh' && mail) continue;
+    if (mailboxes.has(m[0].toLowerCase())) continue;
     fail(page, `shows an email address: ${m[0]}`);
   }
 
@@ -140,16 +141,16 @@ for (const key of ['title', 'description']) {
 
 // 2. Platform status, from src/data/platforms.ts.
 const platformsSrc = readFileSync('src/data/platforms.ts', 'utf8');
-const beta = [...platformsSrc.matchAll(/href: '([^']+)', status: 'beta', vendor: '([^']+)'/g)].map((m) => ({ href: m[1], vendor: m[2] }));
-if (beta.length < 4) fail('src/data/platforms.ts', `found only ${beta.length} beta platforms; the check can't read the list`);
-for (const { href, vendor } of beta) {
+const preview = [...platformsSrc.matchAll(/href: '([^']+)', status: 'preview'/g)].map((m) => m[1]);
+if (preview.length < 6) fail('src/data/platforms.ts', `found only ${preview.length} preview platforms; the check can't read the list`);
+for (const href of preview) {
   const f = join(DIST, href, 'index.html');
-  if (!existsSync(f)) { fail(href, 'no page for this beta platform'); continue; }
-  const want = `Built from ${vendor}'s documented APIs. Beta: we're testing it on real workspaces now.`;
-  if (!visible(readFileSync(f, 'utf8')).includes(want)) fail(href, `doesn't say it's beta: "${want}"`);
+  if (!existsSync(f)) { fail(href, 'no page for this preview platform'); continue; }
+  const text = visible(readFileSync(f, 'utf8'));
+  if (!/Public preview\s+(Built from|Tested end to end)/.test(text) || !text.includes("There's no recorded run against")) fail(href, "doesn't start with a public preview note saying there's no recorded run yet");
 }
 const platformsPage = visible(readFileSync(join(DIST, 'platforms/index.html'), 'utf8'));
-if (!platformsPage.includes("tested against fakes built from those docs")) fail('/platforms/', "doesn't explain what beta means");
+if (!platformsPage.includes('No recorded run against a real workspace yet.')) fail('/platforms/', "doesn't explain what public preview means");
 
 // 4. Private things, in every file a visitor can fetch.
 const allowedIds = new Set([

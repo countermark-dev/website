@@ -1,4 +1,15 @@
 ---
-const wide = Astro.locals.starlightRoute.entry.data.tableOfContents === false && Astro.locals.starlightRoute.entry.id.endsWith('output');
+// The page, and "On this page": its h2 headings, when it has more than one.
+const { entry, toc } = Astro.locals.starlightRoute;
+const wide = entry.data.tableOfContents === false && entry.id.endsWith('output');
+const heads = (toc?.items ?? []).flatMap((i) => (i.slug === '_top' ? i.children : [i])).filter((i) => i.depth === 2);
 ---
-<div class:list={['dart', { wide }]}><slot /></div>
+<div class:list={['dcols', { wide }]}>
+  <article class="dart"><slot /></article>
+  {heads.length > 1 && !wide && (
+    <nav class="toc" aria-labelledby="toc-h">
+      <p class="glabel" id="toc-h">On this page</p>
+      <ul>{heads.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+    </nav>
+  )}
+</div>

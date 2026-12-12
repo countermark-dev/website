@@ -1,0 +1,50 @@
+{
+  "note": "The test suite behind the live run of 2026-12-11, counted from the countermark.tests.yaml that run used. The run asked a sample of 60 of these.",
+  "tests": 178,
+  "rightAnswers": 176,
+  "conflicts": 2,
+  "sources": [
+    {
+      "name": "Semantic model: Sales",
+      "kind": "semantic-model",
+      "tests": 144
+    },
+    {
+      "name": "Example queries: SalesAgent",
+      "kind": "example-queries",
+      "tests": 12
+    },
+    {
+      "name": "Lakehouse tables: SalesLakehouse",
+      "kind": "table",
+      "tests": 12
+    },
+    {
+      "name": "finance-questions.csv",
+      "kind": "file",
+      "tests": 10
+    }
+  ],
+  "examples": [
+    {
+      "kind": "Single number",
+      "id": "t-0109",
+      "question": "How many orders did we have in calendar year 2026?"
+    },
+    {
+      "kind": "Fiscal period",
+      "id": "t-0093",
+      "question": "How many units did we sell in Q4 of fiscal 2025?"
+    },
+    {
+      "kind": "Top N",
+      "id": "t-0139",
+      "question": "What were the top 3 countries by sales amount in 2026?"
+    },
+    {
+      "kind": "Change",
+      "id": "t-0122",
+      "question": "By what percent did revenue change from calendar year 2024 to 2025?"
+    }
+  ]
+}

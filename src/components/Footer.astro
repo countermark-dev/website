@@ -1,12 +1,24 @@
 ---
-import { copyrightLine } from '../site.config';
+import Logo from './Logo.astro';
+import { copyrightLine, person, launched, repoUrl, email } from '../site.config';
+const cols = [
+  { h: 'Product', links: [['/#try', 'Demo'], ['/example-report', 'Example report'], ['/download', 'Download'], ['/changelog', 'Changelog'], ['/roadmap', 'Roadmap']] },
+  { h: 'Docs', links: [['/docs/quickstart', 'Quickstart'], ['/platforms', 'Platforms'], ['/docs/github-actions', 'GitHub Action'], ['/docs/troubleshooting', 'Troubleshooting']] },
+  { h: 'Trust', links: [['/security', 'Security'], ['/privacy', 'Privacy'], ['/accessibility', 'Accessibility'], ['/contact', 'Contact']] },
+  { h: 'Project', links: [['/open-source', 'Open source'], ['/community', 'Community'], ['/brand', 'Brand'], ...(launched ? [[repoUrl, 'GitHub']] : [])] },
+];
 ---
-<footer class="L Lfoot">
-  <div class="Lwrap Lfgrid">
-    <div><a class="Llogo" href="/"><svg width="24" height="24" style="color:#EDEBE6" aria-hidden="true" focusable="false"><use href="#mark"/></svg>countermark</a><p>Tests for data agents.<br>Open source, made in Abuja.</p></div>
-    <div><b>Product</b><a href="/download">Install</a><a href="/platforms">Platforms</a><a href="/example-report">Example report</a><a href="/changelog">Changelog</a><a href="/roadmap">Roadmap</a></div>
-    <div><b>Docs</b><a href="/docs/quickstart">Quickstart</a><a href="/docs/commands">Commands</a><a href="/docs/github-actions">CI setup</a><a href="/docs/ai-tools">AI coding tools</a><a href="/docs/troubleshooting">Troubleshooting</a></div>
-    <div><b>Project</b><a href="/open-source">Open source</a><a href="/community">Community</a><a href="/security">Security</a><a href="/brand">Brand</a><a href="/privacy">Privacy</a></div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="about">
+      <a class="logo" href="/"><Logo size={26} />Countermark</a>
+      <p>Tests for data agents. Open source, made in Abuja by {person}.<br /><a href={`mailto:${email.hello}`}>{email.hello}</a></p>
+    </div>
+    <nav aria-label="Footer">
+      {cols.map((c) => (
+        <div><h2>{c.h.toUpperCase()}</h2><ul>{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></div>
+      ))}
+    </nav>
+    <p class="legal">{copyrightLine()}</p>
   </div>
-  <div class="Lwrap fbot">{copyrightLine()}</div>
 </footer>
