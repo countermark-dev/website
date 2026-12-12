@@ -54,7 +54,7 @@ const steps = [
 const srcIcon: Record<string, 'layers' | 'chat' | 'table' | 'file'> = { 'semantic-model': 'layers', 'example-queries': 'chat', table: 'table', file: 'file' };
 
 const tiles = [
-  { title: 'It never writes', icon: 'lock' as const, tile: 'blue', body: 'Read queries only. It stores nothing in your platform.', demo: 'allowed  SELECT, WITH, EVALUATE, DEFINE\nrefused  anything else' },
+  { title: 'It never writes', icon: 'lock' as const, tile: 'blue', body: 'Read queries only. It stores nothing in your platform.', demo: 'reads    SELECT, WITH, SHOW, EVALUATE\nrefuses  INSERT, UPDATE, DELETE, DROP' },
   { title: 'It asks before it costs', icon: 'coin' as const, tile: 'amber', body: 'On platforms that bill per question, it says how many it will send, and waits for a yes.', demo: 'This run sends 12 questions to the\nDatabricks Genie space.\nGo on? [y/N]' },
   { title: 'It runs in CI', icon: 'pr' as const, tile: 'green', body: 'The GitHub Action fails the pull request when the score drops below your gate.', demo: `Score ${live.score}, at or above the gate of 80.` },
 ];
