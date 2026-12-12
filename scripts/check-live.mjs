@@ -83,7 +83,7 @@ const sitemap = await (await get('/sitemap-0.xml')).text();
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 if (pages.length < 30) fail(`the sitemap lists only ${pages.length} pages`);
 // The 404 page is checked below, through a page that doesn't exist.
-if (!pages.includes('/example-report/')) pages.push('/example-report/');
+for (const extra of ['/example-report/', '/example-report/full/']) if (!pages.includes(extra)) pages.push(extra);
 
 let asset = '';
 for (const path of pages) {

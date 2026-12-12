@@ -42,7 +42,7 @@ function walk(dir, out = []) {
 }
 const decode = (s) => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 const pages = walk(DIST).map((f) => ({ page: '/' + relative(DIST, f).split(sep).join('/').replace(/index\.html$/, ''), html: readFileSync(f, 'utf8') }))
-  .filter((p) => p.page !== '/example-report/');
+  .filter((p) => p.page !== '/example-report/full/');
 if (pages.length < 30) { console.error('Run npm run build first.'); process.exit(2); }
 
 // Shell words, enough for the site's commands: quotes, and backslash line ends.

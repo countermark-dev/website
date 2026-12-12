@@ -15,7 +15,9 @@
 // and Chromium at 200% and 400% zoom: no script errors, no sideways scroll,
 // no text cut off.
 // Then, in all three browsers, the visitor journeys, with the keyboard only:
-// Tab, Enter and Escape, the skip link, and the phone menu.
+// Tab, Enter and Escape, the skip link, the phone menu and the accessibility
+// panel. The browser demo loads only when Run is pressed, and is 5 MB or less
+// gzipped.
 //
 // Pages are served with the headers in dist/staticwebapp.config.json, the
 // Content-Security-Policy included, so a script the CSP would block fails here.
@@ -342,6 +344,38 @@ async function skipAndMenu(browser, name, base) {
   }
 }
 
+// The accessibility panel, on a page and in the docs: the button opens it
+// with focus inside, a choice applies at once, Escape closes it with focus
+// back on the button, and the choice is still there after a reload.
+async function a11yPanel(browser, name, base) {
+  for (const page of ['/', '/docs/quickstart']) {
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
+    const p = await context.newPage();
+    await p.goto(base + page, { waitUntil: 'load' });
+    const at = `the accessibility panel on ${page} in ${name}`;
+    let reached = false;
+    if (name === 'webkit') reached = await p.evaluate(() => { const b = document.querySelector('.a11y-fab'); b?.focus(); return document.activeElement === b; });
+    for (let i = 0; !reached && i < 400; i++) {
+      await p.keyboard.press(tabKey(name));
+      reached = await p.evaluate(() => document.activeElement?.classList.contains('a11y-fab'));
+    }
+    if (!reached) { fail(at, "can't reach the accessibility button with Tab"); await context.close(); continue; }
+    await p.keyboard.press('Enter');
+    const opened = await p.evaluate(() => { const a = document.getElementById('a11y'); return !!a && !a.hidden && a.contains(document.activeElement); });
+    if (!opened) fail(at, "Enter doesn't open the panel with focus inside it");
+    await p.focus('#a11y [data-pref=theme][data-value=dark]');
+    await p.keyboard.press('Enter');
+    const applied = await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && document.querySelector('#a11y [data-pref=theme][data-value=dark]')?.getAttribute('aria-pressed') === 'true');
+    if (!applied) fail(at, "choosing Dark doesn't apply it, or doesn't show it as chosen");
+    await p.keyboard.press('Escape');
+    const closed = await p.evaluate(() => document.getElementById('a11y')?.hidden && document.activeElement?.classList.contains('a11y-fab'));
+    if (!closed) fail(at, "Escape doesn't close the panel and put focus back on its button");
+    await p.reload({ waitUntil: 'load' });
+    if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'dark') fail(at, "the Dark choice doesn't last after a reload");
+    await context.close();
+  }
+}
+
 const list = pages();
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -353,15 +387,21 @@ async function browserDemo(browser, name, base) {
     if (process.env.CI) fail('/', 'the build has no browser demo (dist/demo/countermark.wasm.gz)');
     return;
   }
+  const gz = statSync(join(DIST, 'demo', 'countermark.wasm.gz')).size;
+  if (gz > 5 * 1024 * 1024) fail('/', `the browser demo is ${(gz / 1048576).toFixed(1)} MB gzipped; the limit is 5 MB`);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const errors = [];
+  let early = false, clicked = false;
+  p.on('request', (r) => { if (/\.wasm(\.gz)?$|wasm_exec\.js$/.test(new URL(r.url()).pathname) && !clicked) early = true; });
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   try {
     await p.goto(base + '/', { waitUntil: 'networkidle' });
     const shown = (await p.textContent('#run pre')).match(/score=(\d+) pass=(\d+) fail=(\d+) unclear=(\d+)/);
     if (!shown) { fail(`/ (${name})`, 'the demo output shown has no score= line'); return; }
+    if (early) fail(`/ (${name})`, 'the browser demo downloads before Run is pressed');
     await p.focus('[data-run]');
+    clicked = true;
     await p.keyboard.press('Enter');
     await p.waitForFunction(() => /^(Done|.*Reload)/.test(document.querySelector('#run [role=status]')?.textContent ?? ''), null, { timeout: 120000 });
     const status = await p.textContent('#run [role=status]');
@@ -395,6 +435,7 @@ try {
       }
       for (const j of journeys) await journey(browser, name, base, j);
       await skipAndMenu(browser, name, base);
+      await a11yPanel(browser, name, base);
       await browserDemo(browser, name, base);
     } finally {
       await browser.close();
