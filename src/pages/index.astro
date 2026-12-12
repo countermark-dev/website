@@ -237,7 +237,7 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 <h2 id="h-end">Find out before your users do.</h2>
 <p>Open source. Runs on your machine. {canInstall ? 'One line to install.' : 'The demo runs in your browser.'}</p>
 {canInstall && (
-<div class="cmd"><span class="p" aria-hidden="true">$</span><code id="endCmd">{oneLiner.cmd}</code><button type="button" class="js-only" data-copy="endCmd" aria-label="Copy the install command"><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
+<div class="cmd"><span class="p" aria-hidden="true">$</span><code id="endCmd" tabindex="0">{oneLiner.cmd}</code><button type="button" class="js-only" data-copy="endCmd" aria-label="Copy the install command"><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
 )}
 <div class="row center">
 <a class="btn light" href="#try"><Icon name="play" size={18} />Run the demo</a>
