@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Countermark: know when your data agent is wrong, and exactly why">
 <rect width="1200" height="630" fill="#FBFAF7"/>
 <g transform="translate(90 86) scale(1.6)"><circle cx="27" cy="27" r="20" fill="none" stroke="#16181D" stroke-width="6"/><g transform="rotate(-10 44 44)"><rect x="30" y="30" width="28" height="28" rx="8" fill="#0B6E4F" stroke="#FBFAF7" stroke-width="4"/><path d="M37.5 44.5l5 5 9-10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-<text x="208" y="154" font-family="Inter, sans-serif" font-weight="700" letter-spacing="-1.4" font-size="58" fill="#16181D">countermark</text>
+<text x="208" y="154" font-family="Inter, sans-serif" font-weight="700" letter-spacing="-1.4" font-size="58" fill="#16181D">countermark<tspan font-size="26" font-weight="600" dx="3" dy="-26" letter-spacing="0">™</tspan></text>
 <text x="90" y="330" font-family="Inter, sans-serif" font-weight="700" font-size="60" letter-spacing="-2" fill="#16181D">Know when your data agent is wrong.</text>
 <text x="90" y="402" font-family="Inter, sans-serif" font-weight="700" font-size="60" letter-spacing="-2" fill="#5F646D">And exactly why.</text>
 <text x="90" y="492" font-family="Inter, sans-serif" font-size="23" fill="#4A4A55">Microsoft Foundry tested live · Fabric, Databricks, Snowflake, HTTP and MCP in public preview</text>

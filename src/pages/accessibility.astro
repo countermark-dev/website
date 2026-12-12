@@ -7,28 +7,51 @@ import { email } from '../site.config';
 <PageHero eyebrow="Accessibility" title="Everyone should be able to use this site." lede="countermark.sh aims to meet WCAG 2.2 level AA on every page, and AAA contrast for text where it can." />
 <div class="wrap pbody prose">
 <h2>The accessibility panel</h2>
-<p>The blue button on the right edge of every page opens a panel. What you pick there is saved in this browser and applies on every page, the docs included. Nothing is sent anywhere.</p>
+<p>The button on the right edge of every page opens the accessibility panel. You can also press Alt+A, and Escape closes it. What you choose is saved on this device only, in your browser, and applies on every page, the docs included. Nothing is sent anywhere. "Reset all" puts everything back.</p>
+<p>The site opens in the light theme. It follows your system's light or dark setting only if you choose "Match my system".</p>
+<h3>Display</h3>
 <ul>
-<li><strong>Text size:</strong> 100%, 125% or 150%.</li>
-<li><strong>Theme:</strong> light or dark. Until you pick one, the site follows your system.</li>
-<li><strong>Contrast:</strong> standard or high. High is black and white with solid lines.</li>
-<li><strong>Text spacing:</strong> normal or wide, with more space between lines, letters and words.</li>
-<li><strong>Font:</strong> standard, or Atkinson Hyperlegible, a font designed to be easy to read.</li>
-<li><strong>Motion:</strong> on or off. Until you pick, the site follows your system's reduced motion setting.</li>
+<li><strong>Theme:</strong> Light, Dark, or Match my system.</li>
+<li><strong>High contrast:</strong> black and white, with solid lines.</li>
+<li><strong>Text size:</strong> five steps, from 100% to 175%.</li>
+<li><strong>Monochrome:</strong> shows the page in shades of grey.</li>
+<li><strong>Low saturation:</strong> softer, less bright colours.</li>
 </ul>
+<h3>Reading</h3>
+<ul>
+<li><strong>Line height, letter spacing and word spacing:</strong> each has four steps, from normal to most.</li>
+<li><strong>Easy-to-read font:</strong> Atkinson Hyperlegible, a font made to tell letters apart. It's served from this site, like every other font here.</li>
+<li><strong>Left-align all text:</strong> no centred text anywhere.</li>
+<li><strong>Reading guide:</strong> a ruler across the page that follows your pointer, or the line that has keyboard focus.</li>
+<li><strong>Read aloud:</strong> your browser's own speech reads the main content of the page, with play, pause and stop. It's there only if your browser can speak.</li>
+</ul>
+<h3>Navigation</h3>
+<ul>
+<li><strong>Highlight links:</strong> every link is underlined and shaded.</li>
+<li><strong>Stronger focus outline:</strong> a thicker outline on whatever has keyboard focus.</li>
+<li><strong>Bigger cursor:</strong> a large mouse pointer.</li>
+<li><strong>Show heading outline:</strong> a list of the page's headings in the panel. Pick one to jump to it.</li>
+</ul>
+<h3>Motion</h3>
+<ul>
+<li><strong>Stop animations:</strong> stops every animation, and also pauses the browser demo's steps, the counter and the report animation on the home page.</li>
+<li>If your system asks for reduced motion, nothing moves, whether or not you turn this on.</li>
+</ul>
+<p>The panel is an extra. The site is built to work without it: with every setting off, it aims to meet WCAG 2.2 level AA.</p>
 <h2>What else the site does</h2>
 <ul>
 <li>Everything works with a keyboard alone. A skip link goes straight to the content, and focus is always visible.</li>
 <li>Anything that moves has a pause button, and nothing moves when motion is off.</li>
+<li>The panel works with a keyboard, with screen readers and with voice control, and at 400% zoom. Focus stays inside it while it is open.</li>
 <li>Pages work at 400% zoom and on screens 320 pixels wide, without scrolling sideways.</li>
 <li>Every page works without JavaScript, except the browser demo.</li>
 <li>Icons are drawn as images with text beside them or a text label, never as symbols in the text.</li>
 </ul>
 <h2>How it's checked</h2>
-<p>Every change to the site runs automated checks before it can go live: axe on every page in light and dark, Lighthouse, keyboard journeys, layouts at 320 pixels and at 400% zoom, and the pages with JavaScript and motion turned off. A change that fails any of them doesn't ship. Automated checks don't find everything, so we also test with a keyboard and a screen reader.</p>
+<p>Every change to the site runs automated checks before it can go live: axe on every page in light and dark, with the panel open and closed, and with each panel setting on, Lighthouse, keyboard journeys, layouts at 320 pixels and at 400% zoom, and the pages with JavaScript and motion turned off. A change that fails any of them doesn't ship. Automated checks don't find everything, so we also test with a keyboard and a screen reader.</p>
 <h2>The report Countermark writes</h2>
 <p>The HTML report the CLI writes is built to the same standard: it works with a keyboard and a screen reader, and follows your system's theme and motion settings.</p>
 <h2>Tell us about a problem</h2>
-<p>If something on this site or in the report doesn't work for you, email <a href={`mailto:${email.hello}`}>{email.hello}</a>. Say which page and what happened. We'll reply, and fix it.</p>
+<p>If something on this site or in the report doesn't work for you, email <a href={`mailto:${email.hello}`}>{email.hello}</a>. Say which page, what you were trying to do, and what happened. If you use a screen reader, a browser extension or other assistive technology, say which one. We'll reply, and fix it.</p>
 </div>
 </Base>

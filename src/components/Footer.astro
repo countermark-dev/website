@@ -11,7 +11,7 @@ const cols = [
 <footer class="foot">
   <div class="wrap">
     <div class="about">
-      <a class="logo" href="/"><Logo size={26} />Countermark</a>
+      <a class="logo" href="/"><Logo size={26} /><span>Countermark<sup class="tm" aria-hidden="true">™</sup></span></a>
       <p>Tests for data agents. Open source, made in Abuja by {person}.<br /><a href={`mailto:${email.hello}`}>{email.hello}</a></p>
     </div>
     <nav aria-label="Footer">
@@ -19,6 +19,6 @@ const cols = [
         <div><h2>{c.h.toUpperCase()}</h2><ul>{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></div>
       ))}
     </nav>
-    <p class="legal">{copyrightLine()}</p>
+    <p class="legal">{copyrightLine()} Countermark is a trademark of Izusoft Technologies.</p>
   </div>
 </footer>

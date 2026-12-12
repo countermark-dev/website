@@ -1,7 +1,7 @@
 /* Colours, type and spacing for every page, docs included.
-   The theme follows the system until someone picks one in the accessibility
-   panel, which sets data-theme, data-contrast, data-size, data-spacing,
-   data-font and data-motion on <html> (src/scripts/prefs.ts).
+   The site opens light. The accessibility panel can pick dark, or "Match my
+   system" (data-theme="system"), which follows prefers-color-scheme. The
+   panel's settings are data-* attributes on <html> (src/scripts/prefs.ts).
    Text colours meet WCAG AAA (7:1) on their backgrounds, apart from muted2,
    which is only used for large headings (AAA for large text is 4.5:1). */
 
@@ -26,7 +26,7 @@
   color-scheme: light;
 }
 
-/* Dark: chosen, or from the system when nothing is chosen. */
+/* Dark: chosen, or from the system when "Match my system" is chosen. */
 :root[data-theme='dark'] {
   --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
   --glass: rgba(22, 22, 28, .86);
@@ -43,7 +43,7 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root[data-theme='system'] {
     --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
     --glass: rgba(22, 22, 28, .86);
     --ink: #F3F3F6; --ink2: #DCDCE4; --muted: #BDBDCA; --muted2: #9C9CAB;
@@ -77,7 +77,7 @@
   --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-contrast='high']:not([data-theme]) {
+  :root[data-contrast='high'][data-theme='system'] {
     --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000;
     --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
     --line: #FFFFFF; --line2: #FFFFFF; --link: #FFFF66; --accent: #FFFF66; --focus: #FFFF66;
@@ -89,10 +89,20 @@
   :root:not([data-contrast]) { --muted: var(--ink2); --muted2: var(--ink2); --line: var(--line2); --ribbon: 0; }
 }
 
-/* Text size, spacing and font. */
-:root[data-size='1.25'] { --scale: 1.25; }
+/* Text size (five steps), line height, letter and word spacing, font. */
+:root[data-size='1.15'] { --scale: 1.15; }
+:root[data-size='1.25'], :root[data-size='1.3'] { --scale: 1.3; }
 :root[data-size='1.5'] { --scale: 1.5; }
-:root[data-spacing='wide'] { --leading: 1.85; --tracking: .04em; --words: .12em; }
+:root[data-size='1.75'] { --scale: 1.75; }
+:root[data-leading='1'] { --leading: 1.75; }
+:root[data-leading='2'] { --leading: 1.95; }
+:root[data-leading='3'] { --leading: 2.2; }
+:root[data-tracking='1'] { --tracking: .03em; }
+:root[data-tracking='2'] { --tracking: .06em; }
+:root[data-tracking='3'] { --tracking: .1em; }
+:root[data-words='1'] { --words: .12em; }
+:root[data-words='2'] { --words: .24em; }
+:root[data-words='3'] { --words: .36em; }
 :root[data-font='readable'] {
   --sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --mono: 'Atkinson Hyperlegible', ui-monospace, monospace;
