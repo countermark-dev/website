@@ -1,36 +1,35 @@
 ---
-// The site header. The mobile menu is a <details>, so it opens without JavaScript.
+// The site header: a glass bar that stays at the top. On narrow screens the
+// links move into a menu, a <details>, so it opens without JavaScript.
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
 interface Props { current?: string }
-const path = Astro.props.current ?? Astro.url.pathname;
+const path = (Astro.props.current ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const links = [
-  { href: '/docs/how-it-works', label: 'How it works' },
-  { href: '/platforms', label: 'Platforms' },
-  { href: '/docs/quickstart', label: 'Docs' },
-  { href: '/changelog', label: 'Changelog' },
+  { href: '/docs/quickstart', label: 'Docs', on: path.startsWith('/docs') },
+  { href: '/platforms', label: 'Platforms', on: path === '/platforms' },
+  { href: '/example-report', label: 'Example report', on: path.startsWith('/example-report') },
+  { href: '/download', label: 'Download', on: path === '/download' },
 ];
-const strip = (p: string) => p.replace(/\/$/, '') || '/';
-const here = strip(path);
-const on = (href: string, label: string) =>
-  here === href || (label === 'Docs' && here.startsWith('/docs') && here !== '/docs/how-it-works');
 ---
-<header class="L gh-head">
-  <div class="Lnav">
-    <a class="Llogo" href="/"><svg width="28" height="28" style="color:#EDEBE6" aria-hidden="true" focusable="false"><use href="#mark"/></svg>countermark</a>
-    <nav aria-label="Main">
-      {links.map((l) => <a href={l.href} class={on(l.href, l.label) ? 'on' : undefined} aria-current={on(l.href, l.label) ? 'page' : undefined}>{l.label}</a>)}
-    </nav>
-    <div class="Lnr">
-      <a class="Lgl" href="/open-source">Open source</a>
-      <a class="Linstall" href="/download">Install</a>
+<div class="top">
+  <header class="bar">
+    <a class="logo" href="/" aria-label="Countermark home"><Logo />Countermark</a>
+    <nav class="nav" aria-label="Main">
+      {links.map((l) => <a class="navlink" href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
+      <a class="btn primary sm demo" href="/#try">Try the demo<Icon name="arrow" size={16} width={2.2} /></a>
       <details class="mnav">
-        <summary class="mtoggle" aria-label="Menu"><span aria-hidden="true">☰</span></summary>
-        <nav class="mmenu" aria-label="Menu">
-          <a href="/">Home</a><a href="/docs/how-it-works">How it works</a><a href="/platforms">Platforms</a><a href="/docs/quickstart">Docs</a><a href="/download">Install</a><a href="/changelog">Changelog</a><a href="/open-source">Open source</a>
-        </nav>
+        <summary class="mtoggle" aria-label="Menu"><Icon name="menu" size={20} width={2} /></summary>
+        <div class="mmenu">
+          <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+          {links.map((l) => <a href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
+          <a href="/#try">Try the demo</a>
+          <a href="/contact">Contact</a>
+        </div>
       </details>
-    </div>
-  </div>
-</header>
+    </nav>
+  </header>
+</div>
 <script>
   import { escapeClosesMenus } from '../scripts/menus';
   escapeClosesMenus();

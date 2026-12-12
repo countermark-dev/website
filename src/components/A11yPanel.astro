@@ -1,0 +1,36 @@
+---
+// The accessibility button on the right edge, and the panel it opens. The
+// choices are kept in this browser (localStorage), not sent anywhere, and
+// set before the page paints (the script in Head.astro).
+import Icon from './Icon.astro';
+const groups = [
+  { key: 'size', name: 'Text size', opts: [['1', '100%'], ['1.25', '125%'], ['1.5', '150%']] },
+  { key: 'theme', name: 'Theme', opts: [['light', 'Light'], ['dark', 'Dark']] },
+  { key: 'contrast', name: 'Contrast', opts: [['standard', 'Standard'], ['high', 'High']] },
+  { key: 'spacing', name: 'Text spacing', opts: [['normal', 'Normal'], ['wide', 'Wide']] },
+  { key: 'font', name: 'Font', opts: [['standard', 'Standard'], ['readable', 'Easy to read']] },
+  { key: 'motion', name: 'Motion', opts: [['on', 'On'], ['off', 'Off']] },
+];
+---
+<button type="button" class="a11y-fab js-only" aria-expanded="false" aria-controls="a11y" aria-label="Accessibility settings">
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="6.8" r="1.5" fill="currentColor" stroke="none"></circle><path d="M6.8 9.6l5.2 1.1 5.2-1.1M12 10.7v3.6M12 14.3l-2.6 4.2M12 14.3l2.6 4.2"></path></svg>
+</button>
+<aside id="a11y" class="a11y" aria-labelledby="a11y-h" hidden>
+  <div class="head">
+    <h2 id="a11y-h" tabindex="-1">Accessibility</h2>
+    <button type="button" class="x" aria-label="Close accessibility settings"><Icon name="x" size={18} width={2.2} /></button>
+  </div>
+  {groups.map((g) => (
+    <fieldset>
+      <legend>{g.name}</legend>
+      <div class="opts">{g.opts.map(([v, label]) => <button type="button" data-pref={g.key} data-value={v} aria-pressed="false">{label}</button>)}</div>
+    </fieldset>
+  ))}
+  <button type="button" class="reset">Reset to default</button>
+  <p class="about">Until you choose, the site follows your system's text size, dark mode, contrast and reduced motion. Your choices are kept in this browser only. Every animation can also be paused where it plays. Press Escape to close.</p>
+  <p class="sr" role="status" aria-live="polite"></p>
+</aside>
+<script>
+  import { a11yPanel } from '../scripts/prefs';
+  a11yPanel();
+</script>

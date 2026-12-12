@@ -1,7 +1,9 @@
 ---
-// Shared <head> tags: title, description, canonical link, sharing card, icons.
+// Shared <head> tags: title, description, canonical link, sharing card, icons,
+// and the script that applies saved accessibility choices before paint.
 import { siteUrl, product, indexing } from '../site.config';
 import FontPreload from './FontPreload.astro';
+import { bootScript } from '../scripts/boot';
 interface Props { title: string; description: string; image?: string }
 const { title, description, image = '/social-card.png' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
@@ -13,6 +15,7 @@ const img = new URL(image, siteUrl).toString();
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 {!indexing && <meta name="robots" content="noindex, nofollow" />}
+<script is:inline set:html={bootScript}></script>
 <FontPreload />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -20,7 +23,8 @@ const img = new URL(image, siteUrl).toString();
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
-<meta name="theme-color" content="#0E0F12" />
+<meta name="theme-color" content="#FBFBFC" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0E0E12" media="(prefers-color-scheme: dark)" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={product} />
 <meta property="og:title" content={title} />
@@ -35,4 +39,3 @@ const img = new URL(image, siteUrl).toString();
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={img} />
 <meta name="twitter:image:alt" content="Countermark: tests for data agents" />
-<script is:inline>document.documentElement.classList.add('js')</script>
