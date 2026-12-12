@@ -10,13 +10,13 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 
 ## Colours and symbols
 
-<div class="sw" style="margin-top:18px">
+<div class="sw">
 <div><b style="background:#2FA37A"></b><span><strong>Green</strong><br/>pass, done, ready</span></div>
 <div><b style="background:#F97066"></b><span><strong>Red</strong><br/>fail, error</span></div>
 <div><b style="background:#FDB022"></b><span><strong>Amber</strong><br/>unclear, warning</span></div>
 <div><b style="background:#7CC4FA"></b><span><strong>Blue</strong><br/>links, file paths</span></div>
 <div><b style="background:#8A9099"></b><span><strong>Grey</strong><br/>hints, secondary</span></div>
-<div><b style="background:#FFFFFF;border-bottom:1.5px solid #16181D"></b><span><strong>Bold white</strong><br/>the one number that matters</span></div>
+<div><b style="background:#FFFFFF"></b><span><strong>Bold white</strong><br/>the one number that matters</span></div>
 </div>
 
 | Symbol | Means | Plain fallback (NO_COLOR, CI, no terminal) |
@@ -33,7 +33,7 @@ Plain mode turns on by itself when the output isn't a terminal, when `CI=true`, 
 
 ## Every screen
 
-<div class="ds"><div class="grid2">
+<div class="screens">
 <div><p class="tlabel">1 · countermark (no arguments)</p><Screen name="01-help" title="help" /></div>
 <div><p class="tlabel">2 · countermark init</p><Screen name="03-init-found" title="init" /></div>
 <div><p class="tlabel">3 · countermark doctor</p><Screen name="04-doctor" title="doctor" /></div>
@@ -43,7 +43,7 @@ Plain mode turns on by itself when the output isn't a terminal, when `CI=true`, 
 <div><p class="tlabel">7 · countermark diff</p><Screen name="08-diff" title="diff" /></div>
 <div><p class="tlabel">8 · an error</p><Screen name="09-error" title="run" /></div>
 <div><p class="tlabel">9 · the result in CI (plain)</p><Screen name="07-result" title="CI" plain /></div>
-</div></div>
+</div>
 
 ## Writing rules for every message
 

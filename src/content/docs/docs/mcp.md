@@ -3,6 +3,8 @@ title: MCP agents
 description: Test any agent that answers questions through an MCP tool.
 ---
 
+<div class="status" role="note"><p><span class="badge">Public preview</span> Tested end to end against our own example MCP agents. There's no recorded run against someone else's agent yet.</p></div>
+
 Countermark calls your MCP server's tool once per question, over streamable HTTP or stdio. It uses the official Go MCP SDK.
 
 ```yaml
@@ -48,7 +50,7 @@ Right answers come from `engine:` and your sources, as for [HTTP agents](/docs/h
 
 ## Try it with the example agent
 
-The source code opens on launch day. It has an example MCP agent over the sample data:
+The source code has an example MCP agent over the sample data:
 
 ```sh
 go build -o mcp-agent ./testdata/mcp-agent

@@ -3,7 +3,7 @@ title: Using AI coding tools
 description: Built your agent with Cursor, Claude Code or similar? Let it set Countermark up.
 ---
 
-<div class="Lpcard" style="box-shadow:none"><div class="Lprh">Paste into your coding tool <button class="js-only" type="button" data-copy="aiprompt">Copy</button></div>
+<div class="prompt"><div class="ph">Paste into your coding tool <button class="js-only" type="button" data-copy="aiprompt">Copy</button></div>
 
 <pre id="aiprompt" tabindex="0">Add Countermark tests to this project.
 

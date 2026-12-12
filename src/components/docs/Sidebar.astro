@@ -1,15 +1,16 @@
 ---
-// The docs menu as the design draws it: a small group label, then links.
+// The docs menu: a small label for each group, then its links.
 const { sidebar } = Astro.locals.starlightRoute;
 type Entry = (typeof sidebar)[number];
 const links = (e: Entry): { href: string; label: string; isCurrent: boolean }[] =>
   e.type === 'link' ? [e] : e.entries.flatMap(links);
+const clean = (h: string) => h.replace(/\/$/, '');
 ---
 {sidebar.map((g) => g.type === 'group' ? (
   <>
-    <b>{g.label.toUpperCase()}</b>
-    {links(g).map((l) => <a href={l.href.replace(/\/$/, '')} class={l.isCurrent ? 'on' : undefined} aria-current={l.isCurrent ? 'page' : undefined}>{l.label}</a>)}
+    <p class="glabel">{g.label}</p>
+    <ul>{links(g).map((l) => <li><a href={clean(l.href)} aria-current={l.isCurrent ? 'page' : undefined}>{l.label}</a></li>)}</ul>
   </>
 ) : (
-  <a href={g.href.replace(/\/$/, '')} class={g.isCurrent ? 'on' : undefined} aria-current={g.isCurrent ? 'page' : undefined}>{g.label}</a>
+  <ul><li><a href={clean(g.href)} aria-current={g.isCurrent ? 'page' : undefined}>{g.label}</a></li></ul>
 ))}

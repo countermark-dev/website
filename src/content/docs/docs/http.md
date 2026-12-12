@@ -3,6 +3,8 @@ title: Your own agent (HTTP)
 description: Test an agent you built, through the HTTP endpoint it already has.
 ---
 
+<div class="status" role="note"><p><span class="badge">Public preview</span> Tested end to end against our own example agents. There's no recorded run against someone else's agent yet.</p></div>
+
 For agents you built: LangGraph, CrewAI, the OpenAI Agents SDK, a FastAPI service. If you can send it a question over HTTP, Countermark can test it.
 
 ```yaml
@@ -69,7 +71,7 @@ Without `engine:`, a question file is enough: `- file: tests/questions.csv` with
 
 ## Try it with the example agent
 
-The source code opens on launch day. It has a tiny agent over the sample data:
+The source code has a tiny agent over the sample data:
 
 ```sh
 go run ./testdata/http-agent
