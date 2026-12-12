@@ -34,6 +34,8 @@ const textOf = (html) =>
 const files = [
   ...walk('dist', ['.html']).map((f) => [f, textOf(readFileSync(f, 'utf8'))]),
   ...walk('src/content', ['.md', '.mdx']).map((f) => [f, readFileSync(f, 'utf8')]),
+  // The share card and logos carry words too.
+  ...walk('public/brand', ['.svg']).map((f) => [f, textOf(readFileSync(f, 'utf8'))]),
   ['README.md', readFileSync('README.md', 'utf8')],
 ];
 if (files.length < 30) { console.error(`Only ${files.length} files to check. Run npm run build first.`); process.exit(2); }

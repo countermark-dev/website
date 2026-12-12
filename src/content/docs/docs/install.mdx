@@ -79,7 +79,7 @@ $ countermark version
 
 ## Verify a download
 
-Every release has `checksums.txt` and a Sigstore signature for it, `checksums.txt.sigstore.json`, so you can check the files were built by the release workflow in the public repo (public from launch day):
+Every release has `checksums.txt` and a Sigstore signature for it, `checksums.txt.sigstore.json`, so you can check the files were built by the release workflow in the public repo:
 
 ```
 cosign verify-blob checksums.txt \

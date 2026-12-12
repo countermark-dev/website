@@ -1,0 +1,6 @@
+Contact: mailto:security@countermark.sh
+Contact: https://github.com/countermark-dev/countermark/security/advisories/new
+Expires: 2027-12-12T00:00:00Z
+Preferred-Languages: en
+Canonical: https://countermark.sh/.well-known/security.txt
+Policy: https://countermark.sh/security

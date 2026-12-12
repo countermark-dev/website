@@ -31,4 +31,4 @@ Countermark sends anonymous usage data: the command, the platform kind, the numb
 
 ## Report a problem
 
-A private way to report a security problem is being set up. Its address will be on the [Security](/security) page. Please don't post security problems in public.
+Email security@countermark.sh, or use [GitHub's private reporting](https://github.com/countermark-dev/countermark/security/advisories/new). The [Security](/security) page says what to include and when we reply. Please don't post security problems in public.

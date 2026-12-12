@@ -14,7 +14,7 @@ export const copyrightHolder: string = company;
 // Search engines. While false, every page has noindex, every response has
 // X-Robots-Tag: noindex, and robots.txt disallows everything. Turned on at
 // launch.
-export const indexing = false;
+export const indexing = true;
 
 export const siteUrl = 'https://countermark.sh';
 export const repoUrl = 'https://github.com/countermark-dev/countermark';
@@ -22,7 +22,7 @@ export const repoUrl = 'https://github.com/countermark-dev/countermark';
 // True once the repositories are public and v0.1.0 is released. Until then
 // no page links to GitHub. runbooks/launch-links.md in the internal repo
 // lists what changes on the day.
-export const launched = false;
+export const launched = true;
 
 // Mail for countermark.sh is forwarded by ImprovMX (MX, SPF and DMARC are in
 // Vercel DNS).
