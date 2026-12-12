@@ -13,8 +13,8 @@ export function addTabindex(html) {
 function htmlFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    // The example report is the CLI's own HTML: leave it as the CLI wrote it.
-    if (statSync(p).isDirectory()) { if (name !== 'example-report') htmlFiles(p, out); }
+    // The full example report is the CLI's own HTML: leave it as the CLI wrote it.
+    if (statSync(p).isDirectory()) { if (!p.endsWith(join('example-report', 'full'))) htmlFiles(p, out); }
     else if (name.endsWith('.html')) out.push(p);
   }
   return out;

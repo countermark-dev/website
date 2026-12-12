@@ -1,0 +1,137 @@
+---
+// The example report, as a page of the site: the live run of December 11,
+// 2026 (src/data/live.ts). Every number and sentence here is read from the
+// report's own results. The report exactly as the CLI wrote it is at
+// /example-report/full/.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { live, liveDate, liveDuration, asked, scored, failures, causeOf, causeName } from '../../data/live';
+
+const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') : s);
+const mins = Math.floor(live.duration_seconds / 60);
+const secs = Math.round(live.duration_seconds % 60);
+const took = `${mins} minute${mins === 1 ? '' : 's'} ${secs} second${secs === 1 ? '' : 's'}`;
+
+// One card per cause, with the first failure that has it as the example.
+const cards = live.causes.map((c) => {
+  const t = failures.find((f) => causeOf(f) === c.cause)!;
+  return { key: c.cause, name: c.text, count: c.count, t, named: !['no-answer', 'unreadable', 'unclear', 'unknown'].includes(c.cause) };
+});
+const icon: Record<string, 'cal' | 'clock' | 'info'> = { 'fiscal-calendar': 'cal', 'other-period': 'clock' };
+
+const verdictName: Record<string, string> = { pass: 'Pass', fail: 'Fail', unclear: 'Unclear', error: 'Error', conflict: 'Conflict' };
+const rows = live.tests.map((t) => ({
+  ...t,
+  cause: t.verdict === 'fail' ? causeOf(t) : t.verdict,
+  why: t.verdict === 'fail' ? causeName[causeOf(t)] : t.verdict === 'unclear' ? "Couldn't find one number in the reply" : t.in_score ? 'Ties out' : 'Ties out. Grade C, not in the score',
+}));
+---
+<Base title="Example report · Countermark" description={`A real Countermark report: ${asked} questions asked of our test agent on Microsoft Foundry, over sample sales data. Score ${live.score}, with every failure explained.`}>
+<div class="wrap pbody rep">
+<div class="note"><Icon name="info" /><p>An example report from a live run on our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer.</p></div>
+
+<header class="rh">
+<div>
+<p class="eyebrow">Countermark report · Sales agent</p>
+<h1 class="h1">{live.score} out of 100.</h1>
+<p class="lede">{asked} questions in {took}. Grade A and B tests count toward the score.</p>
+</div>
+<div class="row"><a class="btn ghost" href="/example-report/full/"><Icon name="file" size={18} />The report as the CLI wrote it</a></div>
+</header>
+
+<dl class="stats">
+<div><dt>Score</dt><dd>{live.score}</dd></div>
+<div><dt>Passed</dt><dd>{live.counts.pass}</dd></div>
+<div><dt>Failed</dt><dd>{live.counts.fail}</dd></div>
+<div><dt>Unclear</dt><dd>{live.counts.unclear}</dd></div>
+<div><dt>Grade C, not scored</dt><dd>{live.counts.grade_c}</dd></div>
+</dl>
+
+<h2 class="sec">Why answers failed</h2>
+<div class="causes">
+{cards.map((c) => (
+<article class="card">
+<div class="ch"><span class:list={['tile', c.named ? 'amber' : '']}><Icon name={icon[c.key] ?? 'info'} size={20} /></span><div><h3>{c.name}</h3><p class="small">{c.count} {c.count === 1 ? 'failure' : 'failures'}. Example: {c.t.id}</p></div></div>
+<p class="q">"{c.t.question}"</p>
+<p>{c.t.why}</p>
+<pre class="cmp" tabindex="0" aria-label={`The agent's answer and the right answer for ${c.t.id}`}>{`agent   ${num(c.t.got) || 'no answer'}\nright   ${c.t.expected}`}</pre>
+{c.t.fix && <p><strong>How to fix it:</strong> {c.t.fix.charAt(0).toUpperCase() + c.t.fix.slice(1)}</p>}
+</article>
+))}
+</div>
+
+<h2 class="sec" id="tests-h">Every test</h2>
+<div class="row filt js-only" role="group" aria-label="Show tests by result">
+<button type="button" class="btn sm ghost" aria-pressed="true" data-show="all">All {asked}</button>
+<button type="button" class="btn sm ghost" aria-pressed="false" data-show="fail">Failed {live.counts.fail}</button>
+<button type="button" class="btn sm ghost" aria-pressed="false" data-show="unclear">Unclear {live.counts.unclear}</button>
+{cards.map((c) => <button type="button" class="btn sm ghost" aria-pressed="false" data-show={c.key}>{c.name} {c.count}</button>)}
+</div>
+<p class="small" role="status" id="shown">Showing all {asked} tests. {scored} are in the score.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-labelledby="tests-h">
+<table>
+<caption class="sr">Every test in the example run, with the agent's answer and the right answer</caption>
+<thead><tr><th scope="col">Result</th><th scope="col">Question</th><th scope="col">Agent said</th><th scope="col">Right answer</th><th scope="col">Why</th></tr></thead>
+<tbody>
+{rows.map((t) => (
+<tr data-verdict={t.verdict} data-cause={t.cause}>
+<td><span class:list={['badge', t.verdict === 'pass' ? 'ok' : 'warn']}><Icon name={t.verdict === 'pass' ? 'check' : t.verdict === 'fail' ? 'x' : 'dash'} size={14} width={3} />{verdictName[t.verdict]}</span></td>
+<th scope="row">{t.question}<span>{t.id} · grade {t.grade}</span></th>
+<td class="n">{num(t.got) || 'no number'}</td>
+<td class="n">{t.expected}</td>
+<td>{t.why}</td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
+<p class="small">Run time {liveDuration}. Countermark {live.countermark_version}. <a href="/docs/why-it-failed">Why a test failed, in the docs</a>.</p>
+</div>
+<style>
+  .rep .note { margin-bottom: 2rem; }
+  .rh { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: space-between; align-items: flex-end; }
+  .stats { margin: 2rem 0 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  .stats div { border-radius: 16px; background: var(--card); border: 1px solid var(--line); padding: 1rem 1.2rem; }
+  .stats dt { font-size: .85rem; color: var(--muted); }
+  .stats dd { margin: .2rem 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -.03em; }
+  .sec { margin: 3rem 0 1rem; font-size: 1.6rem; letter-spacing: -.02em; }
+  .causes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .causes article { display: flex; flex-direction: column; gap: .8rem; }
+  .causes article > p { margin: 0; }
+  .ch { display: flex; gap: .8rem; align-items: center; }
+  .ch h3 { margin: 0; font-size: 1.05rem; }
+  .ch p { margin: .1rem 0 0; }
+  .q { font-weight: 600; }
+  .cmp { margin: 0; padding: .8rem 1rem; border-radius: 12px; background: var(--code); color: var(--codeInk); font-size: .85rem; overflow-x: auto; }
+  .cmp:focus-visible { outline-offset: 2px; }
+  .filt { margin-bottom: .6rem; }
+  .filt button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .tablewrap { margin-top: .6rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  tbody th { font-weight: 500; min-width: 16rem; }
+  tbody th span { display: block; margin-top: .2rem; font-size: .78rem; color: var(--muted); font-family: var(--mono); font-weight: 400; }
+  td.n { font-family: var(--mono); font-size: .85rem; white-space: nowrap; }
+  tr[hidden] { display: none; }
+</style>
+<script>
+  // Filters the table by result or cause. Without JavaScript every row shows.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-show]')];
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  const shown = document.getElementById('shown')!;
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const k = b.dataset.show!;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let n = 0;
+      for (const r of rows) {
+        const on = k === 'all' || r.dataset.verdict === k || r.dataset.cause === k;
+        r.hidden = !on;
+        if (on) n++;
+      }
+      shown.textContent = k === 'all' ? `Showing all ${rows.length} tests.` : `Showing ${n} of ${rows.length} tests: ${b.textContent!.replace(/\s+\d+$/, '').toLowerCase()}.`;
+    });
+  }
+</script>
+</Base>

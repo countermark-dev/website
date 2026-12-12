@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { launchDate } from '../site.config';
+import { launched, repoUrl, email } from '../site.config';
 ---
-<Base title="Community · Countermark" description="Where to ask questions, report bugs and ask for platforms, from launch day.">
-<div class="L">
-<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede={`Questions, bugs and platform requests go on GitHub, so answers help the next person. The repository opens on ${launchDate}.`} />
-<div class="Lwrap mbody"><div class="sgrid">
-<div><b>GitHub Discussions</b><span>Questions, ideas, and what you tested. Opens on launch day.</span></div>
-<div><b>Report a bug</b><span>Issues open on launch day. Include the output of <code>countermark doctor --json</code>.</span></div>
-<div><b>Request a platform</b><span>Issues open on launch day. Name the agent and the source of truth you'd test it against.</span></div>
-<div><b>Until then</b><span><a href="/docs/troubleshooting">Troubleshooting</a> lists every message the CLI prints, with its fix. <a href="/example-report">The example report</a> shows what a run finds.</span></div>
-</div></div></div>
+<Base title="Community · Countermark" description="Where to ask questions, report bugs and ask for platforms.">
+<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede="Questions, bugs and platform requests go on GitHub, so answers help the next person." />
+<div class="wrap pbody">
+<div class="facts">
+<div><h2>GitHub Discussions</h2><p>Questions, ideas, and what you tested. {launched ? <a href={`${repoUrl}/discussions`}>Open Discussions</a> : 'Opens when the repository goes public.'}</p></div>
+<div><h2>Report a bug</h2><p>Include the output of <code>countermark doctor --json</code>. {launched && <a href={`${repoUrl}/issues/new/choose`}>Open an issue</a>}</p></div>
+<div><h2>Request a platform</h2><p>Name the agent and the source of truth you'd test it against. The most requested go first.</p></div>
+<div><h2>Help yourself first</h2><p><a href="/docs/troubleshooting">Troubleshooting</a> lists every message the CLI prints, with its fix.</p></div>
+<div><h2>Email</h2><p><a href={`mailto:${email.hello}`}>{email.hello}</a>, for anything that shouldn't be public.</p></div>
+</div>
+</div>
 </Base>

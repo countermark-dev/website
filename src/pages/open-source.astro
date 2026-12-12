@@ -1,19 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { launchDate, person } from '../site.config';
+import { person, launched, repoUrl } from '../site.config';
 ---
 <Base title="Open source · Countermark" description="The Countermark CLI is Apache 2.0. How the project works: licence, contributing, decisions, trademarks and conduct.">
-<div class="L">
-<PageHero eyebrow="Open source" title="Free, for everyone." lede={`The CLI is Apache 2.0. The code is public from ${launchDate}. Here's how the project works.`} />
-<div class="Lwrap mbody"><div class="sgrid">
-<div><b>Licence</b><span>Apache 2.0. Use it at work, change it, ship it inside your own tools.</span></div>
-<div><b>Contributing</b><span>From launch: read CONTRIBUTING.md, sign off your commits (DCO), open a pull request. Platform adapters are the best place to start.</span></div>
-<div><b>Who decides</b><span>{person} builds and maintains it. Changes are discussed in public issues once the repository opens.</span></div>
-<div><b>Trademarks</b><span>The code is open. The Countermark name and logo aren't: forks need a different name. TRADEMARKS.md in the repository has the details.</span></div>
-<div><b>Code of conduct</b><span>Contributor Covenant 2.1, in the repository from launch.</span></div>
-<div><b>What might be paid</b><span>Only a hosted version for teams that want score history and alerts, if it happens. The CLI never loses features to it.</span></div>
+<PageHero eyebrow="Open source" title="Free, for everyone." lede="The CLI is Apache 2.0. Here's how the project works." />
+<div class="wrap pbody">
+<div class="facts">
+<div><h2>Licence</h2><p>Apache 2.0. Use it at work, change it, ship it inside your own tools.</p></div>
+<div><h2>Contributing</h2><p>Read CONTRIBUTING.md, sign off your commits (DCO) and open a pull request. Platform adapters are the best place to start.</p></div>
+<div><h2>Who decides</h2><p>{person} builds and maintains it. Changes are discussed in public issues.</p></div>
+<div><h2>Trademarks</h2><p>The code is open. The Countermark name and logo aren't: forks need a different name. TRADEMARKS.md in the repository has the details.</p></div>
+<div><h2>Code of conduct</h2><p>Contributor Covenant 2.1. Reports go to the address in CODE_OF_CONDUCT.md and are kept private.</p></div>
+<div><h2>What might be paid</h2><p>Only a hosted version for teams that want score history and alerts, if it happens. The CLI never loses features to it.</p></div>
 </div>
-<p class="Lsmall" style="margin-top:24px">The repository is private until {launchDate}. Until then: <a href="/docs/how-it-works">how it works</a> and <a href="/example-report">the example report</a>.</p>
-</div></div>
+{launched && <p class="small src">The source: <a href={repoUrl}>countermark-dev/countermark on GitHub</a>.</p>}
+</div>
+<style>.src { margin-top: 1.6rem; }</style>
 </Base>

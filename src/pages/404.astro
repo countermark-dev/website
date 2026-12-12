@@ -3,18 +3,20 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 const links = [
   { href: '/', label: 'Home', text: 'What Countermark does, on one page.' },
-  { href: '/docs/quickstart', label: 'Quickstart', text: 'From install to your agent\'s score.' },
-  { href: '/download', label: 'Install', text: 'Every way to install it.' },
+  { href: '/docs/quickstart', label: 'Quickstart', text: "From install to your agent's score." },
+  { href: '/download', label: 'Download', text: 'Every way to install it.' },
   { href: '/platforms', label: 'Platforms', text: 'Fabric, Databricks, Snowflake, Foundry, HTTP and MCP.' },
   { href: '/example-report', label: 'Example report', text: 'A real run, every failure explained.' },
   { href: '/docs/troubleshooting', label: 'Troubleshooting', text: 'Every message the CLI prints, with its fix.' },
 ];
 ---
 <Base title="Not found · Countermark" description="That page doesn't exist. Links to the main parts of the site.">
-<div class="L">
 <PageHero eyebrow="404" title="That page doesn't exist." lede="Like an agent's answer about a column you don't have. One of these is probably what you wanted." />
-<div class="Lwrap mbody"><div class="pgrid">
-{links.map((l) => <a class="pcard" href={l.href}><b>{l.label}</b><span>{l.text}</span></a>)}
-</div></div>
+<div class="wrap pbody">
+<ul class="facts links">{links.map((l) => <li><h2><a href={l.href}>{l.label}</a></h2><p>{l.text}</p></li>)}</ul>
 </div>
+<style>
+  .links { margin: 0; padding: 0; list-style: none; }
+  .links li { border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.3rem 1.4rem; }
+</style>
 </Base>

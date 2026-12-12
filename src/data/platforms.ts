@@ -1,27 +1,74 @@
-// Each platform's status, in one place. "live" means Countermark has run
-// against the real service. "beta" means it's built from the platform's
-// documented APIs and tested against fakes built from those docs, not yet
-// against a real workspace. scripts/check-claims.mjs checks that every beta
-// platform's page says so.
+// Each platform's status, in one place. Decided from the live-run records in
+// the internal repo (reports/phase-07-release.md and the run of December 11,
+// 2026): only Microsoft Foundry prompt agents have a recorded run against the
+// real service. Everything else is "public preview": built from the vendor's
+// documented APIs and tested end to end against fakes and example agents, with
+// no recorded run against a real workspace or someone's own agent yet.
+// scripts/check-site.mjs checks that every preview platform's docs page starts
+// with a "Public preview:" note saying there's no recorded run yet.
 
-export type Status = 'live' | 'beta' | 'later';
+export type Status = 'live' | 'preview' | 'later';
+
+export const statusName: Record<Status, string> = { live: 'Tested live', preview: 'Public preview', later: 'Later' };
 
 export const statusText = {
-  live: 'Run against the real service.',
-  beta: "Built from the platform's documented APIs and tested against fakes built from those docs. We're testing it on real workspaces now.",
+  live: 'Run against the real service, with the run on record.',
+  preview: "Built from the vendor's documented APIs and tested end to end against fakes and example agents. No recorded run against a real workspace yet.",
 };
 
-export const platforms: { href: string; status: Status; name: string; text: string; vendor?: string }[] = [
-  { href: '/docs/foundry', status: 'live', name: 'Microsoft Foundry', text: 'Prompt agents, tested live. Hosted agents and published agent applications are built from the docs.' },
-  { href: '/docs/http', status: 'live', name: 'Your own agent', text: 'LangGraph, CrewAI, the OpenAI Agents SDK, a FastAPI service, or any HTTP endpoint.' },
-  { href: '/docs/mcp', status: 'live', name: 'MCP agents', text: 'Anything that answers questions through an MCP tool.' },
-  { href: '/docs/fabric', status: 'beta', vendor: 'Microsoft', name: 'Microsoft Fabric and Power BI', text: 'Fabric data agents, tested against semantic models, example queries and lakehouse tables.' },
-  { href: '/docs/databricks', status: 'beta', vendor: 'Databricks', name: 'Databricks Genie', text: 'Genie spaces, tested against metric views, example SQL and tables.' },
-  { href: '/docs/snowflake', status: 'beta', vendor: 'Snowflake', name: 'Snowflake Cortex Analyst', text: 'Cortex Analyst, tested against semantic views and verified queries.' },
-  { href: '/docs/cortex-agents', status: 'beta', vendor: 'Snowflake', name: 'Snowflake Cortex Agents', text: 'Cortex Agents, tested against the semantic views their Analyst tools use.' },
-  { href: '/docs/dbt', status: 'later', name: 'dbt', text: 'MetricFlow metrics as a source of truth. Not in v0.1.' },
+export interface Platform {
+  href: string;
+  status: Status;
+  name: string;
+  short: string;
+  icon: 'hex' | 'plug' | 'grid' | 'db' | 'flake' | 'layers';
+  tile: string;
+  vendor?: string;
+  /** Where the right answers come from. */
+  truth: string;
+  /** How Countermark asks the agent. */
+  asks: string;
+  /** What you need before you start. */
+  need: string[];
+}
+
+export const platforms: Platform[] = [
+  {
+    href: '/docs/foundry', status: 'live', name: 'Microsoft Foundry', short: 'Foundry', icon: 'hex', tile: 'violet',
+    truth: 'The data platform you choose', asks: 'Prompt agents on the Responses API, with nothing stored',
+    need: ['The Foundry User role on the project', 'A browser sign-in, or the Azure CLI'],
+  },
+  {
+    href: '/docs/http', status: 'preview', name: 'Your own agent over HTTP', short: 'HTTP', icon: 'plug', tile: 'ink', vendor: 'your agent',
+    truth: 'The data platform you choose', asks: 'Your HTTP endpoint, one question per call',
+    need: ["The agent's URL", 'Any headers it needs, from environment variables'],
+  },
+  {
+    href: '/docs/mcp', status: 'preview', name: 'MCP agents', short: 'MCP', icon: 'plug', tile: 'sky', vendor: 'the MCP',
+    truth: 'The data platform you choose', asks: 'Your MCP tool, over stdio or streamable HTTP',
+    need: ['The MCP command or URL', 'The name of the tool that answers questions'],
+  },
+  {
+    href: '/docs/fabric', status: 'preview', name: 'Microsoft Fabric and Power BI', short: 'Fabric', icon: 'grid', tile: 'teal', vendor: 'Microsoft',
+    truth: 'DAX on your semantic model', asks: 'Your Fabric data agent',
+    need: ['A Microsoft sign-in with read access to the workspace', 'Read and Build permission on the semantic model'],
+  },
+  {
+    href: '/docs/databricks', status: 'preview', name: 'Databricks Genie', short: 'Genie', icon: 'db', tile: 'red', vendor: 'Databricks',
+    truth: 'SQL on your metric views', asks: 'The Genie API. One conversation per question, deleted after',
+    need: ['A browser sign-in to the workspace', 'Access to the Genie space and a SQL warehouse'],
+  },
+  {
+    href: '/docs/snowflake', status: 'preview', name: 'Snowflake Cortex Analyst', short: 'Cortex Analyst', icon: 'flake', tile: 'sky', vendor: 'Snowflake',
+    truth: 'SQL on your semantic views', asks: 'Cortex Analyst',
+    need: ['A key pair or a programmatic access token', 'The SNOWFLAKE.CORTEX_USER role and SELECT on the view'],
+  },
+  {
+    href: '/docs/cortex-agents', status: 'preview', name: 'Snowflake Cortex Agents', short: 'Cortex Agents', icon: 'flake', tile: 'sky', vendor: 'Snowflake',
+    truth: 'SQL on the semantic views its Analyst tools use', asks: 'Your Cortex Agent',
+    need: ['A key pair or a programmatic access token', 'USAGE on the agent and SELECT on its views'],
+  },
 ];
 
-/** The sentence every beta platform's page starts with. */
-export const betaNote = (vendor: string) =>
-  `Built from ${vendor}'s documented APIs. Beta: we're testing it on real workspaces now.`;
+export const later = [{ href: '/docs/dbt', name: 'dbt', text: 'MetricFlow metrics as a source of truth. Not in v0.1.' }];
+

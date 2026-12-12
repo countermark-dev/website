@@ -1,16 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Logo from '../components/Logo.astro';
+const colours = [
+  { name: 'Ink', hex: '#111114' }, { name: 'Background', hex: '#FBFBFC' }, { name: 'Stamp green', hex: '#0B6E4F' }, { name: 'Accent blue', hex: '#2E5BFF' },
+];
 ---
 <Base title="Brand · Countermark" description="The Countermark logo, colours and type, for posts, talks and articles.">
-<div class="L">
 <PageHero eyebrow="Brand" title="Logo and colours." lede="For posts, talks and articles about Countermark." />
-<div class="Lwrap mbody"><div class="sgrid">
-<div style="background:#FBFAF7;color:#16181D;align-items:center;display:flex;gap:12px"><svg width="56" height="56" style="color:#16181D" role="img" aria-label="Countermark mark on light"><use href="#mark"/></svg><span style="font:800 28px var(--head);color:#16181D;margin:0">countermark</span></div>
-<div style="align-items:center;display:flex;gap:12px"><svg width="56" height="56" style="color:#EDEBE6" role="img" aria-label="Countermark mark on dark"><use href="#mark"/></svg><span style="font:800 28px var(--head);color:#EDEBE6;margin:0">countermark</span></div>
-<div><b>Colours</b><span>Ink #16181D · Paper #FBFAF7 · Stamp green #0B6E4F · Green on dark #2FA37A · Red #B42318</span></div>
-<div><b>Type</b><span>Bricolage Grotesque for headings, Inter for text, JetBrains Mono for code.</span></div>
-<div><b>Name</b><span>Always "Countermark", one word, capital C. The CLI command is lowercase: countermark.</span></div>
-<div><b>Download</b><span>SVG and PNG: <a href="/brand/countermark-logo.svg">logo</a>, <a href="/brand/countermark-logo-dark.svg">logo on dark</a>, <a href="/brand/countermark-mark.svg">mark</a>, <a href="/brand/countermark-icon-512.png">icon</a>, <a href="/brand/brand-sheet.png">brand sheet</a>.</span></div>
-</div></div></div>
+<div class="wrap pbody">
+<div class="facts">
+<div class="lt"><p class="lockup"><Logo size={56} label="The Countermark mark on light" /><span>Countermark</span></p></div>
+<div class="dk"><p class="lockup"><Logo size={56} label="The Countermark mark on dark" /><span>Countermark</span></p></div>
+<div><h2>Colours</h2><ul class="sw">{colours.map((c) => <li><span style={`background:${c.hex}`}></span>{c.name} <code>{c.hex}</code></li>)}</ul></div>
+<div><h2>Type</h2><p>Inter for text and headings, JetBrains Mono for code. Atkinson Hyperlegible when someone picks the easy-to-read font.</p></div>
+<div><h2>Name</h2><p>Always "Countermark", one word, capital C. The command is lowercase: countermark.</p></div>
+<div><h2>Download</h2><p>SVG and PNG: <a href="/brand/countermark-logo.svg">logo</a>, <a href="/brand/countermark-logo-dark.svg">logo on dark</a>, <a href="/brand/countermark-mark.svg">mark</a>, <a href="/brand/countermark-icon-512.png">icon</a>, <a href="/brand/brand-sheet.png">brand sheet</a>.</p></div>
+</div>
+</div>
+<style>
+  .facts .lockup { color: inherit; margin: 0; display: flex; align-items: center; gap: .8rem; font-weight: 700; font-size: 1.8rem; letter-spacing: -.03em; }
+  .facts > .lt { background: #FBFBFC; color: #111114; --bg: #FBFBFC; border-color: #E2E2E9; }
+  .facts > .dk { background: #0E0E12; color: #F3F3F6; --bg: #0E0E12; border-color: #2C2C37; }
+  .sw { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; color: var(--muted); }
+  .sw li { display: flex; align-items: center; gap: .6rem; }
+  .sw span { width: 1.4rem; height: 1.4rem; border-radius: 6px; border: 1px solid var(--line2); }
+</style>
 </Base>
