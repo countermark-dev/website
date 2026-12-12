@@ -4,7 +4,7 @@
 //
 // Chromium, every page:
 // - axe finds no problems (WCAG 2.2 A and AA, and best practices), at 390
-//   pixels with a dark colour scheme and at 1400 with a light one;
+//   pixels in the dark theme and at 1400 in the light one;
 // - every element Tab reaches shows a visible focus ring;
 // - every image has alt text; no cookies; nothing loaded from another site;
 // - with reduced motion, nothing moves: no running animation, and two
@@ -16,7 +16,10 @@
 // no text cut off.
 // Then, in all three browsers, the visitor journeys, with the keyboard only:
 // Tab, Enter and Escape, the skip link, the phone menu and the accessibility
-// panel. The browser demo loads only when Run is pressed, and is 5 MB or less
+// panel (a browser in dark mode opens light, Alt+A, Escape, focus stays in
+// the dialog, choices last after a reload). In Chromium, axe also runs on
+// every page with the panel open, with every setting on at once, and with
+// each setting on its own on five pages. The browser demo loads only when Run is pressed, and is 5 MB or less
 // gzipped.
 //
 // Pages are served with the headers in dist/staticwebapp.config.json, the
@@ -161,6 +164,9 @@ async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
 
 async function full(browser, base, page, width, scheme) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme });
+  // The site opens light whatever the system says; dark is checked as the
+  // panel's Dark choice.
+  if (scheme === 'dark') await context.addInitScript(() => localStorage.setItem('cm-prefs', '{"theme":"dark"}'));
   const p = await context.newPage();
   const outside = [];
   let bytes = 0, packed = 0;
@@ -344,15 +350,19 @@ async function skipAndMenu(browser, name, base) {
   }
 }
 
-// The accessibility panel, on a page and in the docs: the button opens it
-// with focus inside, a choice applies at once, Escape closes it with focus
-// back on the button, and the choice is still there after a reload.
+// The accessibility panel, on a page and in the docs, in a browser set to
+// dark mode: the page still opens light; the button opens the dialog with
+// focus inside, and Tab stays inside it; a choice applies at once; Escape
+// closes it with focus back on the button; Alt+A opens it; and the choices
+// are still there after a reload.
 async function a11yPanel(browser, name, base) {
   for (const page of ['/', '/docs/quickstart']) {
-    const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
     const p = await context.newPage();
     await p.goto(base + page, { waitUntil: 'load' });
     const at = `the accessibility panel on ${page} in ${name}`;
+    const start = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor }));
+    if (start.theme !== 'light' || start.bg !== 'rgb(251, 251, 252)') fail(at, `a browser in dark mode doesn't open light (data-theme ${start.theme}, background ${start.bg})`);
     let reached = false;
     if (name === 'webkit') reached = await p.evaluate(() => { const b = document.querySelector('.a11y-fab'); b?.focus(); return document.activeElement === b; });
     for (let i = 0; !reached && i < 400; i++) {
@@ -361,19 +371,80 @@ async function a11yPanel(browser, name, base) {
     }
     if (!reached) { fail(at, "can't reach the accessibility button with Tab"); await context.close(); continue; }
     await p.keyboard.press('Enter');
-    const opened = await p.evaluate(() => { const a = document.getElementById('a11y'); return !!a && !a.hidden && a.contains(document.activeElement); });
-    if (!opened) fail(at, "Enter doesn't open the panel with focus inside it");
-    await p.focus('#a11y [data-pref=theme][data-value=dark]');
-    await p.keyboard.press('Enter');
-    const applied = await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && document.querySelector('#a11y [data-pref=theme][data-value=dark]')?.getAttribute('aria-pressed') === 'true');
-    if (!applied) fail(at, "choosing Dark doesn't apply it, or doesn't show it as chosen");
+    const opened = await p.evaluate(() => { const a = document.getElementById('a11y'); return !!a && !a.hidden && a.getAttribute('role') === 'dialog' && a.contains(document.activeElement); });
+    if (!opened) fail(at, "Enter doesn't open the dialog with focus inside it");
+    let escaped = false;
+    for (let i = 0; i < 70 && !escaped; i++) {
+      await p.keyboard.press(i % 2 && name !== 'webkit' ? 'Shift+Tab' : 'Tab');
+      escaped = await p.evaluate(() => !document.getElementById('a11y')?.contains(document.activeElement));
+    }
+    if (escaped) fail(at, 'Tab leaves the open dialog');
+    for (let i = 0; i < 70; i++) await p.keyboard.press('Tab');
+    if (!(await p.evaluate(() => document.getElementById('a11y')?.contains(document.activeElement)))) fail(at, 'Tab leaves the open dialog after going round it');
+    await p.focus('#a11y input[value=dark]');
+    await p.keyboard.press('Space');
+    await p.focus('#a11y-contrast');
+    await p.keyboard.press('Space');
+    const applied = await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && document.documentElement.dataset.contrast === 'high'
+      && document.querySelector('#a11y input[value=dark]')?.checked && document.getElementById('a11y-contrast')?.getAttribute('aria-checked') !== 'false' && document.getElementById('a11y-contrast')?.checked);
+    if (!applied) fail(at, "choosing Dark and High contrast doesn't apply them, or doesn't show them as chosen");
     await p.keyboard.press('Escape');
     const closed = await p.evaluate(() => document.getElementById('a11y')?.hidden && document.activeElement?.classList.contains('a11y-fab'));
-    if (!closed) fail(at, "Escape doesn't close the panel and put focus back on its button");
+    if (!closed) fail(at, "Escape doesn't close the dialog and put focus back on its button");
+    await p.keyboard.press('Alt+KeyA');
+    if (!(await p.evaluate(() => !document.getElementById('a11y')?.hidden && document.getElementById('a11y')?.contains(document.activeElement)))) fail(at, "Alt+A doesn't open the dialog");
+    await p.keyboard.press('Escape');
     await p.reload({ waitUntil: 'load' });
-    if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'dark') fail(at, "the Dark choice doesn't last after a reload");
+    const kept = await p.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.contrast]);
+    if (kept.join() !== 'dark,high') fail(at, `the choices don't last after a reload (theme ${kept[0]}, contrast ${kept[1]})`);
+    await p.keyboard.press('Alt+KeyA');
+    if (!(await p.evaluate(() => document.querySelector('#a11y input[value=dark]')?.checked))) fail(at, 'after a reload the dialog no longer shows Dark as chosen');
     await context.close();
   }
+}
+
+// axe on a page that's open in p.
+async function axeCheck(p, at) {
+  await p.evaluate(axeSource);
+  const result = await p.evaluate(async () =>
+    // @ts-ignore
+    await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }),
+  );
+  for (const v of result.violations) fail(at, `axe ${v.id} (${v.impact}): ${v.help}. ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+}
+
+// Each panel setting on its own, and all of them at once, set as the panel
+// saves them. "Match my system" is checked with the browser in dark mode.
+const settings = [
+  { theme: 'dark' }, { theme: 'system' }, { contrast: 'high' }, { contrast: 'high', theme: 'dark' }, { size: '1.75' },
+  { mono: 'on' }, { sat: 'low' }, { leading: '3' }, { tracking: '3' }, { words: '3' }, { font: 'readable' },
+  { align: 'left' }, { guide: 'on' }, { links: 'on' }, { focus: 'strong' }, { cursor: 'big' }, { outline: 'on' }, { motion: 'off' },
+];
+const allOn = { theme: 'dark', contrast: 'high', size: '1.75', mono: 'on', leading: '3', tracking: '3', words: '3', font: 'readable', align: 'left', guide: 'on', links: 'on', focus: 'strong', cursor: 'big', outline: 'on', motion: 'off' };
+const settingPages = ['/', '/docs/quickstart', '/example-report', '/download', '/accessibility'];
+
+// axe with the panel open, on a page, with some settings saved.
+async function axePanel(browser, base, page, prefs, open) {
+  const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
+  if (prefs) await context.addInitScript((v) => localStorage.setItem('cm-prefs', v), JSON.stringify(prefs));
+  const p = await context.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + page, { waitUntil: 'load' });
+  const at = `${page} with ${prefs ? JSON.stringify(prefs) : 'no settings'}${open ? ', panel open' : ''}`;
+  for (const e of errors) fail(at, `script error: ${e}`);
+  // The full example report is the CLI's own page, without the panel.
+  if (!(await p.evaluate(() => !!document.getElementById('a11y')))) { await context.close(); return; }
+  if (prefs) {
+    const missing = await p.evaluate((prefs) => Object.entries(prefs).filter(([k, v]) => document.documentElement.getAttribute(`data-${k}`) !== v).map(([k]) => k), prefs);
+    if (missing.length) fail(at, `not applied before the page's own scripts: ${missing.join(', ')}`);
+  }
+  if (open) {
+    await p.keyboard.press('Alt+KeyA');
+    if (await p.evaluate(() => document.getElementById('a11y')?.hidden)) fail(at, "the panel didn't open");
+  }
+  await axeCheck(p, at);
+  await context.close();
 }
 
 const list = pages();
@@ -436,6 +507,11 @@ try {
       for (const j of journeys) await journey(browser, name, base, j);
       await skipAndMenu(browser, name, base);
       await a11yPanel(browser, name, base);
+      if (name === 'chromium') {
+        for (const page of list) await axePanel(browser, base, page, null, true);
+        for (const page of list) await axePanel(browser, base, page, allOn, true);
+        for (const prefs of settings) for (const page of settingPages) await axePanel(browser, base, page, prefs, false);
+      }
       await browserDemo(browser, name, base);
     } finally {
       await browser.close();

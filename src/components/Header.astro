@@ -14,7 +14,7 @@ const links = [
 ---
 <div class="top">
   <header class="bar">
-    <a class="logo" href="/" aria-label="Countermark home"><Logo />Countermark</a>
+    <a class="logo" href="/"><Logo /><span>Countermark<sup class="tm" aria-hidden="true">™</sup></span></a>
     <nav class="nav" aria-label="Main">
       {links.map((l) => <a class="navlink" href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
       <a class="btn primary sm demo" href="/#try">Try the demo<Icon name="arrow" size={16} width={2.2} /></a>

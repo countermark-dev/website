@@ -15,7 +15,7 @@ const banned = [
 // Whole words, any case, with common endings: "seamlessly", "leveraging", "unlocks".
 const wordRe = new RegExp(`\\b(${banned.map((w) => w.replace(/-/g, '[-\\s]')).join('|')})(s|ly|d|ing|ed)?\\b`, 'gi');
 const dashRe = /—/g; // em dash
-const offRe = /\bbeta\b|\bwait[- ]?list|\bearly access\b|goes here|\blorem\b|\bTODO\b|[®™]/gi;
+const offRe = /\bbeta\b|\bwait[- ]?list|\bearly access\b|goes here|\blorem\b|\bTODO\b|®/gi;
 
 function walk(dir, exts, out = []) {
   for (const name of readdirSync(dir)) {
@@ -54,4 +54,4 @@ if (problems) {
   console.log(`\n${problems} problems. Use a full stop, comma or colon for a dash, and plain words for the rest.`);
   process.exit(1);
 }
-console.log(`Checked ${files.length} files: no em dashes, none of the ${banned.length} words, no beta, waitlist, early access, notes to ourselves or trademark signs.`);
+console.log(`Checked ${files.length} files: no em dashes, none of the ${banned.length} words, no beta, waitlist, early access, notes to ourselves or ® signs.`);
