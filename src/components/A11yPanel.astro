@@ -1,28 +1,35 @@
 ---
-// The accessibility button on the right edge, and the dialog it opens (also
-// with Alt+A). Settings are kept on this device (localStorage), not sent
-// anywhere, and applied before the page paints (boot.ts). The logic is in
-// src/scripts/prefs.ts.
+// The accessibility button on the right edge (design v2), and the side panel
+// it opens (also with Alt+A). Research and choices:
+// internal/research/accessibility-panel.md. Settings are kept on this device
+// (localStorage), not sent anywhere, and applied before the page paints
+// (boot.ts). The logic is in src/scripts/prefs.ts.
 import Icon from './Icon.astro';
 
+type Choice = { kind: 'choice'; key: string; label: string; opts: [string, string][]; cols?: number };
 type Switch = { kind: 'switch'; key: string; on: string; label: string; hint: string };
-type Slider = { kind: 'slider'; key: string; label: string; values: string[]; labels: string[] };
-type Theme = { kind: 'theme' };
 type Speak = { kind: 'speak' };
-type Item = Switch | Slider | Theme | Speak;
-const steps = (names: string[]) => names;
+type Item = Choice | Switch | Speak;
+const more = (a: string, b: string, c: string): [string, string][] => [['', 'Normal'], ['1', a], ['2', b], ['3', c]];
+// Line icons on a 24-pixel grid, one per group.
+const icons: Record<string, string> = {
+  display: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16M12 2v2M12 20v2',
+  reading: 'M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1zM12 6.5v13',
+  navigation: 'M5 3l14 7.5-6.2 1.3-2.8 6.2z',
+  motion: 'M3 12h3l2-5 4 10 2-5h7',
+};
 const sections: { id: string; title: string; desc: string; items: Item[] }[] = [
   { id: 'display', title: 'Display', desc: 'Colours, contrast and the size of the text.', items: [
-    { kind: 'theme' },
+    { kind: 'choice', key: 'theme', label: 'Theme', opts: [['', 'Light'], ['dark', 'Dark'], ['system', 'Match my system']], cols: 3 },
+    { kind: 'choice', key: 'size', label: 'Text size', opts: [['', '100%'], ['1.15', '115%'], ['1.3', '130%'], ['1.5', '150%'], ['1.75', '175%']], cols: 5 },
     { kind: 'switch', key: 'contrast', on: 'high', label: 'High contrast', hint: 'Black and white, with solid lines.' },
-    { kind: 'slider', key: 'size', label: 'Text size', values: ['1', '1.15', '1.3', '1.5', '1.75'], labels: ['100%', '115%', '130%', '150%', '175%'] },
     { kind: 'switch', key: 'mono', on: 'on', label: 'Monochrome', hint: 'Shows the page in shades of grey.' },
     { kind: 'switch', key: 'sat', on: 'low', label: 'Low saturation', hint: 'Softer, less bright colours.' },
   ] },
   { id: 'reading', title: 'Reading', desc: 'Space around the text, the font, and help to keep your place.', items: [
-    { kind: 'slider', key: 'leading', label: 'Line height', values: ['0', '1', '2', '3'], labels: steps(['Normal', 'More', 'Much more', 'Most']) },
-    { kind: 'slider', key: 'tracking', label: 'Letter spacing', values: ['0', '1', '2', '3'], labels: steps(['Normal', 'More', 'Much more', 'Most']) },
-    { kind: 'slider', key: 'words', label: 'Word spacing', values: ['0', '1', '2', '3'], labels: steps(['Normal', 'More', 'Much more', 'Most']) },
+    { kind: 'choice', key: 'leading', label: 'Line height', opts: more('Tall', 'Taller', 'Tallest'), cols: 4 },
+    { kind: 'choice', key: 'tracking', label: 'Letter spacing', opts: more('Wide', 'Wider', 'Widest'), cols: 4 },
+    { kind: 'choice', key: 'words', label: 'Word spacing', opts: more('Wide', 'Wider', 'Widest'), cols: 4 },
     { kind: 'switch', key: 'font', on: 'readable', label: 'Easy-to-read font', hint: 'Atkinson Hyperlegible, made to tell letters apart.' },
     { kind: 'switch', key: 'align', on: 'left', label: 'Left-align all text', hint: 'No centred text anywhere.' },
     { kind: 'switch', key: 'guide', on: 'on', label: 'Reading guide', hint: 'A ruler that follows your pointer or the focused line.' },
@@ -40,64 +47,65 @@ const sections: { id: string; title: string; desc: string; items: Item[] }[] = [
 ];
 ---
 <button type="button" class="a11y-fab js-only" aria-expanded="false" aria-controls="a11y" aria-keyshortcuts="Alt+A">
-  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 1.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4zM12 5.3a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm-4.9 3.9c-.5-.1-.9.2-1 .7-.1.5.2.9.7 1 1.1.3 2.3.5 3.4.6v2.3l-1.5 4.6c-.2.5.1 1 .6 1.1.5.2 1-.1 1.1-.6l1.3-3.9h.6l1.3 3.9c.2.5.7.8 1.1.6.5-.2.8-.7.6-1.1l-1.5-4.6v-2.3c1.2-.1 2.3-.3 3.4-.6.5-.1.8-.6.7-1-.1-.5-.6-.8-1-.7-1.6.4-3.2.6-4.9.6s-3.3-.2-4.9-.6z"/></svg>
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="6.8" r="1.5" fill="currentColor" stroke="none"></circle><path d="M6.8 9.6l5.2 1.1 5.2-1.1M12 10.7v3.6M12 14.3l-2.6 4.2M12 14.3l2.6 4.2"></path></svg>
   <span class="lbl">Accessibility</span>
 </button>
+<div class="a11y-scrim" hidden></div>
 <div id="a11y" class="a11y" role="dialog" aria-modal="true" aria-labelledby="a11y-h" aria-describedby="a11y-d" hidden>
   <div class="head">
-    <h2 id="a11y-h" tabindex="-1">Accessibility</h2>
-    <button type="button" class="x" aria-label="Close accessibility settings"><Icon name="x" size={18} width={2.2} /></button>
+    <div>
+      <h2 id="a11y-h" tabindex="-1">Accessibility</h2>
+      <p id="a11y-d">Change how this site looks and reads. Alt+A opens and closes this panel.</p>
+    </div>
+    <button type="button" class="x" aria-label="Close accessibility settings"><Icon name="x" size={20} width={2.2} /></button>
   </div>
-  <p id="a11y-d" class="intro">Change how this site looks and reads. Alt+A opens and closes this panel, and Escape closes it.</p>
-  {sections.map((s) => (
-    <section class="grp" aria-labelledby={`a11y-${s.id}`}>
-      <h3 id={`a11y-${s.id}`}>{s.title}</h3>
-      <p class="desc">{s.desc}</p>
-      {s.items.map((it) => {
-        if (it.kind === 'theme') return (
-          <fieldset class="seg">
-            <legend>Theme</legend>
-            <div class="opts">
-              {[['light', 'Light'], ['dark', 'Dark'], ['system', 'Match my system']].map(([v, l]) => (
-                <label><input type="radio" name="a11y-theme" value={v} data-pref="theme" /><span>{l}</span></label>
-              ))}
+  <div class="body">
+    {sections.map((s) => (
+      <section class="grp" aria-labelledby={`a11y-${s.id}`}>
+        <div class="gh">
+          <span class="gi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={icons[s.id]} /></svg></span>
+          <div><h3 id={`a11y-${s.id}`}>{s.title}</h3><p>{s.desc}</p></div>
+        </div>
+        {s.items.map((it) => {
+          if (it.kind === 'choice') return (
+            <fieldset class="seg">
+              <legend>{it.label}</legend>
+              <div class="opts" style={`--cols:${it.cols ?? it.opts.length}`}>
+                {it.opts.map(([v, l]) => (
+                  <label><input type="radio" name={`a11y-${it.key}`} value={v} data-pref={it.key} /><span>{l}</span></label>
+                ))}
+              </div>
+            </fieldset>
+          );
+          if (it.kind === 'switch') return (
+            <div class="sw">
+              <div class="txt">
+                <label for={`a11y-${it.key}`}>{it.label}</label>
+                <p id={`a11y-${it.key}-h`}>{it.hint}</p>
+              </div>
+              <input type="checkbox" role="switch" id={`a11y-${it.key}`} data-pref={it.key} data-on={it.on} aria-describedby={`a11y-${it.key}-h`} />
+              {it.key === 'outline' && <nav class="toc" aria-label="Headings on this page" hidden><ol></ol></nav>}
             </div>
-          </fieldset>
-        );
-        if (it.kind === 'switch') return (
-          <div class="sw">
-            <label for={`a11y-${it.key}`}>{it.label}</label>
-            <input type="checkbox" role="switch" id={`a11y-${it.key}`} data-pref={it.key} data-on={it.on} aria-describedby={`a11y-${it.key}-h`} />
-            <p id={`a11y-${it.key}-h`} class="hint">{it.hint}</p>
-            {it.key === 'outline' && <nav class="toc" aria-label="Headings on this page" hidden><ol></ol></nav>}
-          </div>
-        );
-        if (it.kind === 'slider') return (
-          <div class="sl">
-            <label for={`a11y-${it.key}`}>{it.label}</label>
-            <output for={`a11y-${it.key}`} aria-hidden="true">{it.labels[0]}</output>
-            <input type="range" id={`a11y-${it.key}`} min="0" max={it.values.length - 1} step="1" value="0" data-pref={it.key} data-values={it.values.join(',')} data-labels={it.labels.join(',')} aria-valuetext={it.labels[0]} />
-          </div>
-        );
-        return (
-          <div class="speak" role="group" aria-labelledby="a11y-speak">
-            <p id="a11y-speak" class="lab">Read aloud</p>
-            <p class="hint">Your browser reads the main content of this page.</p>
-            <div class="controls">
-              <button type="button" data-speak="play">Play</button>
-              <button type="button" data-speak="pause">Pause</button>
-              <button type="button" data-speak="stop">Stop</button>
+          );
+          return (
+            <div class="speak" role="group" aria-labelledby="a11y-speak">
+              <p id="a11y-speak" class="lab">Read aloud</p>
+              <p class="hint">Your browser reads the main content of this page.</p>
+              <div class="controls">
+                <button type="button" data-speak="play"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>Play</button>
+                <button type="button" data-speak="pause"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>Pause</button>
+                <button type="button" data-speak="stop"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 6h12v12H6z" /></svg>Stop</button>
+              </div>
+              <p class="hint none" hidden>This browser can't read pages aloud.</p>
             </div>
-            <p class="hint none" hidden>This browser can't read pages aloud.</p>
-          </div>
-        );
-      })}
-    </section>
-  ))}
+          );
+        })}
+      </section>
+    ))}
+  </div>
   <div class="foot2">
-    <button type="button" class="reset">Reset all</button>
-    <p>Settings are saved on this device only.</p>
-    <p><a href="/accessibility">Accessibility statement</a></p>
+    <button type="button" class="reset"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" /></svg>Reset all</button>
+    <p>Settings are saved on this device only. <a href="/accessibility">Accessibility statement</a></p>
   </div>
   <p class="sr" role="status" aria-live="polite"></p>
 </div>

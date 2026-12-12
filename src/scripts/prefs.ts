@@ -141,21 +141,13 @@ export function a11yPanel(): void {
   const say = (t: string) => { status.textContent = ''; setTimeout(() => { status.textContent = t; }, 50); };
   const radios = [...panel.querySelectorAll<HTMLInputElement>('input[type=radio][data-pref]')];
   const switches = [...panel.querySelectorAll<HTMLInputElement>('input[role=switch][data-pref]')];
-  const sliders = [...panel.querySelectorAll<HTMLInputElement>('input[type=range][data-pref]')];
+  const scrim = document.querySelector<HTMLElement>('.a11y-scrim');
   const outsiders: Element[] = [];
 
   const sync = () => {
     const p = load();
-    for (const r of radios) r.checked = (p[r.dataset.pref!] || 'light') === r.value;
+    for (const r of radios) r.checked = (p[r.dataset.pref!] ?? '') === r.value;
     for (const s of switches) s.checked = p[s.dataset.pref!] === s.dataset.on;
-    for (const s of sliders) {
-      const values = s.dataset.values!.split(','), labels = s.dataset.labels!.split(',');
-      const i = Math.max(0, values.indexOf(p[s.dataset.pref!] ?? values[0]));
-      s.value = String(i);
-      s.setAttribute('aria-valuetext', labels[i]);
-      const out = panel.querySelector(`output[for="${s.id}"]`);
-      if (out) out.textContent = labels[i];
-    }
     renderOutline();
   };
 
@@ -176,6 +168,10 @@ export function a11yPanel(): void {
   const open = (yes: boolean) => {
     if (yes === isOpen()) return;
     panel.hidden = !yes;
+    if (scrim) scrim.hidden = !yes;
+    // Slides in from the right; with motion off it just appears.
+    panel.classList.remove('in');
+    if (yes) requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('in')));
     fab.setAttribute('aria-expanded', String(yes));
     setInert(yes);
     if (yes) { sync(); heading.focus(); } else fab.focus();
@@ -209,26 +205,18 @@ export function a11yPanel(): void {
     stops[next].focus();
   });
   document.addEventListener('pointerdown', (e) => {
-    if (isOpen() && e.target instanceof Node && !panel.contains(e.target) && !fab.contains(e.target)) open(false);
+    if (isOpen() && e.target instanceof Node && !panel.contains(e.target) && !fab.contains(e.target)) { e.preventDefault(); open(false); }
   });
 
   for (const r of radios) r.addEventListener('change', () => {
     if (!r.checked) return;
-    set(r.dataset.pref!, r.value === 'light' ? '' : r.value);
-    say(`Theme: ${r.labels?.[0]?.textContent?.trim()}.`);
+    set(r.dataset.pref!, r.value);
+    say(`${r.closest('fieldset')?.querySelector('legend')?.textContent?.trim()}: ${r.labels?.[0]?.textContent?.trim()}.`);
   });
   for (const s of switches) s.addEventListener('change', () => {
     set(s.dataset.pref!, s.checked ? s.dataset.on! : '');
     if (s.dataset.pref === 'outline') renderOutline();
     say(`${s.labels?.[0]?.textContent?.trim()}: ${s.checked ? 'on' : 'off'}.`);
-  });
-  for (const s of sliders) s.addEventListener('input', () => {
-    const values = s.dataset.values!.split(','), labels = s.dataset.labels!.split(',');
-    const i = Number(s.value);
-    set(s.dataset.pref!, i === 0 ? '' : values[i]);
-    s.setAttribute('aria-valuetext', labels[i]);
-    const out = panel.querySelector(`output[for="${s.id}"]`);
-    if (out) out.textContent = labels[i];
   });
   panel.querySelector('.reset')!.addEventListener('click', () => {
     save({});
