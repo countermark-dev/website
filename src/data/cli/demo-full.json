@@ -45,6 +45,7 @@
     "skipped": 0,
     "unclear": 7
   },
+  "credit": true,
   "format": 1,
   "gate_passed": true,
   "sample_data": true,

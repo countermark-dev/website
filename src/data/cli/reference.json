@@ -209,6 +209,12 @@
           "usage": "fail (exit 1) when the score is below this"
         },
         {
+          "name": "min-consistency",
+          "type": "int",
+          "default": "0",
+          "usage": "with --repeat: fail (exit 1) when the flip rate, the percent of questions that gave different answers, is above this"
+        },
+        {
           "name": "no-open",
           "type": "bool",
           "usage": "don't open the report in a browser"
@@ -217,6 +223,12 @@
           "name": "only",
           "type": "string",
           "usage": "failed: ask only the tests that failed or were unclear last time"
+        },
+        {
+          "name": "repeat",
+          "type": "int",
+          "default": "1",
+          "usage": "ask each question N times, 1 to 5; a question passes only when every run is right"
         },
         {
           "name": "resume",
@@ -790,6 +802,12 @@
             "minimum": 0,
             "maximum": 100,
             "description": "run exits with 1 below this score."
+          },
+          "min_consistency": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "With run.repeat above 1, run exits with 1 when the flip rate, the percent of questions whose runs gave different answers, is above this. 0 allows no flips."
           }
         }
       },
@@ -819,6 +837,13 @@
             "type": "integer",
             "minimum": 0,
             "description": "Most questions a minute. 0 uses the platform's own limit."
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 1,
+            "description": "Times to ask each question. A question passes only when every run is right."
           }
         }
       },
@@ -835,6 +860,11 @@
             "type": "string",
             "default": "./countermark-badge.svg",
             "description": "Where run --badge writes the badge."
+          },
+          "credit": {
+            "type": "boolean",
+            "default": true,
+            "description": "A small Tested with Countermark link at the bottom of the HTML report and the pull request comment."
           }
         }
       }
@@ -903,6 +933,13 @@
       "title": "Rounding",
       "why": "The answer was rounded too far.",
       "fix": "ask the agent to give more precise numbers."
+    },
+    {
+      "key": "flipped",
+      "label": "different answers between runs",
+      "title": "Different answers between runs",
+      "why": "Gave <answers> different answers in <runs> runs. Asked the same question, the agent doesn't always take the same path to the answer.",
+      "fix": "make the agent's instructions say exactly how to answer this kind of question, then ask it again with --repeat to check it gives one answer every time."
     },
     {
       "key": "unknown",
@@ -1289,6 +1326,36 @@
       "title": "--debug=… isn't known",
       "fix": [
         "use --debug for a log without data values, or --debug=full for everything"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "--repeat … isn't allowed",
+      "why": [
+        "Ask each question from 1 to … times."
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "--min-consistency … isn't allowed",
+      "why": [
+        "Use a percent from 0 to 100."
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "--min-consistency needs --repeat",
+      "why": [
+        "Flips are found by asking each question more than once."
+      ],
+      "fix": [
+        "ask each question three times: countermark run --repeat 3 --min-consistency …"
       ]
     },
     {
