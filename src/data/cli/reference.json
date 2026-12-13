@@ -103,7 +103,7 @@
           "name": "auth",
           "type": "string",
           "default": "user",
-          "usage": "user, service-principal, keypair, token, oauth, env, azure-cli or databricks-cli"
+          "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli or databricks-cli. Each platform's docs page lists the ones it takes"
         },
         {
           "name": "endpoint",
@@ -138,7 +138,12 @@
         {
           "name": "source",
           "type": "stringSlice",
-          "usage": "a source of truth: auto, model, examples, tables or file=PATH (repeat it)"
+          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake) or file=PATH (repeat it)"
+        },
+        {
+          "name": "tenant",
+          "type": "string",
+          "usage": "Microsoft sign-in: your directory (tenant) ID, for a personal Microsoft account or a tenant where you're a guest. Or set COUNTERMARK_TENANT when you run init. With countermark.yaml already there, --tenant alone sets it in the file"
         },
         {
           "name": "workspace",
@@ -1058,10 +1063,6 @@
       "title": "Can't reach …",
       "why": [
         "…."
-      ],
-      "fix": [
-        "run slower: countermark run --concurrency 1",
-        "pick up later: …"
       ]
     },
     {
@@ -1103,7 +1104,7 @@
       "kind": "problem",
       "title": "Can't write the tests",
       "why": [
-        "…."
+        "…"
       ],
       "fix": [
         "check every connection and permission: countermark doctor"
@@ -1131,6 +1132,18 @@
       "area": "Commands",
       "file": "internal/cli/init.go",
       "kind": "problem",
+      "title": "Problem in …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "…"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
       "title": "… already exists",
       "why": [
         "init won't overwrite it."
@@ -1146,7 +1159,7 @@
       "kind": "problem",
       "title": "Which agent?",
       "why": [
-        "With --yes, init needs --agent."
+        "With --yes, init needs --agent. / Without a terminal to ask in, init needs --agent."
       ],
       "fix": [
         "for example: countermark init --yes --agent fabric:SalesAgent --workspace \"Northwind Sales\""
@@ -1177,6 +1190,42 @@
       "title": "--no-discovery is for Fabric agents",
       "why": [
         "Only Fabric asks for a write permission to read an agent's setup."
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--tenant is for Microsoft sign-in",
+      "why": [
+        "Snowflake and the sample agent don't sign in to Microsoft."
+      ],
+      "fix": [
+        "leave out --tenant and COUNTERMARK_TENANT"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--tenant is for Microsoft sign-in",
+      "why": [
+        "Databricks uses its own sign-in unless auth.method is azure-cli or service-principal."
+      ],
+      "fix": [
+        "add --auth azure-cli, or leave out --tenant"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--tenant is for Microsoft sign-in",
+      "why": [
+        "An agent you built signs in to Microsoft only for right answers from Power BI: --engine powerbi."
+      ],
+      "fix": [
+        "leave out --tenant"
       ]
     },
     {
@@ -1230,7 +1279,7 @@
       "kind": "problem",
       "title": "Update failed",
       "why": [
-        "…."
+        "…"
       ]
     },
     {
@@ -1258,6 +1307,9 @@
       "title": "Can't read …",
       "why": [
         "…"
+      ],
+      "fix": [
+        "fix the line it names, or write the tests again: countermark gen --refresh"
       ]
     },
     {
@@ -1306,9 +1358,21 @@
       "area": "Commands",
       "file": "internal/cli/run.go",
       "kind": "problem",
-      "title": "Can't reach the agent",
+      "title": "Couldn't sign in",
       "why": [
         "…."
+      ],
+      "fix": [
+        "check the sign-in: countermark doctor"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "Can't reach the agent",
+      "why": [
+        "…"
       ],
       "fix": [
         "check every connection and permission: countermark doctor"
@@ -1425,15 +1489,6 @@
     {
       "area": "Databricks Genie",
       "file": "internal/platform/genie.go",
-      "kind": "config",
-      "title": "agent.workspace is missing",
-      "fix": [
-        "set it to the workspace URL, like https://adb-1234567890123456.7.azuredatabricks.net"
-      ]
-    },
-    {
-      "area": "Databricks Genie",
-      "file": "internal/platform/genie.go",
       "kind": "check",
       "title": "Signed in to Databricks",
       "what": "…",
@@ -1533,6 +1588,15 @@
       "title": "a Fabric agent can't use a … source",
       "fix": [
         "use auto, model:, tables: or file:"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "engine.powerbi.workspace is missing",
+      "fix": [
+        "set it to the Fabric workspace that holds your semantic model, like powerbi: { workspace: Sales }, and name your sources, like - model: Sales Model"
       ]
     },
     {
@@ -1961,6 +2025,16 @@
       "title": "Agent found",
       "what": "…",
       "fix": [
+        "Foundry is failing right now. Try again in a few minutes."
+      ]
+    },
+    {
+      "area": "Microsoft Foundry",
+      "file": "internal/platform/foundry.go",
+      "kind": "check",
+      "title": "Agent found",
+      "what": "…",
+      "fix": [
         "Check agent.endpoint: copy it from the Foundry portal."
       ]
     },
@@ -2356,15 +2430,6 @@
     {
       "area": "Snowflake Cortex Analyst",
       "file": "internal/platform/cortex.go",
-      "kind": "config",
-      "title": "agent.account is missing",
-      "fix": [
-        "set it to the account identifier, like myorg-myaccount (run SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME() to see it)"
-      ]
-    },
-    {
-      "area": "Snowflake Cortex Analyst",
-      "file": "internal/platform/cortex.go",
       "kind": "check",
       "title": "Cortex Analyst allowed",
       "what": "the role has neither SNOWFLAKE.CORTEX_USER nor SNOWFLAKE.CORTEX_ANALYST_USER",
@@ -2381,7 +2446,25 @@
       "kind": "config",
       "title": "there's no config file here",
       "fix": [
-        "create one: countermark init"
+        "…"
+      ]
+    },
+    {
+      "area": "countermark.yaml",
+      "file": "internal/config/config.go",
+      "kind": "config",
+      "title": "the file has no settings in it",
+      "fix": [
+        "start over: countermark init --force"
+      ]
+    },
+    {
+      "area": "countermark.yaml",
+      "file": "internal/config/config.go",
+      "kind": "config",
+      "title": "auth: isn't a block of settings",
+      "fix": [
+        "put tenant: <directory ID> on its own line under auth:"
       ]
     }
   ]
