@@ -41,7 +41,7 @@ Right answers come from `engine:` and your sources, as for [HTTP agents](/docs/h
 
 ## Before you start
 
-- **Sign-in** is Microsoft Entra ID: `user` (a browser sign-in, or a device code over SSH, in CI or with `--device-code`), `service-principal`, `azure-cli` or `env`. Countermark asks for the `https://ai.azure.com/.default` scope.
+- **Sign-in** is Microsoft Entra ID: `user` (a browser sign-in, or a device code over SSH, in CI or with `--device-code`), `service-principal`, `azure-cli` or `env`. Countermark asks for the `https://ai.azure.com/.default` scope. With a personal Microsoft account, name your directory: `countermark init --tenant <directory ID>`. See [A personal Microsoft account](/docs/fabric#sign-in).
 - **Roles.** Foundry User on the project (it was called Azure AI User) reads agents and deployments, and asks questions. For a published application, Foundry User on the application itself. Microsoft's page says the Foundry Agent Consumer role doesn't grant access to applications.
 - **Cost.** Each question runs the agent's model and tools, billed to the project. Questions also count against the model deployment's rate limits. If you see 429s, lower `run.concurrency` (the default is 4).
 - **Raise the deployment's tokens-per-minute limit before a full run.** See below.

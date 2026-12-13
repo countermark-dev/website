@@ -128,7 +128,9 @@ function keyExists(dotted) {
     const alts = node.anyOf ?? node.oneOf;
     if (alts) node = alts.map(deref).find((a) => a.properties?.[k]) ?? node;
     if (node.items && !node.properties) node = deref(node.items);
-    const next = node.properties?.[k];
+    // An object that lists no keys, like engine.powerbi, takes any key.
+    const open = node.type === 'object' && !node.properties && node.additionalProperties !== false;
+    const next = node.properties?.[k] ?? (open ? {} : undefined);
     if (!next) return false;
     node = next;
   }

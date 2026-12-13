@@ -9,6 +9,32 @@ import { repoUrl } from '../site.config';
 <div class="wrap pbody prose">
 <p>Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 
+<h2 id="v0.1.1">0.1.1, December 13, 2026</h2>
+<p>Fixes from a first-run audit, and sign-in for personal Microsoft accounts.</p>
+<h3>Added</h3>
+<ul>
+<li><code>countermark init --tenant &lt;directory ID&gt;</code> (or <code>COUNTERMARK_TENANT</code>) writes <code>auth.tenant</code>, so a personal Microsoft account (outlook.com, hotmail.com) can sign in to Foundry. With <code>countermark.yaml</code> already there, <code>--tenant</code> alone sets it in the file and keeps everything else.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><code>run</code> no longer ends as a pass when questions got errors instead of answers. If nothing was answered, it stops with the first error. If some were, it still writes the report, says how many weren't answered and why, and exits 3, and <code>run --resume</code> asks them again. The JSON report's <code>gate_passed</code> is false while any question is unanswered.</li>
+<li>The first Microsoft sign-in during <code>run</code> on a Foundry agent was cut short after 60 seconds, then started again for each question. It now happens once, before the first question, with the full 10 minutes.</li>
+<li>When <code>run</code> runs out of retries, the fix now matches the cause: a longer <code>run.timeout</code> for an agent that's too slow, its logs for an agent that keeps failing, your network for a dropped connection, and running slower only for rate limits.</li>
+<li>Signing in with a personal Microsoft account failed with no explanation. Microsoft takes only work or school accounts unless you name your directory. The sign-in prompt, the error and <code>doctor</code> now say so, with the exact fix and where to find your directory ID.</li>
+<li>Microsoft's sign-in refusals were shown as raw JSON with trace IDs. Multi-factor sign-in, Conditional Access, a wrong or expired client secret, a wrong tenant and an expired saved sign-in now each get a plain sentence and the fix.</li>
+<li>With no network, sign-in said the browser couldn't start. It now says it can't reach Microsoft's sign-in.</li>
+<li><code>auth.method azure-cli</code>: the Azure CLI not being installed, not being signed in, or being slow to answer each get their own message. A slow <code>az</code> no longer fails after 10 seconds.</li>
+<li>In a CI job, signing in as a person now fails at once with what to use instead, rather than waiting 10 minutes for a code nobody can enter. <code>--device-code</code> still allows it.</li>
+<li>A sign-in setting that can't work, like a malformed <code>auth.tenant</code> or a service principal with no client ID, is now a config problem with its fix (exit 2), not "can't connect".</li>
+<li>A misspelt setting under <code>auth:</code>, or one close to a known setting under <code>agent:</code>, is now caught, with "did you mean". A YAML value of the wrong type, or a tab, is explained in plain words. A misspelt agent kind suggests the right one, and the list of kinds includes http and mcp.</li>
+<li>With an agent you built, a missing engine workspace or account now names the right setting, like <code>engine.powerbi.workspace</code>.</li>
+<li>Databricks: the browser sign-in over SSH or in CI now says to use a token, the Databricks CLI or a service principal, rather than waiting 5 minutes. A workspace URL that doesn't answer is named before a browser opens. A missing Databricks CLI says how to install it.</li>
+<li><code>init</code> help lists every source kind and says where each platform's sign-in methods are. The wizard no longer marks the workspace, endpoint or URL as optional. Without a terminal, <code>init</code> says it needs <code>--agent</code> without mentioning <code>--yes</code>.</li>
+<li>A tests file that doesn't parse now comes with a fix. <code>--config</code> with a missing file names that file in the fix.</li>
+<li>Network errors now say what went wrong and how to fix it, instead of a raw Go error: nothing listening at the address, a host that doesn't exist, http where https was expected, a certificate this machine doesn't trust (often a company proxy), a web page where JSON was expected, or an answer that can't be read. This covers doctor and run for every platform.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.1.1`}>v0.1.1 on GitHub</a></p>
+
 <h2 id="v0.1.0">0.1.0, December 12, 2026</h2>
 <p>First public release.</p>
 <ul>

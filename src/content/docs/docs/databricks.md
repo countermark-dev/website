@@ -83,7 +83,7 @@ Set `auth.method`:
 
 | Method | Use it for | Settings |
 |---|---|---|
-| `user` (default) | You, on your own machine | None. Countermark opens your browser to sign in to the workspace |
+| `user` (default) | You, on your own machine | None. Countermark opens your browser to sign in to the workspace. It can't work over SSH or in CI: use `token`, `databricks-cli` or `service-principal` there. `--device-code` is for Microsoft sign-in only |
 | `service-principal` | CI and servers | `client_id` and `client_secret` (OAuth). On Azure, add `tenant` to use a Microsoft Entra ID service principal |
 | `token` | A personal access token | `token: ${DATABRICKS_TOKEN}` |
 | `env` | CI that already sets Databricks variables | `DATABRICKS_HOST`, and `DATABRICKS_TOKEN` or `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` |
