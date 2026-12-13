@@ -17,7 +17,7 @@ agent:
   query: $.debug.sql             # optional: the query the agent ran
   dialect: sql                   # what query: holds: sql, dax or kql
 sources:
-  - auto
+  - model: Sales Model
 engine:
   powerbi: { workspace: Northwind Sales }
 ```
@@ -27,6 +27,8 @@ Or let `init` write it:
 ```sh
 countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi
 ```
+
+`init` writes the agent part. Then set `answer:`, the engine's `workspace` and your sources in `countermark.yaml`, as above, and run `countermark doctor`.
 
 ## Settings
 
@@ -38,6 +40,7 @@ countermark init --agent http --workspace http://localhost:8000/ask --engine pow
 | `body` | A map becomes JSON, with `{{question}}` replaced in every string. A string is sent as it is. Without a body, Countermark sends `{"question": "..."}` |
 | `answer` | A JSONPath to the answer: `$.answer`, `$.choices[0].message.content`, `$['output']['text']`. Leave it out when the agent answers in plain text |
 | `query` | A JSONPath to the query the agent ran, if it shares one. It's only used to explain failures |
+| `dialect` | What `query:` holds: `sql`, `dax` or `kql`. Set it with `query:` |
 | `stream` | For streamed replies: `auto` (the default), `join` or `last` |
 
 ## Streamed replies
@@ -59,7 +62,7 @@ An agent you built has no data platform of its own, so you name one under `engin
 | `snowflake` | `account`, `warehouse`, `role` | `semantic_view:`, `tables:` |
 | `demo` | none | The built-in sample data |
 
-Name one platform. `auto` reads everything there; you list the sources by name.
+Name one platform, and list its sources by name. `auto` works only with `engine: demo`.
 
 Without `engine:`, a question file is enough: `- file: tests/questions.csv` with the right answers in it (grade B).
 

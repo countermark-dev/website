@@ -13,7 +13,7 @@ agent:
   endpoint: https://<resource>.services.ai.azure.com/api/projects/<project>
   name: SalesAgent
 sources:
-  - auto
+  - model: Sales Model
 engine:
   powerbi: { workspace: Northwind Sales }
 auth:
@@ -26,7 +26,9 @@ Or:
 countermark init --agent foundry:SalesAgent --endpoint https://<resource>.services.ai.azure.com/api/projects/<project> --engine powerbi
 ```
 
-## Three kinds of agent
+`init` writes the agent part. Then set the engine's `workspace` and name your sources in `countermark.yaml`, as above, and run `countermark doctor`.
+
+## Four kinds of agent
 
 | You have | Set | How it's asked |
 |---|---|---|
