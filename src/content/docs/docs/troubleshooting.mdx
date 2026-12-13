@@ -13,6 +13,10 @@ Common problems:
 | `403` from executeQueries | Ask your Fabric admin to turn on "Dataset Execute Queries REST API", then run `doctor` |
 | Every Power BI test is unclear | You may be signed in as a service principal on a model with row-level security. Sign in as a user: set `auth.method: user` in `countermark.yaml` |
 | Microsoft says you can only use a work or school account | You signed in with a personal Microsoft account. Name your directory: `countermark init --tenant <directory ID>`. Your directory ID is the Tenant ID on the Overview page of Microsoft Entra ID in the Azure portal |
+| `no workspace called "…"`, and you can see only My workspace | You're signed in as another account, often a personal one. `doctor` shows who. Run `countermark auth signout`, then sign in again with your work account |
+| "Using the saved sign-in for …, an account from another directory" | Countermark reused a guest sign-in from another directory. If that's not who you meant, run `countermark auth signout` |
+| Signed in as the wrong account | Run `countermark auth signout`. The next command asks you to sign in |
+| `the sign-in doesn't include Item.ReadWrite.All` | Fabric requires this permission to read the agent's setup. Run `countermark doctor` in a terminal and allow it, set `agent.discovery: true`, or name the sources by hand. See [Without write permission](/docs/fabric#without-write-permission) |
 | `N of M questions weren't answered` after a run | Those questions got an error instead of an answer, so the run counts as unfinished and exits 3. Run `countermark doctor`, then `countermark run --resume` to ask them again |
 | `429` from Genie | `run --concurrency 1`, then `run --resume` |
 | Numbers are close but fail | Check `score.tolerance`, or the agent may be rounding. The report shows both numbers |

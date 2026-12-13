@@ -14,7 +14,8 @@ One thing needs saying plainly. On Microsoft Fabric, the API that reads an agent
 ## Sign-in and secrets
 
 - Secrets come from environment variables, never from the config file in plain text.
-- On your own machine, Microsoft sign-ins are kept in a token cache file encrypted with a key in your OS keychain. Without a keychain, nothing is kept.
+- On your own machine, Microsoft sign-ins are kept in a token cache file encrypted with a key in your OS keychain. Without a keychain, nothing is kept. `countermark auth signout` deletes them.
+- Fabric requires the `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All` permissions to read an agent's or a model's setup. Countermark asks for them only with your OK, and never writes: its Fabric client refuses any request that isn't a read before it's sent ([the code](https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go)). See [Without write permission](/docs/fabric#without-write-permission).
 - The "Countermark" Entra app is a public client: it has no secret of its own. Microsoft's consent screen shows it as published by Izusoft Technologies Limited, a verified publisher: Microsoft has checked the company that publishes the app. [Microsoft Fabric](/docs/fabric#sign-in) lists every permission it asks for, and what each is for.
 
 ## Logs

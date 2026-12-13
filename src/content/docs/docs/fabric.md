@@ -56,9 +56,19 @@ Countermark never changes anything in Fabric. But to find an agent's sources by 
 | The agent's setup: its sources and example queries | `Item.ReadWrite.All` | Contributor on the workspace |
 | A semantic model's setup: its measures, columns and date table | `SemanticModel.ReadWrite.All` | Contributor, or write permission on the model |
 
-Your first sign-in asks only for read permissions. The first time Countermark needs one of these, it says why, and asks before Microsoft's sign-in asks you. Say no, and name your sources by hand instead.
+Microsoft's API reference lists only these for [reading an agent's definition](https://learn.microsoft.com/en-us/rest/api/fabric/dataagent/items/get-data-agent-definition) and [reading a semantic model's definition](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/get-semantic-model-definition). Fabric requires them even to read. Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. See `readOnly` in [internal/fabric/client.go](https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go) and its test.
 
-To never be asked, turn discovery off and name the sources:
+How Countermark asks:
+
+- Your first sign-in asks only for read permissions.
+- Only `init`, `gen` and `doctor` ask for these two, and only in a terminal. Countermark says why first. Say yes and you sign in once more, for both. Say no and it doesn't ask again during that command. Name your sources by hand instead.
+- `run` never asks. Without these permissions it still asks the agent, and the tests keep the right answers `gen` wrote.
+- Without a terminal (a script, or `--json`), Countermark doesn't ask, and `doctor` says how to allow them.
+- `agent.discovery: true` allows them without asking.
+
+They can't be part of the first sign-in. Microsoft doesn't let one sign-in mix an app's standard permissions with ones asked for later, and making them standard would mean every user grants write access to use a read-only tool.
+
+To never be asked, turn discovery off (`agent.discovery: false`) and name the sources:
 
 ```sh
 countermark init --agent fabric:"Sales Agent" --workspace "Sales Analytics" --no-discovery \
@@ -114,7 +124,17 @@ A personal account has a directory once it has an Azure subscription, so this wo
 
 **A guest in another organization's tenant.** Set `tenant` to that organization's directory, the same way, so you sign in there and not in your own.
 
-**Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
+**Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. `doctor` also shows who you're signed in as.
+
+**Which saved sign-in is used.** If you've signed in with more than one account, Countermark uses the one whose home directory is `auth.tenant`, or, when `tenant` is a domain like `contoso.com`, the account in that domain. A guest account from another directory is used only if it signed in to this directory before, and Countermark prints a line naming it. An account from any other directory is never used: you're asked to sign in.
+
+**To sign out**, or to sign in as someone else:
+
+```bash
+countermark auth signout
+```
+
+It deletes the Microsoft and Databricks sign-ins Countermark saved, and the keychain key that encrypts them. The next command asks you to sign in.
 
 **What you're asked to allow.** Microsoft's consent screen shows the Countermark app as published by **Izusoft Technologies Limited**, with Microsoft's verified publisher badge. That means Microsoft has checked the company that publishes the app. It doesn't change what the app can do. The first sign-in asks you (or an admin) to consent to these permissions, all read-only:
 
@@ -128,7 +148,7 @@ A personal account has a directory once it has an Azure subscription, so this wo
 | `user_impersonation` | Azure SQL Database | Runs `SELECT` queries on SQL endpoints, as you |
 | `user_impersonation` | Azure Machine Learning Services | Asks Microsoft Foundry agents the test questions, as you |
 
-Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Microsoft's API for reading an agent's or a model's setup requires them, even though Countermark only reads with it. Countermark asks for one only when it needs that setup, says why first, and goes on without it if you say no. With `--no-discovery` it never asks. See [Without write permission](#without-write-permission).
+Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Fabric requires them to read an agent's or a model's setup, even though Countermark never writes. Only `init`, `gen` and `doctor` ask for them, with your OK, in one more sign-in. See [Without write permission](#without-write-permission).
 
 **If your tenant blocks the Countermark app.** Some tenants need an admin to consent to apps, or block apps they haven't approved. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
 
