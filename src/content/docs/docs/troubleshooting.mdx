@@ -12,6 +12,7 @@ Common problems:
 |---|---|
 | `403` from executeQueries | Ask your Fabric admin to turn on "Dataset Execute Queries REST API", then run `doctor` |
 | Every Power BI test is unclear | You may be signed in as a service principal on a model with row-level security. Sign in as a user: `init --auth user` |
+| Microsoft says you can only use a work or school account | You signed in with a personal Microsoft account. Name your directory: `countermark init --force --tenant <directory ID>`. Your directory ID is the Tenant ID on the Overview page of Microsoft Entra ID in the Azure portal |
 | `429` from Genie | `run --concurrency 1`, then `run --resume` |
 | Numbers are close but fail | Check `score.tolerance`, or the agent may be rounding. The report shows both numbers |
 | HTTP agent: no answer found | Your `answer` path doesn't match the reply. Run with `--debug` to see the reply's shape |

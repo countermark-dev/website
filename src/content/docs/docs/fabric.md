@@ -87,7 +87,7 @@ Set `auth.method`:
 
 | Method | Use it for | Settings |
 |---|---|---|
-| `user` (default) | You, on your own machine | Optional `tenant`. Countermark opens your browser and you sign in to the "Countermark" app. Over SSH, in a container or in CI, or with `--device-code`, it shows a code to enter at microsoft.com/devicelogin instead |
+| `user` (default) | You, on your own machine | Optional `tenant`, needed for a personal Microsoft account. Countermark opens your browser and you sign in to the "Countermark" app. Over SSH, in a container or in CI, or with `--device-code`, it shows a code to enter at microsoft.com/devicelogin instead |
 | `service-principal` | CI and servers | `tenant`, `client_id`, and `client_secret` or `certificate` (PEM or PFX), with `certificate_password` if the file has one |
 | `env` | CI that already sets Azure variables | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` (or `AZURE_CLIENT_CERTIFICATE_PATH`) |
 | `azure-cli` | Machines where you've run `az login` | Optional `tenant` |
@@ -101,6 +101,14 @@ auth:
   client_id: ${FABRIC_CLIENT_ID}
   client_secret: ${FABRIC_CLIENT_SECRET}
 ```
+
+**A personal Microsoft account.** Without `tenant`, Countermark signs you in where Microsoft takes only work or school accounts. With a personal account (outlook.com, hotmail.com, live.com), Microsoft's page says you can only use a work or school account. Name your directory and sign in again:
+
+```bash
+countermark init --tenant <directory ID>
+```
+
+If `countermark.yaml` already exists, add `--force`, or add `tenant: <directory ID>` under `auth:` in the file. You can also set `COUNTERMARK_TENANT` before `init`. Your directory ID is the **Tenant ID** on the Overview page of **Microsoft Entra ID** in the Azure portal. With the Azure CLI: `az account show --query tenantId -o tsv`. `doctor` checks this too.
 
 **Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
 
