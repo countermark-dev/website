@@ -77,6 +77,12 @@ In Microsoft Entra ID, add a federated credential to the app: issuer `https://to
 
 **The agent signs in as that identity too.** A Fabric data agent queries its data as whoever calls it. The service principal needs access to the agent's sources, not only to the workspace. Without it, the agent replies that it doesn't have access, and Countermark reports "Agent can't access the data" for those questions.
 
+**Give a semantic model's access to a group, not to the service principal.** The Power BI API that sets access on a semantic model accepts only users and groups. Asked to add a service principal, it answers "API supported only for User or Group principal types". So:
+
+1. In Microsoft Entra ID, create a security group, for example "Countermark CI", and add only the service principal to it.
+2. Give that group Read and Build on the semantic model the agent uses, and nothing else. In the Power BI service, open the model's **Manage permissions** and add the group with **Build**. By API, call `POST https://api.powerbi.com/v1.0/myorg/groups/<workspace id>/datasets/<model id>/users` with `{"identifier": "<group object id>", "principalType": "Group", "datasetUserAccessRight": "ReadExplore"}`. `ReadExplore` is Read plus Build.
+3. Run the job again.
+
 ## Inputs
 
 | Input | Default | What it does |

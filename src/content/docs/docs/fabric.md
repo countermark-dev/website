@@ -158,7 +158,7 @@ auth:
   client_id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46
 ```
 
-**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
+**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret). `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
 
 **Row-level security.** To check answers as a given user sees them, set `agent.impersonate: someone@contoso.com`. Countermark passes it to `executeQueries` as `impersonatedUserName`. Your own account needs permission to impersonate on the model.
 
