@@ -1,0 +1,21 @@
+// The demo videos. The video files stream from our own Azure storage account
+// (rg-countermark), so the site stays small. Posters and captions are served
+// from this site, so nothing loads from elsewhere until a video plays.
+export const mediaOrigin = 'https://stcountermarkmedia.blob.core.windows.net';
+const base = `${mediaOrigin}/media`;
+
+export const demoShort = {
+  // 1280x720, about 9 MB: the home page copy of the 1:37 cut.
+  src: `${base}/demo-short-web.mp4`,
+  poster: '/media/demo-short-poster.webp',
+  captions: '/media/demo-short.vtt',
+  length: '1:37',
+};
+
+export const demoFull = {
+  // 1920x1080, the full 3:08 demo.
+  src: `${base}/demo.mp4`,
+  poster: '/media/demo-poster.webp',
+  captions: '/media/demo.vtt',
+  length: '3:08',
+};
