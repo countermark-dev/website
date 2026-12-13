@@ -190,6 +190,14 @@ sources:
 
 When a test fails, the report shows the agent's answer next to the right one. The Fabric docs don't say whether a data agent sends back the query it ran. Countermark looks for it in the reply's structured content and run steps, then in a fenced code block in the reply text. When it finds one, it names the cause, such as a wrong measure or a missing filter. Some causes need no query, because Countermark works out the common wrong answers when it writes the tests: a fiscal year read as a calendar year (or the reverse), an answer for a different period, and a change given as a count when a percent was asked. When the agent's number matches one of those exactly, the report names it. When nothing matches, the cause shows as unknown.
 
+### Where to put a fix
+
+"Why it failed" says to put the fix in the data agent's instructions: open the agent in Fabric, add the rule under its instructions, and publish it. The agent answers from its published version, so a draft changes nothing. Then run `countermark run --only failed`, with `--repeat` if the questions flipped.
+
+Date rules belong there too. In our Fabric test, an agent with short instructions answered every "last month" and "last quarter" question wrong, or differently from run to run. Three rules in the agent's instructions fixed all of them, every time in three runs: today is the current date (`TODAY()` in DAX), "last month" and "last quarter" mean the full calendar period before the current one, and a year on its own is the calendar year.
+
+For a semantic model source, Microsoft also describes two places on the model side: the model's [Prep data for AI](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai-instructions) instructions, which the agent uses until you import the model into it, and the agent's [data source instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-semantic-model-sources) after you do. We couldn't test Prep data for AI on our Direct Lake model: the Power BI service showed only Verified answers for it.
+
 ## Debug logs
 
 `--debug` writes every request and answer with the values taken out: you see URLs, status codes, timings and the shape of each answer, but no questions, results or agent replies. That's the log to attach to a bug report. `--debug=full` keeps everything, says so first, and stays on your machine.
