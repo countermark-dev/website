@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mediaOrigin } from '../data/media.ts';
 
 function htmlFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -66,6 +67,8 @@ export function config({ indexing, scriptHashes }) {
     // The design sets many style="" attributes; styles can't run code.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
+    // The demo videos stream from our own Azure storage (src/data/media.ts).
+    `media-src 'self' ${mediaOrigin}`,
     "font-src 'self' data:", // Vite inlines small font files as data: URLs
     "connect-src 'self'",
     "object-src 'none'",
@@ -115,6 +118,7 @@ export function config({ indexing, scriptHashes }) {
       '.webmanifest': 'application/manifest+json',
       '.wasm': 'application/wasm',
       '.gz': 'application/gzip',
+      '.vtt': 'text/vtt; charset=utf-8',
     },
     globalHeaders: headers,
   };

@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.703 --> 00:00:03.216
+Your finance team asks this agent questions
+
+00:00:03.216 --> 00:00:05.432
+about your sales data every day.
+
+00:00:05.432 --> 00:00:06.902
+It always sounds sure.
+
+00:00:06.902 --> 00:00:07.932
+But is it right?
+
+00:00:07.932 --> 00:00:09.716
+Today, most teams can't tell.
+
+00:00:17.616 --> 00:00:19.098
+One line installs it.
+
+00:00:19.098 --> 00:00:20.856
+No account, no sign-up.
+
+00:00:26.616 --> 00:00:27.995
+Point it at your agent and your
+
+00:00:27.995 --> 00:00:29.425
+sources of truth.
+
+00:00:29.425 --> 00:00:32.737
+Doctor checks every connection before anything runs.
+
+00:00:32.737 --> 00:00:34.567
+Countermark only reads.
+
+00:00:34.567 --> 00:00:36.389
+It never writes to your systems.
+
+00:00:43.603 --> 00:00:45.523
+It reads your semantic model and the
+
+00:00:45.523 --> 00:00:47.985
+example queries you already have,
+
+00:00:47.985 --> 00:00:50.381
+and writes questions from your real values.
+
+00:00:50.381 --> 00:00:52.147
+Then it works out every right answer
+
+00:00:52.147 --> 00:00:53.577
+from the model itself,
+
+00:00:53.577 --> 00:00:55.008
+and shows you the query.
+
+00:00:55.008 --> 00:00:56.644
+No AI guessing what's right.
+
+00:00:56.644 --> 00:00:58.080
+Your own data decides.
+
+00:01:05.603 --> 00:01:07.162
+Now it asks your agent the same
+
+00:01:07.162 --> 00:01:09.332
+questions and checks every number.
+
+00:01:18.603 --> 00:01:20.111
+You don't just get a score.
+
+00:01:20.111 --> 00:01:21.812
+Every miss has a cause.
+
+00:01:21.812 --> 00:01:23.977
+Here, the agent used the fiscal year
+
+00:01:23.977 --> 00:01:26.219
+when the question meant the calendar year.
+
+00:01:26.219 --> 00:01:28.209
+Now you know exactly what to fix.
+
+00:01:39.516 --> 00:01:41.609
+So you fix the agent's instructions.
+
+00:01:51.103 --> 00:01:52.134
+Run it again.
+
+00:01:52.134 --> 00:01:53.113
+The fix worked:
+
+00:01:53.113 --> 00:01:55.420
+the calendar-year questions pass now.
+
+00:01:55.420 --> 00:01:57.933
+But five questions about last month broke.
+
+00:01:57.933 --> 00:02:00.381
+Countermark caught the agent reading today's date
+
+00:02:00.381 --> 00:02:02.088
+differently between runs.
+
+00:02:11.503 --> 00:02:12.964
+So you tell it what today is.
+
+00:02:21.516 --> 00:02:23.037
+Then run it twice more.
+
+00:02:23.037 --> 00:02:24.841
+Agents vary between runs,
+
+00:02:24.841 --> 00:02:26.684
+so you test more than once.
+
+00:02:26.684 --> 00:02:28.604
+100, both times.
+
+00:02:28.604 --> 00:02:30.271
+Now you can prove the fix worked.
+
+00:02:35.603 --> 00:02:36.840
+Add it to CI,
+
+00:02:36.840 --> 00:02:38.670
+and any change that makes your agent
+
+00:02:38.670 --> 00:02:40.441
+worse fails before it ships.
+
+00:03:01.303 --> 00:03:02.282
+Countermark.
+
+00:03:02.282 --> 00:03:03.442
+Open source.
+
+00:03:03.442 --> 00:03:05.200
+Know when your data agent is wrong.

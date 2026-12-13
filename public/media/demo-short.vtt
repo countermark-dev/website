@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.603 --> 00:00:03.116
+Your finance team asks this agent questions
+
+00:00:03.116 --> 00:00:05.332
+about your sales data every day.
+
+00:00:05.332 --> 00:00:06.802
+It always sounds sure.
+
+00:00:06.802 --> 00:00:07.832
+But is it right?
+
+00:00:07.832 --> 00:00:09.616
+Today, most teams can't tell.
+
+00:00:13.503 --> 00:00:15.423
+It reads your semantic model and the
+
+00:00:15.423 --> 00:00:17.885
+example queries you already have,
+
+00:00:17.885 --> 00:00:20.281
+and writes questions from your real values.
+
+00:00:20.281 --> 00:00:22.047
+Then it works out every right answer
+
+00:00:22.047 --> 00:00:23.477
+from the model itself,
+
+00:00:23.477 --> 00:00:24.908
+and shows you the query.
+
+00:00:24.908 --> 00:00:26.544
+No AI guessing what's right.
+
+00:00:26.544 --> 00:00:27.980
+Your own data decides.
+
+00:00:31.503 --> 00:00:33.011
+You don't just get a score.
+
+00:00:33.011 --> 00:00:34.712
+Every miss has a cause.
+
+00:00:34.712 --> 00:00:36.877
+Here, the agent used the fiscal year
+
+00:00:36.877 --> 00:00:39.119
+when the question meant the calendar year.
+
+00:00:39.119 --> 00:00:41.109
+Now you know exactly what to fix.
+
+00:00:46.416 --> 00:00:48.509
+So you fix the agent's instructions.
+
+00:00:53.003 --> 00:00:54.034
+Run it again.
+
+00:00:54.034 --> 00:00:55.013
+The fix worked:
+
+00:00:55.013 --> 00:00:57.320
+the calendar-year questions pass now.
+
+00:00:57.320 --> 00:00:59.833
+But five questions about last month broke.
+
+00:00:59.833 --> 00:01:02.281
+Countermark caught the agent reading today's date
+
+00:01:02.281 --> 00:01:03.988
+differently between runs.
+
+00:01:10.403 --> 00:01:11.864
+So you tell it what today is.
+
+00:01:16.416 --> 00:01:17.937
+Then run it twice more.
+
+00:01:17.937 --> 00:01:19.741
+Agents vary between runs,
+
+00:01:19.741 --> 00:01:21.584
+so you test more than once.
+
+00:01:21.584 --> 00:01:23.504
+100, both times.
+
+00:01:23.504 --> 00:01:25.171
+Now you can prove the fix worked.
+
+00:01:30.103 --> 00:01:31.082
+Countermark.
+
+00:01:31.082 --> 00:01:32.242
+Open source.
+
+00:01:32.242 --> 00:01:34.000
+Know when your data agent is wrong.
