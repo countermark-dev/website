@@ -205,3 +205,40 @@
   .flow { display: none; }
   .rrow { padding: .8rem 1rem; }
 }
+
+/* The demo video under the hero: the 1:37 cut, in a window like the report's. */
+.vidbox { margin: 2.4rem 0 0; }
+.vidframe { position: relative; border-radius: 18px; overflow: hidden; background: var(--soft); border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: 16 / 9; }
+.vidframe .vid { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vid::cue { font-family: var(--sans); font-size: 1.05rem; line-height: 1.35; background: rgba(13, 13, 18, .82); color: #fff; }
+.vbig {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+  border: 0; background: var(--ink); color: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 16px 40px -14px rgba(20, 20, 40, .7);
+}
+.js .vbig { display: flex; }
+.vbig svg { margin-left: 4px; }
+[data-playing] .vbig { display: none; }
+.vbar { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; }
+.vbar .small { flex: 1; margin: 0 0 0 .4rem; }
+.vctl { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.js .vctl.js-only { display: inline-flex; }
+.vctl .i-pause, [data-playing] .vctl .i-play { display: none; }
+[data-playing] .vctl .i-pause { display: block; }
+.vctl .i-sound, [data-sound] .vctl .i-muted { display: none; }
+[data-sound] .vctl .i-sound { display: block; }
+.vwatch { margin: 1.2rem 0 0; }
+.vwatch a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--ink); }
+.vdlg { width: min(96vw, 1200px); max-width: none; padding: 0; border: 0; border-radius: 16px; background: #0D0D12; color: #fff; }
+.vdlg::backdrop { background: rgba(13, 13, 18, .78); }
+.vdlg-h { display: flex; align-items: center; gap: 1rem; padding: .6rem .6rem .6rem 1.2rem; }
+.vdlg-t { flex: 1; margin: 0; font-weight: 600; }
+.vdlg .vctl { border-color: #2E2E3A; background: #1A1A22; color: #fff; }
+.vdlg .vctl:focus-visible { outline-color: #8EA9FF; }
+.vdlg .vid { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .vbar { flex-wrap: wrap; }
+  .vbar .small { flex-basis: 100%; margin: .2rem 0 0; }
+  .vbig { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+}
+@media print { .vctl, .vbig { display: none !important; } }
