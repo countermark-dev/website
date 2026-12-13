@@ -1,0 +1,89 @@
+---
+title: Asking each question more than once
+description: Use run --repeat to find questions your agent answers differently each time, and fail CI when too many do.
+---
+import Screen from '../../../components/ref/Screen.astro';
+
+> Not released yet. `--repeat`, `--min-consistency` and `report.credit` come in the next release after 0.1.1.
+
+A data agent can answer the same question differently from one run to the next. It may pick a different measure, a different filter or a different period. Asked once, a question that's right two times in three looks fine. `--repeat` asks each question several times, so you see those flips.
+
+```sh
+countermark run --repeat 3
+```
+
+Each question is asked 3 times, each in a new conversation. `--repeat` takes 1 to 5. The default is 1, and with 1 nothing on this page shows up anywhere. To make it the default for a project, set it in `countermark.yaml`:
+
+```yaml
+run:
+  repeat: 3
+```
+
+Every question costs one call to your agent per run, so `--repeat 3` sends three times as many questions. Before it asks anything, `run` says how many: "This run asks 60 questions, 3 times each (180 in all)."
+
+## How a repeated question is scored
+
+A question passes only if every run is right. If any run is wrong, the question fails, and the report shows the wrong answer. If none is wrong but one is unclear, the question is unclear. If a run gets no answer at all, the question counts as not answered.
+
+Two answers count as the same when they're within the tolerance of each other, the same as when they're checked against the right answer. Lists count as the same when they hold the same names in the same order.
+
+## What you see
+
+Three numbers are added to the terminal summary, the HTML report, the JSON results and the pull request comment:
+
+- **Right every time**: questions that were right in every run, out of the questions in the score that got an answer.
+- **Flip rate**: the percent of those questions whose runs gave different answers.
+- **The flipped questions**, each with every run's answer, in order.
+
+<Screen name="07-result-repeat" title="countermark run --repeat 3" />
+
+In the HTML report's list of all tests, a question whose runs agreed shows its answer once, with "same in all 3 runs". One whose runs disagreed shows every run's answer, with "runs disagreed".
+
+## Why it failed
+
+A question that failed and gave different answers is grouped under "Different answers between runs", with the reason in plain words:
+
+> Gave 2 different answers in 3 runs. Asked the same question, the agent doesn't always take the same path to the answer.
+
+Its fix prompt lists each run's answer and ends with `countermark run --only failed --repeat 3`, so you can check the fix the same way. A question that was wrong the same way every time keeps its usual cause, such as wrong measure.
+
+## Failing CI on flips
+
+`--min-consistency` fails the run, with exit code 1, when the flip rate is above the percent you give. It needs `--repeat` of 2 or more.
+
+```sh
+countermark run --repeat 3 --min-consistency 5
+```
+
+This fails when more than 5% of questions gave different answers. `--min-consistency 0` allows no flips at all. It's separate from the score gate: a run can pass `--gate` and still fail here, and the terminal says which one failed. The setting in `countermark.yaml` is `score.min_consistency`.
+
+With the GitHub Action, pass both flags in `args`:
+
+```yaml
+      - uses: countermark-dev/setup-countermark@v1
+        with:
+          gate: 75
+          args: --repeat 3 --min-consistency 5
+```
+
+## Comparing runs
+
+`countermark diff` works with repeated runs. Newly broken questions show every run's answer. A new line gives the flip rate before and after ("asked once" for a run without `--repeat`), and a new list shows the questions that now give different answers.
+
+<Screen name="08-diff-repeat" title="countermark diff" />
+
+## In the JSON results
+
+With `--repeat` above 1, `--format json` and `run --json` add:
+
+| Field | What it is |
+|---|---|
+| `repeat` | Times each question was asked |
+| `consistency.right_every_time` | Questions right in every run |
+| `consistency.asked` | Questions in the score that got an answer |
+| `consistency.flipped`, `consistency.flip_rate` | Questions whose runs gave different answers, as a count and a percent |
+| `consistency.flips` | Each flipped question's `id`, `question` and `answers`, one per run |
+| `consistency.max_flip_rate`, `consistency.passed` | With `--min-consistency`: the rate allowed and whether the run kept within it |
+| `tests[].runs`, `tests[].agreed` | Each run's answer for that test, and whether they were all the same |
+
+With `--repeat 1` none of these fields are there.

@@ -21,6 +21,7 @@ const examples: Record<string, Example> = {
   'other-period': { from: 'a live Foundry run over the demo data, kept as the CLI test TestLiveRunMistakesAreNamed', question: 'What was the gross margin last month?', agent: '"39.0% was the gross margin last month." The number is for December 2026', right: 'the gross margin for the month the question means' },
   'change-count': { from: 'a live Foundry run over the demo data, kept as the CLI test TestLiveRunMistakesAreNamed', question: 'By what percent did the number of customers change from calendar year 2024 to 2025?', agent: '"345 more customers in 2025 than in 2024 (6,915 vs 6,570)."', right: 'a percent change. This one is scored unclear, not fail, since the question can be read either way' },
   rounding: { from: 'the CLI test TestExplainFailure ("rounding")', question: 'A revenue question whose right answer is 100', agent: '103, from the same query as the right answer', right: '100. Allowed: 0.5%' },
+  flipped: { from: 'the CLI test TestCombineFlip, with run --repeat 3', question: 'Total revenue in 2024?', agent: '1,000, then 1,200, then 1,000: 2 different answers in 3 runs', right: '1,000. The question fails because one run was wrong' },
   unknown: { from: 'the CLI test TestExplainFailure ("unknown")', question: 'A revenue question whose right answer is 100', agent: '170, from the same query as the right answer, so the queries show no difference', right: '100' },
 };
 const slug = (k: string) => k;
