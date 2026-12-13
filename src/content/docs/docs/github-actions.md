@@ -47,6 +47,36 @@ Runs on `main` save their results as the baseline. Pull requests compare with it
 
 Pass secrets with `env:`, never with `with:` or in `args`: inputs are written to the log. Countermark reads them from `${VAR}` in `countermark.yaml`. When one isn't set, it stops before asking anything, names the variable, and exits with code 2.
 
+## Sign in to Azure without a secret
+
+For Microsoft Fabric and Foundry, sign in as a service principal with GitHub's OIDC token, so no secret is stored anywhere. Give the job `id-token: write`, sign in with `azure/login`, and set `auth.method: azure-cli` in `countermark.yaml`:
+
+```yaml
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+  id-token: write        # GitHub's OIDC token for azure/login
+
+steps:
+  - uses: actions/checkout@v4
+  - uses: azure/login@v2
+    with:
+      client-id: ${{ secrets.AZURE_CLIENT_ID }}
+      tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+      allow-no-subscriptions: true
+  - uses: countermark-dev/setup-countermark@v1
+    with:
+      gate: 75
+      comment: true
+```
+
+In Microsoft Entra ID, add a federated credential to the app: issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, and a subject that matches the job. For pull requests the subject is usually `repo:<org>/<repo>:pull_request`, and for a branch `repo:<org>/<repo>:ref:refs/heads/main`.
+
+**Some organizations put IDs in the subject.** GitHub lets an organization or repository change the subject's format, and one common form adds the owner's and the repository's numeric IDs: `repo:<org>@<org id>/<repo>@<repo id>:pull_request`. If the subject doesn't match, `azure/login` fails with `AADSTS700213: No matching federated identity record found for presented assertion subject`, and its log prints the subject GitHub sent (`subject claim - repo:...`). Copy that subject exactly into the federated credential. To see the format before the first run, ask GitHub: `gh api repos/<org>/<repo>/actions/oidc/customization/sub`.
+
+**The agent signs in as that identity too.** A Fabric data agent queries its data as whoever calls it. The service principal needs access to the agent's sources, not only to the workspace. Without it, the agent replies that it doesn't have access, and Countermark reports "Agent can't access the data" for those questions.
+
 ## Inputs
 
 | Input | Default | What it does |
