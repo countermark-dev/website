@@ -26,6 +26,8 @@ One thing needs saying plainly. On Microsoft Fabric, the API that reads an agent
 
 Test runs, questions and answers are written to `.countermark/` in your project, on your disk. Countermark never uploads them.
 
+Reports show the reply for each unclear answer with its numbers and IDs hidden, unless you run with `--debug=full`. Check what a report holds before you share it or upload it from CI.
+
 ## Usage data
 
 Countermark sends anonymous usage data: the command, the platform kind, the number of tests, a score band, how long it took and a short error code. Never names, questions, queries, results or the exact score. Turn it off with `countermark telemetry off` or `DO_NOT_TRACK=1`. See [Usage data](/docs/usage-data).
