@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       # Writes the commands, flags, config keys, exit codes, messages, demo
       # run and install scripts from the CLI's main branch.
-      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+      - uses: countermark-dev/countermark/.github/actions/site-reference@repeat-and-credit
         with:
           out: src/data/cli
       - name: Fail if the site's copy is out of date
@@ -57,7 +57,7 @@ jobs:
       - run: npm ci
       # The CLI from its main branch: the binary, to run the commands the
       # pages show, and the browser demo the home page runs when asked.
-      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+      - uses: countermark-dev/countermark/.github/actions/site-reference@repeat-and-credit
         with:
           out: ${{ runner.temp }}/cli
           binary: ${{ runner.temp }}/countermark
@@ -147,7 +147,7 @@ jobs:
         with:
           persist-credentials: false
       # install.sh and install.ps1 as the CLI repo's main branch has them.
-      - uses: countermark-dev/countermark/.github/actions/site-reference@main
+      - uses: countermark-dev/countermark/.github/actions/site-reference@repeat-and-credit
         with:
           out: ${{ runner.temp }}/cli
       - name: Headers, install scripts, noindex, 404 and HTTPS
