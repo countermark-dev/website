@@ -9,7 +9,7 @@ description: From install to your agent's score, step by step.
 $ curl -fsSL countermark.sh/install | sh
 ```
 
-On Windows: `irm countermark.sh/install.ps1 | iex`, `scoop install countermark` or `winget install Countermark.Countermark`. Every option is on [Install](/docs/install).
+On Windows, in PowerShell: `irm countermark.sh/install.ps1 | iex`. Homebrew, Scoop and Docker are on [Install](/docs/install).
 
 ## 2. Try the demo
 
@@ -32,7 +32,7 @@ The demo uses a built-in sample model and a sample agent. No accounts, no setup.
 $ countermark init
 ```
 
-Pick your agent from the list and sign in. Countermark finds your sources of truth and writes `countermark.yaml`. To skip the questions, name the agent: `countermark init --agent fabric:SalesAgent --workspace "Sales Analytics"`.
+Pick your agent from the list, type its name and where it is, and sign in. Countermark finds your sources of truth and writes `countermark.yaml`. To skip the questions, name the agent: `countermark init --agent fabric:SalesAgent --workspace "Sales Analytics"`.
 
 > **Using Fabric?** Your tenant admin needs "Dataset Execute Queries REST API" turned on, and you need Read and Build on the semantic model. `countermark doctor` checks both.
 

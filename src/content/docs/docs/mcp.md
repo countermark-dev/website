@@ -14,9 +14,12 @@ agent:
   tool: ask_data
   argument: question
 sources:
-  - auto
+  - semantic_view: SALES_DB.ANALYTICS.SALES_SV
 engine:
   snowflake: { account: myorg-myaccount, warehouse: COMPUTE_WH }
+auth:
+  method: token
+  token: ${SNOWFLAKE_TOKEN}
 ```
 
 Or:
@@ -24,6 +27,8 @@ Or:
 ```sh
 countermark init --agent mcp --workspace "./my-agent --stdio" --engine snowflake
 ```
+
+`init` writes the agent part. Then set the engine's `account` and `warehouse` and name your sources in `countermark.yaml`, as above, and run `countermark doctor`.
 
 ## Settings
 
@@ -53,7 +58,7 @@ Right answers come from `engine:` and your sources, as for [HTTP agents](/docs/h
 The source code has an example MCP agent over the sample data:
 
 ```sh
-go build -o mcp-agent ./testdata/mcp-agent
+go build -o mcp-agent ./testdata/mcp-agent     # on Windows: -o mcp-agent.exe
 countermark init --agent mcp --workspace ./mcp-agent --engine demo
 ```
 
