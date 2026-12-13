@@ -116,7 +116,7 @@ A personal account has a directory once it has an Azure subscription, so this wo
 
 **Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
 
-**What you're asked to allow.** Microsoft's consent screen shows the Countermark app as **unverified**. That means Microsoft hasn't yet checked the company that publishes the app. It doesn't mean the app is unsafe, and it doesn't change what the app can do. The first sign-in asks you (or an admin) to consent to these permissions, all read-only:
+**What you're asked to allow.** Microsoft's consent screen shows the Countermark app as published by **Izusoft Technologies Limited**, with Microsoft's verified publisher badge. That means Microsoft has checked the company that publishes the app. It doesn't change what the app can do. The first sign-in asks you (or an admin) to consent to these permissions, all read-only:
 
 | Permission | API | What Countermark does with it |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ A personal account has a directory once it has an Azure subscription, so this wo
 
 Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Microsoft's API for reading an agent's or a model's setup requires them, even though Countermark only reads with it. Countermark asks for one only when it needs that setup, says why first, and goes on without it if you say no. With `--no-discovery` it never asks. See [Without write permission](#without-write-permission).
 
-**If your tenant blocks the Countermark app.** Some tenants block apps that are unverified, or need an admin to consent. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
+**If your tenant blocks the Countermark app.** Some tenants need an admin to consent to apps, or block apps they haven't approved. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
 
 ```yaml
 auth:

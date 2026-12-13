@@ -15,7 +15,7 @@ One thing needs saying plainly. On Microsoft Fabric, the API that reads an agent
 
 - Secrets come from environment variables, never from the config file in plain text.
 - On your own machine, Microsoft sign-ins are kept in a token cache file encrypted with a key in your OS keychain. Without a keychain, nothing is kept.
-- The "Countermark" Entra app is a public client: it has no secret of its own. Microsoft's consent screen shows it as unverified: that means Microsoft hasn't yet checked the company that publishes the app, not that the app is unsafe. [Microsoft Fabric](/docs/fabric#sign-in) lists every permission it asks for, and what each is for.
+- The "Countermark" Entra app is a public client: it has no secret of its own. Microsoft's consent screen shows it as published by Izusoft Technologies Limited, a verified publisher: Microsoft has checked the company that publishes the app. [Microsoft Fabric](/docs/fabric#sign-in) lists every permission it asks for, and what each is for.
 
 ## Logs
 
