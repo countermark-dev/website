@@ -1,7 +1,8 @@
 // Each platform's status, in one place. Decided from the live-run records in
 // the internal repo (reports/phase-07-release.md and the run of December 11,
-// 2026): only Microsoft Foundry prompt agents have a recorded run against the
-// real service. Everything else is "public preview": built from the vendor's
+// 2026): Microsoft Foundry prompt agents have a recorded run against the
+// real service. So do Fabric data agents, signed in as a user (internal
+// reports/fabric-live-test.md, December 13 and 14, 2026). Everything else is "public preview": built from the vendor's
 // documented APIs and tested end to end against fakes and example agents, with
 // no recorded run against a real workspace or someone's own agent yet.
 // scripts/check-site.mjs checks that every preview platform's docs page starts
@@ -49,7 +50,7 @@ export const platforms: Platform[] = [
     need: ['The MCP command or URL', 'The name of the tool that answers questions'],
   },
   {
-    href: '/docs/fabric', status: 'preview', name: 'Microsoft Fabric and Power BI', short: 'Fabric', icon: 'grid', tile: 'teal', vendor: 'Microsoft',
+    href: '/docs/fabric', status: 'live', name: 'Microsoft Fabric and Power BI', short: 'Fabric', icon: 'grid', tile: 'teal', vendor: 'Microsoft',
     truth: 'DAX on your semantic model', asks: 'Your Fabric data agent',
     need: ['A Microsoft sign-in with read access to the workspace', 'Read and Build permission on the semantic model'],
   },

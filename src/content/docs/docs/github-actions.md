@@ -83,7 +83,15 @@ In Microsoft Entra ID, add a federated credential to the app: issuer `https://to
 2. Give that group Read and Build on the semantic model the agent uses, and nothing else. In the Power BI service, open the model's **Manage permissions** and add the group with **Build**. By API, call `POST https://api.powerbi.com/v1.0/myorg/groups/<workspace id>/datasets/<model id>/users` with `{"identifier": "<group object id>", "principalType": "Group", "datasetUserAccessRight": "ReadExplore"}`. `ReadExplore` is Read plus Build.
 3. Run the job again.
 
-**Known limit: a data agent over a semantic model.** In our tests, a Fabric data agent whose source is a semantic model didn't answer a service principal. That held even with the setup Microsoft's [service principal page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal) asks for: Member on the agent's workspace, and Read and Build on the model through a group. The agent replied that it couldn't get the data, and Countermark reported "Agent can't access the data". Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios. Until that's settled, a CI gate on such an agent needs an identity the agent answers, or a data agent with a different source type. Whichever identity you use, Countermark's own requests stay read-only.
+**Which Fabric sources work with a service principal.** In our live test, with the same workspace, questions and service principal:
+
+| The data agent's source | Answered the service principal |
+|---|---|
+| A lakehouse | Yes. It answered all 20 questions, then all 20 again three times each. In a third run, one question got an HTTP 500 from Fabric and the other 19 were answered. |
+| A semantic model | No, never. That held even with the setup Microsoft's [service principal page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal) asks for: Member on the agent's workspace, and Read and Build on the model through a group. The agent replied that it couldn't get the data. |
+| A warehouse | Not tested |
+
+Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios. So a CI gate with a service principal works on a data agent over a lakehouse. For a data agent over a semantic model, sign in as a user to test it. Whichever identity you use, Countermark's own requests stay read-only.
 
 ## Inputs
 

@@ -3,7 +3,7 @@ title: Microsoft Fabric data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Microsoft's documented APIs and tested end to end against a fake Fabric built from them. There's no recorded run against a real workspace yet.</p></div>
+<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Fabric data agent over a semantic model, signed in as a user, with the run on record. In CI with a service principal, an agent whose source is a lakehouse answered, and one whose source is a semantic model didn't. See [Sign in](#sign-in).</p></div>
 
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
@@ -158,7 +158,7 @@ auth:
   client_id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46
 ```
 
-**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret), which also covers a known limit: in our tests, a data agent over a semantic model didn't answer a service principal. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
+**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret). In our live test, a data agent whose source is a lakehouse answered a service principal, and a data agent whose source is a semantic model never did. Warehouse sources weren't tested. To test an agent over a semantic model, sign in as a user. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
 
 **Row-level security.** To check answers as a given user sees them, set `agent.impersonate: someone@contoso.com`. Countermark passes it to `executeQueries` as `impersonatedUserName`. Your own account needs permission to impersonate on the model.
 
