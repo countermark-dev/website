@@ -25,4 +25,4 @@ Grade C tests and source conflicts are shown in the report but never change the 
 
 ## Failure causes
 
-When a test fails, the report names a cause: wrong measure, fiscal vs calendar year, filter value, missed filter, different period, change as a count, units, double count, rounding, or unknown. [Why it failed](/docs/why-it-failed) has each one with a real example.
+When a test fails, the report names a cause: wrong measure, fiscal vs calendar year, filter value, missed filter, different period, change as a count, units, double count, rounding, different answers between runs (with `run --repeat`), or unknown. [Why it failed](/docs/why-it-failed) has each one with a real example.
