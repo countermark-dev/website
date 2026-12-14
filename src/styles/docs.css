@@ -122,3 +122,4 @@
 .dbody .demo-video { margin: 1.4rem 0; }
 .dbody .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--code); }
 .dbody .demo-video figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+.dbody .demo-video video:focus, .dbody .demo-video video:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
