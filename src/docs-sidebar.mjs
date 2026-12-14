@@ -28,6 +28,7 @@ export const sidebar = [
     label: 'Guides',
     items: [
       page('github-actions', 'GitHub Actions'),
+      page('repeat', 'Asking each question more than once'),
       page('azure-devops', 'Azure DevOps'),
       page('ai-tools', 'Using AI coding tools'),
       page('badge', 'README badge'),

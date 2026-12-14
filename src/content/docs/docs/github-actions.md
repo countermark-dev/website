@@ -43,6 +43,10 @@ Every test sends one question to your agent, and some platforms bill for each on
 
 Runs on `main` save their results as the baseline. Pull requests compare with it, and the comment shows the score against the baseline, what got fixed and what broke. The comment is updated on every run, not posted again.
 
+With `--repeat` in `args`, the comment also shows how often answers changed between runs. See [Asking each question more than once](/docs/repeat).
+
+The comment and the HTML report end with a small "Tested with Countermark" link. To leave it out, set `report.credit: false` in `countermark.yaml`. Both of these come in the next release after 0.1.1.
+
 ## Secrets
 
 Pass secrets with `env:`, never with `with:` or in `args`: inputs are written to the log. Countermark reads them from `${VAR}` in `countermark.yaml`. When one isn't set, it stops before asking anything, names the variable, and exits with code 2.

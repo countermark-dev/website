@@ -45,6 +45,7 @@
     "skipped": 0,
     "unclear": 7
   },
+  "credit": true,
   "format": 1,
   "gate_passed": true,
   "sample_data": true,
@@ -58,6 +59,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "Which country had the most orders in 2025?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Example queries on SalesAgent",
       "verdict": "unclear"
     },
@@ -172,6 +174,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "Which product category sold the most units in 2024?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Example queries on SalesAgent",
       "verdict": "unclear"
     },
@@ -1522,6 +1525,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "What were the top 3 countries by units sold in calendar year 2025?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Sales semantic model",
       "verdict": "unclear"
     },
@@ -1532,6 +1536,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "What were the top 3 product categories by average order value in calendar year 2026?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Sales semantic model",
       "verdict": "unclear"
     },
@@ -1542,6 +1547,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "What were the top 3 countries by units sold in calendar year 2024?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Sales semantic model",
       "verdict": "unclear"
     },
@@ -1552,6 +1558,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "What were the top 3 countries by units sold in calendar year 2026?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Sales semantic model",
       "verdict": "unclear"
     },
@@ -1562,6 +1569,7 @@
       "in_score": true,
       "note": "no clear number in reply",
       "question": "What were the top 3 product categories by average order value in calendar year 2024?",
+      "reply": "I can't rank those from the data I have access to.",
       "source": "Sales semantic model",
       "verdict": "unclear"
     },

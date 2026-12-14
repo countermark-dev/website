@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 const cols = [
-  { when: 'Now', h: 'v0.1', items: ['Microsoft Foundry, tested live', 'In public preview: any HTTP or MCP agent, Fabric data agents, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents', 'Semantic models, example queries, question files and tables as sources', 'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action'] },
-  { when: 'Next', h: 'v0.2', items: ['dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery and KQL', 'Signed Windows builds'] },
-  { when: 'Later', h: 'v0.3', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
+  { when: 'Now', h: 'v0.2', items: ['Microsoft Foundry, tested live', 'Fabric data agents, tested live when signed in as a user', 'In public preview: any HTTP or MCP agent, Databricks Genie, Snowflake Cortex Analyst and Cortex Agents', 'Semantic models, example queries, question files and tables as sources', 'Each question asked several times, with a flip rate and a gate on consistency', 'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action'] },
+  { when: 'Next', h: 'Planned', items: ['Setting up CI on Fabric: a command that writes the workflow, and a check of the service principal', 'dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery and KQL', 'Signed Windows builds'] },
+  { when: 'Later', h: 'Later', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
   { when: 'After that', h: 'Maybe', items: ['A hosted version for teams: score history, alerts and team admin. The CLI never loses features to it'] },
 ];
 ---
