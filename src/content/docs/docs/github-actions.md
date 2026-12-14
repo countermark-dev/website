@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: countermark-dev/setup-countermark@v1
         with:
-          version: 0.2.0
+          version: 0.2.1
           gate: 75
           comment: true
         env:
@@ -113,7 +113,7 @@ Service principal support for data agents is in preview. We'll test again when M
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.2.0` | Countermark version to install. Pin it |
+| `version` | `0.2.1` | Countermark version to install. Pin it |
 | `gate` | | Fail the job below this score. Empty uses `score.gate` |
 | `sample` | `auto` | 20 tests on pull requests, every test otherwise. A number asks that many. `0` asks every test |
 | `comment` | `false` | Comment on the pull request, and update it later |

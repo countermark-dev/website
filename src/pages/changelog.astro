@@ -9,6 +9,14 @@ import { repoUrl } from '../site.config';
 <div class="wrap pbody prose">
 <p>Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 
+<h2 id="v0.2.1">0.2.1, December 14, 2026</h2>
+<p>A Fabric data agent's one-off server errors are now asked again, so they no longer end a run unfinished.</p>
+<h3>Fixed</h3>
+<ul>
+<li>A Fabric data agent that answered HTTP 500, 502, 503, 429 or 408 had that question given up at once, so a one-off server error left the run unfinished. Those are now asked again, like any other agent's, with the usual waits. In a live run, one question of 20 got HTTP 500 "The server was unable to complete your request due to an internal error".</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.1`}>v0.2.1 on GitHub</a></p>
+
 <h2 id="v0.2.0">0.2.0, December 14, 2026</h2>
 <p>Repeated runs with a flip rate, a gate on consistency, Fabric data agents tested live, and a new cause for an agent that can't reach its data.</p>
 <h3>Added</h3>
