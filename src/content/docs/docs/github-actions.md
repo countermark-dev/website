@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: countermark-dev/setup-countermark@v1
         with:
-          version: 0.1.0
+          version: 0.2.0
           gate: 75
           comment: true
         env:
@@ -45,7 +45,7 @@ Runs on `main` save their results as the baseline. Pull requests compare with it
 
 With `--repeat` in `args`, the comment also shows how often answers changed between runs. See [Asking each question more than once](/docs/repeat).
 
-The comment and the HTML report end with a small "Tested with Countermark" link. To leave it out, set `report.credit: false` in `countermark.yaml`. Both of these come in the next release after 0.1.1.
+The comment and the HTML report end with a small "Tested with Countermark" link. To leave it out, set `report.credit: false` in `countermark.yaml`.
 
 ## Secrets
 
@@ -87,7 +87,9 @@ In Microsoft Entra ID, add a federated credential to the app: issuer `https://to
 2. Give that group Read and Build on the semantic model the agent uses, and nothing else. In the Power BI service, open the model's **Manage permissions** and add the group with **Build**. By API, call `POST https://api.powerbi.com/v1.0/myorg/groups/<workspace id>/datasets/<model id>/users` with `{"identifier": "<group object id>", "principalType": "Group", "datasetUserAccessRight": "ReadExplore"}`. `ReadExplore` is Read plus Build.
 3. Run the job again.
 
-**Which Fabric sources work with a service principal.** In our live test, with the same workspace, questions and service principal:
+### Fabric sources and service principals
+
+**Service principals work with a data agent over a lakehouse, not over a semantic model. Warehouse sources weren't tested.** That's what our live test showed, with the same workspace, questions and service principal:
 
 | The data agent's source | Answered the service principal |
 |---|---|
@@ -95,13 +97,23 @@ In Microsoft Entra ID, add a federated credential to the app: issuer `https://to
 | A semantic model | No, never. That held even with the setup Microsoft's [service principal page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal) asks for: Member on the agent's workspace, and Read and Build on the model through a group. The agent replied that it couldn't get the data. |
 | A warehouse | Not tested |
 
-Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios. So a CI gate with a service principal works on a data agent over a lakehouse. For a data agent over a semantic model, sign in as a user to test it. Whichever identity you use, Countermark's own requests stay read-only.
+Others report the same: see the Fabric community idea [Support Service Principal authentication for Data Agents](https://community.fabric.microsoft.com/t5/Fabric-Ideas/Support-Service-Principal-authentication-for-Data-Agents/idi-p/5130727). Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios. Whichever identity you use, Countermark's own requests stay read-only.
+
+### CI with a semantic model agent today
+
+Until Microsoft changes this, a pull request gate with a service principal can't test a Fabric data agent over a semantic model. These work today:
+
+- **Run it on a schedule, signed in as a user.** Run Countermark each day or each week from a machine where someone signed in with `auth.method: user`, instead of on every pull request. Countermark saves the sign-in, so later runs don't ask again until Microsoft wants a new sign-in.
+- **Give the agent a lakehouse or warehouse source.** A data agent over a lakehouse answered a service principal in our test. Warehouse sources weren't tested.
+- **A dedicated user account for CI, only if your company's policy allows it.** Many policies don't allow accounts shared by a pipeline, and multi-factor sign-in or Conditional Access can block one. We haven't tested this setup.
+
+Service principal support for data agents is in preview. We'll test again when Microsoft updates it, and change this page.
 
 ## Inputs
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.1.0` | Countermark version to install. Pin it |
+| `version` | `0.2.0` | Countermark version to install. Pin it |
 | `gate` | | Fail the job below this score. Empty uses `score.gate` |
 | `sample` | `auto` | 20 tests on pull requests, every test otherwise. A number asks that many. `0` asks every test |
 | `comment` | `false` | Comment on the pull request, and update it later |
