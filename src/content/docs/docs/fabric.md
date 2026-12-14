@@ -199,6 +199,14 @@ sources:
 
 **Date tables and fiscal years.** Countermark uses the table marked as a date table in the model (or the one most relationships point at). It reads the fiscal start month from the fiscal year column's DAX, in the two common forms `IF(MONTH([Date]) >= 4, YEAR([Date]) + 1, YEAR([Date]))` and `YEAR(EDATE([Date], 9))`. If the column comes from Power Query instead, set `fiscal_start_month`. It reads a few real values of the year, quarter and month columns, so questions use the model's own labels (`FY2026`, `FY26` or `2026`). A fiscal year written as `2025-26` isn't supported yet: those questions are left out.
 
+## Cost
+
+A data agent's answers use the capacity's Copilot and AI usage. Azure bills that separately from the hours the capacity runs, and in a test it can be most of the bill.
+
+Our early estimate is about $0.05 an answer. It comes from our own live test on an F2 capacity in East US: on December 13, 2026, about 150 answers posted $7.94 of "Copilot and AI Capacity Usage CU" in Azure Cost Management, and the capacity's other usage that day came to $0.86. We'll update the estimate as more of our test's usage posts.
+
+`--repeat 3` asks each question three times, so `run --sample 40 --repeat 3` is 120 answers, about $6 at that rate. For a cheap first run, start with `countermark run --sample 10`, then check the capacity's cost in Azure Cost Management before a full run.
+
 ## Limits Countermark keeps to
 
 | Limit | Value | What Countermark does |
