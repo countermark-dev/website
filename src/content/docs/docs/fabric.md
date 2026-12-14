@@ -203,7 +203,7 @@ sources:
 
 A data agent's answers use the capacity's Copilot and AI usage. Azure bills that separately from the hours the capacity runs, and in a test it can be most of the bill.
 
-Our early estimate is about $0.05 an answer. It comes from our own live test on an F2 capacity in East US: on December 13, 2026, about 150 answers posted $7.94 of "Copilot and AI Capacity Usage CU" in Azure Cost Management, and the capacity's other usage that day came to $0.86. We'll update the estimate as more of our test's usage posts.
+It comes to about $0.05 an answer, measured in our own live test on an F2 capacity in East US: on December 13 and 14, 2026, about 300 answers posted $15.46 of "Copilot and AI Capacity Usage CU" in Azure Cost Management, and the capacity's other usage on those days came to $1.21.
 
 `--repeat 3` asks each question three times, so `run --sample 40 --repeat 3` is 120 answers, about $6 at that rate. For a cheap first run, start with `countermark run --sample 10`, then check the capacity's cost in Azure Cost Management before a full run.
 
