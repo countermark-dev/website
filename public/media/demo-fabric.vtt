@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.550
+A Fabric data agent answers from a Power BI semantic model. Is it right?
+
+00:00:05.900 --> 00:00:09.500
+First, doctor checks the sign-in, the agent and the model.
+
+00:00:09.500 --> 00:00:13.900
+Countermark only reads. It never writes to Fabric.
+
+00:00:13.900 --> 00:00:20.000
+40 questions from the model, each asked 3 times.
+
+00:00:20.000 --> 00:00:24.000
+The real run took 11m 49s. Shown sped up.
+
+00:00:24.000 --> 00:00:27.900
+9 fail. 4 answered for December, not November.
+
+00:00:27.900 --> 00:00:32.500
+Score 78. Right every time: 31 of 40. Flip rate 10%.
+
+00:00:32.500 --> 00:00:37.000
+Every miss has a cause, and the fix.
+
+00:00:37.000 --> 00:00:43.550
+"Last quarter": the agent used Q4 2026. The model says Q3.
+
+00:00:43.900 --> 00:00:49.000
+The fix: three date rules in the data agent's instructions.
+
+00:00:49.000 --> 00:00:53.550
+Then publish the agent. It answers from its published version.
+
+00:00:53.900 --> 00:00:58.000
+Ask only the 9 failed questions again, 3 times each.
+
+00:00:58.000 --> 00:01:02.800
+Score 93. 3 questions still give different answers.
+
+00:01:02.800 --> 00:01:10.550
+diff: 78 to 93. 6 fixed. Flip rate 10% to 8%.

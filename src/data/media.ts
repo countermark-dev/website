@@ -19,3 +19,11 @@ export const demoFull = {
   captions: '/media/demo.vtt',
   length: '3:08',
 };
+
+export const demoFabric = {
+  // 1920x1080, the 1:26 Fabric demo, captions only. Shown on /docs/fabric.
+  src: `${base}/demo-fabric.mp4`,
+  poster: '/media/demo-fabric-poster.webp',
+  captions: '/media/demo-fabric.vtt',
+  length: '1:26',
+};

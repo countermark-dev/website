@@ -5,6 +5,14 @@ description: Test a Fabric data agent against its own semantic model, example qu
 
 <div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Fabric data agent over a semantic model, signed in as a user, with the run on record. In CI with a service principal, an agent whose source is a lakehouse answered, and one whose source is a semantic model didn't. See [Service principals and the agent's source](#service-principals-and-the-agents-source).</p></div>
 
+<figure class="demo-video">
+<video controls preload="none" playsinline width="1920" height="1080" poster="/media/demo-fabric-poster.webp" aria-describedby="fabric-demo-cap">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/demo-fabric.mp4" type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src="/media/demo-fabric.vtt" default />
+</video>
+<figcaption id="fabric-demo-cap">1 min 26 s, captions only, no sound needed. Real runs of Countermark 0.2.1 on our own Fabric test agent over sample data, signed in as a user, recorded December 14, 2026: a score of 78, three date rules added to the agent's instructions, then 93. Not a customer.</figcaption>
+</figure>
+
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
 | Source | Grade | How the right answer is worked out |

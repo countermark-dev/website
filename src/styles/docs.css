@@ -117,3 +117,8 @@
 .sl-anchor-link { color: var(--muted); opacity: 0; font-size: .875rem; }
 .sl-heading-wrapper:hover .sl-anchor-link, .sl-anchor-link:focus-visible { opacity: 1; }
 .sl-anchor-link svg { width: 16px; height: 16px; vertical-align: middle; }
+
+/* A demo video in a docs page: full width, click to play, captions under it. */
+.dbody .demo-video { margin: 1.4rem 0; }
+.dbody .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--code); }
+.dbody .demo-video figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
