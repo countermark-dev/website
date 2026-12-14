@@ -3,7 +3,7 @@ title: Microsoft Fabric data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
-<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Fabric data agent over a semantic model, signed in as a user, with the run on record. In CI with a service principal, an agent whose source is a lakehouse answered, and one whose source is a semantic model didn't. See [Sign in](#sign-in).</p></div>
+<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Fabric data agent over a semantic model, signed in as a user, with the run on record. In CI with a service principal, an agent whose source is a lakehouse answered, and one whose source is a semantic model didn't. See [Service principals and the agent's source](#service-principals-and-the-agents-source).</p></div>
 
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
@@ -158,9 +158,23 @@ auth:
   client_id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46
 ```
 
-**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret). In our live test, a data agent whose source is a lakehouse answered a service principal, and a data agent whose source is a semantic model never did. Warehouse sources weren't tested. To test an agent over a semantic model, sign in as a user. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
+**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret). `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
 
 **Row-level security.** To check answers as a given user sees them, set `agent.impersonate: someone@contoso.com`. Countermark passes it to `executeQueries` as `impersonatedUserName`. Your own account needs permission to impersonate on the model.
+
+### Service principals and the agent's source
+
+**A service principal works with a data agent over a lakehouse, not over a semantic model. Warehouse sources weren't tested.** In our live test, with the same workspace and service principal, the agent over a lakehouse answered every question it was asked, apart from one HTTP 500 from Fabric. The agent over a semantic model never answered, even with Member on the workspace and Read and Build on the model, which is what Microsoft's [service principal page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal) asks for. Others report the same in the Fabric community idea [Support Service Principal authentication for Data Agents](https://community.fabric.microsoft.com/t5/Fabric-Ideas/Support-Service-Principal-authentication-for-Data-Agents/idi-p/5130727). Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios.
+
+### CI with a semantic model agent today
+
+Until Microsoft changes this, a pull request gate with a service principal can't test a Fabric data agent over a semantic model. These work today:
+
+- **Run it on a schedule, signed in as a user.** Run Countermark each day or each week from a machine where someone signed in with `auth.method: user`, instead of on every pull request. Countermark saves the sign-in, so later runs don't ask again until Microsoft wants a new sign-in.
+- **Give the agent a lakehouse or warehouse source.** A data agent over a lakehouse answered a service principal in our test. Warehouse sources weren't tested.
+- **A dedicated user account for CI, only if your company's policy allows it.** Many policies don't allow accounts shared by a pipeline, and multi-factor sign-in or Conditional Access can block one. We haven't tested this setup.
+
+Service principal support for data agents is in preview. We'll test again when Microsoft updates it, and change this page.
 
 ## Sources
 
