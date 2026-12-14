@@ -1,6 +1,12 @@
 {
   "commands": [
     {
+      "name": "auth",
+      "usage": "countermark auth signout",
+      "short": "Forgets saved sign-ins",
+      "long": "signout deletes the Microsoft and Databricks sign-ins Countermark saved, so the next command asks who to sign in as."
+    },
+    {
       "name": "demo",
       "usage": "countermark demo [flags]",
       "short": "Full run on built-in sample data",
@@ -504,7 +510,7 @@
           },
           "discovery": {
             "type": "boolean",
-            "description": "Fabric: false stops Countermark reading the agent's and models' definitions. Name the sources instead."
+            "description": "Fabric: reading the agent's and models' definitions finds the sources, and Fabric requires Item.ReadWrite.All and SemanticModel.ReadWrite.All for it, even to read. true allows it without asking. false never reads them: name the sources instead. Unset: init, gen and doctor ask in a terminal, and run never asks."
           },
           "impersonate": {
             "type": "string",
@@ -825,7 +831,7 @@
           "timeout": {
             "type": "string",
             "default": "60s",
-            "description": "Longest wait for one answer, like 60s or 5m."
+            "description": "Longest wait for one answer, like 60s or 5m. Fabric data agents get 3m unless this is set."
           },
           "retries": {
             "type": "integer",
@@ -940,6 +946,13 @@
       "title": "Different answers between runs",
       "why": "Gave <answers> different answers in <runs> runs. Asked the same question, the agent doesn't always take the same path to the answer.",
       "fix": "make the agent's instructions say exactly how to answer this kind of question, then ask it again with --repeat to check it gives one answer every time."
+    },
+    {
+      "key": "no-access",
+      "label": "agent can't access the data",
+      "title": "Agent can't access the data",
+      "why": "The agent said it doesn't have access to the data it needs, so it didn't answer.",
+      "fix": "give the account or service principal the agent runs as access to the data the agent uses, such as its semantic model or tables. Then ask again: countermark run --resume."
     },
     {
       "key": "unknown",
@@ -1112,6 +1125,33 @@
       ],
       "fix": [
         "write it somewhere else, with report.out in countermark.yaml"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/auth.go",
+      "kind": "problem",
+      "title": "… isn't an auth command",
+      "why": [
+        "Use: countermark auth signout"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/auth.go",
+      "kind": "problem",
+      "title": "Can't find the folder that holds saved sign-ins",
+      "why": [
+        "…"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/auth.go",
+      "kind": "problem",
+      "title": "Can't delete the saved sign-ins",
+      "why": [
+        "…"
       ]
     },
     {
@@ -1703,7 +1743,7 @@
         "Check auth.tenant, auth.client_id and the secret or certificate.",
         "Set AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET.",
         "Sign in first: az login",
-        "Run the command again and finish signing in. On a machine with no browser, add --device-code."
+        "Run the command again and finish signing in. On a machine with no browser, add --device-code. To sign in as someone else, run: countermark auth signout"
       ]
     },
     {
@@ -1786,6 +1826,42 @@
       "area": "Fabric and Power BI",
       "file": "internal/platform/fabric.go",
       "kind": "check",
+      "title": "…",
+      "what": "not read: Fabric requires SemanticModel.ReadWrite.All to read it, and Countermark asks for that only with your OK",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal to be asked, or set agent.discovery: true to allow it. Or name its measures by hand under the model source: measures: [Revenue, Orders]"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "not read: you chose not to allow SemanticModel.ReadWrite.All",
+      "fix": [
+        "To go on without it, name its measures by hand under the model source: measures: [Revenue, Orders]"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "the sign-in doesn't include SemanticModel.ReadWrite.All",
+      "why": [
+        "Fabric requires SemanticModel.ReadWrite.All to read a model's definition, even though reading changes nothing."
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal and allow it when asked. Or name its measures by hand under the model source: measures: [Revenue, Orders]"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
       "title": "Data agent answers over MCP",
       "what": "…",
       "why": [
@@ -1800,9 +1876,35 @@
       "file": "internal/platform/fabric.go",
       "kind": "check",
       "title": "Agent definition readable",
-      "what": "not read: the permission it needs wasn't granted",
+      "what": "not read: Fabric requires Item.ReadWrite.All to read it, and Countermark asks for that only with your OK",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal to be asked, or set agent.discovery: true to allow it. Or name the sources by hand in sources:."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "Agent definition readable",
+      "what": "not read: you chose not to allow Item.ReadWrite.All",
       "fix": [
         "Name the sources by hand in sources:, or set agent.discovery: false so it isn't asked again."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "Agent definition readable",
+      "what": "the sign-in doesn't include Item.ReadWrite.All",
+      "why": [
+        "Fabric requires Item.ReadWrite.All to read an agent's definition, even though reading changes nothing."
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal and allow it when asked, or name the sources by hand in sources:."
       ]
     },
     {
