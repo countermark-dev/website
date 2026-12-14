@@ -3,7 +3,7 @@ title: Microsoft Fabric data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Microsoft's documented APIs and tested end to end against a fake Fabric built from them. There's no recorded run against a real workspace yet.</p></div>
+<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Fabric data agent over a semantic model, signed in as a user, with the run on record. In CI with a service principal, an agent whose source is a lakehouse answered, and one whose source is a semantic model didn't. See [Service principals and the agent's source](#service-principals-and-the-agents-source).</p></div>
 
 Countermark asks a published Fabric data agent questions and checks each answer against the agent's own sources of truth:
 
@@ -56,9 +56,19 @@ Countermark never changes anything in Fabric. But to find an agent's sources by 
 | The agent's setup: its sources and example queries | `Item.ReadWrite.All` | Contributor on the workspace |
 | A semantic model's setup: its measures, columns and date table | `SemanticModel.ReadWrite.All` | Contributor, or write permission on the model |
 
-Your first sign-in asks only for read permissions. The first time Countermark needs one of these, it says why, and asks before Microsoft's sign-in asks you. Say no, and name your sources by hand instead.
+Microsoft's API reference lists only these for [reading an agent's definition](https://learn.microsoft.com/en-us/rest/api/fabric/dataagent/items/get-data-agent-definition) and [reading a semantic model's definition](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/get-semantic-model-definition). Fabric requires them even to read. Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. See `readOnly` in [internal/fabric/client.go](https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go) and its test.
 
-To never be asked, turn discovery off and name the sources:
+How Countermark asks:
+
+- Your first sign-in asks only for read permissions.
+- Only `init`, `gen` and `doctor` ask for these two, and only in a terminal. Countermark says why first. Say yes and you sign in once more, for both. Say no and it doesn't ask again during that command. Name your sources by hand instead.
+- `run` never asks. Without these permissions it still asks the agent, and the tests keep the right answers `gen` wrote.
+- Without a terminal (a script, or `--json`), Countermark doesn't ask, and `doctor` says how to allow them.
+- `agent.discovery: true` allows them without asking.
+
+They can't be part of the first sign-in. Microsoft doesn't let one sign-in mix an app's standard permissions with ones asked for later, and making them standard would mean every user grants write access to use a read-only tool.
+
+To never be asked, turn discovery off (`agent.discovery: false`) and name the sources:
 
 ```sh
 countermark init --agent fabric:"Sales Agent" --workspace "Sales Analytics" --no-discovery \
@@ -114,7 +124,17 @@ A personal account has a directory once it has an Azure subscription, so this wo
 
 **A guest in another organization's tenant.** Set `tenant` to that organization's directory, the same way, so you sign in there and not in your own.
 
-**Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. To sign out, delete the `countermark` entry from the keychain.
+**Where your sign-in is kept.** With `user`, Countermark keeps the sign-in so you don't sign in on every run. The token cache is a file in your user cache folder, encrypted with a key held in the OS keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux). On a machine without a keychain, you sign in on each run, and `doctor` says so. `doctor` also shows who you're signed in as.
+
+**Which saved sign-in is used.** If you've signed in with more than one account, Countermark uses the one whose home directory is `auth.tenant`, or, when `tenant` is a domain like `contoso.com`, the account in that domain. A guest account from another directory is used only if it signed in to this directory before, and Countermark prints a line naming it. An account from any other directory is never used: you're asked to sign in.
+
+**To sign out**, or to sign in as someone else:
+
+```bash
+countermark auth signout
+```
+
+It deletes the Microsoft and Databricks sign-ins Countermark saved, and the keychain key that encrypts them. The next command asks you to sign in.
 
 **What you're asked to allow.** Microsoft's consent screen shows the Countermark app as published by **Izusoft Technologies Limited**, with Microsoft's verified publisher badge. That means Microsoft has checked the company that publishes the app. It doesn't change what the app can do. The first sign-in asks you (or an admin) to consent to these permissions, all read-only:
 
@@ -128,7 +148,7 @@ A personal account has a directory once it has an Azure subscription, so this wo
 | `user_impersonation` | Azure SQL Database | Runs `SELECT` queries on SQL endpoints, as you |
 | `user_impersonation` | Azure Machine Learning Services | Asks Microsoft Foundry agents the test questions, as you |
 
-Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Microsoft's API for reading an agent's or a model's setup requires them, even though Countermark only reads with it. Countermark asks for one only when it needs that setup, says why first, and goes on without it if you say no. With `--no-discovery` it never asks. See [Without write permission](#without-write-permission).
+Two more permissions have "write" in their names: `Item.ReadWrite.All` and `SemanticModel.ReadWrite.All`. They're never part of the first sign-in. Fabric requires them to read an agent's or a model's setup, even though Countermark never writes. Only `init`, `gen` and `doctor` ask for them, with your OK, in one more sign-in. See [Without write permission](#without-write-permission).
 
 **If your tenant blocks the Countermark app.** Some tenants need an admin to consent to apps, or block apps they haven't approved. `doctor` says so. Ask an admin to consent, or sign in through the Azure CLI's app instead:
 
@@ -138,9 +158,23 @@ auth:
   client_id: 04b07795-8ddb-461a-bbee-02f9e1bf7b46
 ```
 
-**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
+**Service principals.** A Fabric admin must turn on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and add the service principal to the workspace. For the agent to read a semantic model, give the model Read and Build through a security group that holds the service principal: the API that sets model access accepts only users and groups. See [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret). `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
 
 **Row-level security.** To check answers as a given user sees them, set `agent.impersonate: someone@contoso.com`. Countermark passes it to `executeQueries` as `impersonatedUserName`. Your own account needs permission to impersonate on the model.
+
+### Service principals and the agent's source
+
+**A service principal works with a data agent over a lakehouse, not over a semantic model. Warehouse sources weren't tested.** In our live test, with the same workspace and service principal, the agent over a lakehouse answered every question it was asked, apart from one HTTP 500 from Fabric. The agent over a semantic model never answered, even with Member on the workspace and Read and Build on the model, which is what Microsoft's [service principal page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal) asks for. Others report the same in the Fabric community idea [Support Service Principal authentication for Data Agents](https://community.fabric.microsoft.com/t5/Fabric-Ideas/Support-Service-Principal-authentication-for-Data-Agents/idi-p/5130727). Microsoft's [source control page](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control) says service principals are supported in data agents only as part of ALM scenarios.
+
+### CI with a semantic model agent today
+
+Until Microsoft changes this, a pull request gate with a service principal can't test a Fabric data agent over a semantic model. These work today:
+
+- **Run it on a schedule, signed in as a user.** Run Countermark each day or each week from a machine where someone signed in with `auth.method: user`, instead of on every pull request. Countermark saves the sign-in, so later runs don't ask again until Microsoft wants a new sign-in.
+- **Give the agent a lakehouse or warehouse source.** A data agent over a lakehouse answered a service principal in our test. Warehouse sources weren't tested.
+- **A dedicated user account for CI, only if your company's policy allows it.** Many policies don't allow accounts shared by a pipeline, and multi-factor sign-in or Conditional Access can block one. We haven't tested this setup.
+
+Service principal support for data agents is in preview. We'll test again when Microsoft updates it, and change this page.
 
 ## Sources
 
@@ -169,6 +203,14 @@ sources:
 ## What's in the report
 
 When a test fails, the report shows the agent's answer next to the right one. The Fabric docs don't say whether a data agent sends back the query it ran. Countermark looks for it in the reply's structured content and run steps, then in a fenced code block in the reply text. When it finds one, it names the cause, such as a wrong measure or a missing filter. Some causes need no query, because Countermark works out the common wrong answers when it writes the tests: a fiscal year read as a calendar year (or the reverse), an answer for a different period, and a change given as a count when a percent was asked. When the agent's number matches one of those exactly, the report names it. When nothing matches, the cause shows as unknown.
+
+### Where to put a fix
+
+"Why it failed" says to put the fix in the data agent's instructions: open the agent in Fabric, add the rule under its instructions, and publish it. The agent answers from its published version, so a draft changes nothing. Then run `countermark run --only failed`, with `--repeat` if the questions flipped.
+
+Date rules belong there too. In our Fabric test, an agent with short instructions answered every "last month" and "last quarter" question wrong, or differently from run to run. Three rules in the agent's instructions fixed all of them, every time in three runs: today is the current date (`TODAY()` in DAX), "last month" and "last quarter" mean the full calendar period before the current one, and a year on its own is the calendar year.
+
+For a semantic model source, Microsoft also describes two places on the model side: the model's [Prep data for AI](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai-instructions) instructions, which the agent uses until you import the model into it, and the agent's [data source instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-semantic-model-sources) after you do. We couldn't test Prep data for AI on our Direct Lake model: the Power BI service showed only Verified answers for it.
 
 ## Debug logs
 

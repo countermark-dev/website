@@ -99,7 +99,7 @@ auth:
   client_secret: ${DATABRICKS_CLIENT_SECRET}
 ```
 
-**Where your sign-in is kept.** With `user`, the sign-in is kept in a file in your user cache folder, encrypted with a key held in the OS keychain, so the browser opens only the first time. The browser comes back to `http://localhost:8020`; if something else uses that port, use `token` or `databricks-cli`.
+**Where your sign-in is kept.** With `user`, the sign-in is kept in a file in your user cache folder, encrypted with a key held in the OS keychain, so the browser opens only the first time. To sign out, or to sign in as someone else, run `countermark auth signout`. The browser comes back to `http://localhost:8020`; if something else uses that port, use `token` or `databricks-cli`.
 
 ## Sources
 

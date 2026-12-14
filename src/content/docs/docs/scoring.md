@@ -11,6 +11,8 @@ description: How a reply becomes pass, fail or unclear, and how the score is wor
 | **fail** | There's a number and it's wrong, or a list has the wrong names |
 | **unclear** | No number, a refusal, or the agent asks a question back |
 
+The JSON, HTML and JUnit reports show the agent's reply for each unclear answer, so you can see why. Every number in it shows as `#` and every ID as `[id]`, so no figure or ID from your data is in the report. Run with `--debug=full` to keep the reply as it is. Replies are cut at 400 characters.
+
 ## The score
 
 ```

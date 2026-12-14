@@ -10,7 +10,7 @@ export const sidebar = [
   {
     label: 'Platforms',
     items: [
-      page('fabric', 'Fabric and Power BI (public preview)'),
+      page('fabric', 'Fabric and Power BI'),
       page('databricks', 'Databricks Genie (public preview)'),
       page('snowflake', 'Snowflake Cortex Analyst (public preview)'),
       page('cortex-agents', 'Snowflake Cortex Agents (public preview)'),
