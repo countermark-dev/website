@@ -5,7 +5,75 @@ title: Your own agent (HTTP)
 description: Test an agent you built, through the HTTP endpoint it already has.
 ---
 
-For agents you built: LangGraph, CrewAI, the OpenAI Agents SDK, a FastAPI service. If you can send it a question over HTTP, Countermark can test it.
+If you can send your agent a question over HTTP, Countermark can test it: agents built with LangGraph, CrewAI, the OpenAI Agents SDK or a FastAPI service all work. Countermark sends one question per call and checks each answer against right answers from your own data platform or your own test file.
+
+## Prerequisites
+
+- **Your agent's URL**, and any headers it needs, set from environment variables.
+- **A source of right answers**: a data platform you can read under `engine:` (Power BI or Fabric, Databricks, Snowflake), or a question file with the right answers in it. See [Where the right answers come from](#where-the-right-answers-come-from).
+- **Permissions** only on the data platform you name. Your agent's own access is up to your agent.
+- **Cost.** Countermark doesn't bill anything. Your agent's model calls and the engine's queries cost what they usually do. We haven't measured them. See [Cost](#cost).
+
+[`countermark doctor`](/docs/commands/doctor) checks the connection and says how to fix what fails.
+
+## Set up
+
+These steps use the example agent in the Countermark source code, which answers over the built-in sample data, so you can see each step's real output. Use your own agent's URL and data platform in its place.
+
+### 1. Start your agent
+
+From a checkout of the Countermark source code:
+
+```sh
+go run ./testdata/http-agent
+```
+
+It listens on `http://127.0.0.1:8000/ask`, and answers the same questions as server-sent events on `/stream`.
+
+### 2. Connect the agent
+
+Run `init` with the agent's URL and the data platform for the right answers. The example agent uses the sample data, `--engine demo`:
+
+```sh
+countermark init --agent http --workspace http://127.0.0.1:8000/ask --engine demo
+```
+
+You'll see:
+
+```text
+  [ok] Found HTTP agent
+
+  Sources of truth I found
+    A Example queries on SalesAgent 12 queries
+    A Sales semantic model          8 measures
+    B finance-questions.csv
+    C SalesLakehouse table          table mode (not scored)
+
+  [ok] Wrote countermark.yaml
+  -> Next: countermark gen
+```
+
+### 3. Point Countermark at the answer
+
+Set `answer:` to the JSONPath of the answer text. For the example agent, also set `query:` and `dialect:`, so the report shows the agent's DAX next to the right one:
+
+```yaml
+version: 1
+agent:
+  kind: http
+  answer: $.answer.text
+  query: $.debug.dax
+  dialect: dax
+  body:
+    question: '{{question}}'
+  url: http://127.0.0.1:8000/ask
+sources:
+  - auto
+engine:
+  demo: {}
+```
+
+For your own agent, name a real data platform and your sources:
 
 ```yaml
 agent:
@@ -22,15 +90,24 @@ engine:
   powerbi: { workspace: Northwind Sales }
 ```
 
-Or let `init` write it:
+### 4. Check access
 
 ```sh
-countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi
+countermark doctor
 ```
 
-`init` writes the agent part. Then set `answer:`, the engine's `workspace` and your sources in `countermark.yaml`, as above, and run `countermark doctor`.
+`doctor` asks your agent one question ("What data can you answer questions about?") to check it answers. With the example agent, you'll see something like:
 
-## Settings
+```text
+  Checking HTTP agent
+
+  [ok] Agent answers                           asked "What data can you answer questions about?", got "I couldn't find anything about that in the Sales model."
+  [ok] Right answers from                      engine: demo (the built-in sample data)
+
+  2 ready
+```
+
+### Settings
 
 | Setting | What it does |
 |---|---|
@@ -43,7 +120,7 @@ countermark init --agent http --workspace http://localhost:8000/ask --engine pow
 | `dialect` | What `query:` holds: `sql`, `dax` or `kql`. Set it with `query:` |
 | `stream` | For streamed replies: `auto` (the default), `join` or `last` |
 
-## Streamed replies
+### Streamed replies
 
 Countermark waits for the whole reply. It reads server-sent events, NDJSON and plain JSON, and looks for `answer:` in each event.
 
@@ -51,7 +128,7 @@ Countermark waits for the whole reply. It reads server-sent events, NDJSON and p
 - `last` takes the last piece, for agents whose final event has the whole answer.
 - `auto` joins the pieces, unless the last one already holds the whole answer.
 
-## Where the right answers come from
+### Where the right answers come from
 
 An agent you built has no data platform of its own, so you name one under `engine:`. Countermark reads your sources there and works out each right answer there. It never asks your agent.
 
@@ -64,21 +141,106 @@ An agent you built has no data platform of its own, so you name one under `engin
 
 Name one platform, and list its sources by name. `auto` works only with `engine: demo`.
 
-Without `engine:`, a question file is enough: `- file: tests/questions.csv` with the right answers in it (grade B).
+Without `engine:`, a question file is enough: `- file: tests/questions.csv` with the right answers in it (grade B). See [Write your own test file](/docs/write-tests).
 
-## Watch out for
+## Run your first test
 
-- Point `answer:` at the text, not the whole JSON. `doctor` shows the start of the reply when it can't find the answer.
-- `doctor` asks your agent one question ("What data can you answer questions about?") to check it answers.
-- 429, 408 and 5xx answers are retried, after `Retry-After` when the agent sends one. If your agent has a rate limit, lower `run.concurrency`.
-
-## Try it with the example agent
-
-The source code has a tiny agent over the sample data:
+### 1. Write the tests
 
 ```sh
-go run ./testdata/http-agent
-countermark init --agent http --workspace http://127.0.0.1:8000/ask --engine demo
+countermark gen
 ```
 
-Then set `answer: $.answer.text`, `query: $.debug.dax` and `dialect: dax` in `countermark.yaml`, and run `countermark gen` and `countermark run`. It makes the same mistakes as the agent in `countermark demo`.
+With the example agent, you'll see:
+
+```text
+writing tests for HTTP agent
+[ok] reading the sources: 8 measures, 4 sources
+[ok] sampling real values: Accessories, United States ...
+[ok] writing questions: 178 questions, 3 ways each
+[ok] getting right answers: 178 right answers
+tests=176 added=178 changed=0 removed=0 failed=0 conflicts=1 file=tests/countermark.tests.yaml
+```
+
+### 2. Ask a few questions
+
+```sh
+countermark run --sample 10
+```
+
+With the example agent, you'll see something like:
+
+```text
+  -> This run asks 10 questions.
+[....] asking 10 questions. Agents that run code can take 30 seconds or more each.
+[ok] done in 70ms
+wrote ./countermark-report.html
+wrote .countermark\runs\20261215-071148.937.json
+score=89 pass=8 fail=1 unclear=0 gate=0
+```
+
+The example agent makes the same mistakes as the agent in `countermark demo`, so one of the ten fails. Open `countermark-report.html` to see why.
+
+### 3. Read the results
+
+When a test fails, the report shows the agent's answer next to the right one. If you set `query:`, it also shows the agent's query next to the right query and names the cause where it can. The query only explains failures; the score comes from the answer.
+
+## Sign-in options
+
+Countermark doesn't sign in to your agent. It sends the headers you set. The engine signs in to its data platform.
+
+| Method | When to use it | Setup |
+|---|---|---|
+| No sign-in | An agent on your own machine or network that needs none | Nothing to set |
+| A header from an environment variable | An agent that needs a token or key | `headers: { Authorization: "Bearer ${AGENT_TOKEN}" }`. Countermark refuses secrets written into the file |
+| The engine's sign-in | Right answers from Power BI or Fabric, Databricks or Snowflake | The top-level `auth:`, as on [Microsoft Fabric](/docs/fabric#sign-in-options), [Databricks Genie](/docs/databricks#sign-in-options) or [Snowflake Cortex Analyst](/docs/snowflake#sign-in-options). For `powerbi`, set `auth` under the engine if it differs |
+
+## CI setup
+
+Follow [Add Countermark to GitHub Actions](/docs/github-actions) or [Add Countermark to Azure DevOps](/docs/azure-devops). For an HTTP agent:
+
+- The CI runner must reach the agent's URL. Start the agent in the job first, or point `url` at a deployed agent.
+- Pass the agent's token as a CI secret in an environment variable, and use it in `headers:`.
+- Sign the engine in as CI does for that platform: [Use a service principal](/docs/service-principal) for Power BI or Databricks, a key pair for Snowflake.
+
+## Permissions
+
+| Permission | Why Countermark needs it | Read-only? |
+|---|---|---|
+| Whatever your agent's URL asks for (a token in a header, or none) | Sends the agent the test questions | Countermark only sends questions. What your agent does with them is up to your agent |
+| Read access to the sources on the engine's data platform | Works out the right answers | Yes. Each platform's page lists the exact permissions: [Microsoft Fabric](/docs/fabric#permissions), [Databricks Genie](/docs/databricks#permissions), [Snowflake Cortex Analyst](/docs/snowflake#permissions) |
+
+## Cost
+
+We haven't measured the cost of testing an HTTP agent: it depends on your agent. Each test is one call to your agent, which runs whatever models and tools it uses. Working out the right answers runs queries on the engine's data platform, billed as that platform's page says. The `demo` engine and a question file cost nothing.
+
+`run` says how many questions it asks before it starts. Start with `--sample 10`. [Keep costs down](/docs/costs) has more ways to spend less.
+
+## Limitations
+
+- `auto` works only with `engine: demo`. With a real data platform, list its sources by name.
+- One platform under `engine:`.
+- The query your agent shares only explains failures; the score comes from the answer.
+
+## Troubleshooting
+
+[Troubleshooting](/docs/troubleshooting) and [Messages](/docs/messages) list every message with its fix.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `doctor` can't find the answer and shows the start of the reply | `answer:` doesn't point at the answer text | Point `answer:` at the text, not the whole JSON, like `$.answer.text` |
+| Questions get 429, 408 or 5xx answers | Your agent is rate limited or failing | Countermark retries, after `Retry-After` when the agent sends one. If your agent has a rate limit, lower `run.concurrency` |
+| "agent.url is missing" | No URL in `countermark.yaml` | Set it to the address your agent takes questions at, like `http://localhost:8000/ask` |
+| "agent.body doesn't put the question anywhere" | No `{{question}}` in the body | Put `{{question}}` where the question goes, like `body: { question: "{{question}}" }` |
+| "agent.method is GET, and agent.url doesn't put the question anywhere" | With GET, the question goes in the URL | Put `{{question}}` in the URL, like `http://localhost:8000/ask?q={{question}}` |
+| "auto needs a data platform, and … has none of its own" | `auto` with no engine | List a question file, or name the platform under `engine:` |
+| "a … source needs a data platform to work out the right answers for …" | A `model:`, `metric_view:` or `semantic_view:` source with no engine | Name the platform under `engine:`, or use a question file |
+
+## Related pages
+
+- [Test an agent you built (HTTP)](/docs/test-http): go from install to a first report, step by step.
+- [Write your own test file](/docs/write-tests): bring your own questions and right answers.
+- [MCP agents](/docs/mcp): test an agent that answers through an MCP tool.
+- [Add Countermark to GitHub Actions](/docs/github-actions): test the agent on every pull request.
+- [Use a service principal](/docs/service-principal): sign the engine in for CI.
+- [Release stages](/docs/release-stages): what the stage under the title means.
