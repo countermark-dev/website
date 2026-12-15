@@ -2,7 +2,9 @@
 // the internal repo (reports/phase-07-release.md and the run of December 11,
 // 2026): Microsoft Foundry prompt agents have a recorded run against the
 // real service. So do Fabric data agents, signed in as a user (internal
-// reports/fabric-live-test.md, December 13 and 14, 2026). Everything else is "public preview": built from the vendor's
+// reports/fabric-live-test.md, December 13 and 14, 2026), and Databricks Genie,
+// as a user and as a service principal (internal testing/databricks-live-test,
+// December 14 and 15, 2026). Everything else is "public preview": built from the vendor's
 // documented APIs and tested end to end against fakes and example agents, with
 // no recorded run against a real workspace or someone's own agent yet.
 // scripts/check-site.mjs checks that every preview platform's docs page starts
@@ -55,7 +57,7 @@ export const platforms: Platform[] = [
     need: ['A Microsoft sign-in with read access to the workspace', 'Read and Build permission on the semantic model'],
   },
   {
-    href: '/docs/databricks', status: 'preview', name: 'Databricks Genie', short: 'Genie', icon: 'db', tile: 'red', vendor: 'Databricks',
+    href: '/docs/databricks', status: 'live', name: 'Databricks Genie', short: 'Genie', icon: 'db', tile: 'red', vendor: 'Databricks',
     truth: 'SQL on your metric views', asks: 'The Genie API. One conversation per question, deleted after',
     need: ['A browser sign-in to the workspace', 'Access to the Genie space and a SQL warehouse'],
   },

@@ -3,7 +3,7 @@ title: Databricks Genie
 description: Test a Genie space against its own metric views, example SQL and tables.
 ---
 
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Databricks's documented APIs and tested end to end against a fake Genie built from them. There's no recorded run against a real workspace yet.</p></div>
+<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Genie space over a metric view on Azure Databricks, with the run on record: signed in as a user, and in the GitHub Action as a Microsoft Entra ID service principal.</p></div>
 
 Countermark asks a Genie space questions and checks each answer against the space's own sources of truth:
 
@@ -26,17 +26,7 @@ You need:
 
 Countermark only reads. It runs SELECT and DESCRIBE statements, and asks questions.
 
-**Cost.** Each test is one Genie question, and working out the right answers runs SQL on the space's warehouse, which starts if it's stopped and costs money while it runs. What Databricks says, read on December 11, 2026:
-
-| What | What the source says | Source |
-|---|---|---|
-| Free period | "Genie One and Genie Agents usage by users is free through January 31, 2027. Service principals are excluded from the promotion, and their usage is billed." | [Genie docs](https://docs.databricks.com/aws/en/genie/), last updated December 10, 2026 |
-| How it's billed | "Genie usage is charged for consumption, based on actual LLM usage." It shows on the bill "under the Serverless Real-time Inference SKU" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
-| Rate | "Starting at $0.07 / DBU", "beyond free usage" | [Databricks pricing](https://www.databricks.com/product/pricing) |
-| Free allowance | "Every user gets 150 DBUs of free usage every month", and "150 DBUs = $10.50 in US East; the dollar equivalent varies by region." It "only applies to named users and not service principals" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
-| Warehouse | "Genie compute (e.g., SQL Serverless) is billed separately" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
-
-Databricks doesn't publish a price per question, because it bills the model usage behind each answer. So we can't tell you what one test costs. The pages aren't fully clear either: the pricing page says the 150 DBU allowance covers Genie Code, and its promotion FAQ says the promotion doesn't. Neither matters for Countermark, which only asks Genie questions, but check your own account's usage after a small run.
+**Cost.** Each test is one Genie question. Questions asked as a user are free through January 31, 2027, and a service principal's are billed: see [Cost](#cost).
 
 Before asking, `run` says how many questions it will send, and in a terminal asks you to go on (`--yes` skips that; CI never asks). Try a small run first:
 
@@ -117,6 +107,34 @@ sources:
 **Two views with the same measure.** If two metric views both have a Revenue measure, each gets its own questions, and the question names the view: "What was the revenue (orders_mv) in 2025?". The report shows which view each test came from.
 
 **Metric views.** Countermark reads the view's definition with `DESCRIBE TABLE EXTENDED ... AS JSON`. It needs a date field for questions about years, quarters and months; it writes those as functions of the date, so the view needs no year or month fields. A metric view has no fiscal calendar, so set `fiscal_start_month` to get fiscal questions.
+
+## Cost
+
+Each test is one Genie question. Working out the right answers runs SQL on the space's warehouse, which starts if it's stopped and costs money while it runs.
+
+What our own live test used, read from `system.billing.usage` (Azure Databricks, East US, December 14 and 15, 2026):
+
+| Who asks | Genie usage | Cost |
+|---|---|---|
+| A user | About 0.7 DBU a question | Free through January 31, 2027 |
+| A service principal | About 0.5 DBU a question | About $0.036 an answer, at the $0.07 a DBU list price |
+
+The warehouse is billed on top, for the time it runs. A warehouse that stops a minute after its last query costs least: Countermark's queries are short.
+
+`--repeat 3` asks each question three times, so `run --sample 40 --repeat 3` is 120 questions: free as a user until January 31, 2027, or about $4.30 as a service principal, plus warehouse time. Check your own account's usage after a small run: Genie bills the model usage behind each answer, so the cost of a question varies.
+
+What Databricks says, read on December 11, 2026:
+
+| What | What the source says | Source |
+|---|---|---|
+| Free period | "Genie One and Genie Agents usage by users is free through January 31, 2027. Service principals are excluded from the promotion, and their usage is billed." | [Genie docs](https://docs.databricks.com/aws/en/genie/), last updated December 10, 2026 |
+| How it's billed | "Genie usage is charged for consumption, based on actual LLM usage." It shows on the bill "under the Serverless Real-time Inference SKU" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
+| Rate | "Starting at $0.07 / DBU", "beyond free usage" | [Databricks pricing](https://www.databricks.com/product/pricing) |
+| Free allowance | "Every user gets 150 DBUs of free usage every month", and "150 DBUs = $10.50 in US East; the dollar equivalent varies by region." It "only applies to named users and not service principals" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
+| Warehouse | "Genie compute (e.g., SQL Serverless) is billed separately" | [Genie pricing](https://www.databricks.com/product/pricing/genie) |
+
+
+The pages aren't fully clear: the pricing page says the 150 DBU allowance covers Genie Code, and its promotion FAQ says the promotion doesn't. Neither matters for Countermark, which only asks Genie questions.
 
 ## Limits Countermark keeps to
 

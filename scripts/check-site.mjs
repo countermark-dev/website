@@ -142,7 +142,7 @@ for (const key of ['title', 'description']) {
 // 2. Platform status, from src/data/platforms.ts.
 const platformsSrc = readFileSync('src/data/platforms.ts', 'utf8');
 const preview = [...platformsSrc.matchAll(/href: '([^']+)', status: 'preview'/g)].map((m) => m[1]);
-if (preview.length < 5) fail('src/data/platforms.ts', `found only ${preview.length} preview platforms; the check can't read the list`);
+if (preview.length < 4) fail('src/data/platforms.ts', `found only ${preview.length} preview platforms; the check can't read the list`);
 for (const href of preview) {
   const f = join(DIST, href, 'index.html');
   if (!existsSync(f)) { fail(href, 'no page for this preview platform'); continue; }

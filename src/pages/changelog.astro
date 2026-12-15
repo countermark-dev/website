@@ -9,6 +9,21 @@ import { repoUrl } from '../site.config';
 <div class="wrap pbody prose">
 <p>Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 
+<h2 id="v0.2.2">0.2.2, December 15, 2026</h2>
+<p>Databricks Genie is tested live, Fabric runs say what they cost, and two fixes found in the Genie live test.</p>
+<h3>Changed</h3>
+<ul>
+<li>Databricks Genie is now <a href="/platforms">tested live</a>: run against a real Genie space over a metric view on Azure Databricks, signed in as a user and, in the GitHub Action, as a Microsoft Entra ID service principal. Its <a href="/docs/databricks#cost">docs page</a> gives the cost we measured: about $0.036 an answer for a service principal, free for users through January 31, 2027, plus the warehouse's running time.</li>
+<li>Before it asks a Fabric data agent, <code>run</code> now says how many answers it will ask for and that Fabric bills them as the capacity's Copilot and AI usage, separate from the hours the capacity runs, with about $0.05 an answer, measured in our own live test. In a terminal it asks before going on, as it does for Genie and Cortex. <code>--yes</code> skips the question.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A percentage question answered with a query result in percentage points, like a Genie reply whose result was 13.942 and whose text said "13.94%", was read as 13.942 against a fraction (0.139) and failed with a units cause. When the result matches a percentage written in the reply, it's now read as percentage points. Found in a live run.</li>
+<li>With <code>sources: auto</code>, a Genie space saved in the newer setup format, which lists metric views under its tables, had each metric view read as a plain table: its measures were dropped and its tests came out as table mode, grade C. Each table a space lists is now checked, and metric views are read as metric views. Found in a live run.</li>
+<li>In a narrow terminal, a long line in <code>run</code>'s live view, like a failed answer with its expected value, wrapped onto a second row, and each redraw then left old progress lines stacked on screen. Every live line is now cut to the terminal's width, and the note before the first answer goes on two lines when it doesn't fit on one.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.2`}>v0.2.2 on GitHub</a></p>
+
 <h2 id="v0.2.1">0.2.1, December 14, 2026</h2>
 <p>A Fabric data agent's one-off server errors are now asked again, so they no longer end a run unfinished.</p>
 <h3>Fixed</h3>
