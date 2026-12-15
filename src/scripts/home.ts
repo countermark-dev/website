@@ -1,6 +1,6 @@
-// The landing page's moving parts. The page reads the same without this:
+// The landing page's moving parts (Copy buttons come with the install bar,
+// install-bar.ts). The page reads the same without this:
 // every number, step and the demo's output are already in the HTML.
-import { copyButtons } from './copy';
 import { tryCli } from './try-cli';
 import { demoVideo } from './demo-video';
 import { paused } from './motion';
@@ -84,7 +84,6 @@ function steps(): void {
 }
 
 export function home(): void {
-  copyButtons();
   entrances();
   counter();
   steps();

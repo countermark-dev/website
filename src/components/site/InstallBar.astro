@@ -1,0 +1,82 @@
+---
+// The install bar: a floating bar at the bottom centre of the page that
+// shows the install command for the visitor's computer, with a Copy button
+// (docs brief, section 10.1). The commands come from src/data/install.ts.
+// Every variant is in the HTML; src/scripts/install-bar.ts picks one, shows
+// the bar once the hero has scrolled away, adds room under the page so it
+// never covers anything, and hides it for the rest of the session when it's
+// closed. Without JavaScript the bar never shows, and a plain link to
+// /download sits at the end of the page instead.
+import Icon from '../Icon.astro';
+import { methods } from '../../data/install';
+
+const pick = (id: string) => methods.find((m) => m.id === id && m.works);
+const variants = [
+  { os: 'mac', label: 'Install on macOS', how: 'with Homebrew', name: 'Homebrew', m: pick('brew') },
+  { os: 'windows', label: 'Install on Windows', how: 'with PowerShell', name: 'PowerShell', m: pick('ps') },
+  { os: 'linux', label: 'Install on Linux', how: 'with the install script', name: 'Linux', m: pick('curl') },
+].filter((v) => v.m);
+---
+<p class="ib-plain"><a href="/download">Install Countermark on your computer</a></p>
+<div class="ib" role="region" aria-label="Install Countermark" data-ib hidden>
+  {variants.map((v) => (
+    <div class="ib-v" data-os={v.os} hidden>
+      <div class="ib-top">
+        <p class="ib-l">{v.label}<span class="ib-how"> {v.how}</span></p>
+        <a class="ib-more" href="/download">Other ways to install</a>
+      </div>
+      <div class="cmd ib-cmd"><span class="p" aria-hidden="true">$</span><code id={`ib-${v.os}`} tabindex="0">{v.m!.cmd}</code><button type="button" data-copy={`ib-${v.os}`} aria-label={`Copy the ${v.name} install command`}><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
+    </div>
+  ))}
+  <div class="ib-v" data-os="other" hidden>
+    <div class="ib-top">
+      <p class="ib-l">Countermark runs on macOS, Windows and Linux computers.</p>
+    </div>
+    <a class="btn primary sm ib-go" href="/download"><Icon name="download" size={16} width={2} />Install on your computer</a>
+  </div>
+  <button type="button" class="ib-x" data-ib-close aria-label="Close the install bar"><Icon name="x" size={18} width={2.2} /></button>
+</div>
+<p class="sr" aria-live="polite" data-ib-say></p>
+<style>
+  .ib-plain { max-width: var(--wrap); margin: 3rem auto 0; padding: 0 1.5rem; font-weight: 600; }
+  :global(.js) .ib-plain { display: none; }
+  .ib {
+    position: fixed; z-index: 14; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%); width: min(42rem, calc(100% - 2rem));
+    display: flex; align-items: flex-start; gap: .4rem; padding: .7rem .6rem .7rem 1rem;
+    border-radius: 18px; background: var(--card); color: var(--ink); border: 1px solid var(--line2);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45);
+  }
+  .ib[hidden], .ib-v[hidden] { display: none; }
+  .ib-v { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+  .ib-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; padding-top: .3rem; }
+  .ib-l { margin: 0; font-size: .9rem; font-weight: 600; }
+  .ib-more { font-size: .875rem; min-height: 24px; display: inline-flex; align-items: center; }
+  .ib-cmd { padding: .3rem .3rem .3rem .9rem; border-radius: 12px; }
+  .ib-cmd code { font-size: .85rem; }
+  .ib-go { align-self: flex-start; }
+  .ib-x {
+    flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--ink);
+  }
+  .ib-x:hover { background: var(--soft2); }
+  :global(:root[data-contrast='high']) .ib { border: 2px solid var(--ink); }
+  /* Slides up a little when it first shows; with motion off it just appears
+     (install-bar.ts adds .ib-anim only when motion is on). */
+  .ib.ib-anim { animation: ib-up .22s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes ib-up { from { transform: translate(-50%, 1.2rem); } }
+  @media (prefers-reduced-motion: reduce) { .ib.ib-anim { animation: none; } }
+  .ib-go { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .ib { width: calc(100% - 1.2rem); bottom: max(.6rem, env(safe-area-inset-bottom)); padding: .5rem .4rem .5rem .8rem; }
+    .ib-how, .ib-cmd .p, .ib-cmd :global(svg), .ib-go :global(svg) { display: none; }
+    .ib-l { font-size: .85rem; }
+    .ib-top { padding-top: .1rem; }
+    .ib-v { gap: .4rem; }
+  }
+  @media print { .ib, .ib-plain { display: none !important; } }
+</style>
+<script>
+  import { installBar } from '../../scripts/install-bar';
+  installBar();
+</script>
