@@ -1,25 +1,69 @@
 ---
+// Now, Next and Later. Platforms and their release stages come from
+// src/data/platforms.json; the version from src/data/release.json.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Stage from '../components/stage/Stage.astro';
+import { built, planned } from '../data/platforms';
+import release from '../data/release.json';
+
 const cols = [
-  { when: 'Now', h: 'v0.2', items: ['Microsoft Foundry, tested live', 'Fabric data agents, tested live when signed in as a user', 'Databricks Genie, tested live as a user and as a service principal', 'In public preview: any HTTP or MCP agent, Snowflake Cortex Analyst and Cortex Agents', 'Semantic models, example queries, question files and tables as sources', 'Each question asked several times, with a flip rate and a gate on consistency', 'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action'] },
-  { when: 'Next', h: 'Planned', items: ['Setting up CI on Fabric: a command that writes the workflow, and a check of the service principal', 'dbt MetricFlow', 'CSV, Parquet and Excel data through a built-in DuckDB', 'Postgres, SQL Server, BigQuery and KQL', 'Signed Windows builds'] },
-  { when: 'Later', h: 'Later', items: ['Power BI report visuals and Databricks dashboards as sources', 'Questions taken from query history', 'Phrasing checks: does the answer change when the question is reworded?'] },
-  { when: 'After that', h: 'Maybe', items: ['A hosted version for teams: score history, alerts and team admin. The CLI never loses features to it'] },
+  {
+    id: 'now', when: 'Now', h: `In version ${release.series}`, platforms: built,
+    items: [
+      'Semantic models, example queries, test files and tables as sources of truth',
+      'Each question asked several times with --repeat, with a flip rate and a gate on it',
+      'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action',
+    ],
+  },
+  {
+    id: 'next', when: 'Next', h: 'Being built next', platforms: planned,
+    items: [
+      'Setting up CI on Microsoft Fabric: a command that writes the workflow, and a check of the service principal',
+      'CSV, Parquet and Excel data through a built-in DuckDB',
+      'Postgres, SQL Server, BigQuery and KQL',
+      'Signed Windows builds',
+    ],
+  },
+  {
+    id: 'later', when: 'Later', h: 'After that', platforms: [],
+    items: [
+      'Power BI report visuals and Databricks dashboards as sources of truth',
+      'Questions taken from query history',
+      'Phrasing checks: does the answer change when the question is reworded?',
+      'Maybe a hosted version for teams, with score history, alerts and team admin. The CLI never loses features to it',
+    ],
+  },
 ];
 ---
-<Base title="Roadmap · Countermark" description="What Countermark does now, and what comes next.">
+<Base title="Roadmap · Countermark" description="What Countermark does now, what is being built next and what comes later, with each platform's release stage.">
 <PageHero eyebrow="Roadmap" title="Where it's going." lede="No dates: each part ships when it's tested. Ask for what you need on GitHub, and the most wanted go first." />
 <div class="wrap pbody">
 <ol class="cols">
-{cols.map((c) => <li class="card"><p class="eyebrow">{c.when}</p><h2>{c.h}</h2><ul>{c.items.map((i) => <li>{i}</li>)}</ul></li>)}
+{cols.map((c) => (
+<li class="card">
+<p class="eyebrow">{c.when}</p>
+<h2 id={`h-${c.id}`}>{c.h}</h2>
+{c.platforms.length > 0 && (
+<ul class="plats" aria-label={`Platforms: ${c.when.toLowerCase()}`}>
+{c.platforms.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}>{p.nav}</a> <Stage stage={p.stage} /></li>)}
+</ul>
+)}
+<ul>{c.items.map((i) => <li>{i}</li>)}</ul>
+</li>
+))}
 </ol>
+<p class="small next"><a href="/docs/release-stages">What the release stages mean</a> · <a href="/platforms">Every platform and its limitations</a> · <a href="/changelog">What changed in each version</a></p>
 </div>
 <style>
-  .cols { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .cols { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
   .cols .eyebrow { margin: 0; }
   .cols h2 { margin: .3rem 0 0; font-size: 1.4rem; }
   .cols ul { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--ink2); }
   .cols ul li + li { margin-top: .4rem; }
+  .cols .plats { padding: 0; list-style: none; display: grid; gap: .45rem; }
+  .plats li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+  .plats li + li { margin-top: 0; }
+  .next { margin-top: 1.6rem; }
 </style>
 </Base>

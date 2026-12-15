@@ -1,0 +1,190 @@
+---
+// The example report, part by part, with a short caption for each, for a
+// first-time visitor. Every number, question and sentence is read from the
+// real report (src/data/example-report.html, through src/data/live.ts), the
+// CLI's demo results (src/data/cli/demo-full.json) and the CLI's own output
+// for --repeat (src/data/cli/screens/07-result-repeat.plain.txt).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { live, liveDate, asked, scored, test, causeOf, causeName } from '../../data/live';
+import reportHtml from '../../data/example-report.html?raw';
+import demo from '../../data/cli/demo-full.json';
+import repeatScreen from '../../data/cli/screens/07-result-repeat.plain.txt?raw';
+
+const decode = (s: string) => s
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// The failed test the walkthrough follows: the report's first failure.
+const t = test('t-0006');
+if (t.verdict !== 'fail' || causeOf(t) !== 'fiscal-calendar') throw new Error('t-0006 changed; update the walkthrough.');
+const promptMatch = reportHtml.match(/<pre id="fix-t-0006" hidden>([\s\S]*?)<\/pre>/);
+if (!promptMatch) throw new Error('The example report has no fix prompt for t-0006.');
+const fixPrompt = decode(promptMatch[1]);
+
+// The --repeat summary line, as the CLI prints it.
+const repeatLine = repeatScreen.match(/^asked \d+ times each: right every time (\d+) of (\d+), flip rate (\d+)%$/m);
+if (!repeatLine) throw new Error('The --repeat screen changed; update the walkthrough.');
+
+const top = live.causes[0];
+const demoCauses = demo.causes.slice(0, 3).map((c) => c.text);
+const pct = (n: number) => Math.round((n / live.causes[0].count) * 100);
+const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') : s);
+---
+<Base title="Example report, explained · Countermark" description="What each part of a Countermark report means: the score, right every time, the flip rate, causes, a failed test and the fix prompt, using a real report.">
+<div class="wrap pbody walk">
+<nav class="crumbs small" aria-label="Breadcrumb"><a href="/example-report">Example report</a> <span aria-hidden="true">/</span> <span aria-current="page">Explained</span></nav>
+<header class="wh">
+<p class="eyebrow">Example report, explained</p>
+<h1 class="h1">How to read a Countermark report.</h1>
+<p class="lede">Each part of the report, with what it tells you. The numbers come from a real run: {asked} questions asked of our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer.</p>
+<div class="row acts"><a class="btn primary" href="/example-report"><Icon name="file" size={18} />Open the full example report</a></div>
+</header>
+
+<ol class="parts">
+
+<li class="part" id="score">
+<div class="fig card">
+<div class="scorebig"><b>{live.score}</b><span>score / 100</span></div>
+<p class="counts"><span><b>{live.counts.pass}</b> pass</span><span><b>{live.counts.fail}</b> fail</span><span><b>{live.counts.unclear}</b> unclear</span></p>
+<p class="small">Kept out of the score: {live.counts.grade_c} grade C tests, {live.counts.conflicts} source conflicts.</p>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">1</span>The score</h2>
+<p>The share of tests answered right, out of 100. Here, {live.counts.pass} of the {scored} tests in the score were right, so the score is {live.score}.</p>
+<p>Only grade A and B tests count: their right answers come from a source Countermark trusts. Grade C tests and questions whose sources disagree are listed, but kept out.</p>
+<p class="rel"><a href="/docs/scoring">Scoring and tolerance</a></p>
+</div>
+</li>
+
+<li class="part" id="right-every-time">
+<div class="fig card">
+<pre class="term" tabindex="0" aria-label="The CLI's summary line for a run with --repeat 3">{repeatLine[0]}</pre>
+<p class="small">The CLI's own output for a run with <code>--repeat 3</code>. The example run asked each question once, so its report has no such line.</p>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">2</span>Right every time</h2>
+<p>Run with <code>--repeat</code>, and Countermark asks each question several times. A test counts as right only when every attempt was right.</p>
+<p>In this line, {repeatLine[1]} of {repeatLine[2]} tests were right every time. A test that's right only some of the time is a test your users can't rely on.</p>
+<p class="rel"><a href="/docs/repeat">Catch answers that change between runs</a></p>
+</div>
+</li>
+
+<li class="part" id="flip-rate">
+<div class="fig card">
+<p class="flip"><b>{repeatLine[3]}%</b><span>flip rate</span></p>
+<p class="small">From the same line of output.</p>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">3</span>Flip rate</h2>
+<p>The share of tests whose answers changed between attempts. A flip rate of {repeatLine[3]}% means about {repeatLine[3]} tests in every 100 got different answers to the same question.</p>
+<p>A gate can fail your CI when it's too high: <code>--min-consistency 2</code> fails the run when more than 2% of tests flip.</p>
+<p class="rel"><a href="/docs/consistency">Consistency and flip rate</a></p>
+</div>
+</li>
+
+<li class="part" id="causes">
+<div class="fig card">
+<p class="figh">Why it failed</p>
+<ul class="bars">
+{live.causes.map((c) => <li><span class="bl">{c.text}</span><span class="bar" aria-hidden="true"><b style={`width:${pct(c.count)}%`}></b></span><span class="bc">{c.count}<span class="sr"> {c.count === 1 ? 'failure' : 'failures'}</span></span></li>)}
+</ul>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">4</span>Causes</h2>
+<p>For each failed test, Countermark names a cause: its reason the answer was wrong. The report lists them worst first. Here, {top.count} failures share one cause: {top.text.toLowerCase()}.</p>
+<p>Fix the top cause first. One change to the agent's instructions often clears several failures at once.</p>
+<p>The built-in demo, <code>countermark demo</code>, names other causes too, like these:</p>
+<ul class="dc">{demoCauses.map((c) => <li>{c}</li>)}</ul>
+<p class="rel"><a href="/docs/why-it-failed">Why it failed (causes)</a></p>
+</div>
+</li>
+
+<li class="part" id="failed-test">
+<div class="fig card">
+<p class="q">"{t.question}"</p>
+<div class="said">
+<div class="bad"><span>Agent said</span><b>{num(t.got)}</b></div>
+<div class="good"><span>Right answer</span><b>{t.expected}</b></div>
+</div>
+{t.reply && <p class="small">The agent's reply: "{t.reply}"</p>}
+<p class="small">{t.id} · grade {t.grade} · {t.source}</p>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">5</span>A failed test</h2>
+<p>Each failure shows the question, what the agent said and the right answer, worked out with a query on your own data. Under them, the report puts the query the agent ran next to the right one.</p>
+<p>Here, the cause is {causeName['fiscal-calendar'].toLowerCase()}. {t.why}</p>
+<p class="rel"><a href="/example-report">See every failure in the example report</a></p>
+</div>
+</li>
+
+<li class="part" id="fix-prompt">
+<div class="fig card">
+<p class="figh">Copy fix prompt</p>
+<pre class="prompt" tabindex="0" aria-label="The fix prompt for this test">{fixPrompt}</pre>
+</div>
+<div class="cap">
+<h2><span class="n" aria-hidden="true">6</span>The fix prompt</h2>
+<p>Every failure has a Copy fix prompt button. The prompt says what went wrong, how many other tests fail the same way, and what to change in the agent's instructions.</p>
+<p>Paste it where you edit the agent, or give it to a coding assistant. It ends with <code>countermark run --only failed</code>, which asks only the tests that failed, so you can check the fix in seconds.</p>
+<p class="rel"><a href="/docs/fix-and-rerun">Fix what failed and re-run only the failures</a></p>
+</div>
+</li>
+
+</ol>
+
+<section class="nexts" aria-labelledby="h-next">
+<h2 id="h-next">Next steps</h2>
+<ul>
+<li><a href="/example-report">The example report</a>: every test in the run, with filters.</li>
+<li><a href="/#try">Run the demo in your browser</a>: make a report like this one from sample data.</li>
+<li><a href="/download">Install Countermark</a>: then run <code>countermark demo</code>.</li>
+</ul>
+</section>
+</div>
+<style>
+  .crumbs { margin: 0 0 1.4rem; }
+  .crumbs a { color: var(--muted); }
+  .wh .acts { margin-top: 1.4rem; }
+  .parts { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .part { min-width: 0; display: grid; gap: 1.4rem 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; scroll-margin-top: 6rem; }
+  .fig { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+  .fig p { margin: 0; }
+  .cap { min-width: 0; }
+  .cap h2 { margin: 0 0 .6rem; font-size: 1.4rem; letter-spacing: -.02em; display: flex; align-items: center; gap: .7rem; }
+  .n { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: .95rem; font-weight: 700; }
+  .cap p { margin: .6rem 0 0; color: var(--ink2); }
+  .cap .rel { font-weight: 600; }
+  .scorebig { display: flex; align-items: baseline; gap: .6rem; }
+  .scorebig b, .flip b { font-size: 3.4rem; line-height: 1; letter-spacing: -.04em; }
+  .scorebig span, .flip span { color: var(--muted); }
+  .flip { display: flex; align-items: baseline; gap: .6rem; }
+  .counts { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; color: var(--muted); }
+  .counts b { color: var(--ink); }
+  .term, .prompt { margin: 0; padding: .9rem 1rem; border-radius: 12px; background: var(--code); color: var(--codeInk); font-size: .84rem; line-height: 1.7; overflow-x: auto; }
+  .term { white-space: pre; }
+  .prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term:focus-visible, .prompt:focus-visible { outline-offset: 2px; }
+  .figh { margin: 0; font-size: 1rem; font-weight: 700; }
+  .bars { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
+  .bars li { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; align-items: center; font-size: .92rem; }
+  .bar { grid-column: 1; display: block; width: 100%; height: 8px; border-radius: 99px; background: var(--soft2); overflow: hidden; }
+  .bar b { display: block; height: 100%; border-radius: 99px; background: var(--warn); }
+  .bl { grid-column: 1; }
+  .bc { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--mono); font-weight: 600; }
+  .q { font-weight: 600; font-size: 1.05rem; }
+  .said { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .said div { border-radius: 12px; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .2rem; }
+  .said span { font-size: .8rem; font-weight: 600; }
+  .said b { font-size: 1.5rem; letter-spacing: -.02em; }
+  .said .bad { background: var(--warn-bg); color: var(--warn); }
+  .said .good { background: var(--ok-bg); color: var(--ok); }
+  :global(:root[data-contrast='high']) .said div { border: 1.5px solid currentColor; }
+  .dc { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--ink2); }
+  .nexts { margin-top: 4rem; }
+  .nexts h2 { margin: 0 0 .6rem; font-size: 1.4rem; }
+  .nexts ul { margin: 0; padding-left: 1.2rem; color: var(--ink2); }
+  .nexts li + li { margin-top: .4rem; }
+</style>
+</Base>

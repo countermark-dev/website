@@ -7,8 +7,11 @@ import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import A11yPanel from '../components/A11yPanel.astro';
+import InstallBar from '../components/site/InstallBar.astro';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+// The install bar shows on every page but the download page itself.
+const installBar = (Astro.url.pathname.replace(/\/$/, '') || '/') !== '/download';
 ---
 <!doctype html>
 <html lang="en">
@@ -21,6 +24,7 @@ const { title, description } = Astro.props;
     <Header />
     <main id="main" tabindex="-1">
       <slot />
+      {installBar && <InstallBar />}
     </main>
     <Footer />
     <A11yPanel />
