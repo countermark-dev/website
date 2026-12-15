@@ -1,22 +1,128 @@
 ---
-title: README badge
-description: Show your agent's score where people look.
+title: Add the README badge
+description: Write a badge with your agent's score, put it in your README, and keep it current from CI.
+kind: how-to
 ---
 import badge from '../../../data/cli/badge.svg?raw';
 import { score } from '../../../data/demo';
 
+At the end, your README shows your agent's latest score as a badge, kept up to date from CI.
+
 <p><span class="badge" role="img" aria-label={`countermark: ${score}/100`} set:html={badge} /></p>
 
-That's the badge `countermark run --badge` writes for the sample run's score of {score}.
+That's the badge for the sample run's score of {score}. It's green from 85, amber from 70, and red below.
 
-```
-$ countermark run --badge
+## Before you start
+
+- Countermark set up for your agent, with tests from `countermark gen`.
+- A README in your repository.
+- For step 3, a GitHub Actions workflow that runs Countermark on your default branch, and permission to let it push commits.
+- Time: about 10 minutes.
+- Cost: none beyond the run that writes the badge. The badge is a file in your repository: no server is involved.
+
+## Steps
+
+### 1. Write the badge
+
+`--badge` writes `countermark-badge.svg` next to the report, from the run's score.
+
+```sh
+countermark run --badge
 ```
 
-It writes `countermark-badge.svg` (change the path with `report.badge`). Put it in your README:
+You'll see something like:
 
+```text
+wrote ./countermark-report.html
+wrote ./countermark-badge.svg
+score=77 pass=37 fail=8 unclear=3 gate=0
 ```
+
+To write it somewhere else, set `report.badge` in `countermark.yaml`:
+
+```yaml
+report:
+  badge: docs/countermark-badge.svg
+```
+
+### 2. Put it in your README
+
+Add an image link to the file:
+
+```md
 ![countermark score](./countermark-badge.svg)
 ```
 
-Green from 85, amber from 70, red below. Commit it from CI on merges to `main` so it stays current. No server involved.
+Commit the badge and the README. Expected result: the badge shows on your repository's page.
+
+### 3. Keep it current from CI
+
+Write the badge on runs on your default branch, and commit it back. With the GitHub Action, pass `--badge` in `args`, then commit the file in a later step:
+
+```yaml
+name: countermark-badge
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write        # push the badge
+  actions: read
+
+jobs:
+  countermark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: countermark-dev/setup-countermark@v1
+        with:
+          args: --badge
+        env:
+          AGENT_TOKEN: ${{ secrets.AGENT_TOKEN }}
+      - name: Commit the badge
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add countermark-badge.svg
+          git diff --cached --quiet || git commit -m "Update the Countermark badge"
+          git push
+```
+
+A push made with the workflow's own token doesn't start another workflow run, so this doesn't loop.
+
+Expected result: after the next push to `main`, the workflow commits the new badge when the score changed.
+
+## Check it worked
+
+Open your repository's page. The badge shows the score of the latest run on `main`, and its text reads "countermark" and the score out of 100.
+
+## Undo or clean up
+
+- Remove the image line from the README and delete `countermark-badge.svg`.
+- Remove `--badge` from `args`, and the commit step, or delete the badge workflow.
+- Remove `report.badge` from `countermark.yaml` if you set it.
+
+## Troubleshooting
+
+### The badge doesn't change
+
+Cause: the run that writes it isn't on your default branch, or the commit step didn't push.
+
+Fix: check that the workflow runs on pushes to `main`, that it has `contents: write`, and that branch protection lets the workflow push. If your branch protection doesn't allow pushes from workflows, write the badge to a branch that allows them and link to it from the README.
+
+How to confirm it's fixed: the workflow log shows a commit of `countermark-badge.svg`.
+
+### The image is broken in the README
+
+Cause: the path in the README doesn't match where the badge is, for example after setting `report.badge`.
+
+Fix: use the same path in the README as in `report.badge`, relative to the README.
+
+How to confirm it's fixed: the badge shows on the repository's page.
+
+## Next steps
+
+- [Add Countermark to GitHub Actions](/docs/github-actions): the workflow that runs the tests.
+- [Block a pull request when the score drops](/docs/gates): fail CI below a score.
+- [countermark run](/docs/commands/run): every flag, including `--badge`.
