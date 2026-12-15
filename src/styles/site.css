@@ -114,7 +114,9 @@ h1, h2, h3 { line-height: 1.1; }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 :root[data-contrast='high'] .badge { border: 1.5px solid currentColor; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 20rem)), 1fr)); }
-.note { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: 12px; background: var(--info-bg); color: var(--info); }
+/* Looks like the docs Note callout (docs.css), so site pages and docs match. */
+.note { display: flex; gap: .75rem; align-items: flex-start; padding: .8rem 1.1rem; border-radius: 10px; border: 1px solid var(--line2); border-left: 5px solid var(--accent); background: var(--soft); color: var(--ink); }
+.note svg { color: var(--accent); }
 .note p { margin: 0; }
 .note a { color: inherit; font-weight: 600; }
 .note svg { flex: 0 0 auto; margin-top: .15em; }
