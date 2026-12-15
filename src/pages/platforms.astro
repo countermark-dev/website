@@ -1,53 +1,78 @@
 ---
-// Every platform and how far it's been tested. Statuses come from
-// src/data/platforms.ts, decided from the recorded live runs.
+// Every platform, its release stage and limitations, and what you can test
+// on it. All of it comes from src/data/platforms.json; stages are defined on
+// /docs/release-stages.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { platforms, planned, stages } from '../data/platforms';
+import Stage from '../components/stage/Stage.astro';
+import { platforms, stages, type Stage as S } from '../data/platforms';
+
+const order: S[] = ['ga', 'preview', 'planned'];
 ---
-<Base title="Platforms · Countermark" description="The data agents Countermark tests, and how far each one has been tested: Microsoft Foundry, Fabric and Databricks Genie are tested live; HTTP, MCP and Snowflake Cortex are in public preview.">
-<PageHero eyebrow="Platforms" title="Works where your agent lives. Honest about what's been tested." />
+<Base title="Platforms · Countermark" description="The agents Countermark tests, from Microsoft Fabric and Databricks Genie to your own HTTP or MCP agent: what you can check on each, its release stage and its limitations.">
+<PageHero eyebrow="Platforms" title="Works where your agent lives." lede="What you can test on each platform, how far each one has been tested, and what it can't do yet." />
 <div class="wrap pbody">
-<dl class="legend">
-<div><dt><span class="stage stage-ga">{stages.ga.name}</span></dt><dd>{stages.ga.text}</dd></div>
-<div><dt><span class="stage stage-preview">{stages.preview.name}</span></dt><dd>{stages.preview.text}</dd></div>
+<section class="legend" aria-labelledby="legend-h">
+<h2 id="legend-h" class="sr">Release stages</h2>
+<dl>
+{order.map((s) => <div><dt><Stage stage={s} long /></dt><dd>{stages[s].text}</dd></div>)}
 </dl>
+<p class="small"><a href="/docs/release-stages">How release stages work</a></p>
+</section>
 <ul class="pcards">
-{platforms.filter((p) => p.stage !== 'planned').map((p) => (
-<li class="card">
-<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><h2>{p.name}</h2><span class={`stage stage-${p.stage}`} data-stage={p.stage} data-platform={p.id}>{stages[p.stage].short}</span></div>
+{platforms.map((p) => (
+<li class="card" data-platform={p.id} data-stage={p.stage}>
+<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><h2>{p.name}</h2></div>
+<div class="st"><Stage stage={p.stage} link long />{p.limitations && <p class="lim"><span>Limitations:</span> {p.limitations}</p>}</div>
+<div class="what">
+<h3>What you can test</h3>
+<p>{p.benefit}</p>
+</div>
+{p.stage !== 'planned' && (
 <dl class="kv">
 <div><dt>Right answers from</dt><dd>{p.truth}</dd></div>
 <div><dt>How it asks</dt><dd>{p.asks}</dd></div>
 </dl>
+)}
+{p.need.length > 0 && (
+<div>
 <h3>What you need</h3>
 <ul class="need">{p.need.map((n) => <li><Icon name="check" size={16} width={2.4} />{n}</li>)}</ul>
-<a class="more" href={p.href}>Setup guide<span class="sr">: {p.name}</span><Icon name="arrow" size={16} width={2.2} /></a>
+</div>
+)}
+<div class="links">
+<a href={p.href}>{p.stage === 'planned' ? 'What is planned' : 'Platform page'}<span class="sr">: {p.name}</span><Icon name="arrow" size={16} width={2.2} /></a>
+{p.guide && <a href={p.guide}>How-to guide<span class="sr">: {p.name}</span><Icon name="arrow" size={16} width={2.2} /></a>}
+</div>
 </li>
 ))}
 </ul>
-<h2 class="sub">Not in v0.1</h2>
-<ul class="laterlist">{planned.map((l) => <li><a href={l.href}>{l.name}</a>: {l.benefit}</li>)}</ul>
+<p class="small next">Need a platform that isn't here? <a href="/roadmap">See the roadmap</a>, or point Countermark at <a href="/docs/http">any agent over HTTP</a>.</p>
 </div>
 <style>
-  .legend { margin: 0 0 2rem; display: flex; flex-wrap: wrap; gap: .8rem 2rem; }
-  .legend div { display: flex; gap: .7rem; align-items: baseline; max-width: 34rem; }
+  .legend { margin: 0 0 2.4rem; }
+  .legend dl { margin: 0; display: grid; gap: .8rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .legend dl div { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
   .legend dt, .legend dd { margin: 0; }
   .legend dd { color: var(--muted); font-size: .92rem; }
+  .legend .small { margin: 1rem 0 0; }
   .pcards { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
   .pcards > li { display: flex; flex-direction: column; gap: 1rem; }
-  .ph { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
-  .ph h2 { margin: 0; flex: 1 1 10rem; font-size: 1.2rem; letter-spacing: -.01em; }
+  .ph { display: flex; align-items: center; gap: .8rem; }
+  .ph h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.01em; }
+  .st { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .lim { margin: 0; font-size: .9rem; color: var(--ink2); }
+  .lim span { font-weight: 600; }
+  .what p { margin: .35rem 0 0; font-size: 1.02rem; }
   .kv { margin: 0; display: grid; gap: .8rem; }
-  .kv dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .kv dd { margin: .15rem 0 0; }
-  h3 { margin: 0; font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .need { margin: -.4rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; }
+  .kv dt, h3 { margin: 0; font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .kv dd { margin: .15rem 0 0; font-size: .95rem; color: var(--ink2); }
+  .need { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; }
   .need li { display: flex; gap: .5rem; align-items: flex-start; font-size: .95rem; }
   .need :global(svg) { flex: 0 0 auto; margin-top: .2em; color: var(--ok); }
-  .more { margin-top: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; }
-  .sub { margin: 3rem 0 .6rem; font-size: 1.3rem; }
-  .laterlist { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+  .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+  .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; }
+  .next { margin-top: 2rem; }
 </style>
 </Base>
