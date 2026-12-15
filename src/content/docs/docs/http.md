@@ -1,9 +1,9 @@
 ---
+platform: http
+kind: reference
 title: Your own agent (HTTP)
 description: Test an agent you built, through the HTTP endpoint it already has.
 ---
-
-<div class="status" role="note"><p><span class="badge">Public preview</span> Tested end to end against our own example agents. There's no recorded run against someone else's agent yet.</p></div>
 
 For agents you built: LangGraph, CrewAI, the OpenAI Agents SDK, a FastAPI service. If you can send it a question over HTTP, Countermark can test it.
 

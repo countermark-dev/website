@@ -1,0 +1,20 @@
+---
+// A search box for the docs (combobox pattern). Press / anywhere to focus
+// it. Without JavaScript it stays hidden and the menu is still there.
+interface Props { id: string; big?: boolean }
+const { id, big = false } = Astro.props;
+---
+<div class:list={['dsearch', 'js-only', big && 'big']} data-docs-search>
+  <label for={`${id}-q`} class="dsearch-label">Search the docs</label>
+  <div class="dsearch-box">
+    <input id={`${id}-q`} type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`}
+      autocomplete="off" spellcheck="false" placeholder="Search: a command, a flag, a message" />
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <ul id={`${id}-list`} role="listbox" aria-label="Search results" hidden></ul>
+  <p class="sr-only" role="status" aria-live="polite" data-status></p>
+</div>
+<script>
+  import { docsSearch } from '../../scripts/docs-search';
+  docsSearch();
+</script>

@@ -1,0 +1,178 @@
+{
+  "stages": {
+    "ga": {
+      "name": "Generally available",
+      "short": "GA",
+      "text": "Tested end to end against the real service, with the run on record and its report in the repo. Covered by release checks. Breaking changes follow the changelog with notice."
+    },
+    "preview": {
+      "name": "Public preview",
+      "short": "Public preview",
+      "text": "Built from the vendor's documented APIs and tested against fakes and example agents. Not yet run against a real workspace. Works, but expect rough edges."
+    },
+    "planned": {
+      "name": "Planned",
+      "short": "Planned",
+      "text": "On the roadmap, not built yet."
+    }
+  },
+  "platforms": [
+    {
+      "id": "fabric",
+      "href": "/docs/fabric",
+      "name": "Microsoft Fabric and Power BI data agents",
+      "short": "Fabric",
+      "nav": "Microsoft Fabric and Power BI",
+      "icon": "grid",
+      "tile": "teal",
+      "vendor": "Microsoft",
+      "stage": "ga",
+      "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse sources are untested.",
+      "benefit": "Check a Fabric data agent against its own semantic model, example queries and lakehouse tables.",
+      "truth": "DAX on your semantic model",
+      "asks": "Your Fabric data agent",
+      "need": [
+        "A Microsoft sign-in with read access to the workspace",
+        "Read and Build permission on the semantic model"
+      ],
+      "guide": "/docs/test-fabric"
+    },
+    {
+      "id": "databricks",
+      "href": "/docs/databricks",
+      "name": "Databricks Genie",
+      "short": "Genie",
+      "nav": "Databricks Genie",
+      "icon": "db",
+      "tile": "red",
+      "vendor": "Databricks",
+      "stage": "ga",
+      "limitations": null,
+      "benefit": "Check a Genie space against its own metric views, example SQL and tables.",
+      "truth": "SQL on your metric views",
+      "asks": "The Genie API. One conversation per question, deleted after",
+      "need": [
+        "A browser sign-in to the workspace",
+        "Access to the Genie space and a SQL warehouse"
+      ],
+      "guide": "/docs/test-databricks"
+    },
+    {
+      "id": "foundry",
+      "href": "/docs/foundry",
+      "name": "Microsoft Foundry (prompt agents)",
+      "short": "Foundry",
+      "nav": "Microsoft Foundry",
+      "icon": "hex",
+      "tile": "violet",
+      "vendor": "Microsoft",
+      "stage": "ga",
+      "limitations": "Hosted agents and agent applications are Public preview.",
+      "benefit": "Check a Foundry agent against the data platform its answers come from.",
+      "truth": "The data platform you choose",
+      "asks": "Prompt agents on the Responses API, with nothing stored",
+      "need": [
+        "The Foundry User role on the project",
+        "A browser sign-in, or the Azure CLI"
+      ],
+      "guide": "/docs/test-foundry"
+    },
+    {
+      "id": "snowflake",
+      "href": "/docs/snowflake",
+      "name": "Snowflake Cortex Analyst",
+      "short": "Cortex Analyst",
+      "nav": "Snowflake Cortex Analyst",
+      "icon": "flake",
+      "tile": "sky",
+      "vendor": "Snowflake",
+      "stage": "preview",
+      "limitations": null,
+      "benefit": "Check Cortex Analyst against its semantic views and verified queries.",
+      "truth": "SQL on your semantic views",
+      "asks": "Cortex Analyst",
+      "need": [
+        "A key pair or a programmatic access token",
+        "The SNOWFLAKE.CORTEX_USER role and SELECT on the view"
+      ],
+      "guide": "/docs/test-snowflake"
+    },
+    {
+      "id": "cortex-agents",
+      "href": "/docs/cortex-agents",
+      "name": "Snowflake Cortex Agents",
+      "short": "Cortex Agents",
+      "nav": "Snowflake Cortex Agents",
+      "icon": "flake",
+      "tile": "sky",
+      "vendor": "Snowflake",
+      "stage": "preview",
+      "limitations": null,
+      "benefit": "Check a Cortex Agent against the semantic views its Cortex Analyst tools use.",
+      "truth": "SQL on the semantic views its Analyst tools use",
+      "asks": "Your Cortex Agent",
+      "need": [
+        "A key pair or a programmatic access token",
+        "USAGE on the agent and SELECT on its views"
+      ],
+      "guide": "/docs/test-snowflake"
+    },
+    {
+      "id": "http",
+      "href": "/docs/http",
+      "name": "Your own agent over HTTP",
+      "short": "HTTP",
+      "nav": "HTTP agents",
+      "icon": "plug",
+      "tile": "ink",
+      "vendor": "your agent",
+      "stage": "preview",
+      "limitations": null,
+      "benefit": "Check an agent you built against your own data platform or your own test file.",
+      "truth": "The data platform you choose",
+      "asks": "Your HTTP endpoint, one question per call",
+      "need": [
+        "The agent's URL",
+        "Any headers it needs, from environment variables"
+      ],
+      "guide": "/docs/test-http"
+    },
+    {
+      "id": "mcp",
+      "href": "/docs/mcp",
+      "name": "MCP agents",
+      "short": "MCP",
+      "nav": "MCP agents",
+      "icon": "plug",
+      "tile": "sky",
+      "vendor": "the MCP",
+      "stage": "preview",
+      "limitations": null,
+      "benefit": "Check an agent that answers through an MCP tool.",
+      "truth": "The data platform you choose",
+      "asks": "Your MCP tool, over stdio or streamable HTTP",
+      "need": [
+        "The MCP command or URL",
+        "The name of the tool that answers questions"
+      ],
+      "guide": "/docs/test-mcp"
+    },
+    {
+      "id": "dbt",
+      "href": "/docs/dbt",
+      "name": "dbt (MetricFlow)",
+      "short": "dbt",
+      "nav": "dbt",
+      "icon": "layers",
+      "tile": "ink",
+      "vendor": "dbt",
+      "stage": "planned",
+      "limitations": null,
+      "benefit": "MetricFlow metrics as a source of truth.",
+      "truth": "MetricFlow metrics",
+      "asks": "",
+      "need": [],
+      "guide": null
+    }
+  ]
+}

@@ -284,3 +284,13 @@ h1, h2, h3 { line-height: 1.1; }
 @media print {
   .top, .a11y-fab, .a11y, .a11y-scrim, .rguide, .pause { display: none !important; }
 }
+
+/* Release stage pill (src/components/stage/Stage.astro). GA is quiet;
+   Public preview and Planned stand out. Same look on every page. */
+.stage { display: inline-flex; align-items: center; white-space: nowrap; font: 600 .72rem/1 var(--sans, inherit); letter-spacing: .01em; padding: .32em .7em; border-radius: 999px; text-decoration: none; vertical-align: .12em; }
+.stage-ga { background: var(--ok-bg); color: var(--ok); }
+.stage-preview { background: var(--warn-bg); color: var(--warn); }
+.stage-planned { background: var(--soft); color: var(--muted); }
+a.stage:hover { text-decoration: underline; }
+a.stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:root[data-contrast='high'] .stage { border: 1.5px solid currentColor; }

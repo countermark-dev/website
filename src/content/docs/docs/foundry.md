@@ -1,9 +1,9 @@
 ---
+platform: foundry
+kind: reference
 title: Microsoft Foundry agents
 description: Test prompt agents, hosted agents and published agent applications in a Foundry project.
 ---
-
-<div class="status" role="note"><p><span class="badge ok">Tested live</span> Prompt agents have run against a real Foundry project. Hosted agents and published agent applications are built from Microsoft's documentation and haven't run against a real project yet.</p></div>
 
 Countermark asks a Foundry agent each question through the Responses API, one request per question, with no conversation carried over. It scores the agent's final answer, as a person would see it.
 

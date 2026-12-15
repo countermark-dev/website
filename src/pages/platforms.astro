@@ -4,19 +4,19 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { platforms, later, statusName, statusText } from '../data/platforms';
+import { platforms, planned, stages } from '../data/platforms';
 ---
 <Base title="Platforms · Countermark" description="The data agents Countermark tests, and how far each one has been tested: Microsoft Foundry, Fabric and Databricks Genie are tested live; HTTP, MCP and Snowflake Cortex are in public preview.">
 <PageHero eyebrow="Platforms" title="Works where your agent lives. Honest about what's been tested." />
 <div class="wrap pbody">
 <dl class="legend">
-<div><dt><span class="badge ok">{statusName.live}</span></dt><dd>{statusText.live}</dd></div>
-<div><dt><span class="badge">{statusName.preview}</span></dt><dd>{statusText.preview}</dd></div>
+<div><dt><span class="stage stage-ga">{stages.ga.name}</span></dt><dd>{stages.ga.text}</dd></div>
+<div><dt><span class="stage stage-preview">{stages.preview.name}</span></dt><dd>{stages.preview.text}</dd></div>
 </dl>
 <ul class="pcards">
-{platforms.map((p) => (
+{platforms.filter((p) => p.stage !== 'planned').map((p) => (
 <li class="card">
-<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><h2>{p.name}</h2><span class:list={['badge', p.status === 'live' && 'ok']}>{statusName[p.status]}</span></div>
+<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><h2>{p.name}</h2><span class={`stage stage-${p.stage}`} data-stage={p.stage} data-platform={p.id}>{stages[p.stage].short}</span></div>
 <dl class="kv">
 <div><dt>Right answers from</dt><dd>{p.truth}</dd></div>
 <div><dt>How it asks</dt><dd>{p.asks}</dd></div>
@@ -28,7 +28,7 @@ import { platforms, later, statusName, statusText } from '../data/platforms';
 ))}
 </ul>
 <h2 class="sub">Not in v0.1</h2>
-<ul class="laterlist">{later.map((l) => <li><a href={l.href}>{l.name}</a>: {l.text}</li>)}</ul>
+<ul class="laterlist">{planned.map((l) => <li><a href={l.href}>{l.name}</a>: {l.benefit}</li>)}</ul>
 </div>
 <style>
   .legend { margin: 0 0 2rem; display: flex; flex-wrap: wrap; gap: .8rem 2rem; }

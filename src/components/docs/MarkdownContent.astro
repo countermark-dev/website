@@ -1,1 +1,19 @@
-<div class="dbody"><slot /></div>
+---
+// The page body. A "Prerequisites" or "Before you start" section (its h2 and
+// everything up to the next h2) is wrapped in <section class="prereqs">, so
+// every guide and platform page shows the same box (docs brief, section 3.3,
+// error prevention). Authors write plain Markdown. The patterns are strings:
+// the Astro compiler misreads regular expression literals that hold tags.
+const html = await Astro.slots.render('default');
+const start = new RegExp('(?:<div class="sl-heading-wrapper[^"]*level-h2[^"]*">)?<h2 [^>]*id="(prerequisites|before-you-start)"');
+const nextH2 = new RegExp('<div class="sl-heading-wrapper[^"]*level-h2|<h2 ', 'g');
+let wrapped = html;
+const m = start.exec(html);
+if (m) {
+  nextH2.lastIndex = m.index + m[0].length;
+  const n = nextH2.exec(html);
+  const end = n ? n.index : html.length;
+  wrapped = html.slice(0, m.index) + `<section class="prereqs" aria-labelledby="${m[1]}">` + html.slice(m.index, end) + '</section>' + html.slice(end);
+}
+---
+<div class="dbody" set:html={wrapped} />

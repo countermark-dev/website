@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { live, liveDate, asked, test, causeName } from '../data/live';
 import suite from '../data/live-suite.json';
-import { platforms, statusName } from '../data/platforms';
+import { platforms, stages } from '../data/platforms';
 import { oneLiner } from '../data/install';
 import { launched } from '../site.config';
 import { demoShort, demoFull } from '../data/media';
@@ -250,7 +250,7 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 <ul class="plats">
 {platforms.map((p) => (
 <li class="card">
-<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><span class:list={['badge', p.status === 'live' && 'ok']}>{statusName[p.status]}</span></div>
+<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><span class={`stage stage-${p.stage}`} data-stage={p.stage} data-platform={p.id}>{stages[p.stage].short}</span></div>
 <h3><a href={p.href}>{p.name}</a></h3>
 <p><b>Right answers:</b> {p.truth}.</p>
 <p><b>Asks:</b> {p.asks}.</p>

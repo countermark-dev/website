@@ -1,8 +1,39 @@
 ---
-// The group the page is in, the title, and the page's one-line summary.
+// The group the page is in, the title, the platform's release stage and
+// limitations (from src/data/platforms.json, never typed on the page), the
+// Countermark version the page was written for, and "Copy page as Markdown".
+import Stage from '../stage/Stage.astro';
+import { byId } from '../../data/platforms';
+import release from '../../data/release.json';
 const { entry, sidebar } = Astro.locals.starlightRoute;
-const group = sidebar.find((g) => g.type === 'group' && g.entries.some((e) => e.type === 'link' && e.isCurrent));
+const inGroup = (e: any): boolean => (e.type === 'link' ? e.isCurrent : e.entries.some(inGroup));
+const group = sidebar.find((g) => g.type === 'group' && g.entries.some(inGroup));
+const p = entry.data.platform ? byId(entry.data.platform) : undefined;
+if (entry.data.platform && !p) throw new Error(`${entry.id}: unknown platform "${entry.data.platform}"`);
+const md = `/${entry.id.replace(/\/index$/, '')}.md`;
 ---
 <p class="eyebrow">{group ? group.label : 'Docs'}</p>
 <h1 class="h1 dtitle" id="_top" tabindex="-1">{entry.data.title}</h1>
 {entry.data.description && <p class="lede">{entry.data.description}</p>}
+<div class="pmeta">
+  {p && <p class="pstage"><span class="small-label">Release stage</span> <Stage stage={p.stage} link long /></p>}
+  <p class="pver">Written for Countermark {release.series}</p>
+  <button type="button" class="pcopy js-only" data-copy-md={md} aria-label="Copy this page as Markdown"><span data-label>Copy page as Markdown</span></button>
+  <a class="pmd" href={md}>View as Markdown</a>
+</div>
+{p && p.limitations && <p class="plimit" data-limitations={p.id}><strong>Limitations:</strong> {p.limitations}</p>}
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy-md]')) {
+    b.addEventListener('click', async () => {
+      const label = b.querySelector('[data-label]');
+      try {
+        const r = await fetch(b.dataset.copyMd!);
+        await navigator.clipboard.writeText(await r.text());
+        if (label) label.textContent = 'Copied';
+      } catch {
+        if (label) label.textContent = 'Couldn’t copy: use View as Markdown';
+      }
+      setTimeout(() => { if (label) label.textContent = 'Copy page as Markdown'; }, 2500);
+    });
+  }
+</script>

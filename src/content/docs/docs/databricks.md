@@ -1,9 +1,9 @@
 ---
+platform: databricks
+kind: reference
 title: Databricks Genie
 description: Test a Genie space against its own metric views, example SQL and tables.
 ---
-
-<div class="status" role="note"><p><span class="badge ok">Tested live</span> Run against a real Genie space over a metric view on Azure Databricks, with the run on record: signed in as a user, and in the GitHub Action as a Microsoft Entra ID service principal.</p></div>
 
 Countermark asks a Genie space questions and checks each answer against the space's own sources of truth:
 

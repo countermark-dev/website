@@ -1,16 +1,27 @@
 ---
-// The docs menu: a small label for each group, then its links.
-const { sidebar } = Astro.locals.starlightRoute;
-type Entry = (typeof sidebar)[number];
-const links = (e: Entry): { href: string; label: string; isCurrent: boolean }[] =>
-  e.type === 'link' ? [e] : e.entries.flatMap(links);
-const clean = (h: string) => h.replace(/\/$/, '');
+// The docs menu: the search box, then a small label for each group and its
+// links. A group inside a group (the commands) folds, and opens on its own
+// pages. A platform's release stage shows as a pill when it isn't GA
+// (src/data/platforms.json, through src/docs-sidebar.mjs).
+import DocsSearch from './DocsSearch.astro';
+const { sidebar, entry } = Astro.locals.starlightRoute;
+const onHome = entry.id === 'docs';
+const clean = (h: string) => h.replace(/\/$/, '') || '/';
+const hasCurrent = (e: any): boolean => (e.type === 'link' ? e.isCurrent : e.entries.some(hasCurrent));
+const flat = (g: any) => (g.type === 'group' ? g.entries : [g]);
 ---
-{sidebar.map((g) => g.type === 'group' ? (
+{!onHome && <DocsSearch id="side-search" />}
+{sidebar.map((g: any) => (
   <>
-    <p class="glabel">{g.label}</p>
-    <ul>{links(g).map((l) => <li><a href={clean(l.href)} aria-current={l.isCurrent ? 'page' : undefined}>{l.label}</a></li>)}</ul>
+    {g.type === 'group' && <p class="glabel">{g.label}</p>}
+    <ul>
+      {flat(g).map((e: any) => e.type === 'link' ? (
+        <li><a href={clean(e.href)} aria-current={e.isCurrent ? 'page' : undefined} data-stage={e.attrs?.['data-stage']}><span>{e.label}</span>{e.badge && <span class={e.badge.class}>{e.badge.text}</span>}</a></li>
+      ) : (
+        <li class="sub"><details open={hasCurrent(e) || undefined}><summary>{e.label}</summary><ul>
+          {e.entries.map((x: any) => <li><a href={clean(x.href)} aria-current={x.isCurrent ? 'page' : undefined}><span>{x.label}</span></a></li>)}
+        </ul></details></li>
+      ))}
+    </ul>
   </>
-) : (
-  <ul><li><a href={clean(g.href)} aria-current={g.isCurrent ? 'page' : undefined}>{g.label}</a></li></ul>
 ))}

@@ -1,9 +1,9 @@
 ---
+platform: cortex-agents
+kind: reference
 title: Snowflake Cortex Agents
 description: Test a Cortex Agent against the semantic views its Cortex Analyst tools use.
 ---
-
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Snowflake's documented APIs and tested end to end against a fake Snowflake built from them. There's no recorded run against a real account yet.</p></div>
 
 Countermark asks a Cortex Agent object each question, with no thread, and scores its final answer as the person asking would see it. Snowflake's agent runs the SQL itself; Countermark doesn't run it again. The SQL is kept to explain failures. For Cortex Analyst on its own, see [Snowflake Cortex Analyst](/docs/snowflake).
 

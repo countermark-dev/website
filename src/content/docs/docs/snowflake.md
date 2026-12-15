@@ -1,9 +1,9 @@
 ---
+platform: snowflake
+kind: reference
 title: Snowflake Cortex Analyst
 description: Test Cortex Analyst against its own semantic view, verified queries and tables.
 ---
-
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Snowflake's documented APIs and tested end to end against a fake Snowflake built from them. There's no recorded run against a real account yet.</p></div>
 
 Countermark asks Cortex Analyst questions, runs the SQL it writes, and checks each answer against your own sources of truth:
 

@@ -1,0 +1,20 @@
+---
+// Every platform with its release stage and limitations, from
+// src/data/platforms.json.
+import Stage from './Stage.astro';
+import { platforms } from '../../data/platforms';
+---
+<div class="table-wrap">
+<table class="stages-table">
+  <thead><tr><th scope="col">Platform</th><th scope="col">Release stage</th><th scope="col">Limitations</th></tr></thead>
+  <tbody>
+    {platforms.map((p) => (
+      <tr data-platform={p.id}>
+        <th scope="row"><a href={p.href}>{p.name}</a></th>
+        <td><Stage stage={p.stage} long /></td>
+        <td>{p.limitations ?? 'None found'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+</div>
