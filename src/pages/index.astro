@@ -192,7 +192,7 @@ const canInstall = launched && oneLiner.works;
 
 <section class="wrap hs" id="how" aria-labelledby="h-how">
 <h2 class="h2" id="h-how">Three steps. <span class="dim">None of them yours to do by hand.</span></h2>
-<div class="stage steps" data-motion-scope>
+<div class="darkstage steps" data-motion-scope>
 <div class="tabs js-only" role="tablist" aria-label="How Countermark works">
 {steps.map((s, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`step-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><Icon name={s.icon} size={24} /><span class="sr">{i + 1}. {s.title}</span></button>)}
 </div>
@@ -306,7 +306,7 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 </section>
 
 <section class="wrap hs last" id="install" aria-labelledby="h-end">
-<div class="stage endbox">
+<div class="darkstage endbox">
 <h2 id="h-end">Find out before your users do.</h2>
 <p>Open source. Runs on your machine. {canInstall ? 'One line to install.' : 'The demo runs in your browser.'}</p>
 {canInstall && (
@@ -321,14 +321,6 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 </section>
 </div>
 <style>
-  /* Two things are called .stage: the release stage pill (site.css) and
-     the dark boxes (home.css). Each gets its own look back here. */
-  .home :global(.stage:not([data-stage])) { display: block; white-space: normal; font: inherit; letter-spacing: inherit; vertical-align: baseline; }
-  .home :global(.stage[data-stage]) { position: static; overflow: visible; }
-  .home :global(.stage.stage-ga) { background: var(--ok-bg); color: var(--ok); }
-  .home :global(.stage.stage-preview) { background: var(--warn-bg); color: var(--warn); }
-  .home :global(.stage.stage-planned) { background: var(--soft); color: var(--muted); }
-  :global(:root[data-contrast='high']) .home :global(.stage[data-stage]) { border: 1.5px solid currentColor; }
   .hwho { margin: .8rem 0 0; max-width: 38em; color: var(--ink2); }
   .strip li a { color: inherit; text-decoration: none; }
   .strip li a:hover { text-decoration: underline; }

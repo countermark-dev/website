@@ -18,7 +18,7 @@ const md = `/${entry.id.replace(/\/index$/, '')}.md`;
 <div class="pmeta">
   {p && <p class="pstage"><span class="small-label">Release stage</span> <Stage stage={p.stage} link long /></p>}
   <p class="pver">Written for Countermark {release.series}</p>
-  <button type="button" class="pcopy js-only" data-copy-md={md} aria-label="Copy this page as Markdown"><span data-label>Copy page as Markdown</span></button>
+  <button type="button" class="pcopy js-only" data-copy-md={md}><span data-label>Copy page as Markdown</span></button>
   <a class="pmd" href={md}>View as Markdown</a>
 </div>
 {p && p.limitations && <p class="plimit" data-limitations={p.id}><strong>Limitations:</strong> {p.limitations}</p>}

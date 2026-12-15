@@ -79,8 +79,8 @@
 .strip li { display: flex; align-items: center; gap: .55rem; font-weight: 600; font-size: 1.05rem; color: var(--ink2); }
 
 /* Dark stages: the steps and the closing box. */
-.stage { position: relative; overflow: hidden; background: var(--stage); color: var(--stageInk); }
-:root[data-contrast='high'] .stage { border: 2px solid var(--ink); }
+.darkstage { position: relative; overflow: hidden; background: var(--stage); color: var(--stageInk); }
+:root[data-contrast='high'] .darkstage { border: 2px solid var(--ink); }
 .steps { margin-top: 2.4rem; border-radius: 22px; padding: clamp(1rem, 3vw, 2.2rem) clamp(1rem, 3vw, 2.2rem) 4.5rem; }
 .steps .tabs { justify-content: center; gap: .7rem; flex-wrap: wrap; }
 .js .steps .tabs { display: flex; }
@@ -109,7 +109,7 @@
 .ln.b { color: #9DB5FF; }
 .ln.o { color: #FFB86B; }
 .ln.m { color: #B4B4C2; }
-.stage .pause { position: absolute; right: 1rem; bottom: 1rem; }
+.darkstage .pause { position: absolute; right: 1rem; bottom: 1rem; }
 
 /* Try it. */
 .tryg { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }

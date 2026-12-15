@@ -89,7 +89,8 @@ function load(base: string): Promise<void> {
 
 export function tryCli(): void {
   const root = document.querySelector<HTMLElement>('#run');
-  if (!root) return;
+  // Builds without the browser demo in public/demo have no run button.
+  if (!root || !root.querySelector('[data-run]')) return;
   const term = root.querySelector<HTMLElement>('.tbox pre')!;
   const status = root.querySelector<HTMLElement>('[role=status]')!;
   const go = root.querySelector<HTMLButtonElement>('[data-run]')!;

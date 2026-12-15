@@ -130,8 +130,8 @@ h1, h2, h3 { line-height: 1.1; }
 .cmd button:focus-visible { outline-color: #8EA9FF; }
 
 /* Sub-page hero and body. */
-.phero { padding: 3rem 0 0; }
-.pbody { padding: 2.5rem 0 0; }
+.phero { padding-top: 3rem; }
+.pbody { padding-top: 2.5rem; }
 .prose { max-width: 44rem; }
 .prose p, .prose li { color: var(--ink2); font-size: 1.05rem; }
 .prose h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 2.2rem 0 .6rem; }
