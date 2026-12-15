@@ -1,91 +1,295 @@
 ---
 title: Install
-description: One binary. No runtime, no account. Pick whichever you already use.
+description: Install the Countermark CLI on macOS, Windows or Linux, or run it in Docker. Then check it, update it, uninstall it or verify the download.
+kind: tutorial
 ---
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { working } from '../../../data/install';
+import release from '../../../data/release.json';
 
-## macOS and Linux
+export const Method = ({ id, os, label }) => {
+  const m = working.find((w) => w.id === id);
+  if (!m) return null;
+  return (
+    <>
+      <h3 id={`${os}-${id}`}>{label}</h3>
+      <p>{m.note}</p>
+      <pre><code>{m.cmd}</code></pre>
+    </>
+  );
+};
+export const v = release.version;
+export const signer = `https://github.com/countermark-dev/countermark/.github/workflows/release.yml@refs/tags/v${v}`;
 
-```
-# the install script
-curl -fsSL countermark.sh/install | sh
+At the end, you'll have the `countermark` command on your computer, version {v}.
 
-# Homebrew
-brew install --cask countermark-dev/tap/countermark
-```
+Countermark is one program with nothing else to install: no runtime, no account. Pick the way you already use on the machine you're on.
 
-The script finds your OS and CPU, downloads the matching release archive and `checksums.txt` from GitHub Releases, checks the archive's SHA-256, checks the signature on `checksums.txt` if `cosign` is installed, and puts `countermark` in `~/.local/bin`. It never uses sudo.
+## Before you start
 
-Settings, all optional, as environment variables:
+- A computer running macOS, Windows or Linux, with an amd64 (x86_64) or arm64 CPU.
+- No admin rights. None of these methods uses sudo or asks for an administrator.
+- About a minute.
+
+## Install
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+<Method id="curl" os="mac" label="Install script" />
+<Method id="brew" os="mac" label="Homebrew" />
+</TabItem>
+<TabItem label="Windows">
+<Method id="ps" os="win" label="PowerShell script" />
+<Method id="scoop" os="win" label="Scoop" />
+</TabItem>
+<TabItem label="Linux">
+<Method id="curl" os="linux" label="Install script" />
+<Method id="brew" os="linux" label="Homebrew" />
+</TabItem>
+<TabItem label="Docker">
+<Method id="docker" os="docker" label="Docker" />
+</TabItem>
+</Tabs>
+
+### What the install scripts do
+
+The macOS and Linux script finds your OS and CPU, downloads the matching release archive and `checksums.txt` from GitHub Releases, and checks the archive's SHA-256. If `cosign` is installed, it also checks the signature on `checksums.txt`. Then it puts `countermark` in `~/.local/bin`. It never uses sudo. Read it before you run it: [countermark.sh/install](/install) (also [/install.sh](/install.sh)).
+
+The PowerShell script does the same and puts `countermark.exe` in `%LOCALAPPDATA%\Programs\countermark`, for your user only. Read it at [countermark.sh/install.ps1](/install.ps1).
+
+If the folder isn't on your PATH, the script prints the line to add. Nothing changes your PATH by itself.
+
+Both scripts take these settings, all optional, as environment variables:
 
 | Variable | What it does |
 |---|---|
-| `CM_VERSION` | A version to install, like `0.1.0`. The latest by default |
-| `CM_INSTALL_DIR` | Where to put the binary. `~/.local/bin` by default |
+| `CM_VERSION` | A version to install, like `0.2.1`. The latest by default |
+| `CM_INSTALL_DIR` | Where to put the binary. `~/.local/bin`, or `%LOCALAPPDATA%\Programs\countermark` on Windows, by default |
 | `CM_ARCH` | The CPU build to get, `amd64` or `arm64`. Found by itself by default |
 | `CM_DOWNLOAD_URL` | Where releases are, for a mirror. GitHub by default |
 
-The script is at [countermark.sh/install](/install) (also [/install.sh](/install.sh)). Read it before you run it.
+:::note
+Downloading the .exe straight from a browser shows a SmartScreen warning, because the Windows build isn't code-signed yet. The PowerShell script and Scoop avoid it.
+:::
 
-## Windows
+### Docker
 
-```
-# PowerShell
-irm countermark.sh/install.ps1 | iex
+The image has the binary and nothing else. It runs as a user that isn't root, works in `/work`, and has usage data turned off. To use files in your current folder, mount it:
 
-# Scoop
-scoop bucket add countermark https://github.com/countermark-dev/scoop-bucket
-scoop install countermark
-```
-
-winget is coming: the package is waiting for review in winget-pkgs.
-
-The PowerShell script does what the shell script does and puts `countermark.exe` in `%LOCALAPPDATA%\Programs\countermark`. It doesn't need admin rights. It takes the same settings. It's at [countermark.sh/install.ps1](/install.ps1).
-
-> Downloading the .exe straight from a browser shows a SmartScreen warning, because the Windows build isn't code-signed yet. The script and Scoop avoid it.
-
-## Docker
-
-```
+```sh
 docker run --rm -v "${PWD}:/work" ghcr.io/countermark-dev/countermark run
 ```
 
 `${PWD}` works in both a Unix shell and PowerShell.
 
-The image has the binary and nothing else, runs as a user that isn't root, works in `/work`, and has usage data turned off.
-
-## GitHub Actions
-
-```yaml
-- uses: countermark-dev/setup-countermark@v1
-```
-
-See [GitHub Actions](/docs/github-actions).
-
 ## Check it worked
 
-```
-$ countermark version
+```sh
+countermark version
 ```
 
-## Update and remove
+You'll see one line with the version, {v}, then the commit it was built from, the build time, the Go version, and your OS and CPU, like `windows/arm64`.
 
-| Installed with | Update | Remove |
+If your shell says the command isn't found, the install folder isn't on your PATH yet. Add the line the script printed, then open a new terminal.
+
+## Update
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+Installed with the script:
+
+```sh
+countermark self-update
+```
+
+Installed with Homebrew:
+
+```sh
+brew upgrade countermark
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+Installed with the PowerShell script:
+
+```sh
+countermark self-update
+```
+
+Installed with Scoop:
+
+```sh
+scoop update countermark
+```
+
+</TabItem>
+<TabItem label="Linux">
+
+Installed with the script:
+
+```sh
+countermark self-update
+```
+
+Installed with Homebrew:
+
+```sh
+brew upgrade countermark
+```
+
+</TabItem>
+<TabItem label="Docker">
+
+```sh
+docker pull ghcr.io/countermark-dev/countermark
+```
+
+</TabItem>
+</Tabs>
+
+`countermark self-update` downloads the latest release from GitHub, checks it against `checksums.txt`, and replaces the binary. On a copy that Homebrew or Scoop installed, it changes nothing and prints the package manager's command instead. Running the install script again also updates.
+
+To only check whether a newer version is out, run `countermark self-update --check`.
+
+## Uninstall
+
+Sign out first, so your saved sign-ins are deleted while the CLI is still there:
+
+```sh
+countermark auth signout
+```
+
+Then remove the program:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+Installed with the script:
+
+```sh
+rm ~/.local/bin/countermark
+```
+
+Installed with Homebrew:
+
+```sh
+brew uninstall countermark
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+Installed with the PowerShell script, in PowerShell:
+
+```powershell
+Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\countermark"
+```
+
+If you added that folder to your PATH, take it off again.
+
+Installed with Scoop:
+
+```sh
+scoop uninstall countermark
+scoop bucket rm countermark
+```
+
+</TabItem>
+<TabItem label="Linux">
+
+Installed with the script:
+
+```sh
+rm ~/.local/bin/countermark
+```
+
+Installed with Homebrew:
+
+```sh
+brew uninstall countermark
+```
+
+</TabItem>
+<TabItem label="Docker">
+
+```sh
+docker rmi ghcr.io/countermark-dev/countermark
+```
+
+</TabItem>
+</Tabs>
+
+If you set `CM_INSTALL_DIR`, delete the binary from that folder instead.
+
+Countermark also keeps two small folders for your user. Delete them to remove everything:
+
+| OS | Cache: saved sign-ins and demo runs | Settings: the usage data ID and on or off |
 |---|---|---|
-| Script | `countermark self-update` | Delete the binary: `rm ~/.local/bin/countermark` |
-| PowerShell script | `countermark self-update` | Delete `%LOCALAPPDATA%\Programs\countermark`, and take it off your PATH if you added it |
-| Homebrew | `brew upgrade countermark` | `brew uninstall countermark` |
-| Scoop | `scoop update countermark` | `scoop uninstall countermark` |
+| macOS | `~/Library/Caches/countermark` | `~/Library/Application Support/countermark` |
+| Windows | `%LOCALAPPDATA%\countermark` | `%APPDATA%\countermark` |
+| Linux | `~/.cache/countermark` | `~/.config/countermark` |
 
-`countermark self-update --check` only says whether there's a newer version.
+Files in your projects, like `countermark.yaml`, `tests/`, `.countermark/` and reports, are yours. Countermark never deletes them.
 
-## Verify a download
+## Verify your download
 
-Every release has `checksums.txt` and a Sigstore signature for it, `checksums.txt.sigstore.json`, so you can check the files were built by the release workflow in the public repo:
+Every release has `checksums.txt`, which lists the SHA-256 of every file in the release, and a Sigstore signature for it, `checksums.txt.sigstore.json`. The signature proves the files were built by the release workflow in the public [countermark repository](https://github.com/countermark-dev/countermark). The install scripts check the checksum every time, and the signature too when `cosign` is installed.
 
+To check by hand, you need [cosign](https://docs.sigstore.dev/cosign/system_config/installation/). Download `checksums.txt`, `checksums.txt.sigstore.json` and your archive from the <a href={`https://github.com/countermark-dev/countermark/releases/tag/v${v}`}>release page for {v}</a> into one folder. Then, in that folder:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+<pre><code>{`cosign verify-blob --bundle checksums.txt.sigstore.json \\
+  --certificate-identity "${signer}" \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
+shasum -a 256 countermark_${v}_darwin_arm64.tar.gz
+grep 'countermark_${v}_darwin_arm64.tar.gz$' checksums.txt`}</code></pre>
+
+cosign prints `Verified OK`. The two hashes must match. On an Intel Mac, use `darwin_amd64` in the file name.
+</TabItem>
+<TabItem label="Windows">
+<pre><code>{`cosign verify-blob --bundle checksums.txt.sigstore.json --certificate-identity "${signer}" --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
+(Get-FileHash countermark_${v}_windows_amd64.zip -Algorithm SHA256).Hash.ToLower()
+Select-String -Path checksums.txt -Pattern 'countermark_${v}_windows_amd64.zip$'`}</code></pre>
+
+cosign prints `Verified OK`. The two hashes must match. On an Arm PC, use `windows_arm64` in the file name. For the Arm build, you'll see:
+
+```text
+Verified OK
+a482f963745d3e06de96ee2dbc74c4efa18f07e8a88711c6d034ae208db65315
+checksums.txt:15:a482f963745d3e06de96ee2dbc74c4efa18f07e8a88711c6d034ae208db65315  countermark_0.2.2_windows_arm64.zip
 ```
-cosign verify-blob checksums.txt \
-  --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/countermark-dev/countermark/\.github/workflows/release\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com
-sha256sum --check --ignore-missing checksums.txt
+</TabItem>
+<TabItem label="Linux">
+<pre><code>{`cosign verify-blob --bundle checksums.txt.sigstore.json \\
+  --certificate-identity "${signer}" \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
+sha256sum --ignore-missing -c checksums.txt`}</code></pre>
+
+You'll see `Verified OK` from cosign, then `OK` for your archive:
+
+```text
+Verified OK
+countermark_0.2.2_linux_amd64.tar.gz: OK
 ```
+</TabItem>
+<TabItem label="Docker">
+The image on ghcr.io is signed by the same workflow:
+
+<pre><code>{`cosign verify ghcr.io/countermark-dev/countermark:${v} \\
+  --certificate-identity "${signer}" \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com`}</code></pre>
+
+cosign lists the checks it made and the image's digest.
+</TabItem>
+</Tabs>
+
+If any check fails, don't run the file. [Report it](/security).
+
+## Next steps
+
+- [Quickstart](/docs/quickstart): see a full run on sample data in about a minute.
+- [Your first real test](/docs/first-test): connect your own agent and score it.
+- [Add Countermark to GitHub Actions](/docs/github-actions): run it on every pull request.

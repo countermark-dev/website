@@ -1,0 +1,72 @@
+---
+title: What Countermark does
+description: In plain words, what Countermark checks, how it knows the right answer, and why a data agent needs checking.
+kind: explanation
+---
+import { demoShort, demoFull } from '../../../data/media';
+import { built } from '../../../data/platforms';
+import Stage from '../../../components/stage/Stage.astro';
+
+Countermark checks your data agent's answers. It asks the agent questions about your data, works out the right answer to each one from your own data, and tells you which answers were wrong and why.
+
+<figure class="demo-video">
+<video controls preload="none" playsinline width="1280" height="720" poster={demoShort.poster} aria-describedby="what-demo-cap">
+<source src={demoShort.src} type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src={demoShort.captions} default />
+</video>
+<figcaption id="what-demo-cap">The {demoShort.length} cut, captions on. Real runs on our own Microsoft Foundry test agent over sample data, recorded December 13, 2026. Not a customer. <a href={demoFull.src}>Watch the full {demoFull.length} demo</a>.</figcaption>
+</figure>
+
+## The problem it solves
+
+A data agent answers questions like "What was revenue last quarter?" in plain language. It always sounds sure. A wrong number looks exactly like a right one, so people can't tell when to trust it.
+
+The usual mistakes are small and easy to miss. The agent picks the wrong measure, reads "2025" as the fiscal year instead of the calendar year, or filters on a value that isn't quite the one in your data.
+
+## What it does
+
+Countermark is a program you run on your own computer or in CI. It works in three parts.
+
+**It writes the tests.** Countermark reads your sources of truth: the semantic model, metric view or semantic view behind your agent, the example queries you already wrote, and any question files you add. It writes questions with real values from your data, like "Bikes", "Canada" or "2025".
+
+**It works out the right answers.** For each question, it writes a query (DAX or SQL) and runs it on your data platform. The result is the right answer. No AI decides what's right: your own data does.
+
+**It asks your agent and scores it.** Countermark asks your agent every question, reads the number in each reply, and compares it with the right answer. You get a score out of 100 and a report. Each wrong answer comes with a cause, like "Fiscal year read as calendar year", and a rule you can add to the agent's instructions to fix it.
+
+## An example
+
+This is one test from the built-in demo, a real run on sample data:
+
+| Part of the test | In the demo |
+|---|---|
+| Question | What was the average order value in Q1 of fiscal 2025? |
+| The agent said | $542.38 |
+| The right answer | 681.23, from the semantic model |
+| Cause | Fiscal year read as calendar year: the agent used calendar Q1 2025, not fiscal Q1 2025 |
+
+The report shows the agent's query next to the right one, so you can see the mistake for yourself.
+
+## What it doesn't do
+
+- It doesn't change anything. Countermark only reads from your data platform. See [Read-only by design](/docs/read-only).
+- It doesn't send your data to us. Your questions, answers and reports stay on your machine. See [Privacy and what leaves your machine](/docs/privacy).
+- It doesn't write questions out of thin air. Without a source of truth it can read, you bring the questions and right answers in a [test file](/docs/write-tests).
+
+## Where it works
+
+Countermark tests agents on these platforms. Each shows its [release stage](/docs/release-stages).
+
+<ul>
+{built.map((p) => <li><a href={p.guide ?? p.href} data-platform={p.id}>{p.name}</a> <Stage stage={p.stage} /></li>)}
+</ul>
+
+## Why it matters
+
+People make decisions with the numbers a data agent gives them. If you can't measure how often it's right, you can't tell whether a change to its instructions, model or data made it better or worse. A score you can re-run gives you that measure, and the causes tell you what to fix first.
+
+## Related pages
+
+- [Quickstart](/docs/quickstart): see a full run on sample data in about a minute.
+- [Use cases](/docs/use-cases): find the scenario that matches yours.
+- [How Countermark works](/docs/how-it-works): what happens inside `gen` and `run`.
+- [Install](/docs/install): put Countermark on your computer.

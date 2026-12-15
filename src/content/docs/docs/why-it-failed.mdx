@@ -1,13 +1,41 @@
 ---
-title: Why it failed
-description: Every cause Countermark can name for a wrong answer, with a real example of each.
+title: Why it failed (causes)
+description: How Countermark names the cause of each wrong answer, and every cause it can name, with a real example of each.
+kind: explanation
 ---
 import Causes from '../../../components/ref/Causes.astro';
 
-When a test fails, the report groups it with others that failed the same way, under "Why it failed". Fix the top cause first: one fix often clears ten failures. In the sample run, 11 of the 24 failures were one wrong measure.
+When a test fails, Countermark names a cause: its reason the answer was wrong, like "wrong measure" or "fiscal year read as calendar year". The report groups failures with the same cause under "Why it failed", biggest group first.
 
-Countermark names a cause by comparing the agent's query with the right one when the platform shares it, and by checking the agent's number against common wrong answers it works out ahead of time. When neither tells it anything, the cause is "unknown".
+## How a cause is found
 
-The fix for each cause is a rule to add to the agent's instructions. For a Fabric data agent, the report says to add it to the data agent's instructions and publish the agent. See [Where to put a fix](/docs/fabric#where-to-put-a-fix).
+Countermark uses two clues.
+
+The first is the agent's own query. When the platform shares the query the agent ran, Countermark compares it with the query that produced the right answer. A different measure, a different filter value or a missing filter shows up as that cause.
+
+The second is a list of common wrong answers, worked out ahead of time. When `gen` writes a test, it also works out the answers some common mistakes would give, like the same measure for the fiscal year instead of the calendar year. If the agent's number matches one of them, that's the cause.
+
+When neither clue says anything, the cause is "unknown". The report still shows the question, both answers and the agent's reply.
+
+In the built-in demo's bigger sample, 11 of the 24 failures have the same cause: a wrong measure. One fix to the agent's instructions clears all 11.
+
+## Where to put a fix
+
+Each cause comes with a fix: a rule to add to the agent's instructions, in words you can paste. For a Microsoft Fabric data agent, the report says to add it to the data agent's instructions and publish the agent. Then run the failed tests again with `countermark run --only failed`. See [Fix what failed and re-run only the failures](/docs/fix-and-rerun).
+
+## Why it matters
+
+A score tells you how often the agent is wrong. A cause tells you what to change. Because failures are grouped by cause, you fix the biggest group first, and one change to the instructions often clears many failures at once.
+
+## Every cause
+
+Each cause below shows what the report says, why it happens, the fix, and a real example.
 
 <Causes />
+
+## Related pages
+
+- [Fix what failed and re-run only the failures](/docs/fix-and-rerun): change the agent and check the fix.
+- [Scoring and tolerance](/docs/scoring): when an answer counts as wrong.
+- [Consistency and flip rate](/docs/consistency): the cause for answers that change between runs.
+- [Output formats](/docs/output): the cause keys in JSON output.
