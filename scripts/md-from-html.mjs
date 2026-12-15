@@ -26,7 +26,7 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input'
 function parse(html) {
   const root = { tag: '#root', attrs: {}, children: [] };
   const stack = [root];
-  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+|<)/g;
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>|([^<]+|<)/g;
   let m;
   while ((m = re.exec(html))) {
     const top = stack[stack.length - 1];
@@ -39,7 +39,7 @@ function parse(html) {
       continue;
     }
     const attrs = {};
-    for (const a of m[3].matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? '';
+    for (const a of m[3].matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? '';
     const node = { tag, attrs, children: [] };
     top.children.push(node);
     if (tag === 'script' || tag === 'style') {
@@ -105,7 +105,7 @@ function table(n) {
   const visit = (x) => { for (const c of x.children ?? []) { if (c.tag === 'tr') rows.push(c.children.filter((d) => d.tag === 'th' || d.tag === 'td')); else visit(c); } };
   visit(n);
   if (!rows.length) return '';
-  const cell = (d) => inline(d.children).replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
+  const cell = (d) => inline(d.children).replace(/\s+/g, ' ').trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
   const head = rows[0].map(cell);
   const body = rows.slice(1).map((r) => '| ' + r.map(cell).join(' | ') + ' |');
   return ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...body].join('\n') + '\n\n';
