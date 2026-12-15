@@ -1,24 +1,68 @@
 ---
 title: Usage data
-description: What the CLI sends, what it never sends, and how to turn it off.
+description: The exact usage data event the CLI sends, field by field, what it never sends, and how to turn it off.
+kind: reference
 ---
 import UsageData from '../../../components/ref/UsageData.astro';
 
-The CLI sends one small event when a command finishes, so we can count how it's used. This is the whole event, exactly as `countermark telemetry status` prints it, with the random ID and key left out:
+The CLI sends one small, anonymous event when a command finishes, so we can count which commands and platforms are used. This page shows the whole event, field by field, and how to turn it off.
+
+## The event
+
+This is the whole event, as `countermark telemetry status` prints it, with the random ID and the project key left out:
 
 <UsageData />
 
 ## Never sent
 
-Names, emails, company or workspace names, agent names, questions, answers, queries, numbers, file paths, anything from the report, and credentials of any kind.
+The event never holds:
+
+- names, emails, or company, workspace or agent names
+- questions, answers, queries or numbers
+- file paths, or anything from the report
+- credentials of any kind
+
+## When nothing is sent
+
+- After you run `countermark telemetry off`, or while `DO_NOT_TRACK` is set to anything but `0`, `false` or `no`.
+- In the Docker image, which has usage data turned off.
+- In builds without a project key, like builds from source.
+
+The first run prints a notice once, so nobody is surprised.
 
 ## Turn it off
 
-```
-$ countermark telemetry off      # or set DO_NOT_TRACK=1
-$ countermark telemetry status   # shows whether it's on and the exact event
+```sh
+countermark telemetry off
 ```
 
-The Docker image has it off. Builds without a project key, like builds from source, send nothing. The first run prints a notice once, so nobody is surprised.
+You'll see:
 
-The website sends nothing at all: see [Privacy](/privacy).
+```text
+  [ok] Usage data is off.
+```
+
+To turn it off for one shell or one CI job instead, set the environment variable:
+
+```sh
+export DO_NOT_TRACK=1
+```
+
+## Check whether it's on
+
+```sh
+countermark telemetry status
+```
+
+It says whether usage data is on, and if it's off, why. Then it prints the exact event a `countermark run` sends. Turn it back on with `countermark telemetry on`.
+
+## This website
+
+The website sends nothing at all. See [Privacy](/privacy).
+
+## Related pages
+
+- [countermark telemetry](/docs/commands/telemetry): the command that shows or changes usage data.
+- [Privacy and what leaves your machine](/docs/privacy): what stays on your machine and what's sent.
+- [Security](/docs/security): what Countermark can reach, and how to report a problem.
+- [Environment variables](/docs/environment): `DO_NOT_TRACK` and the other variables the CLI reads.

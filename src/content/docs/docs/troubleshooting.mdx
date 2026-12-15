@@ -1,32 +1,243 @@
 ---
 title: Troubleshooting
-description: Every problem doctor, run and the other commands can print, and the fix.
+description: Find what you see in the terminal, then follow the fix. Common problems by symptom, and every message the CLI prints.
+kind: reference
 ---
 import Messages from '../../../components/ref/Messages.astro';
 
-Start with `countermark doctor`. It checks every connection and permission, and says how to fix each one that fails. Add `--debug` to see each request without your data in it, or `--debug=full` to keep everything (it stays on your machine).
+Find what you see, then follow its fix. Each entry gives the cause, the steps to fix it and how to confirm it's fixed.
 
-Common problems:
+Start with `countermark doctor`. It checks every connection and permission, and says how to fix each one that fails.
 
-| You see | Do this |
-|---|---|
-| `403` from executeQueries | Ask your Fabric admin to turn on "Dataset Execute Queries REST API", then run `doctor` |
-| Every Power BI test is unclear | You may be signed in as a service principal on a model with row-level security. Sign in as a user: set `auth.method: user` in `countermark.yaml` |
-| Microsoft says you can only use a work or school account | You signed in with a personal Microsoft account. Name your directory: `countermark init --tenant <directory ID>`. Your directory ID is the Tenant ID on the Overview page of Microsoft Entra ID in the Azure portal |
-| `no workspace called "…"`, and you can see only My workspace | You're signed in as another account, often a personal one. `doctor` shows who. Run `countermark auth signout`, then sign in again with your work account |
-| "Using the saved sign-in for …, an account from another directory" | Countermark reused a guest sign-in from another directory. If that's not who you meant, run `countermark auth signout` |
-| Signed in as the wrong account | Run `countermark auth signout`. The next command asks you to sign in |
-| `the sign-in doesn't include Item.ReadWrite.All` | Fabric requires this permission to read the agent's setup. Run `countermark doctor` in a terminal and allow it, set `agent.discovery: true`, or name the sources by hand. See [Without write permission](/docs/fabric#without-write-permission) |
-| `N of M questions weren't answered` after a run | Those questions got an error instead of an answer, so the run counts as unfinished and exits 3. Run `countermark doctor`, then `countermark run --resume` to ask them again |
-| `429` from Genie | `run --concurrency 1`, then `run --resume` |
-| Numbers are close but fail | Check `score.tolerance`, or the agent may be rounding. The report shows both numbers |
-| HTTP agent: no answer found | Your `answer` path doesn't match the reply. Run with `--debug` to see the reply's shape |
-| "The connection to … was cut off" | Usually the network. Countermark already tried again. Run it again |
+```sh
+countermark doctor
+```
+
+To see more, add `--debug`. It logs each request and answer with your data values hidden, so the log is safe to attach to a bug report. `--debug=full` keeps every value. That log stays on your machine and is for your eyes only.
+
+## Sign-in and accounts
+
+### "Microsoft says you can only use a work or school account"
+
+**Cause:** You signed in with a personal Microsoft account, like outlook.com or hotmail.com. Microsoft takes only work or school accounts unless you name your directory.
+
+**Fix:**
+
+1. Find your directory ID. It's the Tenant ID on the Overview page of Microsoft Entra ID in the Azure portal. If you have the Azure CLI, this prints it:
+
+   ```sh
+   az account show --query tenantId -o tsv
+   ```
+
+2. Name your directory:
+
+   ```sh
+   countermark init --tenant <directory ID>
+   ```
+
+   With `countermark.yaml` already there, `--tenant` alone sets `auth.tenant` in the file and keeps everything else.
+
+**How to confirm:** Run `countermark doctor`. The sign-in check passes and shows who you're signed in as.
+
+### "no workspace called "…". You can see: …"
+
+When you signed in as a person, the message goes on: "You're signed in as …. If that's the wrong account, run: countermark auth signout". If you can see no workspaces at all, it reads "no workspace called "…", and there are none you can see".
+
+**Cause:** The name in `agent.workspace` is wrong, or you're signed in as another account, often a personal one, that can't see the workspace.
+
+**Fix:**
+
+1. Run `countermark doctor`. It shows who you're signed in as.
+2. If that's the wrong account, forget the saved sign-in:
+
+   ```sh
+   countermark auth signout
+   ```
+
+3. Run `countermark doctor` again and sign in with your work account.
+
+**How to confirm:** `doctor` names your work account, and the workspace check passes.
+
+### "Using the saved sign-in for …, an account from another directory"
+
+**Cause:** Countermark reused a guest sign-in from another directory. It says so every time, so you know whose access it's using.
+
+**Fix:** If that's who you meant, do nothing. If not:
+
+1. Run `countermark auth signout`.
+2. Run your command again. It asks you to sign in.
+
+**How to confirm:** The line no longer appears, and `countermark doctor` shows the account you signed in with.
+
+### Signed in as the wrong account
+
+**Cause:** Countermark keeps your sign-in and reuses it, so a sign-in from earlier carries over.
+
+**Fix:**
+
+1. Forget the saved sign-ins:
+
+   ```sh
+   countermark auth signout
+   ```
+
+2. Run your command again. It asks you to sign in.
+
+**How to confirm:** `countermark doctor` shows the account you meant. [Sign in, sign out and switch accounts](/docs/sign-in) has every option.
+
+## Permissions
+
+### "403" from executeQueries
+
+**Cause:** The Power BI `executeQueries` API needs the tenant setting "Dataset Execute Queries REST API", and Read and Build permission on the semantic model. One of them is missing.
+
+**Fix:**
+
+1. Ask your Fabric or Power BI admin to turn on "Dataset Execute Queries REST API". It's in the admin portal, under Tenant settings, Integration settings.
+2. Check that your account has Read and Build permission on the semantic model.
+3. Run `countermark doctor`.
+
+**How to confirm:** The `executeQueries` check for each model passes in `doctor`.
+
+### "the sign-in doesn't include Item.ReadWrite.All"
+
+**Cause:** Microsoft's API that reads a data agent's setup requires the `Item.ReadWrite.All` permission, even to read. Your sign-in doesn't include it. Countermark only reads with it.
+
+**Fix:** Pick one:
+
+- Run `countermark doctor` in a terminal and allow the permission when it asks.
+- Set `agent.discovery: true` in `countermark.yaml` to allow it without being asked.
+- Turn discovery off and name your sources by hand, so the permission is never needed:
+
+  ```sh
+  countermark init --agent fabric:"Sales Agent" --workspace "Sales Analytics" --no-discovery --source model="Sales Model" --measures "Revenue,Orders"
+  ```
+
+**How to confirm:** In `doctor`, the "Agent definition readable" check passes, or, with discovery off, it no longer runs. [Microsoft Fabric](/docs/fabric) explains each permission and why Fabric asks for it.
+
+### Every Power BI test is unclear
+
+**Cause:** You may be signed in as a service principal on a semantic model with row-level security.
+
+**Fix:** Sign in as a user. Set this in `countermark.yaml`:
+
+```yaml
+auth:
+  method: user
+```
+
+**How to confirm:** Run `countermark run` again. Tests come back as pass or fail, not unclear. [Test with row-level security](/docs/row-level-security) covers testing with security roles.
+
+## Runs
+
+### "N of M questions weren't answered"
+
+**Cause:** Those questions got an error instead of an answer. The run counts as unfinished and exits with code 3.
+
+**Fix:**
+
+1. Run `countermark doctor` to find what failed.
+2. Ask only the unanswered questions again:
+
+   ```sh
+   countermark run --resume
+   ```
+
+**How to confirm:** The run finishes without the line, and exits with code 0, or 1 if the score is below the gate. [Exit codes](/docs/exit-codes) lists each code.
+
+### "429" from Genie
+
+**Cause:** Genie said it's rate limited. Databricks publishes no rate limit for Genie. Countermark asks 4 questions at a time by default, and when Genie says it's rate limited, it waits and asks again. A `429` means it still got one after its retries.
+
+**Fix:**
+
+1. Ask one question at a time:
+
+   ```sh
+   countermark run --concurrency 1
+   ```
+
+2. If the run was cut short, pick it up where it stopped:
+
+   ```sh
+   countermark run --resume
+   ```
+
+**How to confirm:** The run finishes without a `429`. To keep the slower pace, set `run.concurrency` in `countermark.yaml`.
+
+### "The connection to … was cut off"
+
+**Cause:** Usually the network. Countermark already tried again before it showed this.
+
+**Fix:** Run the command again. If it keeps happening, check your network, proxy or VPN.
+
+**How to confirm:** The command finishes. [Run behind a proxy or in a locked-down network](/docs/proxy) helps on a company network.
+
+### "This machine doesn't trust the certificate from …"
+
+**Cause:** On a company network, a proxy may be checking traffic and signing it with its own certificate, which this machine doesn't trust yet.
+
+**Fix:**
+
+1. Ask IT for the proxy's root certificate (its CA file).
+2. Make this machine trust it:
+   - Linux: set `SSL_CERT_FILE` to your proxy's CA file.
+   - Windows: import the proxy's CA into Trusted Root Certification Authorities.
+   - macOS: add it to the System keychain and trust it.
+
+**How to confirm:** Run `countermark doctor`. The connection checks pass. [Run behind a proxy or in a locked-down network](/docs/proxy) has the full steps.
+
+## Answers and scores
+
+### Numbers are close but fail
+
+**Cause:** The difference is bigger than the tolerance, which is 0.5% by default, or the agent rounds its numbers.
+
+**Fix:**
+
+1. Open the report. It shows the agent's number and the right answer side by side.
+2. If the agent rounds, tell it in its instructions to give exact figures.
+3. If a small difference is fine for you, raise `score.tolerance` in `countermark.yaml`.
+
+**How to confirm:** Run `countermark run --only failed`. Those tests pass. [Scoring and tolerance](/docs/scoring) explains how numbers are compared.
+
+### "The reply has nothing at $.answer. The reply starts: …"
+
+This is what an agent you built (HTTP) prints when no answer is found. In full, from a run where the agent replied `{"reply":"42"}`:
+
+```text
+[fail] local didn't answer any question
+  The reply has nothing at $.answer. The reply starts: {"reply":"42"}.
+```
+
+**Cause:** The `agent.answer` path in `countermark.yaml` doesn't match where your agent puts the answer in its reply.
+
+**Fix:**
+
+1. Read the start of the reply in the message, or run with `--debug` to see all of it:
+
+   ```sh
+   countermark run --sample 1 --debug
+   ```
+
+2. Change `agent.answer` to the JSONPath of the answer in that reply, such as `$.reply`.
+
+**How to confirm:** The same run finds an answer for the test. [HTTP agents](/docs/http) has every setting.
 
 ## Every message
 
-Text shown as … is filled in when it runs, such as a name or the platform's own error.
+Every problem `doctor`, `run` and the other commands can print, with its fix. Text shown as … is filled in when it runs, such as a name or the platform's own error. [Messages](/docs/messages) is the same list as a reference page.
 
 <Messages />
 
-Still stuck? [Ask on GitHub Discussions](/community).
+## Still stuck?
+
+[Get help](/docs/get-help) says where to ask and what to include.
+
+## Related pages
+
+- [Messages](/docs/messages): every message the CLI prints, with its cause and fix.
+- [Exit codes](/docs/exit-codes): what each exit code means.
+- [Sign in, sign out and switch accounts](/docs/sign-in): every way to sign in.
+- [FAQ](/docs/faq): short answers to common questions.
+- [Get help](/docs/get-help): where to ask, and what to include.
