@@ -1,0 +1,76 @@
+---
+title: "countermark run"
+description: "Ask your agent every test, score the answers and write the report: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="run" />
+
+## Usage
+
+<CommandUsage name="run" />
+
+## Description
+
+`run` asks your agent every question in the test file, compares each answer with the right one, number with number, and scores the agent out of 100. It writes the HTML report (`countermark-report.html`, or `report.out`), saves the run in `.countermark/runs`, and opens the report in a browser when there is one.
+
+Before it asks an agent that bills for each answer, `run` says how many answers it will ask for. In a terminal it asks before going on, and `--yes` skips the question. In CI it only says it. Ctrl+C keeps every finished answer: run the same command with `--resume` to pick up.
+
+With a gate, from `--gate` or `score.gate`, `run` exits with 1 when the score is below it, so a CI job fails. With `--repeat`, each question is asked more than once and passes only when every answer is right.
+
+## Common examples
+
+The first examples are the ones `countermark run --help` shows.
+
+<CommandExamples name="run" />
+
+### Find answers that change between runs
+
+```sh
+countermark run --repeat 3
+```
+
+### Fail a CI job when more than 5% of answers change
+
+```sh
+countermark run --repeat 3 --min-consistency 5
+```
+
+### Pick up a run that stopped part way
+
+```sh
+countermark run --resume
+```
+
+### Also write the README badge
+
+```sh
+countermark run --badge
+```
+
+## Flags
+
+<CommandFlags name="run" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 1, 2, 3, 4]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Fix what failed and re-run only the failures](/docs/fix-and-rerun): use --only failed after a fix.
+- [Block a pull request when the score drops](/docs/gates): set a gate in CI.
+- [Catch answers that change between runs](/docs/repeat): use --repeat and the flip rate.
+- [Keep costs down](/docs/costs): use --sample and smaller test files.
+- [Output formats](/docs/output): read the report and the JSON.

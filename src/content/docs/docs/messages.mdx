@@ -1,0 +1,23 @@
+---
+title: Messages
+description: "Every problem Countermark can print, with why it happens and how to fix it, grouped by area and searchable by its exact text."
+kind: reference
+---
+import Messages from '../../../components/ref/Messages.astro';
+
+Every problem Countermark prints has three parts: what happened, why, and the fix, usually as a command to run. This page lists all of them, read from the CLI's source code, so it changes when the code does. Paste what you saw into the box to find it, or use your browser's find. Where a message shows "…", the CLI puts in a value it only knows when it runs, like an agent's name or the platform's own error.
+
+A doctor check that fails shows its name, what it found and the fix. Problems in `countermark.yaml` and in test files name the setting or row that's wrong. For fixes by symptom, see [Troubleshooting](/docs/troubleshooting).
+
+<Messages search />
+
+## How messages are written
+
+Every message starts with what happened, in plain words: "Can't reach Genie". It uses your names: your agent, your measure, your workspace. It ends with the fix, usually an exact command. There are no emojis, no exclamation marks and no jokes in errors. With `--debug`, Countermark also prints the full error and every HTTP request, with data values hidden.
+
+## Related pages
+
+- [Troubleshooting](/docs/troubleshooting): fixes by symptom.
+- [Exit codes](/docs/exit-codes): what each message's exit code means.
+- [countermark doctor](/docs/commands/doctor): run every check at once.
+- [Why it failed (causes)](/docs/why-it-failed): the reasons a test fails, which are different from these messages.

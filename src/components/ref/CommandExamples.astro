@@ -1,0 +1,12 @@
+---
+// A command's examples: the same ones `countermark <command> --help` shows.
+import { command, slug } from './cli';
+interface Props { name: string }
+const c = command(Astro.props.name);
+---
+{c.examples.map((e) => (
+  <>
+    <h3 id={slug(e.title)}>{e.title}</h3>
+    <pre tabindex="0"><code>{e.command}</code></pre>
+  </>
+))}

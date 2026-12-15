@@ -1,0 +1,61 @@
+---
+title: "countermark report"
+description: "Rebuild the last report, or export it as Markdown, JSON or JUnit: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="report" />
+
+## Usage
+
+<CommandUsage name="report" />
+
+## Description
+
+`report` rebuilds the report of the latest saved run, or of the run you name with `--run`, in the format you choose. It asks the agent nothing and runs no queries: it reads the run saved in `.countermark/runs`.
+
+| `--format` | Writes |
+|---|---|
+| `html` (default) | `countermark-report.html` |
+| `md` | `countermark-report.md` |
+| `json` | `countermark-results.json` |
+| `junit` | `countermark-junit.xml` |
+
+`--out` picks another file name, and `--out -` prints the report in the terminal.
+
+## Common examples
+
+The first examples are the ones `countermark report --help` shows.
+
+<CommandExamples name="report" />
+
+### Rebuild an older run's report
+
+```sh
+countermark report --run 20261214-084812.000
+```
+
+## Flags
+
+<CommandFlags name="report" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Output formats](/docs/output): what each format holds.
+- [countermark diff](/docs/commands/diff): compare two runs.
+- [Add Countermark to GitHub Actions](/docs/github-actions): publish the report from CI.

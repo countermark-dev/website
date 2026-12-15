@@ -1,26 +1,74 @@
 ---
-// Every problem doctor, run and the other commands can print, with its fix.
-// Found in the CLI's source by tools/siteref. "…" is a value only known when
-// it runs, like a name or the platform's own error.
+// Every problem doctor, run and the other commands can print, with why it
+// happens and how to fix it. Found in the CLI's source by tools/siteref. "…"
+// is a value only known when it runs, like a name or the platform's own
+// error. With `search`, a box filters the list by the text you paste.
 import { reference, type Message } from '../../data/reference';
+interface Props { search?: boolean }
+const { search = false } = Astro.props;
 const order = ['Commands', 'countermark.yaml', 'Question files', 'Microsoft sign-in', 'Fabric and Power BI', 'Databricks Genie', 'Snowflake Cortex Analyst', 'Snowflake Cortex Agents', 'Microsoft Foundry', 'HTTP agents', 'MCP agents', 'Other'];
+const unknown = [...new Set(reference.messages.map((m) => m.area))].filter((a) => !order.includes(a));
+if (unknown.length) throw new Error(`Messages: no place for the area ${unknown.join(', ')}. Add it to the order in Messages.astro.`);
 const areas = order.filter((a) => reference.messages.some((m) => m.area === a));
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const kindLabel: Record<Message['kind'], string> = { check: 'doctor check', config: 'config', problem: 'error', file: 'question file' };
+const kindLabel: Record<Message['kind'], string> = { check: 'doctor check', config: 'countermark.yaml', problem: 'error', file: 'test file' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const title = (m: Message) => (m.kind === 'check' ? `${m.title}: failed` : cap(m.title));
 ---
+{search && (
+  <div class="msg-find js-only">
+    <label for="msg-q">Find a message: paste what Countermark printed</label>
+    <input id="msg-q" type="search" autocomplete="off" spellcheck="false" />
+    <p id="msg-count" class="ref-src" aria-live="polite"></p>
+  </div>
+)}
 <p>{reference.messages.length} messages, in {areas.length} groups: {areas.map((a, i) => <>{i > 0 && ', '}<a href={`#${slug(a)}`}>{a}</a></>)}.</p>
 {areas.map((a) => (
-  <>
+  <section class="msg-area" aria-labelledby={slug(a)}>
     <h2 id={slug(a)}>{a}</h2>
     {reference.messages.filter((m) => m.area === a).map((m) => (
       <div class="ref-msg">
-        <h3><span class="k">{kindLabel[m.kind]}</span>{m.kind === 'check' ? `${m.title}: failed` : cap(m.title)}</h3>
+        <h3><span class="k">{kindLabel[m.kind]}</span>{title(m)}</h3>
         {m.what && m.what !== '…' && <p><span class="k">Shows</span>{m.what}</p>}
         {m.why && m.why.filter((w) => w !== '…').map((w) => <p><span class="k">Why</span>{w}</p>)}
+        {(!m.why || m.why.every((w) => w === '…')) && m.kind !== 'check' && <p><span class="k">Why</span>{m.kind === 'problem' ? 'The message says what went wrong; the details after it come from your setup or the platform.' : 'The message names the setting or row that is wrong.'}</p>}
         {m.fix && m.fix.map((f) => <p><span class="k">Fix</span>{cap(f)}</p>)}
       </div>
     ))}
-  </>
+  </section>
 ))}
 <p class="ref-src">Found in the CLI's source code, so this list changes when the code does.</p>
+
+<style>
+  .msg-find { margin: 0 0 1rem; }
+  .msg-find label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
+  .msg-find input { width: 100%; box-sizing: border-box; font: inherit; font-size: .92rem; padding: .55rem .75rem; border: 1px solid var(--line2); border-radius: 10px; background: var(--card); color: var(--ink); }
+  .msg-find input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+</style>
+
+<script>
+  // Filters messages by the words typed or pasted. "…" in a message stands
+  // for any value, so a pasted message with a real name still matches.
+  const q = document.getElementById('msg-q') as HTMLInputElement | null;
+  const count = document.getElementById('msg-count');
+  if (q && count) {
+    const items = [...document.querySelectorAll<HTMLElement>('.ref-msg')];
+    const norm = (s: string) => s.toLowerCase().replace(/[“”"'‘’`]/g, '').replace(/\s+/g, ' ').trim();
+    const texts = items.map((el) => norm(el.textContent ?? ''));
+    let timer = 0;
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const words = norm(q.value).split(' ').filter((w) => w.length > 1);
+        let shown = 0;
+        items.forEach((el, i) => {
+          const hit = words.length === 0 || words.filter((w) => texts[i].includes(w)).length >= Math.ceil(words.length * 0.6);
+          el.hidden = !hit;
+          if (hit) shown++;
+        });
+        for (const s of document.querySelectorAll<HTMLElement>('.msg-area')) s.hidden = !s.querySelector('.ref-msg:not([hidden])');
+        count.textContent = words.length ? `${shown} of ${items.length} messages match.` : '';
+      }, 150);
+    });
+  }
+</script>

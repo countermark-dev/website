@@ -1,0 +1,54 @@
+---
+title: "countermark diff"
+description: "Compare two runs: the score change, the tests fixed and the tests newly broken. Usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="diff" />
+
+## Usage
+
+<CommandUsage name="diff" />
+
+## Description
+
+`diff` compares two saved runs: the score before and after, the tests that are now fixed, the tests that are newly broken, and how many are unchanged. With no run IDs it compares the last two finished runs. With one, it compares that run with the latest finished run. Run IDs are the file names in `.countermark/runs`.
+
+Use it after you change an agent's instructions, model or data, to see exactly what the change did. `--format md` writes the comparison as Markdown for a pull request comment, and `--json` writes it for a script.
+
+## Common examples
+
+The first examples are the ones `countermark diff --help` shows.
+
+<CommandExamples name="diff" />
+
+### Get the comparison as JSON, for a script
+
+```sh
+countermark diff --json
+```
+
+## Flags
+
+<CommandFlags name="diff" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Compare two runs](/docs/compare-runs): the full guide.
+- [Test after changing an agent's instructions or model](/docs/after-changes): run, change, run again, diff.
+- [countermark report](/docs/commands/report): rebuild or export one run.

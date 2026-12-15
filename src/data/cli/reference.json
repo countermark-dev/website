@@ -4,34 +4,70 @@
       "name": "auth",
       "usage": "countermark auth signout",
       "short": "Forgets saved sign-ins",
-      "long": "signout deletes the Microsoft and Databricks sign-ins Countermark saved, so the next command asks who to sign in as."
+      "long": "signout deletes the Microsoft and Databricks sign-ins Countermark saved, so the next command asks who to sign in as.",
+      "examples": [
+        {
+          "title": "Sign out, so the next command asks who to sign in as",
+          "command": "countermark auth signout"
+        },
+        {
+          "title": "Switch accounts: sign out, then sign in as someone else",
+          "command": "countermark auth signout && countermark doctor"
+        }
+      ]
     },
     {
       "name": "demo",
       "usage": "countermark demo [flags]",
       "short": "Full run on built-in sample data",
       "long": "Runs everything on a built-in sales model and a sample agent built to make\ncommon mistakes. No accounts, no setup.",
+      "examples": [
+        {
+          "title": "Try Countermark on sample data, with no account",
+          "command": "countermark demo"
+        },
+        {
+          "title": "See the bigger sample: 176 tests from 4 sources",
+          "command": "countermark demo --full"
+        },
+        {
+          "title": "Run it again with the sample agent's mistakes fixed",
+          "command": "countermark demo --fix"
+        },
+        {
+          "title": "Run it without opening a browser, for CI or SSH",
+          "command": "countermark demo --no-open"
+        }
+      ],
       "flags": [
         {
           "name": "fix",
           "type": "bool",
-          "usage": "run it again with the sample agent's mistakes fixed"
+          "usage": "run it again with the sample agent's mistakes fixed",
+          "when": "after the first demo, to see a better score and what changed",
+          "example": "countermark demo --fix"
         },
         {
           "name": "full",
           "type": "bool",
-          "usage": "the bigger sample: 176 tests from 4 sources"
+          "usage": "the bigger sample: 176 tests from 4 sources",
+          "when": "you want to see every kind of test and a report like a real one",
+          "example": "countermark demo --full"
         },
         {
           "name": "no-open",
           "type": "bool",
-          "usage": "don't open the report in a browser"
+          "usage": "don't open the report in a browser",
+          "when": "over SSH, in CI or anywhere without a browser",
+          "example": "countermark demo --no-open"
         },
         {
           "name": "out",
           "type": "string",
           "default": "countermark-demo-report.html",
-          "usage": "where to write the report"
+          "usage": "where to write the report",
+          "when": "you want the report somewhere else",
+          "example": "countermark demo --out reports/demo.html"
         }
       ]
     },
@@ -40,57 +76,125 @@
       "usage": "countermark diff [old-run] [new-run] [flags]",
       "short": "Compares two runs",
       "long": "Compares the last two runs, or the two run IDs given. Run IDs are the file\nnames in .countermark/runs.",
+      "examples": [
+        {
+          "title": "Compare the last two runs",
+          "command": "countermark diff"
+        },
+        {
+          "title": "Compare two saved runs by run ID",
+          "command": "countermark diff 20261213-101500.000 20261214-084812.000"
+        },
+        {
+          "title": "Write the comparison as Markdown for a pull request",
+          "command": "countermark diff --format md"
+        },
+        {
+          "title": "List every fixed test",
+          "command": "countermark diff --all"
+        }
+      ],
       "flags": [
         {
           "name": "all",
           "type": "bool",
-          "usage": "list every fixed test, not just the first few"
+          "usage": "list every fixed test, not just the first few",
+          "when": "a fix changed many tests and you want to see each one",
+          "example": "countermark diff --all"
         },
         {
           "name": "format",
           "type": "string",
-          "usage": "md for a pull request comment"
+          "usage": "md for a pull request comment",
+          "when": "to post the comparison in a pull request comment",
+          "example": "countermark diff --format md"
         }
       ]
     },
     {
       "name": "doctor",
       "usage": "countermark doctor",
-      "short": "Checks every connection and permission, with fixes"
+      "short": "Checks every connection and permission, with fixes",
+      "examples": [
+        {
+          "title": "Check every connection and permission, with the fix for each",
+          "command": "countermark doctor"
+        },
+        {
+          "title": "Check the setup in another config file",
+          "command": "countermark doctor --config staging.yaml"
+        },
+        {
+          "title": "Get the checks as JSON, for a script",
+          "command": "countermark doctor --json"
+        },
+        {
+          "title": "See full errors and HTTP logs when a check fails",
+          "command": "countermark doctor --debug"
+        }
+      ]
     },
     {
       "name": "gen",
       "usage": "countermark gen [flags]",
       "short": "Writes tests and gets right answers",
       "long": "Reads your sources of truth, writes questions with real values, and gets each\nright answer from your platform. Test IDs stay the same between runs.",
+      "examples": [
+        {
+          "title": "Write the tests and get each right answer",
+          "command": "countermark gen"
+        },
+        {
+          "title": "Write a small set for a first try",
+          "command": "countermark gen --max 20 --phrasings 1"
+        },
+        {
+          "title": "Write again only the tests from your test file",
+          "command": "countermark gen --only file"
+        },
+        {
+          "title": "Throw the test file away and write it again",
+          "command": "countermark gen --refresh"
+        }
+      ],
       "flags": [
         {
           "name": "max",
           "type": "int",
           "default": "200",
-          "usage": "most tests to write from the model"
+          "usage": "most tests to write from the model",
+          "when": "fewer tests for a quick, cheaper run; more for a big model",
+          "example": "countermark gen --max 50"
         },
         {
           "name": "only",
           "type": "stringSlice",
-          "usage": "only these sources: model, examples, file, tables"
+          "usage": "only these sources: model, examples, file, tables",
+          "when": "one source changed and only its tests need writing again",
+          "example": "countermark gen --only file"
         },
         {
           "name": "phrasings",
           "type": "int",
           "default": "3",
-          "usage": "ways to ask each question"
+          "usage": "ways to ask each question",
+          "when": "1 for a fast first run; more to check the agent copes with other wording",
+          "example": "countermark gen --phrasings 1"
         },
         {
           "name": "refresh",
           "type": "bool",
-          "usage": "ignore the existing test file and write it again"
+          "usage": "ignore the existing test file and write it again",
+          "when": "the test file is broken, or you want to start from scratch",
+          "example": "countermark gen --refresh"
         },
         {
           "name": "seed",
           "type": "int64",
           "default": "7",
-          "usage": "seed for picking questions; the same seed writes the same tests"
+          "usage": "seed for picking questions; the same seed writes the same tests",
+          "when": "you want a different set of questions from the same sources",
+          "example": "countermark gen --seed 42"
         }
       ]
     },
@@ -99,67 +203,113 @@
       "usage": "countermark init [flags]",
       "short": "Connects your agent and finds sources of truth",
       "long": "Asks which agent to test, then writes countermark.yaml. With --yes it asks\nnothing and uses the flags, for scripts and CI.",
+      "examples": [
+        {
+          "title": "Pick your agent and sign in, answering a few questions",
+          "command": "countermark init"
+        },
+        {
+          "title": "Set up a Fabric data agent without prompts, for CI",
+          "command": "countermark init --yes --agent fabric:SalesAgent --workspace \"Sales Analytics\""
+        },
+        {
+          "title": "Set up a Databricks Genie space",
+          "command": "countermark init --agent genie:\"Sales Genie\" --workspace https://adb-1234567890123456.7.azuredatabricks.net"
+        },
+        {
+          "title": "Test your own HTTP agent, with right answers from Power BI",
+          "command": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
+        }
+      ],
       "flags": [
         {
           "name": "agent",
           "type": "string",
-          "usage": "fabric, genie, cortex, cortex-agent, foundry, http, mcp or demo, with the name after a colon: fabric:SalesAgent"
+          "usage": "the kind of agent: fabric, genie, cortex, cortex-agent, foundry, http, mcp or demo, with its name after a colon: fabric:SalesAgent",
+          "when": "always with --yes; without it, init asks",
+          "example": "countermark init --yes --agent fabric:SalesAgent --workspace \"Sales Analytics\""
         },
         {
           "name": "auth",
           "type": "string",
           "default": "user",
-          "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli or databricks-cli. Each platform's docs page lists the ones it takes"
+          "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli or databricks-cli. Each platform's docs page lists the ones it takes",
+          "when": "anything but your own browser sign-in: a service principal in CI, a Snowflake key pair, the Azure CLI",
+          "example": "countermark init --agent cortex:SALES.PUBLIC.ORDERS_SV --workspace myorg-myaccount --auth keypair"
         },
         {
           "name": "endpoint",
           "type": "string",
-          "usage": "Foundry: the project endpoint, https://<resource>.services.ai.azure.com/api/projects/<project>"
+          "usage": "Foundry: the project endpoint, https://<resource>.services.ai.azure.com/api/projects/<project>",
+          "when": "testing a Foundry agent: the project endpoint from the Foundry portal",
+          "example": "countermark init --agent foundry:SalesAgent --endpoint https://<resource>.services.ai.azure.com/api/projects/<project> --engine powerbi",
+          "platform": "Microsoft Foundry"
         },
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake or demo"
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake or demo",
+          "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
+          "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
         {
           "name": "force",
           "type": "bool",
-          "usage": "overwrite an existing countermark.yaml"
+          "usage": "overwrite an existing countermark.yaml",
+          "when": "to start over and replace countermark.yaml",
+          "example": "countermark init --force --yes --agent demo"
         },
         {
           "name": "measures",
           "type": "stringSlice",
-          "usage": "Fabric: the model's measures, named by hand: Revenue,Orders"
+          "usage": "Fabric: the model's measures, named by hand: Revenue,Orders",
+          "when": "with --no-discovery, to name the semantic model's measures yourself",
+          "example": "countermark init --agent fabric:SalesAgent --no-discovery --source model=\"Sales Model\" --measures Revenue,Orders",
+          "platform": "Microsoft Fabric"
         },
         {
           "name": "name",
           "type": "string",
-          "usage": "the agent's name"
+          "usage": "the agent's name",
+          "when": "the agent's name has a colon in it, so it can't go after --agent",
+          "example": "countermark init --agent fabric --name \"Sales Agent\" --workspace \"Sales Analytics\""
         },
         {
           "name": "no-discovery",
           "type": "bool",
-          "usage": "Fabric: never read agent or model definitions, so no write permission is asked for"
+          "usage": "Fabric: never read agent or model definitions, so no write permission is asked for",
+          "when": "you have only the Viewer role, or can't grant write permissions",
+          "example": "countermark init --agent fabric:SalesAgent --workspace \"Sales Analytics\" --no-discovery",
+          "platform": "Microsoft Fabric"
         },
         {
           "name": "source",
           "type": "stringSlice",
-          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake) or file=PATH (repeat it)"
+          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake) or file=PATH (repeat it)",
+          "when": "you'd rather name the sources of truth than let init find them",
+          "example": "countermark init --agent http --workspace http://localhost:8000/ask --source file=tests/questions.xlsx"
         },
         {
           "name": "tenant",
           "type": "string",
-          "usage": "Microsoft sign-in: your directory (tenant) ID, for a personal Microsoft account or a tenant where you're a guest. Or set COUNTERMARK_TENANT when you run init. With countermark.yaml already there, --tenant alone sets it in the file"
+          "usage": "Microsoft sign-in: your directory (tenant) ID, for a personal Microsoft account or a tenant where you're a guest. Or set COUNTERMARK_TENANT when you run init. With countermark.yaml already there, --tenant alone sets it in the file",
+          "when": "a personal Microsoft account, or a guest in another company's directory",
+          "example": "countermark init --tenant contoso.onmicrosoft.com",
+          "platform": "Microsoft sign-in"
         },
         {
           "name": "workspace",
           "type": "string",
-          "usage": "workspace, space, account or URL, depending on the agent"
+          "usage": "workspace, space, account or URL, depending on the agent",
+          "when": "every agent but demo: a Fabric workspace, a Databricks URL, a Snowflake account, or your agent's URL or command",
+          "example": "countermark init --agent genie:\"Sales Genie\" --workspace https://adb-1234567890123456.7.azuredatabricks.net"
         },
         {
           "name": "yes",
           "type": "bool",
-          "usage": "ask nothing; use the flags"
+          "usage": "ask nothing; use the flags",
+          "when": "in scripts and CI, where nobody can answer questions",
+          "example": "countermark init --yes --agent demo"
         }
       ]
     },
@@ -167,27 +317,53 @@
       "name": "report",
       "usage": "countermark report [flags]",
       "short": "Rebuilds or exports the last report",
+      "examples": [
+        {
+          "title": "Rebuild the last report and open it",
+          "command": "countermark report --open"
+        },
+        {
+          "title": "Write JUnit XML for your CI's test results",
+          "command": "countermark report --format junit"
+        },
+        {
+          "title": "Print Markdown for a pull request comment",
+          "command": "countermark report --format md --out -"
+        },
+        {
+          "title": "Write the results as JSON for a script",
+          "command": "countermark report --format json"
+        }
+      ],
       "flags": [
         {
           "name": "format",
           "type": "string",
           "default": "html",
-          "usage": "html, md, json or junit"
+          "usage": "html, md, json or junit",
+          "when": "md for a pull request or wiki, json for scripts, junit for CI test results",
+          "example": "countermark report --format junit"
         },
         {
           "name": "open",
           "type": "bool",
-          "usage": "open the report in a browser"
+          "usage": "open the report in a browser",
+          "when": "to look at the rebuilt report straight away",
+          "example": "countermark report --open"
         },
         {
           "name": "out",
           "type": "string",
-          "usage": "file to write, or - for the terminal"
+          "usage": "file to write, or - for the terminal",
+          "when": "to pick the file name, or - to print the report",
+          "example": "countermark report --format md --out -"
         },
         {
           "name": "run",
           "type": "string",
-          "usage": "a saved run ID instead of the latest"
+          "usage": "a saved run ID instead of the latest",
+          "when": "to rebuild an older run's report; run IDs are the file names in .countermark/runs",
+          "example": "countermark report --run 20261214-084812.000"
         }
       ]
     },
@@ -196,61 +372,96 @@
       "usage": "countermark run [flags]",
       "short": "Asks the agent, scores, writes the report",
       "long": "Asks your agent every question in the test file, compares each answer with the\nright one, and writes the report. Ctrl+C keeps every finished answer.",
+      "examples": [
+        {
+          "title": "Ask every test and open the report",
+          "command": "countermark run"
+        },
+        {
+          "title": "Try 10 tests first, to check the setup and cost",
+          "command": "countermark run --sample 10"
+        },
+        {
+          "title": "Fail a CI job when the score is below 75",
+          "command": "countermark run --gate 75"
+        },
+        {
+          "title": "Ask again only the tests that failed last time",
+          "command": "countermark run --only failed"
+        }
+      ],
       "flags": [
         {
           "name": "badge",
           "type": "bool",
-          "usage": "also write countermark-badge.svg"
+          "usage": "also write countermark-badge.svg",
+          "when": "you show the score in your README",
+          "example": "countermark run --badge"
         },
         {
           "name": "concurrency",
           "type": "int",
           "default": "4",
-          "usage": "questions asked at the same time"
+          "usage": "questions asked at the same time",
+          "when": "lower it when the agent says too many requests (429)",
+          "example": "countermark run --concurrency 1"
         },
         {
           "name": "gate",
           "type": "int",
-          "default": "0",
-          "usage": "fail (exit 1) when the score is below this"
+          "usage": "fail (exit 1) when the score is below this",
+          "when": "in CI, so the job fails when the agent gets worse",
+          "example": "countermark run --gate 75"
         },
         {
           "name": "min-consistency",
           "type": "int",
-          "default": "0",
-          "usage": "with --repeat: fail (exit 1) when the flip rate, the percent of questions that gave different answers, is above this"
+          "usage": "with --repeat: fail (exit 1) when the flip rate, the percent of questions that gave different answers, is above this",
+          "when": "in CI with --repeat, so too many changing answers fail the job",
+          "example": "countermark run --repeat 3 --min-consistency 5"
         },
         {
           "name": "no-open",
           "type": "bool",
-          "usage": "don't open the report in a browser"
+          "usage": "don't open the report in a browser",
+          "when": "over SSH, in CI or anywhere without a browser",
+          "example": "countermark run --no-open"
         },
         {
           "name": "only",
           "type": "string",
-          "usage": "failed: ask only the tests that failed or were unclear last time"
+          "usage": "failed: ask only the tests that failed or were unclear last time",
+          "when": "after a fix, to ask again only what went wrong",
+          "example": "countermark run --only failed"
         },
         {
           "name": "repeat",
           "type": "int",
           "default": "1",
-          "usage": "ask each question N times, 1 to 5; a question passes only when every run is right"
+          "usage": "ask each question N times, 1 to 5; a question passes only when every run is right",
+          "when": "to find questions the agent answers differently each time",
+          "example": "countermark run --repeat 3"
         },
         {
           "name": "resume",
           "type": "bool",
-          "usage": "pick up an interrupted run"
+          "usage": "pick up an interrupted run",
+          "when": "a run stopped part way: Ctrl+C, a lost connection, exit 3 or 4",
+          "example": "countermark run --resume"
         },
         {
           "name": "sample",
           "type": "int",
-          "default": "0",
-          "usage": "ask only N tests, picked across every source and kind, to try a small run first"
+          "usage": "ask only N tests, picked across every source and kind, to try a small run first",
+          "when": "a first run on a real agent, to check the setup and cost",
+          "example": "countermark run --sample 10"
         },
         {
           "name": "yes",
           "type": "bool",
-          "usage": "don't ask before sending questions to an agent that may bill for them"
+          "usage": "don't ask before sending questions to an agent that may bill for them",
+          "when": "in a terminal, to skip the cost question; CI never asks",
+          "example": "countermark run --yes"
         }
       ]
     },
@@ -258,55 +469,104 @@
       "name": "self-update",
       "usage": "countermark self-update [flags]",
       "short": "Updates a script install",
+      "examples": [
+        {
+          "title": "Update a copy installed with the install script",
+          "command": "countermark self-update"
+        },
+        {
+          "title": "Check for a new version without installing it",
+          "command": "countermark self-update --check"
+        }
+      ],
       "flags": [
         {
           "name": "check",
           "type": "bool",
-          "usage": "only say whether an update is out"
+          "usage": "only say whether an update is out",
+          "when": "to see whether a new version is out without installing it",
+          "example": "countermark self-update --check"
         }
       ]
     },
     {
       "name": "telemetry",
       "usage": "countermark telemetry [status|off|on]",
-      "short": "Shows or changes usage data"
+      "short": "Shows or changes usage data",
+      "examples": [
+        {
+          "title": "See whether usage data is on, and the exact event it sends",
+          "command": "countermark telemetry status"
+        },
+        {
+          "title": "Turn usage data off on this machine",
+          "command": "countermark telemetry off"
+        },
+        {
+          "title": "Turn it back on",
+          "command": "countermark telemetry on"
+        }
+      ]
     },
     {
       "name": "version",
       "usage": "countermark version",
-      "short": "Version and build"
+      "short": "Version and build",
+      "examples": [
+        {
+          "title": "Show the version, commit and build date",
+          "command": "countermark version"
+        },
+        {
+          "title": "Get the same as JSON, for a bug report or a script",
+          "command": "countermark version --json"
+        }
+      ]
     }
   ],
   "global_flags": [
     {
       "name": "config",
       "type": "string",
-      "usage": "use another config file"
+      "usage": "use another config file",
+      "when": "the file isn't countermark.yaml in this folder, or you keep one file per agent",
+      "example": "countermark run --config staging.yaml"
     },
     {
       "name": "debug",
       "type": "string",
-      "usage": "full errors and HTTP logs, with data values hidden; --debug=full keeps them"
+      "usage": "full errors and HTTP logs, with data values hidden; --debug=full keeps them",
+      "when": "a command fails and its message doesn't say enough, or you're filing an issue",
+      "example": "countermark doctor --debug"
     },
     {
       "name": "device-code",
       "type": "bool",
-      "usage": "sign in to Microsoft with a code instead of the browser"
+      "usage": "sign in to Microsoft with a code instead of the browser",
+      "when": "Fabric, Power BI or Foundry over SSH, in a container, or with no browser",
+      "example": "countermark doctor --device-code",
+      "platform": "Microsoft sign-in"
     },
     {
       "name": "json",
       "type": "bool",
-      "usage": "machine-readable output"
+      "usage": "machine-readable output",
+      "when": "a script or CI step reads the result",
+      "example": "countermark run --json"
     },
     {
       "name": "no-color",
       "type": "bool",
-      "usage": "plain output (also NO_COLOR=1)"
+      "usage": "plain output (also NO_COLOR=1)",
+      "when": "your terminal or log viewer shows odd characters",
+      "example": "countermark run --no-color"
     },
     {
       "name": "quiet",
       "type": "bool",
-      "usage": "only the result line"
+      "usage": "only the result line",
+      "when": "in scripts, when only the score matters",
+      "example": "countermark run --quiet"
     }
   ],
   "exit_codes": [
@@ -1092,6 +1352,9 @@
       "title": "Can't save the run",
       "why": [
         "…"
+      ],
+      "fix": [
+        "make sure .countermark/runs can be written to, then run again: countermark run"
       ]
     },
     {
@@ -1133,7 +1396,10 @@
       "kind": "problem",
       "title": "… isn't an auth command",
       "why": [
-        "Use: countermark auth signout"
+        "auth has one command: signout."
+      ],
+      "fix": [
+        "sign out with: countermark auth signout"
       ]
     },
     {
@@ -1143,6 +1409,9 @@
       "title": "Can't find the folder that holds saved sign-ins",
       "why": [
         "…"
+      ],
+      "fix": [
+        "set HOME (LocalAppData on Windows) so your user cache folder can be found, then try again"
       ]
     },
     {
@@ -1152,6 +1421,9 @@
       "title": "Can't delete the saved sign-ins",
       "why": [
         "…"
+      ],
+      "fix": [
+        "close any other countermark command that's running, then try again: countermark auth signout"
       ]
     },
     {
@@ -1173,6 +1445,9 @@
       "title": "Stopped",
       "why": [
         "Nothing was written. … is as it was."
+      ],
+      "fix": [
+        "write the tests when you're ready: countermark gen"
       ]
     },
     {
@@ -1194,6 +1469,9 @@
       "title": "Can't write …",
       "why": [
         "…"
+      ],
+      "fix": [
+        "make sure that folder can be written to, then: countermark gen"
       ]
     },
     {
@@ -1203,6 +1481,9 @@
       "title": "No source matches --only …",
       "why": [
         "The sources here are: …."
+      ],
+      "fix": [
+        "name one of those sources, or leave out --only"
       ]
     },
     {
@@ -1214,6 +1495,15 @@
         "…"
       ],
       "fix": [
+        "…"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "Can't write …",
+      "why": [
         "…"
       ]
     },
@@ -1247,6 +1537,9 @@
       "file": "internal/cli/init.go",
       "kind": "problem",
       "title": "--endpoint is for Foundry agents",
+      "why": [
+        "Only a Foundry agent has a project endpoint."
+      ],
       "fix": [
         "use --workspace for the URL or command of other agents"
       ]
@@ -1256,6 +1549,9 @@
       "file": "internal/cli/init.go",
       "kind": "problem",
       "title": "--measures needs exactly one --source model=NAME",
+      "why": [
+        "The measures you name belong to one semantic model."
+      ],
       "fix": [
         "for example: countermark init --agent fabric:SalesAgent --no-discovery --source model=\"Sales Model\" --measures Revenue,Orders"
       ]
@@ -1267,6 +1563,9 @@
       "title": "--no-discovery is for Fabric agents",
       "why": [
         "Only Fabric asks for a write permission to read an agent's setup."
+      ],
+      "fix": [
+        "leave out --no-discovery"
       ]
     },
     {
@@ -1348,6 +1647,9 @@
       "title": "… isn't a telemetry command",
       "why": [
         "Use status, off or on."
+      ],
+      "fix": [
+        "see whether usage data is on: countermark telemetry status"
       ]
     },
     {
@@ -1357,6 +1659,9 @@
       "title": "Update failed",
       "why": [
         "…"
+      ],
+      "fix": [
+        "try again later: countermark self-update"
       ]
     },
     {
@@ -1364,6 +1669,9 @@
       "file": "internal/cli/root.go",
       "kind": "problem",
       "title": "--debug=… isn't known",
+      "why": [
+        "--debug takes no value, or full."
+      ],
       "fix": [
         "use --debug for a log without data values, or --debug=full for everything"
       ]
@@ -1375,6 +1683,9 @@
       "title": "--repeat … isn't allowed",
       "why": [
         "Ask each question from 1 to … times."
+      ],
+      "fix": [
+        "for example: countermark run --repeat 3"
       ]
     },
     {
@@ -1384,6 +1695,9 @@
       "title": "--min-consistency … isn't allowed",
       "why": [
         "Use a percent from 0 to 100."
+      ],
+      "fix": [
+        "for example: countermark run --repeat 3 --min-consistency 5"
       ]
     },
     {
@@ -1404,7 +1718,10 @@
       "kind": "problem",
       "title": "--only … isn't known",
       "why": [
-        "Use --only failed to ask the failed and unclear tests again."
+        "failed is the only value it takes."
+      ],
+      "fix": [
+        "ask the failed and unclear tests again: countermark run --only failed"
       ]
     },
     {
@@ -1448,6 +1765,9 @@
       "file": "internal/cli/run.go",
       "kind": "problem",
       "title": "No finished run to take failures from",
+      "why": [
+        "--only failed asks again the tests that failed in the last finished run."
+      ],
       "fix": [
         "run everything first: countermark run"
       ]
@@ -1459,6 +1779,9 @@
       "title": "--sample works on a new run only",
       "why": [
         "It can't be used with --resume or --only."
+      ],
+      "fix": [
+        "leave out --sample, or start a new sample run: countermark run --sample 10"
       ]
     },
     {

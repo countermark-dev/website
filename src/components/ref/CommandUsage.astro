@@ -1,0 +1,7 @@
+---
+// A command's synopsis, as cobra writes it for --help.
+import { command } from './cli';
+interface Props { name: string }
+const c = command(Astro.props.name);
+---
+<pre tabindex="0"><code>{c.usage}</code></pre>

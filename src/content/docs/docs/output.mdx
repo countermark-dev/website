@@ -1,14 +1,30 @@
 ---
-title: Reading the output
-description: How every screen of the CLI looks, and what the colours and symbols mean.
+title: Output formats
+description: "Every file and screen Countermark writes: the terminal, the HTML report, JSON, Markdown, JUnit and the pull request comment."
+kind: reference
 ---
 import Screen from '../../../components/ref/Screen.astro';
 
-The terminal is the product. Same rules everywhere: one line says what's happening, colour only means pass, fail or unsure, every error says how to fix it, and anything a script needs is one flag away (`--json`).
+A run gives you its result in several forms. Pick the one for where it's going: a person in a terminal, a browser, a script, a CI test tab or a pull request.
 
-The screens below are the CLI's own screen tests, so they're exactly what it prints. Their numbers are test data.
+| Format | Where it comes from | Default file | Use it for |
+|---|---|---|---|
+| Terminal | Every command | | Reading the result as it runs |
+| HTML | `countermark run`, `countermark report` | `countermark-report.html` | The full report, with every failure explained |
+| JSON | `countermark run --json`, `countermark report --format json` | `countermark-results.json` | Scripts and dashboards |
+| Markdown | `countermark report --format md`, `countermark diff --format md` | `countermark-report.md` | Pull requests, wikis and chat |
+| JUnit XML | `countermark report --format junit` | `countermark-junit.xml` | CI test result tabs |
+| Pull request comment | The [GitHub Action](/docs/action) with `comment: true` | | The score on every pull request |
+| Plain result line | `countermark run --quiet` | | One line a script can read |
+| Badge | `countermark run --badge` | `countermark-badge.svg` | Your README. See [Add the README badge](/docs/badge) |
 
-## Colours and symbols
+`report` writes any format again from a saved run, without asking the agent anything. `--out` picks the file, and `--out -` prints it.
+
+## Terminal
+
+The terminal output follows the same rules everywhere: one line says what's happening, colour only means pass, fail or unsure, every error says how to fix it, and anything a script needs is one flag away (`--json`).
+
+### Colours and symbols
 
 <div class="sw">
 <div><b style="background:#2FA37A"></b><span><strong>Green</strong><br/>pass, done, ready</span></div>
@@ -31,7 +47,9 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 
 Plain mode turns on by itself when the output isn't a terminal, when `CI=true`, or with `NO_COLOR` or `--no-color`. It prints one line per step and ends with a `key=value` line scripts can read.
 
-## Every screen
+### Every screen
+
+The screens below are the CLI's own screen tests, so they're exactly what it prints. Their numbers are test data.
 
 <div class="screens">
 <div><p class="tlabel">1 · countermark (no arguments)</p><Screen name="01-help" title="help" /></div>
@@ -45,8 +63,71 @@ Plain mode turns on by itself when the output isn't a terminal, when `CI=true`, 
 <div><p class="tlabel">9 · the result in CI (plain)</p><Screen name="07-result" title="CI" plain /></div>
 </div>
 
-## Writing rules for every message
+## HTML report
 
-**Do.** Start with what happened: "Can't reach Genie". Use the user's names: their agent, their measure, their workspace. End every problem with an exact command to run. Show times and counts so people know it's moving.
+`run` writes `countermark-report.html` (or the path in `report.out`) and opens it in a browser when there is one. It shows the score, what changed since the last run, the causes of failures with how many tests each explains, and every failed test with the agent's answer, the right answer, both queries when there are any, why it failed and how to fix it. See the [example report](/example-report).
 
-**Don't.** No "Error: unexpected EOF" without a plain sentence first. No emojis, no exclamation marks, no jokes in errors. No colour that doesn't mean pass, fail or unsure. No spinners or colours when output isn't a terminal.
+## JSON
+
+`run --json` prints the result as JSON instead of the terminal screen, and `report --format json` writes the same to `countermark-results.json`. It's format 1: fields are only ever added, never renamed or removed.
+
+| Field | What it is |
+|---|---|
+| `format` | The JSON format version, `1` |
+| `countermark_version` | The CLI version that ran |
+| `agent`, `platform` | The agent and its kind |
+| `started_at`, `duration_seconds` | When the run started and how long it took |
+| `score` | The score, out of 100 |
+| `gate`, `gate_passed` | The gate, when there is one, and whether the score reached it |
+| `tolerance` | How close a number had to be |
+| `counts` | Tests that passed, failed, were unclear or were kept out of the score |
+| `since_last_run` | The score change and the tests fixed and newly broken since the last run |
+| `causes` | Each cause of failure, with how many tests it explains |
+| `conflicts` | Tests kept out because two sources disagree |
+| `tests` | Every test: its ID, grade, source, question, verdict, right answer, the agent's answer, and for failures, why and the fix |
+| `repeat`, `consistency` | With `--repeat`: right every time, the flip rate and each question whose answers changed |
+| `credit` | Whether the "Tested with Countermark" link is on (`report.credit`) |
+
+## Markdown and the pull request comment
+
+`report --format md` writes the score, the causes and the failed tests as Markdown, ready for a pull request, a wiki or a chat message. This is from a run on the sample agent, trimmed to four failures:
+
+```text
+## Countermark: SalesAgent
+
+**Score 77 / 100**. 37 pass, 8 fail, 3 unclear.
+
+| Why it failed | Tests |
+|---|---:|
+| Wrong measure: Sales Amount used for revenue | 4 |
+| Fiscal year read as calendar year | 2 |
+| Units: a count instead of a rate | 1 |
+| Filter value: "UK" vs "United Kingdom" | 1 |
+```
+
+`diff --format md` writes the comparison of two runs the same way. In GitHub Actions, the [setup-countermark action](/docs/action) posts a comment on the pull request with `comment: true`, and updates the same comment on each run. To leave out the "Tested with Countermark" link, set `report.credit: false`.
+
+## JUnit XML
+
+`report --format junit` writes `countermark-junit.xml`, which CI systems show as test results. Each test is a test case named by its ID and question. A failed test is a failure whose message is the agent's answer and the right answer, with why and the fix in its body. An unclear answer is a failure of type `unclear`. Tests kept out of the score are skipped, with the reason.
+
+```sh
+countermark report --format junit
+```
+
+## Plain result line
+
+With `--quiet`, `run` prints only one line, for scripts. With `--repeat` it adds `repeat` and `flip_rate`. From the sample agent:
+
+```text
+score=77 pass=37 fail=8 unclear=3 gate=0
+```
+
+Plain mode, when the output isn't a terminal or `CI` is set, ends with the same line after its one-line-per-step output.
+
+## Related pages
+
+- [countermark report](/docs/commands/report): write any format again.
+- [Read the example report](/example-report): a real report.
+- [GitHub Action inputs and outputs](/docs/action): the comment and the outputs CI steps can read.
+- [Exit codes](/docs/exit-codes): what a script gets back besides the output.
