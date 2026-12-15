@@ -210,7 +210,7 @@ The tenant settings below need a Fabric admin.
 
 1. A Fabric admin turns on the tenant settings that let service principals call the Fabric APIs and the Power BI APIs ("Allow service principals to use Power BI APIs"), and adds the service principal to the workspace.
 2. Give the semantic model Read and Build through a security group that holds the service principal. The API that sets model access accepts only users and groups.
-3. Sign in to Azure without a secret, as [GitHub Actions](/docs/github-actions#sign-in-to-azure-without-a-secret) describes.
+3. Sign in to Azure without a secret, as [GitHub Actions](/docs/github-actions#4-on-azure-sign-in-without-a-secret) describes.
 
 `executeQueries` doesn't work with a service principal on a model that uses row-level security. `doctor` warns when that's the case: sign in as a user instead.
 

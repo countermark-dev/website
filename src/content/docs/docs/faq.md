@@ -132,7 +132,7 @@ Yes. Countermark uses the proxy set in the `HTTPS_PROXY` and `HTTP_PROXY` enviro
 
 ### How do I check a download is genuine?
 
-Every release has a `checksums.txt` file and a Sigstore signature, made by the release workflow in the public repository. [Install](/docs/install#verify-a-download) shows the commands.
+Every release has a `checksums.txt` file and a Sigstore signature, made by the release workflow in the public repository. [Install](/docs/install#verify-your-download) shows the commands.
 
 ### How do I report a security problem?
 
