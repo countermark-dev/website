@@ -1,0 +1,48 @@
+---
+title: "countermark auth signout"
+description: "Forget the Microsoft and Databricks sign-ins Countermark saved, to switch accounts: usage, examples and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="auth" />
+
+## Usage
+
+<CommandUsage name="auth" />
+
+## Description
+
+`auth signout` deletes the Microsoft and Databricks sign-ins Countermark saved on this machine: the token files in your user cache folder and the entry in your system's keychain. The next command that needs a sign-in asks who to sign in as.
+
+Use it to switch accounts, when `doctor` shows you're signed in as the wrong one, or before you leave a shared machine. It doesn't change `countermark.yaml`, and it doesn't touch keys, tokens or service principal secrets you set in environment variables.
+
+## Common examples
+
+These are the examples `countermark auth signout --help` shows.
+
+<CommandExamples name="auth" />
+
+## Flags
+
+<CommandFlags name="auth" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Sign in, sign out and switch accounts](/docs/sign-in): every way to sign in.
+- [Use a service principal](/docs/service-principal): sign in without a person, for CI.
+- [countermark doctor](/docs/commands/doctor): see who you are signed in as.

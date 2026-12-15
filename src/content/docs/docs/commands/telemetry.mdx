@@ -1,0 +1,48 @@
+---
+title: "countermark telemetry"
+description: "See or change whether Countermark sends anonymous usage data: usage, examples and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="telemetry" />
+
+## Usage
+
+<CommandUsage name="telemetry" />
+
+## Description
+
+`telemetry` shows or changes whether Countermark sends anonymous usage data. `status`, the default, says whether it's on and prints the exact event a `run` sends. `off` and `on` save the setting for this machine. Setting `DO_NOT_TRACK=1` turns it off for every command run with that variable, whatever the saved setting.
+
+The event never holds names, questions, answers, queries, numbers, file paths or credentials. Every field is on [Usage data](/docs/usage-data).
+
+## Common examples
+
+These are the examples `countermark telemetry --help` shows.
+
+<CommandExamples name="telemetry" />
+
+## Flags
+
+<CommandFlags name="telemetry" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Usage data](/docs/usage-data): every field, and where it goes.
+- [Environment variables](/docs/environment): DO_NOT_TRACK and the rest.
+- [Privacy and what leaves your machine](/docs/privacy): what Countermark sends, and to whom.

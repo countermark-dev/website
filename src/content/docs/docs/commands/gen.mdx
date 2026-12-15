@@ -1,0 +1,63 @@
+---
+title: "countermark gen"
+description: "Write tests from your sources of truth and get each right answer from your platform: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="gen" />
+
+## Usage
+
+<CommandUsage name="gen" />
+
+## Description
+
+`gen` reads your sources of truth, writes questions with real values from your data, and gets each right answer by running a query on your own platform. It writes them to `tests/countermark.tests.yaml`, or the path in `gen.tests`.
+
+Test IDs stay the same between runs. `gen` rewrites only the tests whose source changed, keeps tests you wrote by hand, and prints how many it added, changed and removed. Commit the file, so reviews show what changed. If you stop it with Ctrl+C, nothing is written and the file stays as it was.
+
+`gen` doesn't ask your agent anything. It runs queries on your data platform, which can use warehouse or capacity time.
+
+## Common examples
+
+The first examples are the ones `countermark gen --help` shows.
+
+<CommandExamples name="gen" />
+
+### Pick another set of questions from the same sources
+
+```sh
+countermark gen --seed 42
+```
+
+### Write again only the tests from the semantic model
+
+```sh
+countermark gen --only model
+```
+
+## Flags
+
+<CommandFlags name="gen" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 3, 4]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Test file format](/docs/tests-file): every field gen writes.
+- [Sources of truth](/docs/sources): where right answers come from.
+- [Tests, grades and phrasings](/docs/tests-and-grades): what grade A, B and C mean.
+- [countermark run](/docs/commands/run): ask the agent the tests.

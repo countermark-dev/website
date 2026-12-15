@@ -1,9 +1,23 @@
 ---
-title: Commands
-description: Every command and flag in v0.1, read from the CLI itself.
+title: CLI overview
+description: "Every Countermark command in one table, with what it does and an example you can copy."
+kind: reference
 ---
 import Commands from '../../../components/ref/Commands.astro';
 
-This page is built from the CLI's own command list, so it matches the binary. `countermark <command> --help` shows the same.
+Countermark is one command, `countermark`, with a subcommand for each job. This table is built from the CLI's own command list, so it matches the binary. Select a command for its usage, examples, flags and exit codes.
 
 <Commands />
+
+The usual order for a new agent is `init`, `doctor`, `gen`, then `run`. `countermark <command> --help` shows the same examples and flags in your terminal, and `countermark` on its own lists the commands.
+
+```sh
+countermark run --help
+```
+
+## Related pages
+
+- [Global flags](/docs/global-flags): the flags every command takes.
+- [countermark.yaml](/docs/config): the settings the commands read.
+- [Exit codes](/docs/exit-codes): what each command's exit code means in CI.
+- [Your first real test](/docs/first-test): the commands in order, on your own agent.

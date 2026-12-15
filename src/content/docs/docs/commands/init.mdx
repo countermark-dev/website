@@ -1,0 +1,85 @@
+---
+title: "countermark init"
+description: "Write countermark.yaml for your agent: usage, examples for every platform, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="init" />
+
+## Usage
+
+<CommandUsage name="init" />
+
+## Description
+
+`init` writes `countermark.yaml`: which agent to test, how to sign in, and where the right answers come from. In a terminal it asks which agent you want and what it's called. With `--yes` it asks nothing and uses the flags, for scripts and CI.
+
+After it writes the file, `init` connects to the agent and lists the sources of truth it found. It never overwrites an existing `countermark.yaml` unless you add `--force`. With a `countermark.yaml` already there, `--tenant` on its own sets `auth.tenant` in the file and keeps everything else.
+
+`--agent` takes the kind of agent, optionally with its name after a colon: `--agent fabric:SalesAgent` is the same as `--agent fabric --name SalesAgent`. `--workspace` means something different for each kind:
+
+| `--agent` | `--workspace` is |
+|---|---|
+| `fabric` | The Fabric workspace name |
+| `genie` | The Databricks workspace URL |
+| `cortex`, `cortex-agent` | The Snowflake account |
+| `foundry` | Not used: give the project endpoint with `--endpoint` |
+| `http` | The agent's URL |
+| `mcp` | The command that starts the MCP server, or its URL |
+| `demo` | Not used |
+
+## Common examples
+
+The first examples are the ones `countermark init --help` shows.
+
+<CommandExamples name="init" />
+
+### Set up Snowflake Cortex Analyst with a key pair
+
+```sh
+countermark init --agent cortex:SALES.PUBLIC.ORDERS_SV --workspace myorg-myaccount --auth keypair
+```
+
+### Set up a Microsoft Foundry agent
+
+```sh
+countermark init --agent foundry:SalesAgent --endpoint https://<resource>.services.ai.azure.com/api/projects/<project> --engine powerbi
+```
+
+### Test an MCP agent that runs over stdio
+
+```sh
+countermark init --agent mcp --workspace "./my-agent --stdio" --engine snowflake
+```
+
+### Name your directory for a personal Microsoft account
+
+```sh
+countermark init --tenant contoso.onmicrosoft.com
+```
+
+## Flags
+
+<CommandFlags name="init" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 4]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Your first real test](/docs/first-test): connect, check, generate and run, in order.
+- [countermark.yaml](/docs/config): every key init writes, and the ones you can add.
+- [Sign in, sign out and switch accounts](/docs/sign-in): choose how Countermark signs in.
+- [countermark doctor](/docs/commands/doctor): check the setup init wrote.

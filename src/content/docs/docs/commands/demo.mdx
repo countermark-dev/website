@@ -1,0 +1,61 @@
+---
+title: "countermark demo"
+description: "Run Countermark end to end on built-in sample data, with no account: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="demo" />
+
+## Usage
+
+<CommandUsage name="demo" />
+
+## Description
+
+`demo` runs the whole flow on built-in data: a sales semantic model and a sample agent built to make the mistakes real agents make. It writes the tests, asks the sample agent, scores every answer and writes an HTML report, `countermark-demo-report.html`, in the current folder.
+
+It needs no account, no setup and no network. Use it to see what Countermark does before you connect your own agent, or to check that an install works. Demo runs are saved in your user cache folder, not in your project, so they never mix with your own runs.
+
+## Common examples
+
+The first examples are the ones `countermark demo --help` shows.
+
+<CommandExamples name="demo" />
+
+### Write the report somewhere else
+
+```sh
+countermark demo --out reports/demo.html
+```
+
+### Get the result as JSON, for a script
+
+```sh
+countermark demo --json --no-open
+```
+
+## Flags
+
+<CommandFlags name="demo" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 4]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Quickstart](/docs/quickstart): run the demo step by step and read its report.
+- [What Countermark does](/docs/what-it-does): what the demo shows, in plain words.
+- [countermark init](/docs/commands/init): connect your own agent next.
+- [Output formats](/docs/output): every screen and file Countermark writes.

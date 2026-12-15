@@ -1,0 +1,47 @@
+---
+title: "countermark self-update"
+description: "Update a copy of Countermark installed with the install script: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="self-update" />
+
+## Usage
+
+<CommandUsage name="self-update" />
+
+## Description
+
+`self-update` updates a copy installed with the install script to the latest release. A copy installed by a package manager says which command updates it instead: `brew upgrade countermark`, `scoop update countermark` or `winget upgrade Countermark.Countermark`.
+
+If it can't check for updates, for example with no network, it says so in one line and exits with 0: the copy you have still works. If `GITHUB_TOKEN` is set, it's used for the check, so shared CI machines don't hit GitHub's rate limit.
+
+## Common examples
+
+These are the examples `countermark self-update --help` shows.
+
+<CommandExamples name="self-update" />
+
+## Flags
+
+<CommandFlags name="self-update" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 3]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Install](/docs/install): every way to install, and how to verify a download.
+- [countermark version](/docs/commands/version): see which version you have.

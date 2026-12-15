@@ -1,0 +1,45 @@
+---
+title: "countermark version"
+description: "Print the version, commit and build date of your Countermark copy: usage, examples and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="version" />
+
+## Usage
+
+<CommandUsage name="version" />
+
+## Description
+
+`version` prints the version, the commit it was built from, the build date, the Go version and the operating system and processor. Add `--json` for the same as JSON. Include it when you report a bug.
+
+## Common examples
+
+These are the examples `countermark version --help` shows.
+
+<CommandExamples name="version" />
+
+## Flags
+
+<CommandFlags name="version" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [countermark self-update](/docs/commands/self-update): update a script install.
+- [Get help](/docs/get-help): report a bug or ask a question.
