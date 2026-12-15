@@ -130,6 +130,8 @@ h1, h2, h3 { line-height: 1.1; }
 .cmd .p { color: var(--codeMuted); user-select: none; }
 .cmd button { min-height: 44px; display: inline-flex; align-items: center; gap: .4em; padding: 0 1em; border: 0; border-radius: 10px; background: #fff; color: #111114; font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 .cmd button:focus-visible { outline-color: #8EA9FF; }
+/* .js-only puts display back to block; copy buttons stay a row of icon and label. */
+.js .cmd button.js-only { display: inline-flex; }
 
 /* Sub-page hero and body. */
 .phero { padding-top: 3rem; }
