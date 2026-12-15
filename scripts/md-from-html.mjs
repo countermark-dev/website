@@ -133,7 +133,7 @@ function block(nodes) {
     else if (t === 'table') out += table(n);
     else if (t === 'hr') out += '---\n\n';
     else if (t === 'blockquote') out += block(n.children).trim().split('\n').map((l) => '> ' + l).join('\n') + '\n\n';
-    else if (t === 'aside') {
+    else if (t === 'aside' || n.attrs.role === 'note') {
       const label = n.attrs['aria-label'] || 'Note';
       const content = block(n.children.filter((c) => !has(c, 'starlight-aside__title'))).trim();
       out += `> **${label}:** ` + content.split('\n').join('\n> ') + '\n\n';
