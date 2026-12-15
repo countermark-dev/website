@@ -39,9 +39,11 @@ To see more, add `--debug`. It logs each request and answer with your data value
 
 **How to confirm:** Run `countermark doctor`. The sign-in check passes and shows who you're signed in as.
 
-### "no workspace called …" and you can see only My workspace
+### "no workspace called "…". You can see: …"
 
-**Cause:** You're signed in as another account, often a personal one, that can't see the workspace.
+When you signed in as a person, the message goes on: "You're signed in as …. If that's the wrong account, run: countermark auth signout". If you can see no workspaces at all, it reads "no workspace called "…", and there are none you can see".
+
+**Cause:** The name in `agent.workspace` is wrong, or you're signed in as another account, often a personal one, that can't see the workspace.
 
 **Fix:**
 
@@ -171,6 +173,20 @@ auth:
 
 **How to confirm:** The command finishes. [Run behind a proxy or in a locked-down network](/docs/proxy) helps on a company network.
 
+### "This machine doesn't trust the certificate from …"
+
+**Cause:** On a company network, a proxy may be checking traffic and signing it with its own certificate, which this machine doesn't trust yet.
+
+**Fix:**
+
+1. Ask IT for the proxy's root certificate (its CA file).
+2. Make this machine trust it:
+   - Linux: set `SSL_CERT_FILE` to your proxy's CA file.
+   - Windows: import the proxy's CA into Trusted Root Certification Authorities.
+   - macOS: add it to the System keychain and trust it.
+
+**How to confirm:** Run `countermark doctor`. The connection checks pass. [Run behind a proxy or in a locked-down network](/docs/proxy) has the full steps.
+
 ## Answers and scores
 
 ### Numbers are close but fail
@@ -185,19 +201,26 @@ auth:
 
 **How to confirm:** Run `countermark run --only failed`. Those tests pass. [Scoring and tolerance](/docs/scoring) explains how numbers are compared.
 
-### HTTP agent: no answer found
+### "The reply has nothing at $.answer. The reply starts: …"
+
+This is what an agent you built (HTTP) prints when no answer is found. In full, from a run where the agent replied `{"reply":"42"}`:
+
+```text
+[fail] local didn't answer any question
+  The reply has nothing at $.answer. The reply starts: {"reply":"42"}.
+```
 
 **Cause:** The `agent.answer` path in `countermark.yaml` doesn't match where your agent puts the answer in its reply.
 
 **Fix:**
 
-1. Run with `--debug` to see the reply's shape:
+1. Read the start of the reply in the message, or run with `--debug` to see all of it:
 
    ```sh
    countermark run --sample 1 --debug
    ```
 
-2. Change `agent.answer` to the path of the answer in that reply.
+2. Change `agent.answer` to the JSONPath of the answer in that reply, such as `$.reply`.
 
 **How to confirm:** The same run finds an answer for the test. [HTTP agents](/docs/http) has every setting.
 

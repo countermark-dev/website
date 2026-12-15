@@ -128,7 +128,7 @@ A `--debug` log is. It replaces every value with its type and length, and takes 
 
 ### Does it work behind a company proxy?
 
-Yes. Countermark uses the proxy set in the `HTTPS_PROXY` and `HTTP_PROXY` environment variables. If your proxy checks traffic with its own certificate, ask IT for its root certificate, or set `SSL_CERT_FILE` to it. [Run behind a proxy or in a locked-down network](/docs/proxy) has the detail.
+Yes. Countermark uses the proxy set in the `HTTPS_PROXY` and `HTTP_PROXY` environment variables. If your proxy checks traffic with its own certificate, ask IT for its root certificate and make your machine trust it: on Linux, set `SSL_CERT_FILE` to the CA file; on Windows, import it into Trusted Root Certification Authorities; on macOS, add it to the System keychain and trust it. [Run behind a proxy or in a locked-down network](/docs/proxy) has the detail.
 
 ### How do I check a download is genuine?
 
