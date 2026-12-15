@@ -1,20 +1,44 @@
 ---
 title: Quickstart
-description: From install to your agent's score, step by step.
+description: Install Countermark and see a full run on built-in sample data in about a minute. No account and nothing to set up.
+kind: tutorial
 ---
+import { working } from '../../../data/install';
 
-## 1. Install
+export const curl = working.find((w) => w.id === 'curl');
+export const ps = working.find((w) => w.id === 'ps');
 
+At the end, you'll have run Countermark on a sample agent, read its report, and seen the score change after a fix.
+
+## Before you start
+
+- A computer running macOS, Windows or Linux.
+- About a minute.
+- No account, no agent and no cloud service. The demo runs on sample data built into the CLI, and it costs nothing.
+
+## 1. Install Countermark
+
+On macOS or Linux, in a terminal:
+
+<pre><code>{curl.cmd}</code></pre>
+
+On Windows, in PowerShell:
+
+<pre><code>{ps.cmd}</code></pre>
+
+Homebrew, Scoop and Docker are on [Install](/docs/install).
+
+## 2. Run the demo
+
+The demo asks a sample agent 48 questions about a small sales semantic model. The agent is built to make the mistakes real data agents make.
+
+```sh
+countermark demo
 ```
-$ curl -fsSL countermark.sh/install | sh
-```
 
-On Windows, in PowerShell: `irm countermark.sh/install.ps1 | iex`. Homebrew, Scoop and Docker are on [Install](/docs/install).
+You'll see this, from a real run:
 
-## 2. Try the demo
-
-```
-$ countermark demo
+```text
 Using the built-in sample: a sales model and a sample agent
 [ok] Wrote 48 tests from 3 sources
 [....] asking 48 questions.
@@ -24,35 +48,38 @@ wrote /home/you/.cache/countermark/demo/quick/20261211-164403.882.json
 score=77 pass=37 fail=8 unclear=3 gate=0
 ```
 
-The demo uses a built-in sample model and a sample agent. No accounts, no setup. That's the plain output, from a real run. In a terminal it draws progress in colour instead. See [Run the demo](/docs/demo).
+The report opens in your browser. It's also saved as `countermark-demo-report.html` in the folder you ran the command in. The second file is the run's record, in your user cache folder, so its path depends on your OS. In a terminal, the run draws its progress in colour instead of these plain lines.
 
-## 3. Connect your agent
+## 3. Read the report
 
-```
-$ countermark init
-```
+The score is 77: of the 48 tests in the score, 37 passed, 8 failed and 3 were unclear.
 
-Pick your agent from the list, type its name and where it is, and sign in. Countermark finds your sources of truth and writes `countermark.yaml`. To skip the questions, name the agent: `countermark init --agent fabric:SalesAgent --workspace "Sales Analytics"`.
+Look at "Why it failed" first. It groups the 8 failures into 4 causes: wrong measure, fiscal year read as calendar year, filter value, and units. Open a failure to see the agent's query next to the right one, and the rule to add to the agent's instructions.
 
-> **Using Fabric?** Your tenant admin needs "Dataset Execute Queries REST API" turned on, and you need Read and Build on the semantic model. `countermark doctor` checks both.
+The report also lists one source conflict: the sample agent's example query and the semantic model give different answers for revenue last quarter, so that test is left out of the score.
 
-## 4. Check access
+[Scoring and tolerance](/docs/scoring) explains how the score is worked out, and [Why it failed](/docs/why-it-failed) explains each cause.
 
-```
-$ countermark doctor
-```
+## 4. See the score change after a fix
 
-Every check that fails says why and how to fix it. The full list is on [Troubleshooting](/docs/troubleshooting).
+Run the demo again with the sample agent's mistakes fixed:
 
-## 5. Write the tests and run them
-
-```
-$ countermark gen
-$ countermark run
+```sh
+countermark demo --fix
 ```
 
-`gen` writes `tests/countermark.tests.yaml`. Commit it. `run` asks the agent every question and writes `countermark-report.html`. If the agent bills for each question, start small with `countermark run --sample 20`.
+The last line shows the new score:
 
-Start with the top cause under "Why it failed" in the report. Fix the agent, run again, and compare with `countermark diff`.
+```text
+score=100 pass=48 fail=0 unclear=0 gate=0
+```
 
-> **Built your agent with an AI coding tool?** [Using AI coding tools](/docs/ai-tools) has a prompt that does all of this for you.
+## Check it worked
+
+You ran two demos, and `countermark-demo-report.html` is in your folder. If the browser didn't open, open that file yourself, or add `--no-open` to skip the browser next time.
+
+## Next steps
+
+- [Your first real test](/docs/first-test): connect your own agent and score it.
+- [Run the demo](/docs/demo): try the bigger sample, with 176 tests from 4 sources.
+- [What Countermark does](/docs/what-it-does): the whole idea in plain words.

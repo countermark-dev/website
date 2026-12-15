@@ -1,0 +1,156 @@
+---
+title: Your first real test
+description: Connect Countermark to your own agent, check access, write the tests, run them, and read the report. Works the same on every platform.
+kind: tutorial
+---
+import { built } from '../../../data/platforms';
+import Stage from '../../../components/stage/Stage.astro';
+
+At the end, you'll have a score for your own agent, a report that says why each wrong answer was wrong, and a test file you can run again after every change.
+
+The five steps are the same on every platform. Where a step needs something specific to your platform, like a permission or a sign-in method, your platform's guide has it.
+
+## Before you start
+
+- Countermark installed. See [Install](/docs/install).
+- An agent on one of these platforms, and the guide for it open next to this page:
+  <ul>
+  {built.map((p) => <li><a href={p.guide ?? p.href} data-platform={p.id}>{p.name}</a> <Stage stage={p.stage} /></li>)}
+  </ul>
+- The access your platform's guide lists under "Before you start", like read access to the workspace and the data behind the agent.
+- A folder for the project. Countermark writes its files there.
+- About 15 minutes, plus the time your agent takes to answer.
+
+:::tip
+To practise first, use the sample agent built into Countermark. It needs no account and costs nothing, and the output on this page comes from it. Run `countermark init --yes --agent demo` in place of step 1, then follow the other steps as they are.
+:::
+
+## 1. Connect your agent
+
+`init` asks which agent to test, signs you in, finds your sources of truth and writes `countermark.yaml`. Run it in your project folder:
+
+```sh
+countermark init
+```
+
+Pick your platform from the list, type the agent's name and where it is, and sign in. You'll see the sources of truth Countermark found, like this:
+
+```text
+  [ok] Found Fabric data agent (sample)
+
+  Sources of truth I found
+    A Example queries on SalesAgent 12 queries
+    A Sales semantic model          8 measures
+    B finance-questions.csv
+
+  [ok] Wrote countermark.yaml
+  -> Next: countermark gen
+```
+
+The letter before each source is its grade. [Sources of truth](/docs/sources) says what each grade means.
+
+To give the answers as flags instead, for a script, add `--yes`. For a Fabric data agent:
+
+```sh
+countermark init --yes --agent fabric:SalesAgent --workspace "Sales Analytics"
+```
+
+Your platform's guide gives the flags for your agent.
+
+## 2. Check access
+
+`doctor` checks every connection and permission before you spend anything, and says how to fix what's missing:
+
+```sh
+countermark doctor
+```
+
+Each check shows `[ok]`, `[warn]` or `[fail]`, and every warning or problem comes with a fix. For the sample agent, everything is ready:
+
+```text
+  Checking Fabric data agent (sample)
+
+  [ok] Sample agent reachable                  built in
+  [ok] Sample model readable                   8 measures
+  [ok] Sample engine answers queries
+
+  3 ready
+```
+
+On your own agent, fix each problem it lists, or go on if it says you can still run. [Troubleshooting](/docs/troubleshooting) has every message with its cause and fix.
+
+## 3. Write the tests
+
+`gen` reads your sources of truth, writes questions with real values from your data, and gets each right answer by running a query on your platform:
+
+```sh
+countermark gen
+```
+
+You'll see something like:
+
+```text
+writing tests for Fabric data agent (sample)
+[ok] reading the sources: 8 measures, 3 sources
+[ok] sampling real values: Accessories, United States ...
+[ok] writing questions: 50 questions, 3 ways each
+[ok] getting right answers: 50 right answers
+tests=48 added=50 changed=0 removed=0 failed=0 conflicts=1 file=tests/countermark.tests.yaml
+```
+
+"3 ways each" is the phrasings: other ways of asking each question. `conflicts=1` means two sources gave different right answers to the same question, so that pair is left out of the score. See [Tests, grades and phrasings](/docs/tests-and-grades).
+
+The tests are in `tests/countermark.tests.yaml`. Commit it, so you run the same tests every time and can review changes to them in a pull request. `gen` doesn't ask your agent anything.
+
+## 4. Run the tests
+
+`run` asks your agent every question, compares each answer with the right one, and writes the report.
+
+:::danger[Warning]
+Most platforms bill for each question your agent answers. A Microsoft Fabric data agent answer cost about $0.05 in our tests (F2 capacity, East US, December 13 and 14, 2026). A Databricks Genie answer is free for users through January 31, 2027, and cost about $0.036 for a service principal at the $0.07 a DBU list price (December 14 and 15, 2026), plus the SQL warehouse's running time. Before it asks anything, `run` says how many questions it will send and, in a terminal, asks you to go on. See [Keep costs down](/docs/costs).
+:::
+
+Start small. `--sample` asks only some of the tests, picked across every source and kind:
+
+```sh
+countermark run --sample 20
+```
+
+When that works, run them all:
+
+```sh
+countermark run
+```
+
+You'll see something like this, from a run on Windows:
+
+```text
+  -> This run asks 48 questions.
+[....] asking 48 questions. Agents that run code can take 30 seconds or more each.
+[ok] done in 174ms
+wrote ./countermark-report.html
+wrote .countermarkuns61215-072105.936.json
+score=77 pass=37 fail=8 unclear=3 gate=0
+```
+
+The report opens in your browser. Every run is also saved in `.countermark/runs` in your project, so you can compare runs later. If a run stops, `countermark run --resume` picks it up and keeps every finished answer.
+
+## 5. Read the report
+
+Start at the top and work down:
+
+- **The score** is the share of tests the agent answered right, out of 100. Grade C tests and source conflicts are shown but don't count. See [Scoring and tolerance](/docs/scoring).
+- **Why it failed** groups the failures by cause, biggest first. Fix the top cause first: one fix often clears many failures. See [Why it failed](/docs/why-it-failed).
+- **Each failed test** shows the question, the agent's answer, the right answer, and both queries when the platform shares the agent's query.
+- **The fix prompt** is the rule to add to your agent's instructions, in words you can paste.
+- **Unclear answers** show the agent's reply, with numbers and IDs hidden, so you can see why no number was found.
+
+## Check it worked
+
+You have a score, `countermark-report.html`, and `tests/countermark.tests.yaml` in your project. Run `countermark report --open` to open the latest report again at any time.
+
+## Next steps
+
+- [Fix what failed and re-run only the failures](/docs/fix-and-rerun): change the agent, then check the fix with `countermark run --only failed`.
+- [Compare two runs](/docs/compare-runs): see what got fixed and what broke with `countermark diff`.
+- [Add Countermark to GitHub Actions](/docs/github-actions): run the tests on every pull request.

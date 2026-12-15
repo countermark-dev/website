@@ -1,0 +1,75 @@
+---
+title: Use cases
+description: What people use Countermark for today, from checking a finance agent's numbers to testing any agent that answers with facts you can check.
+kind: explanation
+---
+import { byId } from '../../../data/platforms';
+import Stage from '../../../components/stage/Stage.astro';
+
+export const Cards = ({ items }) => (
+  <ul class="dcards">
+    {items.map((c) => (
+      <li><a class="dcard" href={c.href}>
+        <span class="h">{c.h}</span>
+        <span class="p">For {c.who}. How: {c.how}.</span>
+      </a></li>
+    ))}
+  </ul>
+);
+
+Countermark checks an agent's answers against right answers you can trust. Data agents are what it's built for, so most uses below are about them. Every card here works today and links to the page that shows how.
+
+## Data agents
+
+<Cards items={[
+  { h: "Check that a finance agent's revenue, margin and forecast numbers match the semantic model", who: 'data engineers and analysts who own a Fabric data agent', how: 'Test a Microsoft Fabric data agent', href: '/docs/test-fabric' },
+  { h: 'Check a sales or operations agent before you share it with the team', who: 'anyone about to give people a data agent', how: 'Your first real test', href: '/docs/first-test' },
+  { h: 'Catch fiscal-year and date mistakes, like "last quarter" or "FY2025", before users do', who: 'teams whose fiscal year differs from the calendar year', how: 'Why it failed: fiscal vs calendar year', href: '/docs/why-it-failed#fiscal-calendar' },
+  { h: 'Prove a fix worked: score before, score after', who: 'whoever changes the agent', how: 'Fix what failed and re-run only the failures', href: '/docs/fix-and-rerun' },
+]} />
+
+## Changes and releases
+
+<Cards items={[
+  { h: "Re-test after changing an agent's instructions, model or data source", who: 'agent owners and team leads', how: "Test after changing an agent's instructions or model", href: '/docs/after-changes' },
+  { h: 'Compare two models or two versions of an agent on the same questions', who: 'teams choosing a model or a setup', how: 'Compare two runs', href: '/docs/compare-runs' },
+  { h: 'Block pull requests that make the agent worse', who: 'team leads who review changes', how: 'Block a pull request when the score drops', href: '/docs/gates' },
+  { h: 'Run a nightly check and get told when the score drops', who: 'teams whose data or agent changes often', how: 'Run tests on a schedule', href: '/docs/schedule' },
+]} />
+
+## Reliability
+
+<Cards items={[
+  { h: 'Find questions where the agent gives different answers each time', who: 'anyone who needs the same answer to the same question', how: 'Catch answers that change between runs', href: '/docs/repeat' },
+  { h: 'Measure how often the agent asks for clarification instead of answering', who: 'agent owners tuning instructions', how: 'Scoring and tolerance: pass, fail and unclear', href: '/docs/scoring#pass-fail-and-unclear' },
+]} />
+
+A reply that asks a question back, refuses, or has no number counts as unclear. Unclear answers count against the score, and the report shows each reply so you can see which ones asked for clarification.
+
+## Beyond data agents
+
+Countermark can check any agent that answers with numbers or facts you can check. You bring the questions and right answers in a test file, and point Countermark at the agent over HTTP or MCP.
+
+<Cards items={[
+  { h: 'Bring your own questions and right answers in a test file', who: 'anyone with a list of questions and known answers', how: 'Write your own test file', href: '/docs/write-tests' },
+  { h: 'Point Countermark at any agent with an HTTP endpoint', who: 'builders of their own agents', how: 'Test an agent you built (HTTP)', href: '/docs/test-http' },
+  { h: 'Point Countermark at any MCP agent', who: 'builders of MCP servers and agents', how: 'Test an MCP agent', href: '/docs/test-mcp' },
+]} />
+
+HTTP agents are <Stage stage={byId('http').stage} link long /> and MCP agents are <Stage stage={byId('mcp').stage} link long />.
+
+Some examples you could build this way:
+
+- A support bot that quotes prices or policy limits.
+- An internal assistant that quotes HR or benefits figures.
+- A reporting assistant in health, education or public services that quotes published statistics.
+
+:::caution[Important]
+These uses rely on the test file and on HTTP or MCP support. Countermark doesn't write the questions for them. It writes questions only from a supported source of truth, like a semantic model, a metric view or a semantic view. For anything else, you write the questions and the right answers.
+:::
+
+## Related pages
+
+- [What Countermark does](/docs/what-it-does): the whole idea in plain words.
+- [Sources of truth](/docs/sources): where right answers come from, and which ones Countermark reads.
+- [Test file format](/docs/tests-file): every field a test file takes.
