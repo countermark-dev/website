@@ -62,7 +62,7 @@ steps:
       echo "##vso[task.prependpath]$HOME/.local/bin"
     displayName: Install Countermark
     env:
-      CM_VERSION: 0.2.2
+      CM_VERSION: 0.2.3
 
   - script: countermark run --gate 75
     displayName: Run Countermark

@@ -25,7 +25,7 @@ Make sure the command is on your path and see which version you have.
 countermark version
 ```
 
-It prints the version number, 0.2.2 at the time of writing, then the build's commit, date and platform.
+It prints the version number, 0.2.3 at the time of writing, then the build's commit, date and platform.
 
 ### 2. Make sure the tenant setting is on
 

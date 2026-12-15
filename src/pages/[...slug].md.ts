@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ props }) => {
     head.push(`Release stage: ${(platformsData.stages as any)[p.stage].name}`);
     if (p.limitations) head.push(`Limitations: ${p.limitations}`);
   }
-  head.push(`Written for Countermark ${release.series}. Source: https://countermark.sh/${entry.id}`, '');
+  head.push(`Written for Countermark ${release.version}. Source: https://countermark.sh/${entry.id}`, '');
   // MDX imports and component tags aren't useful in plain Markdown.
   const body = String(entry.body ?? '')
     .replace(/^import .*$/gm, '')

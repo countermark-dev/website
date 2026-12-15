@@ -9,7 +9,7 @@ The `countermark-dev/setup-countermark` action installs Countermark in a GitHub 
 ```yaml
 - uses: countermark-dev/setup-countermark@v1
   with:
-    version: 0.2.2
+    version: 0.2.3
     gate: 75
 ```
 
@@ -17,7 +17,7 @@ The `countermark-dev/setup-countermark` action installs Countermark in a GitHub 
 
 | Input | Default | What it does | Example |
 |---|---|---|---|
-| `version` | `0.2.2` | The Countermark version to install, without the v. Pin it, so a new release can't change your results | `version: 0.2.2` |
+| `version` | `0.2.3` | The Countermark version to install, without the v. Pin it, so a new release can't change your results | `version: 0.2.3` |
 | `run` | `true` | Runs `countermark run` after installing. `false` only installs Countermark and adds it to `PATH` | `run: false` |
 | `working-directory` | `.` | The folder with `countermark.yaml` and the test file | `working-directory: agents/sales` |
 | `config` | | The config file, relative to `working-directory`. Empty means `countermark.yaml` | `config: staging.yaml` |
@@ -57,7 +57,7 @@ For example, to use the score in a later step:
 - uses: countermark-dev/setup-countermark@v1
   id: countermark
   with:
-    version: 0.2.2
+    version: 0.2.3
 - run: echo "Score ${{ steps.countermark.outputs.score }}"
 ```
 
@@ -72,7 +72,7 @@ Pass secrets to the step with `env:`, from your repository's secrets, and name t
 ```yaml
 - uses: countermark-dev/setup-countermark@v1
   with:
-    version: 0.2.2
+    version: 0.2.3
   env:
     AGENT_TOKEN: ${{ secrets.AGENT_TOKEN }}
 ```
