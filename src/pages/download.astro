@@ -86,7 +86,7 @@ const sums = [
 <dl class="kv">
 <div><dt>What it installs</dt><dd>{f.installs}</dd></div>
 <div><dt>Update</dt><dd><div class="mini"><code id={`up-${id}`} tabindex="0">{f.update}</code><button type="button" class="js-only" data-copy={`up-${id}`} aria-label={`Copy the ${m.name} update command for ${t.name}`}><span data-label>Copy</span></button></div>{f.updateNote && <p>{f.updateNote}</p>}</dd></div>
-<div><dt>Uninstall</dt><dd><div class="mini"><code id={`rm-${id}`} tabindex="0">{f.uninstall}</code><button type="button" class="js-only" data-copy={`rm-${id}`} aria-label={`Copy the ${m.name} uninstall commands for ${t.name}`}><span data-label>Copy</span></button></div>{f.uninstallNote && <p>{f.uninstallNote}</p>}</dd></div>
+<div><dt>Uninstall</dt><dd><div class="mini"><code id={`rm-${id}`} tabindex="0">{f.uninstall}</code><button type="button" class="js-only" data-copy={`rm-${id}`} aria-label={`Copy the ${m.name} uninstall commands for ${t.name}`}><span data-label>Copy</span></button></div>{f.uninstallNote && <p>{f.uninstallNote}</p>}{t.id === 'macos' && <p class="untested">Not yet tested on macOS.</p>}</dd></div>
 </dl>
 </li>
   );
@@ -103,6 +103,7 @@ const sums = [
 <h2 id="h-verify">Verify your download</h2>
 <p>Every release carries <code>checksums.txt</code>, which lists the SHA-256 of every file, and <code>checksums.txt.sigstore.json</code>, a Sigstore signature made by the release workflow in the public repository. The install scripts always check the checksum, and check the signature too when cosign is installed. They stop if either fails. You can read them first: <a href="/install">install</a> and <a href="/install.ps1">install.ps1</a>.</p>
 <p>To check a file you downloaded yourself, get <code>checksums.txt</code> and <code>checksums.txt.sigstore.json</code> from <a href={`${repoUrl}/releases/tag/v${v}`}>the v{v} release</a> into the same folder.</p>
+<p class="untested">Not yet tested on macOS: these steps were checked on Linux and Windows.</p>
 <h3>1. Check the signature on checksums.txt</h3>
 <div class="codebox"><pre id="verify-sig" tabindex="0">{verify}</pre><button type="button" class="js-only copyb" data-copy="verify-sig" aria-label="Copy the cosign command"><span data-label>Copy</span></button></div>
 <p>cosign prints <code>Verified OK</code>. Anything else means the file wasn't made by our release workflow: don't use it, and <a href="/security">tell us</a>.</p>
@@ -149,6 +150,7 @@ const sums = [
   .verify h2 { margin: 0 0 .6rem; font-size: 1.6rem; letter-spacing: -.02em; }
   .verify h3 { margin: 1.8rem 0 .6rem; font-size: 1.1rem; }
   .verify p { color: var(--ink2); }
+  .untested { font-weight: 600; }
   .codebox { position: relative; border-radius: 12px; background: var(--code); border: 1px solid #2A2A35; }
   .codebox pre { margin: 0; padding: 1rem 1.1rem; padding-right: 5.5rem; color: var(--codeInk); font-size: .84rem; line-height: 1.7; overflow-x: auto; }
   .codebox pre:focus-visible { outline-color: #8EA9FF; outline-offset: -3px; }

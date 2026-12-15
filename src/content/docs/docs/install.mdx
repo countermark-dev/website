@@ -166,6 +166,8 @@ Then remove the program:
 <Tabs syncKey="os">
 <TabItem label="macOS">
 
+**Not yet tested on macOS.**
+
 Installed with the script:
 
 ```sh
@@ -241,6 +243,9 @@ To check by hand, you need [cosign](https://docs.sigstore.dev/cosign/system_conf
 
 <Tabs syncKey="os">
 <TabItem label="macOS">
+
+**Not yet tested on macOS.**
+
 <pre><code>{`cosign verify-blob --bundle checksums.txt.sigstore.json \\
   --certificate-identity "${signer}" \\
   --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
@@ -254,7 +259,7 @@ cosign prints `Verified OK`. The two hashes must match. On an Intel Mac, use `da
 (Get-FileHash countermark_${v}_windows_amd64.zip -Algorithm SHA256).Hash.ToLower()
 Select-String -Path checksums.txt -Pattern 'countermark_${v}_windows_amd64.zip$'`}</code></pre>
 
-cosign prints `Verified OK`. The two hashes must match. On an Arm PC, use `windows_arm64` in the file name. For the Arm build, you'll see:
+cosign prints `Verified OK`. The two hashes must match. On an Arm PC, use `windows_arm64` in the file name. For the 0.2.2 Arm build, you saw:
 
 ```text
 Verified OK
@@ -268,7 +273,7 @@ checksums.txt:15:a482f963745d3e06de96ee2dbc74c4efa18f07e8a88711c6d034ae208db6531
   --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
 sha256sum --ignore-missing -c checksums.txt`}</code></pre>
 
-You'll see `Verified OK` from cosign, then `OK` for your archive:
+You'll see `Verified OK` from cosign, then `OK` for your archive. For the 0.2.2 amd64 build:
 
 ```text
 Verified OK
