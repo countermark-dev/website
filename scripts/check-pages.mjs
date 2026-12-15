@@ -247,7 +247,7 @@ async function noJs(browser, base, page) {
 // you're on: Tab until it's focused, then Enter.
 const journeys = [
   { name: 'First visit', steps: ['/download', '/docs/quickstart', '/docs/demo', '/example-report'] },
-  { name: 'A Fabric user', steps: ['/platforms', '/docs/fabric', '/docs/commands#doctor'] },
+  { name: 'A Fabric user', steps: ['/platforms', '/docs/fabric', '/docs/commands/doctor'] },
   { name: 'A CI user', steps: ['/docs/github-actions'], then: 'copy' },
   { name: 'Checking it is safe', steps: ['/security', '/docs/security', '/docs/usage-data', '/privacy'] },
   { name: 'Someone who hits an error', steps: ['/docs/troubleshooting', '#every-message'] },
@@ -260,10 +260,14 @@ const tabKey = () => 'Tab';
 async function focusLink(p, want) {
   return p.evaluate((want) => {
     const local = (u) => { const x = new URL(u, location.href); return (x.pathname.replace(/\/$/, '') || '/') + x.hash; };
-    const a = [...document.querySelectorAll('a[href]')].find((el) => local(el.href) === want && el.getClientRects().length);
-    if (!a) return false;
-    a.focus();
-    return document.activeElement === a;
+    // The first match can be in a closed <details> (the sidebar's Commands
+    // group), which WebKit gives a box but won't focus: try each in turn.
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (local(a.href) !== want || !a.getClientRects().length) continue;
+      a.focus();
+      if (document.activeElement === a) return true;
+    }
+    return false;
   }, want);
 }
 const local = (u) => { const x = new URL(u, 'http://x'); return (x.pathname.replace(/\/$/, '') || '/') + x.hash; };
