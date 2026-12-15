@@ -1,10 +1,13 @@
 ---
 title: countermark.yaml
-description: Everything Countermark needs to know, in one file at the root of your repo.
+description: "Every key in countermark.yaml, with its type, default, what it does and an example."
+kind: reference
 ---
 import Config from '../../../components/ref/Config.astro';
 
-`countermark init` writes it. A short one:
+`countermark.yaml` tells Countermark which agent to test, how to sign in, where right answers come from, and how to score. It sits in the folder you run Countermark in. `countermark init` writes it, and `--config` points at another file.
+
+A short one:
 
 ```yaml
 version: 1
@@ -21,8 +24,17 @@ score:
   gate: 75
 ```
 
-> Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads, and if one isn't set, Countermark stops before asking anything and names it.
+:::caution[Important]
+Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads. If one isn't set, Countermark stops before asking anything, names it, and exits with 2.
+:::
 
-Every key, from the CLI's schema. Each platform page has the agent and auth settings it uses.
+Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
 
 <Config />
+
+## Related pages
+
+- [countermark init](/docs/commands/init): write this file.
+- [Environment variables](/docs/environment): what you can set outside the file.
+- [Sources of truth](/docs/sources): what each `sources` entry reads.
+- [Test file format](/docs/tests-file): the file `gen.tests` points at.
