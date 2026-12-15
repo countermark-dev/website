@@ -89,7 +89,7 @@ jobs:
           git push
 ```
 
-A push made with the workflow's own token doesn't start another workflow run, so this doesn't loop.
+A push made with the workflow's own token doesn't start another workflow run, so this doesn't loop. See [When GITHUB_TOKEN triggers workflow runs](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) in GitHub's docs.
 
 Expected result: after the next push to `main`, the workflow commits the new badge when the score changed.
 

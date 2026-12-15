@@ -91,7 +91,7 @@ score=77 pass=37 fail=8 unclear=3 gate=75
 
 The failed job is the alert. Check who your CI tells:
 
-- **GitHub Actions** sends notifications for scheduled workflows to the person who last changed the `cron` line in the workflow file. Each person picks email or web notifications for Actions in their own GitHub notification settings.
+- **GitHub Actions** sends notifications for a scheduled workflow to the person who created it. If someone else later changes its `cron` line, they get them instead, and if the workflow is turned off and on again, the person who turned it on gets them. Each person picks email or web notifications for Actions in their own GitHub notification settings. See [Notifications for workflow runs](https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/monitoring-workflows/notifications-for-workflow-runs) in GitHub's docs.
 - **Azure DevOps** sends notifications from subscriptions. In **Project settings**, **Notifications**, add a subscription for a failed build of this pipeline, and send it to a person or a team.
 
 To post to a chat tool as well, add a step that runs only when the job fails (`if: failure()` on GitHub, `condition: failed()` on Azure DevOps), using your chat tool's own integration. Countermark has none.
@@ -116,7 +116,7 @@ After the first scheduled run:
 
 ### The schedule doesn't run on GitHub
 
-Cause: GitHub runs schedules only from the workflow file on the default branch, and turns off scheduled workflows in a public repository after 60 days with no activity in it.
+Cause: GitHub runs schedules only from the workflow file on the default branch, and turns off scheduled workflows in a public repository after 60 days with no activity in it. Both are in GitHub's docs: [the schedule event](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule) and [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow).
 
 Fix: make sure the change is merged to the default branch. If GitHub turned the workflow off, turn it on again under **Actions**.
 
