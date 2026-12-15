@@ -1,36 +1,36 @@
 ---
+platform: snowflake
+kind: reference
 title: Snowflake Cortex Analyst
 description: Test Cortex Analyst against its own semantic view, verified queries and tables.
 ---
 
-<div class="status" role="note"><p><span class="badge">Public preview</span> Built from Snowflake's documented APIs and tested end to end against a fake Snowflake built from them. There's no recorded run against a real account yet.</p></div>
+Countermark asks Snowflake Cortex Analyst your test questions, runs the SQL it writes on your warehouse, and checks each result against your own sources of truth: the semantic view, its verified queries and your tables. Cortex Analyst writes SQL but doesn't run it, so Countermark runs it the way an app built on Analyst does, and runs only SQL that is one SELECT query.
 
-Countermark asks Cortex Analyst questions, runs the SQL it writes, and checks each answer against your own sources of truth:
+## Prerequisites
 
-| Source | Grade | How the right answer is worked out |
-|---|---|---|
-| Verified queries | A | Each query is run as written, with its logical tables mapped to the base tables |
-| Semantic views | A | Countermark writes the query from the view's metrics, dimensions and date, with `SEMANTIC_VIEW(...)` |
-| Semantic model files | A | The same, from the base tables the file names |
-| Tables | C | Row counts, sums and distinct counts. Shown, not scored |
-| Question files | B | Your own questions and answers |
+:::danger[Warning]
+Each test is one Cortex Analyst message, billed in Platform Credits, and running the SQL uses your warehouse. Creating the tester role and user needs admin rights. See [Cost](#cost) and [For admins: a tester with the least it needs](#for-admins-a-tester-with-the-least-it-needs).
+:::
 
-Cortex Analyst writes SQL but doesn't run it. Countermark runs it on your warehouse, the way an app built on Analyst does, and compares the result with the right answer. It runs only SQL that is one SELECT query.
+- **A role** with:
+  - the `SNOWFLAKE.CORTEX_USER` or `SNOWFLAKE.CORTEX_ANALYST_USER` database role, to ask Cortex Analyst. Snowflake grants `CORTEX_USER` to PUBLIC by default; an admin may have changed that;
+  - SELECT on the semantic view, and USAGE on its database and schema. For a model file on a stage: READ on the stage, and SELECT on the tables it names;
+  - USAGE on a warehouse, to run the SQL;
+  - for `tables:` sources, SELECT on those tables.
+- **Sign-in.** A key pair or a programmatic access token. By default, a programmatic access token works only for a user under a network policy. See [Sign-in options](#sign-in-options).
+- **Your account identifier**, like `myorg-myaccount`. To see it, run `SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME();`.
+- **Cost.** Not measured by us yet. Snowflake lists 67 Platform Credits per 1,000 Cortex Analyst messages, plus warehouse time. See [Cost](#cost).
 
-## Before you start
-
-You need a role with:
-
-1. **The `SNOWFLAKE.CORTEX_USER` or `SNOWFLAKE.CORTEX_ANALYST_USER` database role**, to ask Cortex Analyst. Snowflake grants `CORTEX_USER` to PUBLIC by default; an admin may have changed that.
-2. **SELECT on the semantic view**, and USAGE on its database and schema. For a model file on a stage: READ on the stage, and SELECT on the tables it names.
-3. **USAGE on a warehouse**, to run the SQL.
-4. For `tables:` sources, SELECT on those tables.
-
-Countermark only reads. It runs SELECT statements, and asks questions.
+[`countermark doctor`](/docs/commands/doctor) checks each of these and says how to fix what fails.
 
 ### For admins: a tester with the least it needs
 
-Run this as a user who can create roles and users (USERADMIN and SECURITYADMIN, or ACCOUNTADMIN). Replace the names in capitals with yours. The role gets only what Countermark uses: Cortex Analyst, one warehouse, and read access to the semantic view and the tables under it. Cortex Analyst's SQL reads the base tables, so the role needs SELECT on them too.
+:::danger[Warning]
+Run this as a user who can create roles and users (USERADMIN and SECURITYADMIN, or ACCOUNTADMIN).
+:::
+
+Replace the names in capitals with yours. The role gets only what Countermark uses: Cortex Analyst, one warehouse, and read access to the semantic view and the tables under it. Cortex Analyst's SQL reads the base tables, so the role needs SELECT on them too.
 
 ```sql
 -- The role
@@ -78,30 +78,21 @@ openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
 
 To take it all away: `DROP USER CM_TESTER;` (or `ALTER USER JANE_DOE REMOVE PROGRAMMATIC ACCESS TOKEN countermark;`) and `DROP ROLE COUNTERMARK_TESTER;`.
 
-**Cost.** Each test is one Cortex Analyst message. Running the SQL in each answer, and working out the right answers, uses your warehouse, which costs money while it runs. What Snowflake says, read on December 11, 2026:
+## Set up
 
-| What | What the source says | Source |
-|---|---|---|
-| Rate | Cortex Analyst: "67 Platform Credits per 1,000 messages", with the note "This pricing will only be applicable when using the Cortex Analyst API." Countermark uses that API | [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf), "Effective: December 10, 2026", Table 6(e) |
-| What counts | "Only successful responses (HTTP 200) are counted." Outside Cortex Agents, "the number of tokens in each message does not affect cost" | [Cortex Analyst docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) |
-| Warehouse | "Additional warehouse costs apply when you execute the SQL generated by Cortex Analyst." | [Cortex Analyst docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) |
+### 1. Connect Cortex Analyst
 
-So 200 tests are 200 messages, or 13.4 Platform Credits at that rate, plus warehouse time. What a Platform Credit costs depends on your contract, edition and region, so the table doesn't give a dollar figure. One thing in the table is unclear: the Cortex Analyst row sits in Table 6(e), whose heading names Snowflake CoCo, not Cortex Analyst. We read the row and its note as applying to the Cortex Analyst API.
-
-Before asking, `run` says how many questions it will send, and in a terminal asks you to go on (`--yes` skips that; CI never asks). Try a small run first:
-
-```sh
-countermark run --sample 20
-```
-
-## Set it up
+Run `init` with the semantic view Cortex Analyst answers from, your account identifier and how you sign in:
 
 ```sh
 countermark init --agent cortex:SALES.PUBLIC.ORDERS_SV --workspace myorg-myaccount --auth keypair
-countermark doctor
 ```
 
-`init` writes `countermark.yaml`. Add the warehouse and how to sign in:
+`init` writes `countermark.yaml`.
+
+### 2. Add the warehouse and the sign-in
+
+Add the warehouse and how to sign in to `countermark.yaml`:
 
 ```yaml
 version: 1
@@ -119,9 +110,44 @@ sources:
   - auto
 ```
 
-To see your account identifier, run `SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME();`.
+### 3. Check access
 
-`doctor` checks each step and says how to fix what fails: sign-in, the warehouse, the Cortex role, and the semantic view.
+```sh
+countermark doctor
+```
+
+`doctor` checks each step and says how to fix what fails: sign-in, the warehouse, the Cortex role, and the semantic view. It lists the metrics it leaves out, and the derived metrics of a model file.
+
+### 4. Name the sources by hand (optional)
+
+`auto` uses the semantic view's metrics and its verified queries. Add or replace sources:
+
+```yaml
+sources:
+  - auto
+  - semantic_view: FINANCE.PUBLIC.REVENUE_SV
+    fiscal_start_month: 7      # if your fiscal year doesn't start in January
+  - tables: SALES.RAW          # every table in a schema, or one table
+  - file: tests/questions.xlsx
+```
+
+For the agent's own view, set `fiscal_start_month` under `agent:`.
+
+Each source gives the right answers a grade:
+
+| Source | Grade | How the right answer is worked out |
+|---|---|---|
+| Verified queries | A | Each query is run as written, with its logical tables mapped to the base tables |
+| Semantic views | A | Countermark writes the query from the view's metrics, dimensions and date, with `SEMANTIC_VIEW(...)` |
+| Semantic model files | A | The same, from the base tables the file names |
+| Tables | C | Row counts, sums and distinct counts. Shown, not scored |
+| Question files | B | Your own questions and answers |
+
+**What gets asked.** Snowflake only lets a dimension split a metric when the dimension's table is the metric's own table or one it points to. Countermark asks about the metrics that can be split by the view's date, with the dimensions all of them can use. `doctor` lists the metrics it leaves out. It needs a time dimension for questions about years, quarters and months, and writes those as functions of the date.
+
+**Two views with the same metric.** If two semantic views both have a `revenue` metric, each gets its own questions, and the question names the view: "What was the revenue (orders_sv) in 2025?".
+
+**Verified queries.** Their SQL names logical tables, like `FROM __orders`. Countermark maps each one to its base table with the expressions in the semantic view, then runs the query.
 
 ### A model file on a stage
 
@@ -135,18 +161,48 @@ agent:
   model_file: ./semantic/orders.yaml
 ```
 
-Countermark tests the file's verified queries, and works out its metrics from the base tables the file names, joined along its relationships. Derived metrics (ones made from other metrics) aren't tested; `doctor` lists them. Snowflake recommends semantic views over stage files.
+Countermark tests the file's verified queries, and works out its metrics from the base tables the file names, joined along its relationships. Snowflake recommends semantic views over stage files.
 
-## Sign in
+## Run your first test
 
-Set `auth.method`:
+### 1. Write the tests
 
-| Method | Use it for | Settings |
+```sh
+countermark gen
+```
+
+`gen` writes the questions and works out each right answer on your warehouse.
+
+### 2. Ask a few questions first
+
+:::danger[Warning]
+This step sends messages to Cortex Analyst and runs SQL on your warehouse. Both are billed.
+:::
+
+```sh
+countermark run --sample 20
+```
+
+Before it asks, `run` says how many questions it sends and adds: "Each test is one Cortex Analyst message, and Snowflake bills Analyst by message (only successful ones count). Running the SQL each answer comes with also uses your warehouse." In a terminal it then asks `Go on? [y/N]`. `--yes` skips the question, and CI never asks.
+
+When the run finishes, Countermark writes `countermark-report.html` and prints the score.
+
+### 3. Read the results
+
+Cortex Analyst sends back its SQL, so when a test fails, the report shows it next to the right query and names the cause where it can, such as a wrong metric or a missing filter.
+
+## Sign-in options
+
+Set `auth.method` in `countermark.yaml`:
+
+| Method | When to use it | Setup |
 |---|---|---|
 | `keypair` | CI, servers, and you | `user`, `private_key` (a file path, or the key itself from an environment variable), and `private_key_passphrase` if the key is encrypted |
 | `token` | A programmatic access token | `token: ${SNOWFLAKE_TOKEN}` |
 | `oauth` | An OAuth access token you get from your identity provider | `token: ${SNOWFLAKE_OAUTH_TOKEN}` |
 | `env` | CI that already sets Snowflake variables | `SNOWFLAKE_TOKEN`, or `SNOWFLAKE_USER` and `SNOWFLAKE_PRIVATE_KEY_PATH` (and `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE`) |
+
+Never write a secret in the file. Use an environment variable.
 
 **Key pair.** Make a key and give its public half to the user:
 
@@ -163,30 +219,52 @@ ALTER USER CM_TESTER SET RSA_PUBLIC_KEY = 'MIIBIjANBgkqh...';
 
 **Programmatic access tokens** last 15 days unless your admin set another limit, and by default the user needs a network policy to use one.
 
-Never write a secret in the file. Use an environment variable.
+To stop Countermark signing in, remove the key or the token from the user, as in [For admins](#for-admins-a-tester-with-the-least-it-needs).
 
-## Sources
+## CI setup
 
-`auto` uses the semantic view's metrics and its verified queries. Add or replace sources:
+Follow [Add Countermark to GitHub Actions](/docs/github-actions) or [Add Countermark to Azure DevOps](/docs/azure-devops). For Snowflake:
 
-```yaml
-sources:
-  - auto
-  - semantic_view: FINANCE.PUBLIC.REVENUE_SV
-    fiscal_start_month: 7      # if your fiscal year doesn't start in January
-  - tables: SALES.RAW          # every table in a schema, or one table
-  - file: tests/questions.xlsx
-```
+- Use a service user with a key pair (option 1 in [For admins](#for-admins-a-tester-with-the-least-it-needs)), and pass the private key from a CI secret: `private_key: ${SNOWFLAKE_PRIVATE_KEY_PATH}`, or the key itself from an environment variable.
+- Or use `auth.method: env` with `SNOWFLAKE_USER` and `SNOWFLAKE_PRIVATE_KEY_PATH`, or `SNOWFLAKE_TOKEN`.
+- A programmatic access token needs a network policy that allows the CI runner's addresses.
+- CI never asks before sending questions, so set `--sample` while you try it.
 
-For the agent's own view, set `fiscal_start_month` under `agent:`.
+## Permissions
 
-**What gets asked.** Snowflake only lets a dimension split a metric when the dimension's table is the metric's own table or one it points to. Countermark asks about the metrics that can be split by the view's date, with the dimensions all of them can use. `doctor` lists the metrics it leaves out. It needs a time dimension for questions about years, quarters and months, and writes those as functions of the date.
+Countermark only reads. It runs SELECT statements, and asks questions.
 
-**Two views with the same metric.** If two semantic views both have a `revenue` metric, each gets its own questions, and the question names the view: "What was the revenue (orders_sv) in 2025?".
+| Permission | Why Countermark needs it | Read-only? |
+|---|---|---|
+| `SNOWFLAKE.CORTEX_USER` or `SNOWFLAKE.CORTEX_ANALYST_USER` database role | Asks Cortex Analyst the test questions | Yes |
+| SELECT on the semantic view, and USAGE on its database and schema | Reads the view's metrics and dimensions, and runs its verified queries | Yes |
+| SELECT on the base tables under the view | Runs the SQL Cortex Analyst writes, and works out the right answers | Yes |
+| READ on the stage (model file only) | Reads a semantic model file on a stage | Yes |
+| USAGE on a warehouse | Runs the SQL | Yes |
+| SELECT on tables you name in `tables:` | Row counts, sums and distinct counts for table mode | Yes |
 
-**Verified queries.** Their SQL names logical tables, like `FROM __orders`. Countermark maps each one to its base table with the expressions in the semantic view, then runs the query.
+## Cost
 
-## Limits Countermark keeps to
+We haven't measured the cost of a Cortex Analyst test. What Snowflake says, read on December 11, 2026:
+
+| What | What the source says | Source |
+|---|---|---|
+| Rate | Cortex Analyst: "67 Platform Credits per 1,000 messages", with the note "This pricing will only be applicable when using the Cortex Analyst API." Countermark uses that API | [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf), "Effective: December 10, 2026", Table 6(e) |
+| What counts | "Only successful responses (HTTP 200) are counted." Outside Cortex Agents, "the number of tokens in each message does not affect cost" | [Cortex Analyst docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) |
+| Warehouse | "Additional warehouse costs apply when you execute the SQL generated by Cortex Analyst." | [Cortex Analyst docs](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) |
+
+So 200 tests are 200 messages, or 13.4 Platform Credits at that rate, plus warehouse time. What a Platform Credit costs depends on your contract, edition and region, so the table doesn't give a dollar figure. One thing in the table is unclear: the Cortex Analyst row sits in Table 6(e), whose heading names Snowflake CoCo, not Cortex Analyst. We read the row and its note as applying to the Cortex Analyst API.
+
+Start with `countermark run --sample 20`, then check your account's usage before a full run. [Keep costs down](/docs/costs) has more ways to spend less.
+
+## Limitations
+
+- Countermark runs only SQL that is one SELECT query.
+- Countermark can't read a model file from a stage: point `model_file` at a local copy.
+- Derived metrics in a model file (ones made from other metrics) aren't tested; `doctor` lists them.
+- Metrics that can't be split by the view's date aren't asked about; `doctor` lists them.
+
+### Service limits Countermark keeps to
 
 | Limit | Value | What Countermark does |
 |---|---|---|
@@ -194,6 +272,25 @@ For the agent's own view, set `fiscal_start_month` under `agent:`.
 | SQL API | HTTP 429 "depending on the current server load" | Backs off with a random wait, as the docs advise, and resends with the same request ID |
 | Statement results | Answered within 45 seconds, or polled | Polls every 1 to 5 seconds, and cancels the statement if the run is stopped. Puts up to 25 one-number questions in one statement |
 
-## What's in the report
+## Troubleshooting
 
-Cortex Analyst sends back its SQL, so when a test fails, the report shows it next to the right query and names the cause where it can, such as a wrong metric or a missing filter.
+[Troubleshooting](/docs/troubleshooting) and [Messages](/docs/messages) list every message with its fix.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Signed in to Snowflake" fails with a key pair | The public key isn't set on the user, or it's the wrong key | Set it with `ALTER USER <user> SET RSA_PUBLIC_KEY = '...'`. `DESC USER` shows its fingerprint |
+| "Signed in to Snowflake" fails with a token | The token expired (the default is 15 days), or the user needs a network policy | Make a new one in Snowsight under your user, Programmatic access tokens, and check the network policy |
+| "key-pair sign-in needs user and private_key" | One of them is missing from `auth:` | Set `auth.user` to the Snowflake user, and `auth.private_key` to the key file's path |
+| "Warehouse: no warehouse: the user has no default one" | No `agent.warehouse` and no default warehouse | Set `agent.warehouse` to a warehouse your role can use |
+| "Cortex Analyst allowed" fails | The role has neither `SNOWFLAKE.CORTEX_USER` nor `SNOWFLAKE.CORTEX_ANALYST_USER` | Ask an admin to grant one of them to your role |
+| A view shows "no date dimension, so no questions about them" | Countermark needs a time dimension for questions about periods | Add a time dimension to the semantic view |
+| "Cortex Analyst reads semantic views, not models" | A `model:` source in a Snowflake config | Use `semantic_view: DB.SCHEMA.VIEW` |
+
+## Related pages
+
+- [Test a Snowflake Cortex agent](/docs/test-snowflake): go from install to a first report, step by step.
+- [Snowflake Cortex Agents](/docs/cortex-agents): test a Cortex Agent that uses Cortex Analyst tools.
+- [Add Countermark to GitHub Actions](/docs/github-actions): test on every pull request.
+- [Add Countermark to Azure DevOps](/docs/azure-devops): the same in Azure Pipelines.
+- [Use a service principal](/docs/service-principal): service sign-in for CI, on Microsoft and Databricks platforms.
+- [Release stages](/docs/release-stages): what the stage under the title means.

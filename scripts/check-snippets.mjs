@@ -69,7 +69,8 @@ function commands(text) {
     line = line.replace(/^\s*\$\s+/, '').replace(/^\s*-?\s*(run|script):\s*/, '');
     for (const part of line.split(/&&|\|\||;|\|/)) {
       const w = words(part.trim());
-      if (w[0] === 'countermark' && w.length >= 1) out.push(w.slice(1));
+      // `countermark 0.2.2 (...)` is what `countermark version` prints, not a command.
+      if (w[0] === 'countermark' && !/^\d+\.\d+\.\d+/.test(w[1] ?? '')) out.push(w.slice(1));
     }
   }
   return out;

@@ -1,0 +1,33 @@
+---
+title: Release stages
+description: What Generally available, Public preview and Planned mean for each platform Countermark works with.
+kind: reference
+---
+import StageDefs from '../../../components/stage/StageDefs.astro';
+import StageTable from '../../../components/stage/StageTable.astro';
+
+Every platform page, the docs menu, the platforms page and the home page show a platform's release stage. This page says what each stage means and lists every platform's current stage.
+
+## The stages
+
+<StageDefs />
+
+A platform can also carry **limitations**: a short line under its stage, for the parts that don't work or haven't been tested. For example, Microsoft Fabric is Generally available when you sign in as a user, but in CI with a service principal, data agents answer only on lakehouse sources.
+
+## Every platform's stage
+
+<StageTable />
+
+## How a platform moves to Generally available
+
+1. We run Countermark end to end against the real service: connect, check, generate tests, run, fix and re-run, and the GitHub Action signed in as a service principal where the platform supports one.
+2. The run's report goes in our repository, with what it cost.
+3. Anything the run finds is fixed in a release, and the release checks cover it.
+
+The changelog says when a platform's stage changes.
+
+## Related pages
+
+- [Platforms](/platforms): what you can test on each one.
+- [Changelog](/changelog): stage changes, release by release.
+- [Get help](/docs/get-help): tell us how a Public preview platform worked for you.

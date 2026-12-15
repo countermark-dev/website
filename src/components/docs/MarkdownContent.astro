@@ -1,1 +1,40 @@
-<div class="dbody"><slot /></div>
+---
+// The page body. A "Prerequisites" or "Before you start" section (its h2 and
+// everything up to the next h2) is wrapped in <section class="prereqs">, so
+// every guide and platform page shows the same box (docs brief, section 3.3,
+// error prevention). Authors write plain Markdown. The patterns are strings:
+// the Astro compiler misreads regular expression literals that hold tags.
+const html = await Astro.slots.render('default');
+const start = new RegExp('(?:<div class="sl-heading-wrapper[^"]*level-h2[^"]*">)?<h2 [^>]*id="(prerequisites|before-you-start)"');
+const nextH2 = new RegExp('<div class="sl-heading-wrapper[^"]*level-h2|<h2 ', 'g');
+let wrapped = html;
+const m = start.exec(html);
+if (m) {
+  nextH2.lastIndex = m.index + m[0].length;
+  const n = nextH2.exec(html);
+  const end = n ? n.index : html.length;
+  wrapped = html.slice(0, m.index) + `<section class="prereqs" aria-labelledby="${m[1]}">` + html.slice(m.index, end) + '</section>' + html.slice(end);
+}
+// Starlight writes each callout as <aside aria-label="Note">. Two with the
+// same label on a page are two landmarks with one name, which screen reader
+// users can't tell apart. A callout is a note, not a landmark, so it becomes
+// <div role="note"> (as Microsoft Learn does).
+const open = new RegExp('<aside(?=[^>]*class="starlight-aside)', 'g');
+let out = '';
+let at = 0;
+for (let o = open.exec(wrapped); o; o = open.exec(wrapped)) {
+  if (o.index < at) continue;
+  // Find this aside's own end, past any aside inside it.
+  const tags = new RegExp('<aside[\\s>]|</aside>', 'g');
+  tags.lastIndex = o.index + 6;
+  let depth = 1;
+  let t;
+  while (depth && (t = tags.exec(wrapped))) depth += t[0] === '</aside>' ? -1 : 1;
+  if (!t) break;
+  out += wrapped.slice(at, o.index) + '<div role="note"' + wrapped.slice(o.index + 6, t.index) + '</div>';
+  at = t.index + t[0].length;
+  open.lastIndex = at;
+}
+wrapped = out + wrapped.slice(at);
+---
+<div class="dbody" set:html={wrapped} />

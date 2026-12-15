@@ -1,0 +1,25 @@
+---
+// The three release stages and what each means, from src/data/platforms.json.
+import Stage from './Stage.astro';
+import { stages, type Stage as S } from '../../data/platforms';
+const rows: { id: S; prod: string; tested: string }[] = [
+  { id: 'ga', prod: 'Yes', tested: 'Against the real service, with the run on record' },
+  { id: 'preview', prod: 'Try it first on a test agent', tested: "Against fakes built from the vendor's documented APIs, and example agents" },
+  { id: 'planned', prod: 'No: not built yet', tested: 'Not yet' },
+];
+---
+<div class="table-wrap">
+<table class="stages-table">
+  <thead><tr><th scope="col">Release stage</th><th scope="col">What it means</th><th scope="col">Tested</th><th scope="col">Use it in production?</th></tr></thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr id={`stage-${r.id}`}>
+        <th scope="row"><Stage stage={r.id} long /></th>
+        <td>{stages[r.id].text}</td>
+        <td>{r.tested}</td>
+        <td>{r.prod}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+</div>

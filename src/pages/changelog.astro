@@ -2,12 +2,33 @@
 // Only real releases go here, in the words of CHANGELOG.md in the code repo.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
 import { repoUrl } from '../site.config';
+import release from '../data/release.json';
+import platforms from '../data/platforms.json';
+const ga = platforms.stages.ga.name;
 ---
 <Base title="Changelog · Countermark" description="Every Countermark release, in plain words.">
-<PageHero eyebrow="Changelog" title="What's new." lede="Every release, in plain words." />
+<PageHero eyebrow="Changelog" title="What's new in each release." lede="Every Countermark release, newest first, in plain words." />
 <div class="wrap pbody prose">
-<p>Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
+<p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
+<div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
+
+<h2 id="v0.2.3">0.2.3, December 15, 2026</h2>
+<p>Every command's help shows examples, every error says why and how to fix it, and sign-out works on machines with no keychain.</p>
+<h3>Changed</h3>
+<ul>
+<li><code>countermark &lt;command&gt; --help</code> now shows 2 to 4 examples for every command, each a one-line scenario with a command you can copy, and says when to use each flag. Flags for one platform, like Fabric's <code>--no-discovery</code>, are grouped under that platform. The website's command pages are built from the same text, so the two can't disagree.</li>
+<li>Every error a command can print now says why it happened and how to fix it. Those that had only one of the two got the other, like <code>--repeat 9 isn't allowed</code>, which now shows <code>countermark run --repeat 3</code>.</li>
+<li>When a company proxy's certificate isn't trusted, the fix now fits the operating system: on Windows, import the proxy's root certificate into Trusted Root Certification Authorities; on macOS, add it to the System keychain and trust it; on Linux, set SSL_CERT_FILE to it. Go reads SSL_CERT_FILE only on Linux and other Unix systems.</li>
+<li>The note <code>run</code> prints before it asks an agent that bills for each answer now wraps at 80 columns, with each further line under the text after the arrow, instead of one long line.</li>
+<li>The README's platform table shows each platform's release stage (Generally available, Public preview or Planned) and its limitations, the same as the website, and lists dbt as Planned.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>On a Linux machine with no keychain service, like a server, a container or a CI runner, <code>countermark auth signout</code> deleted the saved sign-ins but then failed with exit code 2, because it couldn't reach the keychain to delete their key. It now finishes and says so: without the saved sign-ins, that key opens nothing. Found by running the uninstall steps from the docs in an Ubuntu container.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.3`}>v0.2.3 on GitHub</a></p>
 
 <h2 id="v0.2.2">0.2.2, December 15, 2026</h2>
 <p>Databricks Genie is tested live, Fabric runs say what they cost, and two fixes found in the Genie live test.</p>

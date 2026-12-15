@@ -1,0 +1,30 @@
+---
+title: Global flags
+description: "The flags every Countermark command takes, with when to use each and an example."
+kind: reference
+---
+import GlobalFlags from '../../../components/ref/GlobalFlags.astro';
+
+These flags work with every command, before or after the command name. `countermark <command> --help` lists them on its last line. The text here is the CLI's own.
+
+## Flags
+
+<GlobalFlags />
+
+## Debug logs
+
+`--debug` writes full errors and every HTTP request and reply to the terminal's error output, with data values hidden: questions, queries, results and answers. `--debug=full` keeps them. A full log has your company's data in it, so share it only with people allowed to see that data.
+
+```sh
+countermark doctor --debug=full
+```
+
+## Plain output
+
+Countermark turns colour and animation off by itself when the output isn't a terminal or `CI` is set. `--no-color` and the `NO_COLOR` environment variable do the same in a terminal. See [Output formats](/docs/output).
+
+## Related pages
+
+- [CLI overview](/docs/commands): every command, with an example.
+- [Environment variables](/docs/environment): settings you can give without flags.
+- [Messages](/docs/messages): what Countermark prints when something goes wrong.

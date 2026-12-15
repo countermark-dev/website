@@ -19,7 +19,7 @@ export const methods: Method[] = [
   { id: 'scoop', name: 'Scoop', icon: 'scoop', cmd: 'scoop bucket add countermark https://github.com/countermark-dev/scoop-bucket\nscoop install countermark', note: 'Windows, no admin rights.', works: true },
   { id: 'winget', name: 'winget', icon: 'windows', cmd: 'winget install Countermark.Countermark', note: 'The Windows package manager.', works: false },
   { id: 'docker', name: 'Docker', icon: 'box', cmd: 'docker run --rm ghcr.io/countermark-dev/countermark demo', note: 'Runs as non-root. amd64 and arm64.', works: true },
-  { id: 'action', name: 'GitHub Action', icon: 'pr', cmd: 'uses: countermark-dev/setup-countermark@v1', note: 'Fails a pull request when the score drops below your gate.', works: false },
+  { id: 'action', name: 'GitHub Action', icon: 'pr', cmd: 'uses: countermark-dev/setup-countermark@v1', note: 'Fails a pull request when the score drops below your gate.', works: true },
 ];
 
 export const working = methods.filter((m) => m.works);

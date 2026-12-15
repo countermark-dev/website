@@ -1,52 +1,171 @@
 ---
 // The install page. It lives at /download because /install serves the
-// install script. A method shows only once it's been checked against a real
-// release (works: true in src/data/install.ts).
+// install script. Install commands come from src/data/install.ts, and a
+// method shows only once it's been checked against a real release (works:
+// true). The tab for the visitor's computer opens first; without
+// JavaScript every tab's methods show, one after another.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { working } from '../data/install';
+import { methods, type Method } from '../data/install';
+import release from '../data/release.json';
+import { repoUrl } from '../site.config';
+
+const v = release.version;
+const released = new Date(`${release.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const image = 'ghcr.io/countermark-dev/countermark';
+
+// What each method installs, and how to update and remove it. The paths
+// are the install scripts' defaults (src/data/cli/install.sh, install.ps1).
+const facts: Record<string, { installs: string; update: string; updateNote?: string; uninstall: string; uninstallNote?: string }> = {
+  curl: {
+    installs: 'The countermark binary, in ~/.local/bin. The script checks the checksum, and the Sigstore signature when cosign is installed, before it installs anything. No sudo.',
+    update: 'countermark self-update', updateNote: 'Or run the install command again.',
+    uninstall: 'rm ~/.local/bin/countermark',
+  },
+  ps: {
+    installs: 'countermark.exe, in %LOCALAPPDATA%\\Programs\\countermark, for your user only. The script checks the checksum, and the Sigstore signature when cosign is installed. No admin rights.',
+    update: 'countermark self-update', updateNote: 'Or run the install command again.',
+    uninstall: 'Remove-Item -Recurse "$env:LOCALAPPDATA\\Programs\\countermark"',
+  },
+  brew: {
+    installs: 'countermark from the countermark-dev/tap tap, on your PATH. Homebrew keeps it with your other tools.',
+    update: 'brew upgrade countermark',
+    uninstall: 'brew uninstall countermark\nbrew untap countermark-dev/tap', uninstallNote: 'The second line removes the tap. Skip it to keep the tap for later.',
+  },
+  scoop: {
+    installs: 'countermark from the countermark bucket, for your user only. No admin rights.',
+    update: 'scoop update countermark',
+    uninstall: 'scoop uninstall countermark\nscoop bucket rm countermark', uninstallNote: 'The second line removes the bucket.',
+  },
+  docker: {
+    installs: `Nothing on your machine but the image, ${image}. It runs as a non-root user, on amd64 and arm64. Your files reach it only through folders you mount.`,
+    update: `docker pull ${image}`,
+    uninstall: `docker image rm ${image}`,
+  },
+};
+
+const ready = (id: string) => methods.find((m) => m.id === id && m.works && facts[id]);
+const tabs = [
+  { id: 'macos', name: 'macOS', ids: ['brew', 'curl'] },
+  { id: 'windows', name: 'Windows', ids: ['ps', 'scoop'] },
+  { id: 'linux', name: 'Linux', ids: ['curl', 'brew'] },
+  { id: 'docker', name: 'Docker', ids: ['docker'] },
+].map((t) => ({ ...t, methods: t.ids.map(ready).filter((m): m is Method => !!m) })).filter((t) => t.methods.length > 0);
+
+const verify = `cosign verify-blob --bundle checksums.txt.sigstore.json \\
+  --certificate-identity "${repoUrl}/.github/workflows/release.yml@refs/tags/v${v}" \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt`;
+const sums = [
+  { id: 'sum-linux', name: 'Linux', cmd: 'sha256sum --ignore-missing -c checksums.txt' },
+  { id: 'sum-macos', name: 'macOS', cmd: 'shasum -a 256 --ignore-missing -c checksums.txt' },
+  { id: 'sum-windows', name: 'Windows (PowerShell)', cmd: `Get-FileHash countermark_${v}_windows_amd64.zip` },
+];
 ---
-<Base title="Download · Countermark" description="How to install Countermark: one file, no server and no account. Every install method listed here has been checked against a real release.">
-<PageHero eyebrow="Download" title="Install Countermark. One file, no server." />
+<Base title="Download · Countermark" description="Install Countermark on macOS, Windows or Linux, or run it with Docker: one file, no server and no account. How to update, uninstall and verify each download.">
+<PageHero eyebrow="Download" title="Install Countermark. One file, no server." lede={`Version ${v}, released ${released}. No account, and nothing to set up first.`} />
 <div class="wrap pbody">
-{working.length === 0 ? (
+{tabs.length === 0 ? (
 <div class="note"><Icon name="info" /><p>No install method has been checked against a release yet, so none is listed. You can <a href="/#try">run the demo in your browser</a> or read <a href="/example-report">the example report</a>.</p></div>
 ) : (
-<p class="lede top">Then run <code>countermark demo</code>. No account, nothing to set up first.</p>
-)}
-<div class="row acts"><a class="btn primary" href="/#try"><Icon name="play" size={18} />Run the demo</a><a class="btn ghost" href="/example-report">See the example report</a></div>
-{working.length > 0 && (
+<div class="ostabs" data-ostabs>
+<div class="tabs js-only" role="tablist" aria-label="Your computer">
+{tabs.map((t, i) => <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>)}
+</div>
+{tabs.map((t) => (
+<section class="ospanel" id={t.id} aria-labelledby={`h-${t.id}`} data-tab={t.id}>
+<h2 class="osh" id={`h-${t.id}`}>{t.name}</h2>
 <ul class="ways">
-{working.map((w) => (
+{t.methods.map((m) => {
+  const f = facts[m.id];
+  const id = `${t.id}-${m.id}`;
+  return (
 <li class="card">
-<div class="wh"><span class="tile"><Icon name={w.icon} size={20} /></span><h2>{w.name}</h2></div>
-<div class="cmd"><span class="p" aria-hidden="true">$</span><code id={`cmd-${w.id}`} tabindex="0">{w.cmd}</code><button type="button" class="js-only" data-copy={`cmd-${w.id}`} aria-label={`Copy the ${w.name} command`}><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
-<p>{w.note}</p>
+<div class="wh"><span class="tile"><Icon name={m.icon} size={20} /></span><h3>{m.id === 'curl' ? 'Install script' : m.id === 'ps' ? 'PowerShell install script' : m.name}</h3></div>
+<div class="cmd"><span class="p" aria-hidden="true">$</span><code id={`cmd-${id}`} tabindex="0">{m.cmd}</code><button type="button" class="js-only" data-copy={`cmd-${id}`} aria-label={`Copy the ${m.name} install command for ${t.name}`}><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
+<dl class="kv">
+<div><dt>What it installs</dt><dd>{f.installs}</dd></div>
+<div><dt>Update</dt><dd><div class="mini"><code id={`up-${id}`} tabindex="0">{f.update}</code><button type="button" class="js-only" data-copy={`up-${id}`} aria-label={`Copy the ${m.name} update command for ${t.name}`}><span data-label>Copy</span></button></div>{f.updateNote && <p>{f.updateNote}</p>}</dd></div>
+<div><dt>Uninstall</dt><dd><div class="mini"><code id={`rm-${id}`} tabindex="0">{f.uninstall}</code><button type="button" class="js-only" data-copy={`rm-${id}`} aria-label={`Copy the ${m.name} uninstall commands for ${t.name}`}><span data-label>Copy</span></button></div>{f.uninstallNote && <p>{f.uninstallNote}</p>}{t.id === 'macos' && <p class="untested">Not yet tested on macOS.</p>}</dd></div>
+</dl>
 </li>
-))}
+  );
+})}
 </ul>
+</section>
+))}
+</div>
 )}
+
+<p class="then">Then run <code>countermark demo</code> to see a full run on sample data. <a href="/docs/quickstart">Quickstart</a></p>
+
+<section class="verify" aria-labelledby="h-verify">
+<h2 id="h-verify">Verify your download</h2>
+<p>Every release carries <code>checksums.txt</code>, which lists the SHA-256 of every file, and <code>checksums.txt.sigstore.json</code>, a Sigstore signature made by the release workflow in the public repository. The install scripts always check the checksum, and check the signature too when cosign is installed. They stop if either fails. You can read them first: <a href="/install">install</a> and <a href="/install.ps1">install.ps1</a>.</p>
+<p>To check a file you downloaded yourself, get <code>checksums.txt</code> and <code>checksums.txt.sigstore.json</code> from <a href={`${repoUrl}/releases/tag/v${v}`}>the v{v} release</a> into the same folder.</p>
+<p class="untested">Not yet tested on macOS: these steps were checked on Linux and Windows.</p>
+<h3>1. Check the signature on checksums.txt</h3>
+<div class="codebox"><pre id="verify-sig" tabindex="0">{verify}</pre><button type="button" class="js-only copyb" data-copy="verify-sig" aria-label="Copy the cosign command"><span data-label>Copy</span></button></div>
+<p>cosign prints <code>Verified OK</code>. Anything else means the file wasn't made by our release workflow: don't use it, and <a href="/security">tell us</a>.</p>
+<h3>2. Check your file against checksums.txt</h3>
+<ul class="sums">
+{sums.map((s) => <li><span class="sumn">{s.name}</span><div class="mini"><code id={s.id} tabindex="0">{s.cmd}</code><button type="button" class="js-only" data-copy={s.id} aria-label={`Copy the ${s.name} checksum command`}><span data-label>Copy</span></button></div></li>)}
+</ul>
+<p><code>sha256sum</code> and <code>shasum</code> print your file's name and <code>OK</code>. On Windows, compare the hash <code>Get-FileHash</code> prints with the line for that file in <code>checksums.txt</code>.</p>
+</section>
+
 <div class="facts after">
-<div><h2>Check what you downloaded</h2><p>Every release has a checksum file signed with Sigstore. The install scripts check the checksum, and the signature too when cosign is installed. They stop if either fails. Read them first: <a href="/install">install</a>, <a href="/install.ps1">install.ps1</a>.</p></div>
 <div><h2>Works on</h2><p>macOS, Linux and Windows, on Intel and ARM. No admin rights or sudo needed.</p></div>
+<div><h2>What's new</h2><p>Every change in each version is in the <a href="/changelog">changelog</a>.</p></div>
 </div>
 <p class="small next"><a href="/docs/install">Install docs</a> · <a href="/docs/quickstart">Quickstart</a> · <a href="/security">Security</a></p>
 </div>
 <style>
-  .top { margin-top: 0; }
-  .acts { margin: 1.4rem 0 2.4rem; }
-  .ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-  .ways li { display: flex; flex-direction: column; gap: .9rem; }
-  .wh { display: flex; align-items: center; gap: .7rem; }
-  .wh h2 { margin: 0; font-size: 1.05rem; }
-  .ways .cmd code { white-space: pre; }
-  .ways p { margin: 0; color: var(--muted); font-size: .92rem; }
-  .after { margin-top: 2.4rem; }
+  .tabs { gap: .4rem; flex-wrap: wrap; margin-bottom: 1.4rem; padding: .3rem; border-radius: 14px; background: var(--soft); width: fit-content; max-width: 100%; }
+  :global(.js) .tabs { display: flex; }
+  [role='tab'] { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 11px; background: transparent; color: var(--ink2); font: inherit; font-weight: 600; cursor: pointer; }
+  [role='tab']:hover { background: var(--soft2); }
+  [role='tab'][aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 4px 12px -6px rgba(0, 0, 0, .3); }
+  :global(:root[data-contrast='high']) [role='tab'][aria-selected='true'] { outline: 2px solid var(--ink); }
+  .ospanel + .ospanel { margin-top: 2.4rem; }
+  :global(.js) .ospanel + .ospanel { margin-top: 0; }
+  .ospanel[hidden] { display: none; }
+  .osh { margin: 0 0 1rem; font-size: 1.3rem; letter-spacing: -.01em; }
+  :global(.js) .osh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+  .ways > li { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .kv > div, .kv dd, .sums li { min-width: 0; }
+  .wh { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+  .wh h3 { margin: 0; font-size: 1.05rem; }
+  .ways .cmd code { white-space: pre; background: none; color: inherit; padding: .3rem 0; border-radius: 0; font-size: .9rem; overflow-wrap: normal; }
+  .kv { margin: 0; display: grid; gap: .9rem; }
+  .kv dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .kv dd { margin: .25rem 0 0; color: var(--ink2); font-size: .93rem; overflow-wrap: anywhere; }
+  .kv dd p { margin: .35rem 0 0; color: var(--muted); font-size: .88rem; }
+  .mini { display: flex; align-items: center; gap: .5rem; padding: .25rem .25rem .25rem .8rem; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+  .mini code { background: none; border-radius: 0; overflow-wrap: normal; flex: 1; min-width: 0; overflow-x: auto; white-space: pre; font-size: .84rem; padding: .35rem 0; color: var(--ink); }
+  .mini button, .copyb { flex: 0 0 auto; min-height: 36px; min-width: 44px; padding: 0 .8rem; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .then { margin: 2rem 0 0; color: var(--ink2); }
+  .verify { margin-top: 3.4rem; max-width: 50rem; }
+  .verify h2 { margin: 0 0 .6rem; font-size: 1.6rem; letter-spacing: -.02em; }
+  .verify h3 { margin: 1.8rem 0 .6rem; font-size: 1.1rem; }
+  .verify p { color: var(--ink2); }
+  .untested { font-weight: 600; }
+  .codebox { position: relative; border-radius: 12px; background: var(--code); border: 1px solid #2A2A35; }
+  .codebox pre { margin: 0; padding: 1rem 1.1rem; padding-right: 5.5rem; color: var(--codeInk); font-size: .84rem; line-height: 1.7; overflow-x: auto; }
+  .codebox pre:focus-visible { outline-color: #8EA9FF; outline-offset: -3px; }
+  .codebox .copyb { position: absolute; top: .5rem; right: .5rem; background: #fff; color: #111114; border-color: transparent; }
+  .codebox .copyb:focus-visible { outline-color: #8EA9FF; }
+  .sums { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+  .sums li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .sumn { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .after { margin-top: 3rem; }
   .next { margin-top: 1.6rem; }
 </style>
 <script>
   import { copyButtons } from '../scripts/copy';
+  import { osTabs } from '../scripts/os-tabs';
   copyButtons();
+  osTabs();
 </script>
 </Base>

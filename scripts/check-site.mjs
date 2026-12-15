@@ -5,9 +5,8 @@
 //
 // 1. Copy meant for us, not visitors: TODO, TBD, lorem, "goes here",
 //    "coming soon", example.com, [FILL IN] brackets and the like.
-// 2. Claims: every preview platform's page says it's in public preview, the platforms page
-//    explains both statuses, and nothing suggests customers, users, partners,
-//    funding or a team.
+// 2. Claims: nothing suggests customers, users, partners, funding or a team.
+//    Release stages are checked by scripts/check-stages.mjs.
 // 3. Links and addresses that don't work for a stranger: links to the
 //    private GitHub repos before launch, and email links to any address
 //    but the four in src/site.config.ts.
@@ -139,18 +138,7 @@ for (const key of ['title', 'description']) {
   }
 }
 
-// 2. Platform status, from src/data/platforms.ts.
-const platformsSrc = readFileSync('src/data/platforms.ts', 'utf8');
-const preview = [...platformsSrc.matchAll(/href: '([^']+)', status: 'preview'/g)].map((m) => m[1]);
-if (preview.length < 4) fail('src/data/platforms.ts', `found only ${preview.length} preview platforms; the check can't read the list`);
-for (const href of preview) {
-  const f = join(DIST, href, 'index.html');
-  if (!existsSync(f)) { fail(href, 'no page for this preview platform'); continue; }
-  const text = visible(readFileSync(f, 'utf8'));
-  if (!/Public preview\s+(Built from|Tested end to end)/.test(text) || !text.includes("There's no recorded run against")) fail(href, "doesn't start with a public preview note saying there's no recorded run yet");
-}
-const platformsPage = visible(readFileSync(join(DIST, 'platforms/index.html'), 'utf8'));
-if (!platformsPage.includes('No recorded run against a real workspace yet.')) fail('/platforms/', "doesn't explain what public preview means");
+// 2. Release stages are checked by scripts/check-stages.mjs.
 
 // 4. Private things, in every file a visitor can fetch.
 const allowedIds = new Set([

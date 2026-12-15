@@ -1,0 +1,15 @@
+---
+// A platform's release stage, the same pill everywhere. GA shows a quiet
+// pill; Public preview and Planned always show theirs. The words come from
+// src/data/platforms.json and link to /docs/release-stages when asked.
+import { stages, type Stage } from '../../data/platforms';
+interface Props { stage: Stage; link?: boolean; long?: boolean }
+const { stage, link = false, long = false } = Astro.props;
+const s = stages[stage];
+const label = long ? s.name : s.short;
+---
+{link ? (
+  <a class:list={['stage', `stage-${stage}`]} href="/docs/release-stages" data-stage={stage} title={s.name}>{label}</a>
+) : (
+  <span class:list={['stage', `stage-${stage}`]} data-stage={stage} title={s.name}>{label}</span>
+)}

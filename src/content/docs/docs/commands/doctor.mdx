@@ -1,0 +1,55 @@
+---
+title: "countermark doctor"
+description: "Check every connection and permission Countermark needs, with the fix for each: usage, examples and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="doctor" />
+
+## Usage
+
+<CommandUsage name="doctor" />
+
+## Description
+
+`doctor` reads `countermark.yaml`, signs in, and checks each connection and permission Countermark needs: the agent, the sources of truth and the platform that works out the right answers. Every check that fails says why and gives the fix, often as a command to run.
+
+Run it after `init`, after anyone changes permissions, and first whenever something fails. It only reads. A warning doesn't fail `doctor`: you can still run, with what the warning says. For Fabric, in a terminal, `doctor` can ask whether to allow the permission that reads the agent's definition. See `agent.discovery` in [countermark.yaml](/docs/config#agent).
+
+## Common examples
+
+The first examples are the ones `countermark doctor --help` shows.
+
+<CommandExamples name="doctor" />
+
+### Sign in with a code instead of a browser, over SSH
+
+```sh
+countermark doctor --device-code
+```
+
+## Flags
+
+<CommandFlags name="doctor" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 3]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Troubleshooting](/docs/troubleshooting): fixes by symptom.
+- [Messages](/docs/messages): every check and error, with why and the fix.
+- [Read-only by design](/docs/read-only): why Countermark needs only read access.
+- [countermark gen](/docs/commands/gen): write the tests once every check passes.

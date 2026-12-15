@@ -1,0 +1,45 @@
+---
+title: Consistency and flip rate
+description: Why an agent can answer the same question differently each time, and what right every time and flip rate measure when you run with --repeat.
+kind: explanation
+---
+import Screen from '../../../components/ref/Screen.astro';
+
+A data agent doesn't always take the same path to an answer. Asked the same question twice, it can pick a different measure, a different filter or a different period, and give a different number. Asked once, a question it gets right two times in three looks fine.
+
+`countermark run --repeat 3` asks each question 3 times, each in a new conversation, so those differences show up. `--repeat` takes 1 to 5, and the default is 1. With 1, nothing on this page applies.
+
+## Right every time
+
+With `--repeat`, a question passes only if every attempt is right. If any attempt is wrong, the question fails. If none is wrong but one is unclear, the question is unclear.
+
+**Right every time** counts the questions that were right in every attempt, out of the questions in the score that got an answer. It's the same as the number of passes.
+
+## Flip rate
+
+**Flip rate** is the share of those questions whose attempts gave different answers. Two answers count as the same when they're within the [tolerance](/docs/scoring) of each other, the same rule used to check an answer against the right one. Lists count as the same when they hold the same names in the same order.
+
+A question can be wrong every time and still not flip: if it gives the same wrong answer in every attempt, it keeps its usual cause, like wrong measure. A failed question whose attempts disagreed gets its own cause, "Different answers between runs". See [Why it failed](/docs/why-it-failed#flipped).
+
+## An example
+
+This is the result screen from a run with `--repeat 3`. 125 of 164 questions were right every time, and 4% of questions flipped. Each flipped question shows its answer in each attempt:
+
+<Screen name="07-result-repeat" title="countermark run --repeat 3" />
+
+The run asked for a flip rate of at most 2%, so it failed. That limit is `--min-consistency`: the run exits with code 1 when the flip rate is above the percent you give. It's separate from the score gate, so a run can pass `--gate` and still fail on flips.
+
+## What it costs
+
+Every attempt is one more question to your agent. `--repeat 3` sends three times as many questions as a normal run, and most platforms bill for each one. Before it asks anything, `run` says how many questions it will send in all. See [Keep costs down](/docs/costs).
+
+## Why it matters
+
+People trust an agent that gives the same answer to the same question. A flip means that, for some users on some days, the agent gives the wrong number, even if it's right most of the time. The flip rate measures how often that happens, and the flipped questions show where to tighten the agent's instructions.
+
+## Related pages
+
+- [Catch answers that change between runs](/docs/repeat): run with `--repeat` and fail CI on flips.
+- [Scoring and tolerance](/docs/scoring): how a single answer is scored.
+- [Why it failed](/docs/why-it-failed): every cause, including different answers between runs.
+- [Glossary](/docs/glossary): right every time, flip rate and the other terms.

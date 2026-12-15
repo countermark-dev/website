@@ -1,0 +1,51 @@
+---
+title: Privacy and what leaves your machine
+description: "Everything Countermark sends from your machine, where it goes and when, and what never leaves: your questions, answers and reports."
+kind: explanation
+---
+
+Countermark runs on your machine or in your CI. Only three kinds of traffic leave it: the calls to your agent and your data platform that a test needs, anonymous usage counts to us, and, only when you ask, a check for updates. Your results stay on your disk.
+
+## Where everything goes
+
+| Destination | What's sent | When | To stop it |
+|---|---|---|---|
+| Your agent, on its platform | The test questions, which use real values from your data, like "Bikes" or "Canada". The agent's answers come back | `run` | Don't run `run` |
+| Your data platform: Microsoft Fabric, Power BI, Databricks or Snowflake | Read-only queries that work out the right answers, and requests that read your agent's and models' setup | `init`, `doctor`, `gen`, and `run` for date questions like "last month" | Use only question files as sources |
+| Your sign-in service: Microsoft Entra ID, Databricks or Snowflake | A sign-in, to get a token for the calls above | When a command needs a token | |
+| Countermark's usage data service, PostHog (US) | One anonymous event when a command finishes: the command, version, OS, platform kind, number of tests, a score band, run time and an error code | When any command finishes, unless it's off | `countermark telemetry off` or `DO_NOT_TRACK=1` |
+| GitHub | A request for the latest release, and the download | Only when you run `countermark self-update` | Don't run it |
+
+Nothing else is sent. Countermark doesn't check for updates on its own, and it doesn't send your questions, answers, queries or results to us.
+
+Your agent and your data platform handle the questions under your own agreement with their vendor, the same as when a user asks them.
+
+## Usage data
+
+The usage data event never holds names, emails, company or workspace names, agent names, questions, answers, queries, numbers, file paths, or credentials. It carries the score only as a band, like 70-84, never the score itself. A random install ID, made the first time the CLI runs, ties events from one install together, and it isn't tied to you or your machine.
+
+See the exact event, whether it's on and why:
+
+```sh
+countermark telemetry status
+```
+
+Usage data is off when `DO_NOT_TRACK` is set to anything but `0`, `false` or `no`, after `countermark telemetry off`, in the Docker image, and in builds without a project key, like builds from source. Sending never makes a command wait more than 2 seconds and never makes it fail. [Usage data](/docs/usage-data) lists every field.
+
+## What stays on your machine
+
+- **Runs and reports.** Test runs, questions and answers are saved in `.countermark/` in your project. Reports are written where you ask. Countermark never uploads them.
+- **Replies in reports.** For each unclear answer, the report shows the agent's reply with every number shown as `#` and every ID as `[id]`, unless you run with `--debug=full`. Check what a report holds before you share it or upload it from CI.
+- **Logs.** `--debug` writes requests and answers with every value replaced by its type and length, and with tokens and sign-in headers taken out, so it's safe to attach to a bug report. `--debug=full` keeps everything, warns you first, and is for your eyes only.
+- **Sign-ins.** Saved sign-ins are kept in your user cache folder, encrypted with a key in your OS keychain. Without a keychain, nothing is kept. `countermark auth signout` deletes them.
+
+## Why it matters
+
+Your data and your agent's answers are often sensitive. Countermark is built so that the only places they go are the platforms that already hold them. What it sends to us is small, anonymous, listed field by field, and easy to turn off, so you can allow it on a locked-down machine and know exactly what it does.
+
+## Related pages
+
+- [Usage data](/docs/usage-data): the exact usage data event, field by field.
+- [Read-only by design](/docs/read-only): what Countermark reads, and how it's kept from changing anything.
+- [Security](/docs/security): sign-in, secrets, and how to report a problem.
+- [Run behind a proxy or in a locked-down network](/docs/proxy): run Countermark where outbound traffic is limited.

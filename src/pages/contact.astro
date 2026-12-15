@@ -5,14 +5,14 @@ import Icon from '../components/Icon.astro';
 import { company, email, person, launched, repoUrl } from '../site.config';
 ---
 <Base title="Contact · Countermark" description="How to reach the people behind Countermark: general questions, security reports, privacy questions and conduct reports.">
-<PageHero eyebrow="Contact" title="Talk to a person." lede="Every address below reaches the people who build Countermark." />
+<PageHero eyebrow="Contact" title="Contact the people behind Countermark." lede="Each address below reaches the people who build Countermark. Pick the one that fits what you need." />
 <div class="wrap pbody">
 <div class="facts">
-<div><h2><Icon name="mail" size={18} /> Questions and feedback</h2><p><a href={`mailto:${email.hello}`}>{email.hello}</a>. Questions about Countermark, a platform you'd like tested, or anything else.</p></div>
-<div><h2><Icon name="shield" size={18} /> Security problems</h2><p><a href={`mailto:${email.security}`}>{email.security}</a>. Please don't post security problems in public. <a href="/security">How we handle reports</a>.</p></div>
-<div><h2><Icon name="lock" size={18} /> Privacy</h2><p><a href={`mailto:${email.privacy}`}>{email.privacy}</a>. Questions about this website or the CLI's usage data. <a href="/privacy">Privacy policy</a>.</p></div>
-<div><h2><Icon name="user" size={18} /> Conduct</h2><p><a href={`mailto:${email.conduct}`}>{email.conduct}</a>. Reports under the project's code of conduct. They're kept private.</p></div>
-{launched && <div><h2><Icon name="github" size={18} /> Bugs and ideas</h2><p>Open an issue or a discussion on <a href={repoUrl}>GitHub</a>, so the answer helps the next person too.</p></div>}
+<div><h2><Icon name="mail" size={18} /> Questions and feedback</h2><p><a href={`mailto:${email.hello}`}>{email.hello}</a>. For questions about Countermark, a platform you'd like supported, or anything else.</p></div>
+<div><h2><Icon name="shield" size={18} /> Security problems</h2><p><a href={`mailto:${email.security}`}>{email.security}</a>. For security problems. Please don't post them in public. <a href="/security">How we handle reports</a>.</p></div>
+<div><h2><Icon name="lock" size={18} /> Privacy</h2><p><a href={`mailto:${email.privacy}`}>{email.privacy}</a>. For questions about this website or the CLI's usage data. <a href="/privacy">Privacy policy</a>.</p></div>
+<div><h2><Icon name="user" size={18} /> Conduct</h2><p><a href={`mailto:${email.conduct}`}>{email.conduct}</a>. For reports under the project's code of conduct. They're kept private.</p></div>
+{launched && <div><h2><Icon name="github" size={18} /> Bugs and ideas</h2><p>Open an issue or a discussion on <a href={repoUrl}>GitHub</a>, so the answer helps the next person too. <a href="/docs/get-help">Get help</a> says what to include.</p></div>}
 </div>
 <div class="prose who">
 <h2>Who runs Countermark</h2>

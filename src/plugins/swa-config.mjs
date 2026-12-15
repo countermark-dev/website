@@ -42,8 +42,7 @@ export function inlineHandlers(htmls) {
 // Addresses people guess or remember, sent to the page they most likely want.
 // /blog isn't here on purpose: there's no blog, so it gives the normal 404.
 export const redirects = {
-  '/docs': '/docs/quickstart/',
-  '/docs/getting-started': '/docs/quickstart/',
+  '/docs/getting-started': '/docs/',
   '/quickstart': '/docs/quickstart/',
   '/getting-started': '/docs/quickstart/',
   '/get-started': '/docs/quickstart/',

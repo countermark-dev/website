@@ -1,0 +1,12 @@
+---
+// The flags every command takes.
+import FlagTable from './FlagTable.astro';
+import { globalFlags, groups, slug } from './cli';
+const g = groups(globalFlags);
+---
+{g.map((x) => (
+  <>
+    {x.platform && <h3 id={`${slug(x.platform)}-flags`}>{x.platform} flags</h3>}
+    <FlagTable flags={x.flags} />
+  </>
+))}

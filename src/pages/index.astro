@@ -10,7 +10,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { live, liveDate, asked, test, causeName } from '../data/live';
 import suite from '../data/live-suite.json';
-import { platforms, statusName } from '../data/platforms';
+import Stage from '../components/stage/Stage.astro';
+import { platforms } from '../data/platforms';
 import { oneLiner } from '../data/install';
 import { launched } from '../site.config';
 import { demoShort, demoFull } from '../data/media';
@@ -37,15 +38,14 @@ for (const part of ["df['FY']==2026", "'Date'[Year] = 2026"]) {
 }
 const ringOff = Math.round(314 * (1 - live.score / 100));
 
-// The four steps. Lines are what the CLI printed and ran.
+// The three steps. Lines are what the CLI printed and ran.
 const genLines = gen.trim().split('\n').filter((l) => l.startsWith('[ok]') && !/sampling/.test(l)).map((l) => l.replace('[ok] ', ''));
 if (genLines.length !== 3) throw new Error('The gen screen changed; update the home page steps.');
 if (hook.expected !== '4.155%') throw new Error('t-0006 changed; update "= 0.04155" in the steps.');
 const steps = [
-  { title: 'Write the tests', icon: 'file' as const, body: 'It reads your semantic model and example queries and writes the questions people ask.',
-    lines: [{ t: '$ countermark gen', c: 'w' }, ...genLines.map((t) => ({ t, c: 'g' }))] },
-  { title: 'Get the right answers', icon: 'db' as const, body: 'Each answer comes from real DAX or SQL on your own platform.',
-    lines: [...hook.expected_query!.split('\n').map((t, i) => ({ t, c: i > 1 ? 'b' : 'w' })), { t: '= 0.04155', c: 'g' }] },
+  { title: 'Write the tests', icon: 'file' as const, body: 'It reads your semantic model and example queries, writes the questions people ask, and gets each right answer with real DAX or SQL on your own platform.',
+    lines: [{ t: '$ countermark gen', c: 'w' }, ...genLines.map((t) => ({ t, c: 'g' })), { t: '', c: 'm' },
+      ...hook.expected_query!.split('\n').map((t, i) => ({ t, c: i > 1 ? 'b' : 'w' })), { t: '= 0.04155', c: 'g' }] },
   { title: 'Ask your agent', icon: 'chat' as const, body: 'Every question goes to your agent in a new conversation, the way people ask it.',
     lines: [{ t: `> ${hook.question}`, c: 'm' }, { t: `agent: ${hook.got}`, c: 'w' }, { t: "query: df[(df['FY']==2026) & ...]", c: 'm' }] },
   { title: 'Explain every miss', icon: 'explain' as const, body: 'A wrong answer gets a named cause and a fix, not just a red mark.',
@@ -70,9 +70,20 @@ const causes = [
   { title: 'Change as a count', icon: 'trend' as const, tile: 'cyan', body: 'Gave the difference when the question asked by what percent.' },
 ];
 
-const strip: { name: string; icon: 'grid' | 'bars' | 'db' | 'flake' | 'hex' | 'plug' }[] = [
-  { name: 'Microsoft Fabric', icon: 'grid' }, { name: 'Power BI', icon: 'bars' }, { name: 'Databricks Genie', icon: 'db' },
-  { name: 'Snowflake Cortex', icon: 'flake' }, { name: 'Microsoft Foundry', icon: 'hex' }, { name: 'HTTP and MCP', icon: 'plug' },
+// What you can use it for: the core uses from the use cases page.
+const uses = [
+  { title: "Check a finance agent's numbers", icon: 'trend' as const, tile: 'green', body: 'Revenue, margin and forecast answers, checked against your semantic model.', who: 'Data engineers who own the agent' },
+  { title: 'Check an agent before you share it', icon: 'chat' as const, tile: 'blue', body: 'Test a sales or operations agent before your team starts to rely on it.', who: 'Whoever builds the agent' },
+  { title: 'Catch fiscal-year and date mistakes', icon: 'cal' as const, tile: 'amber', body: 'Find answers to "last quarter" or "FY2025" that use the wrong period, before your users do.', who: 'Teams with a fiscal calendar' },
+  { title: 'Prove a fix worked', icon: 'check' as const, tile: 'violet', body: 'Score before, score after, on the same questions. Re-run only the ones that failed.', who: 'Team leads and reviewers' },
+];
+
+// Why it's safe to try at work. Each line links to where it's shown.
+const trust = [
+  { title: 'Open source', icon: 'github' as const, body: 'Apache 2.0. Every line is public, the usage data code included.', href: '/open-source', link: 'How the project works' },
+  { title: 'Read-only', icon: 'lock' as const, body: 'Read queries only. It never writes to your models, tables or agents.', href: '/docs/read-only', link: 'Read-only by design' },
+  { title: 'Your data stays on your machine', icon: 'shield' as const, body: 'It runs on your computer or in your CI. Only anonymous usage counts reach us, and you can turn them off.', href: '/docs/privacy', link: 'What leaves your machine' },
+  { title: 'Verified publisher', icon: 'key' as const, body: "Microsoft's sign-in screen shows the Countermark app with Microsoft's verified publisher badge.", href: '/docs/security', link: 'Security and permissions' },
 ];
 
 // The browser demo, if this build has it (CI builds it from the CLI).
@@ -88,10 +99,11 @@ const canInstall = launched && oneLiner.works;
 <section class="wrap hhero" aria-labelledby="h1" data-motion-scope>
 <p class="counter"><span class="live" aria-hidden="true"></span><span>Questions checked in our last live run: <strong><span class="sr">{asked}</span><span aria-hidden="true" data-count={asked}>{asked}</span></strong></span></p>
 <h1 class="h1 big" id="h1">Know when your data agent is wrong. <span class="dim">And exactly why, checked against your own data.</span></h1>
-<p class="lede hlede">Countermark<sup class="tm">™</sup> tests the AI agent that answers questions about your data.</p>
-<div class="row cta">
-<a class="btn primary" href="#try"><Icon name="play" size={18} />Run the demo in your browser</a>
-<a class="btn ghost" href="/download"><Icon name="download" size={18} width={2} />Install the CLI</a>
+<p class="lede hlede">Countermark<sup class="tm">™</sup> asks your data agent real questions, checks each answer against your own data, and tells you why every wrong answer is wrong.</p>
+<p class="hwho">For data teams who build AI agents on Microsoft Fabric, Databricks Genie, Microsoft Foundry, Snowflake or their own stack.</p>
+<div class="row cta" data-ib-after>
+<a class="btn primary" href="/download"><Icon name="download" size={18} width={2} />Install Countermark</a>
+<a class="btn ghost" href="#watch"><Icon name="play" size={18} />Watch the demo</a>
 </div>
 
 <div class="stagewrap">
@@ -157,14 +169,30 @@ const canInstall = launched && oneLiner.works;
 </dialog>
 </section>
 
-<section class="wrap hs strip" aria-labelledby="h-strip">
+<section class="wrap hs strip" id="platforms" aria-labelledby="h-strip">
 <h2 class="eyebrow" id="h-strip">Built for the platforms your agents run on</h2>
-<ul>{strip.map((p) => <li><Icon name={p.icon} size={22} />{p.name}</li>)}</ul>
+<ul>{platforms.map((p) => <li data-platform={p.id} data-stage={p.stage}><Icon name={p.icon} size={22} /><a href={p.href}>{p.nav}</a><Stage stage={p.stage} /></li>)}</ul>
+<p class="small stripnote"><a href="/docs/release-stages">What GA, Public preview and Planned mean</a> · <a href="/platforms">Every platform and what you can test on it</a></p>
+</section>
+
+<section class="wrap hs" id="uses" aria-labelledby="h-uses">
+<h2 class="h2" id="h-uses">What you can use it for.</h2>
+<ul class="uses">
+{uses.map((u) => (
+<li class="card">
+<span class={`tile ${u.tile}`}><Icon name={u.icon} size={22} /></span>
+<h3><a href="/docs/use-cases">{u.title}</a></h3>
+<p>{u.body}</p>
+<p class="who"><span>For</span> {u.who}</p>
+</li>
+))}
+</ul>
+<p class="more"><a href="/docs/use-cases">Every use case, including agents that don't answer about data</a></p>
 </section>
 
 <section class="wrap hs" id="how" aria-labelledby="h-how">
-<h2 class="h2" id="h-how">Four steps. <span class="dim">None of them yours to do by hand.</span></h2>
-<div class="stage steps" data-motion-scope>
+<h2 class="h2" id="h-how">Three steps. <span class="dim">None of them yours to do by hand.</span></h2>
+<div class="darkstage steps" data-motion-scope>
 <div class="tabs js-only" role="tablist" aria-label="How Countermark works">
 {steps.map((s, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`step-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><Icon name={s.icon} size={24} /><span class="sr">{i + 1}. {s.title}</span></button>)}
 </div>
@@ -245,23 +273,40 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 </ul>
 </section>
 
-<section class="wrap hs" id="platforms" aria-labelledby="h-plat">
-<h2 class="h2" id="h-plat">Works where your agent lives.</h2>
-<ul class="plats">
-{platforms.map((p) => (
-<li class="card">
-<div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><span class:list={['badge', p.status === 'live' && 'ok']}>{statusName[p.status]}</span></div>
-<h3><a href={p.href}>{p.name}</a></h3>
-<p><b>Right answers:</b> {p.truth}.</p>
-<p><b>Asks:</b> {p.asks}.</p>
+<section class="wrap hs" id="report" aria-labelledby="h-report">
+<div class="card teaser">
+<div class="tcopy">
+<p class="eyebrow">Example report</p>
+<h2 class="h2" id="h-report">Read a real report.</h2>
+<p class="lede">A live run on our own Microsoft Foundry test agent over sample data: {asked} questions, a score of {live.score}, and every failure with its cause and a fix you can paste.</p>
+<div class="row">
+<a class="btn primary" href="/example-report"><Icon name="file" size={18} />Open the example report</a>
+<a class="btn ghost" href="/example-report/walkthrough">What each part means</a>
+</div>
+</div>
+<dl class="tstats">
+<div><dt>Score</dt><dd>{live.score}</dd></div>
+<div><dt>Passed</dt><dd>{live.counts.pass}</dd></div>
+<div><dt>Failed</dt><dd>{live.counts.fail}</dd></div>
+<div><dt>Causes named</dt><dd>{live.causes.length}</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="wrap hs" id="trust" aria-labelledby="h-trust">
+<h2 class="eyebrow" id="h-trust">Safe to try at work</h2>
+<ul class="trust">
+{trust.map((t) => (
+<li>
+<span class="tile sm"><Icon name={t.icon} size={18} /></span>
+<div><h3>{t.title}</h3><p>{t.body} <a href={t.href}>{t.link}</a></p></div>
 </li>
 ))}
 </ul>
-<p class="small">Tested live: run against the real service, with the run on record. Public preview: built from the vendor's documented APIs and tested end to end, with no recorded run against a real workspace yet. <a href="/platforms">Every platform and its status</a>.</p>
 </section>
 
 <section class="wrap hs last" id="install" aria-labelledby="h-end">
-<div class="stage endbox">
+<div class="darkstage endbox">
 <h2 id="h-end">Find out before your users do.</h2>
 <p>Open source. Runs on your machine. {canInstall ? 'One line to install.' : 'The demo runs in your browser.'}</p>
 {canInstall && (
@@ -275,6 +320,36 @@ score=77 pass=37 fail=8 unclear=3 gate=0</pre>
 </div>
 </section>
 </div>
+<style>
+  .hwho { margin: .8rem 0 0; max-width: 38em; color: var(--ink2); }
+  .strip li a { color: inherit; text-decoration: none; }
+  .strip li a:hover { text-decoration: underline; }
+  .strip li :global(.stage) { margin-left: .15rem; }
+  .stripnote { margin: 1.2rem 0 0; }
+  .uses { margin: 2.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .uses li { position: relative; display: flex; flex-direction: column; gap: .8rem; }
+  .uses h3 { font-size: 1.05rem; letter-spacing: -.01em; }
+  .uses h3 a { color: var(--ink); text-decoration: none; }
+  /* The whole card is the link. */
+  .uses h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+  .uses li:hover h3 a { text-decoration: underline; }
+  .uses p { margin: 0; color: var(--muted); font-size: .93rem; }
+  .uses .who { margin-top: auto; color: var(--ink2); font-size: .85rem; }
+  .uses .who span { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: .3rem; }
+  .more { margin: 1.4rem 0 0; font-weight: 600; }
+  .teaser { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); border-radius: 22px; }
+  .tcopy { flex: 2 1 22rem; min-width: 0; }
+  .tcopy .row { margin-top: 1.6rem; }
+  .tstats { flex: 1 1 14rem; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .tstats div { border-radius: 14px; background: var(--soft); padding: .9rem 1rem; }
+  .tstats dt { font-size: .85rem; color: var(--muted); }
+  .tstats dd { margin: .2rem 0 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
+  .home #trust { padding-top: 5rem; }
+  .trust { margin: 1.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .trust li { display: flex; gap: .8rem; align-items: flex-start; }
+  .trust h3 { font-size: 1rem; }
+  .trust p { margin: .3rem 0 0; color: var(--muted); font-size: .92rem; }
+</style>
 <script>
   import { home } from '../scripts/home';
   home();

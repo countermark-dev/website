@@ -4,14 +4,16 @@ import PageHero from '../components/PageHero.astro';
 import { launched, repoUrl, email } from '../site.config';
 ---
 <Base title="Community · Countermark" description="Where to ask questions, report bugs and ask for platforms.">
-<PageHero eyebrow="Community" title="Ask, share, ask for a platform." lede="Questions, bugs and platform requests go on GitHub, so answers help the next person." />
+<PageHero eyebrow="Community" title="Ask questions, report bugs and request platforms." lede="Questions, bugs and platform requests go on GitHub, so the answer helps the next person." />
 <div class="wrap pbody">
 <div class="facts">
-<div><h2>GitHub Discussions</h2><p>Questions, ideas, and what you tested. {launched ? <a href={`${repoUrl}/discussions`}>Open Discussions</a> : 'Opens when the repository goes public.'}</p></div>
-<div><h2>Report a bug</h2><p>Include the output of <code>countermark doctor --json</code>. {launched && <a href={`${repoUrl}/issues/new/choose`}>Open an issue</a>}</p></div>
-<div><h2>Request a platform</h2><p>Name the agent and the source of truth you'd test it against. The most requested go first.</p></div>
-<div><h2>Help yourself first</h2><p><a href="/docs/troubleshooting">Troubleshooting</a> lists every message the CLI prints, with its fix.</p></div>
-<div><h2>Email</h2><p><a href={`mailto:${email.hello}`}>{email.hello}</a>, for anything that shouldn't be public.</p></div>
+<div><h2>GitHub Discussions</h2><p>Ask how to do something, share an idea, or say what you tested. {launched ? <a href={`${repoUrl}/discussions`}>Open Discussions</a> : 'Opens when the repository goes public.'}</p></div>
+<div><h2>Report a bug</h2><p>Include the output of <code>countermark version</code> and <code>countermark doctor --json</code>, with company names and data removed. {launched && <a href={`${repoUrl}/issues/new/choose`}>Open an issue</a>}</p></div>
+<div><h2>Request a platform</h2><p>Name the agent and the source of truth you'd test it against. The most requested go first. {launched && <a href={`${repoUrl}/issues/new/choose`}>Request a platform</a>}</p></div>
+<div><h2>Check the docs first</h2><p><a href="/docs/troubleshooting">Troubleshooting</a> lists every message the CLI prints, with its fix. The <a href="/docs/faq">FAQ</a> answers common questions.</p></div>
+<div><h2>Email</h2><p><a href={`mailto:${email.hello}`}>{email.hello}</a>, for anything that shouldn't be public. Security problems go to <a href={`mailto:${email.security}`}>{email.security}</a>.</p></div>
 </div>
+<p class="small more"><a href="/docs/get-help">Get help</a> in the docs lists where to ask and what to include.</p>
 </div>
+<style>.more { margin-top: 1.6rem; }</style>
 </Base>

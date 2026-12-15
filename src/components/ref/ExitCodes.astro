@@ -1,6 +1,12 @@
 ---
+// Exit codes, from the Exit constants in the CLI's internal/cli/app.go.
+// `only` lists the codes one command can return.
 import { reference, sentence } from '../../data/reference';
+interface Props { only?: number[] }
+const { only } = Astro.props;
+const codes = reference.exit_codes.filter((e) => !only || only.includes(e.code));
+if (only && codes.length !== only.length) throw new Error(`Exit codes ${only.join(', ')}: the CLI has no code ${only.filter((n) => !codes.some((e) => e.code === n)).join(', ')}.`);
 ---
 <div class="tblw"><table tabindex="0"><thead><tr><th>Code</th><th>Means</th></tr></thead><tbody>
-{reference.exit_codes.map((e) => <tr><td><code>{e.code}</code></td><td>{sentence(e.meaning)}</td></tr>)}
+{codes.map((e) => <tr><td><code>{e.code}</code></td><td>{sentence(e.meaning)}</td></tr>)}
 </tbody></table></div>

@@ -1,40 +1,108 @@
-// The docs menu, in the design's order. Labels are what the menu shows.
+// The docs menu, in the order of the docs brief (internal
+// docs/countermark-docs-and-site-brief.md, section 6). Platform labels and
+// release stages come from src/data/platforms.json, so the menu can't
+// disagree with the platform pages. GA shows no pill in the menu; Public
+// preview and Planned do.
+import data from './data/platforms.json' with { type: 'json' };
+
 const page = (slug, label) => ({ slug: `docs/${slug}`, label });
+const stagePill = (stage) =>
+  stage === 'ga' ? undefined : { text: data.stages[stage].short, variant: 'default', class: `stage stage-${stage}` };
+const platform = (id) => {
+  const p = data.platforms.find((x) => x.id === id);
+  return { slug: p.href.replace(/^\//, ''), label: p.nav, badge: stagePill(p.stage), attrs: { 'data-stage': p.stage } };
+};
 
 export const sidebar = [
-  { label: 'Start', items: [page('quickstart', 'Quickstart'), page('install', 'Install'), page('demo', 'Run the demo')] },
+  { slug: 'docs', label: 'Docs home' },
   {
-    label: 'Concepts',
-    items: [page('how-it-works', 'How it works'), page('sources', 'Sources of truth'), page('scoring', 'Grades and scoring'), page('why-it-failed', 'Why it failed')],
+    label: 'Get started',
+    items: [
+      page('what-it-does', 'What Countermark does'),
+      page('install', 'Install'),
+      page('quickstart', 'Quickstart'),
+      page('first-test', 'Your first real test'),
+      page('use-cases', 'Use cases'),
+    ],
+  },
+  {
+    label: 'How-to guides',
+    items: [
+      page('test-fabric', 'Test a Microsoft Fabric data agent'),
+      page('test-databricks', 'Test a Databricks Genie space'),
+      page('test-foundry', 'Test a Microsoft Foundry agent'),
+      page('test-snowflake', 'Test a Snowflake Cortex agent'),
+      page('test-http', 'Test an agent you built (HTTP)'),
+      page('test-mcp', 'Test an MCP agent'),
+      page('write-tests', 'Write your own test file'),
+      page('fix-and-rerun', 'Fix what failed and re-run only the failures'),
+      page('compare-runs', 'Compare two runs'),
+      page('repeat', 'Catch answers that change between runs'),
+      page('github-actions', 'Add Countermark to GitHub Actions'),
+      page('azure-devops', 'Add Countermark to Azure DevOps'),
+      page('gates', 'Block a pull request when the score drops'),
+      page('schedule', 'Run tests on a schedule'),
+      page('after-changes', "Test after changing an agent's instructions or model"),
+      page('row-level-security', 'Test with row-level security'),
+      page('sign-in', 'Sign in, sign out and switch accounts'),
+      page('service-principal', 'Use a service principal'),
+      page('costs', 'Keep costs down'),
+      page('proxy', 'Run behind a proxy or in a locked-down network'),
+      page('ai-tools', 'Use Countermark with AI coding tools'),
+      page('badge', 'Add the README badge'),
+    ],
   },
   {
     label: 'Platforms',
     items: [
-      page('fabric', 'Fabric and Power BI'),
-      page('databricks', 'Databricks Genie (public preview)'),
-      page('snowflake', 'Snowflake Cortex Analyst (public preview)'),
-      page('cortex-agents', 'Snowflake Cortex Agents (public preview)'),
-      page('foundry', 'Microsoft Foundry'),
-      page('http', 'Your own agent over HTTP (public preview)'),
-      page('mcp', 'MCP agents (public preview)'),
-      page('dbt', 'dbt (later)'),
+      ...['fabric', 'databricks', 'foundry', 'snowflake', 'cortex-agents', 'http', 'mcp', 'dbt'].map(platform),
+      page('release-stages', 'Release stages'),
+    ],
+  },
+  {
+    label: 'Concepts',
+    items: [
+      page('how-it-works', 'How Countermark works'),
+      page('sources', 'Sources of truth'),
+      page('tests-and-grades', 'Tests, grades and phrasings'),
+      page('scoring', 'Scoring and tolerance'),
+      page('why-it-failed', 'Why it failed (causes)'),
+      page('consistency', 'Consistency and flip rate'),
+      page('read-only', 'Read-only by design'),
+      page('privacy', 'Privacy and what leaves your machine'),
     ],
   },
   {
     label: 'Reference',
-    items: [page('commands', 'Commands'), page('config', 'countermark.yaml'), page('tests-file', 'Test file format'), page('exit-codes', 'Exit codes'), page('output', 'Reading the output')],
+    items: [
+      page('commands', 'CLI overview'),
+      {
+        label: 'Commands',
+        collapsed: true,
+        items: ['demo', 'init', 'doctor', 'gen', 'run', 'report', 'diff', 'auth-signout', 'telemetry', 'self-update', 'version'].map((c) =>
+          page(`commands/${c}`, c === 'auth-signout' ? 'countermark auth signout' : `countermark ${c}`),
+        ),
+      },
+      page('global-flags', 'Global flags'),
+      page('config', 'countermark.yaml'),
+      page('tests-file', 'Test file format'),
+      page('environment', 'Environment variables'),
+      page('exit-codes', 'Exit codes'),
+      page('output', 'Output formats'),
+      page('messages', 'Messages'),
+      page('action', 'GitHub Action inputs and outputs'),
+      page('glossary', 'Glossary'),
+    ],
   },
   {
-    label: 'Guides',
+    label: 'Help',
     items: [
-      page('github-actions', 'GitHub Actions'),
-      page('repeat', 'Asking each question more than once'),
-      page('azure-devops', 'Azure DevOps'),
-      page('ai-tools', 'Using AI coding tools'),
-      page('badge', 'README badge'),
-      page('security', 'Security and privacy'),
-      page('usage-data', 'Usage data'),
       page('troubleshooting', 'Troubleshooting'),
+      page('faq', 'FAQ'),
+      page('security', 'Security'),
+      page('usage-data', 'Usage data'),
+      { label: 'Changelog', link: '/changelog' },
+      page('get-help', 'Get help'),
     ],
   },
 ];

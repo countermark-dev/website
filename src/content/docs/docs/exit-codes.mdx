@@ -1,9 +1,50 @@
 ---
 title: Exit codes
-description: What each exit code means, so a CI job can tell a low score from a broken setup.
+description: "What each Countermark exit code means, which commands return it, and how a CI job can tell a low score from a broken setup."
+kind: reference
 ---
 import ExitCodes from '../../../components/ref/ExitCodes.astro';
 
+Every command ends with one of five exit codes. A CI job reads them to tell a low score (1) from a setup that needs fixing (2), a platform it couldn't reach (3) or a run someone stopped (4).
+
 <ExitCodes />
 
-Code 1 only happens with a gate: `--gate 75` on the command line, or `score.gate` in `countermark.yaml`. Code 2 includes a secret that isn't set and a question file with a missing column. Code 3 also covers a run where some questions got an error instead of an answer: the report is still written, but the run counts as unfinished, and `run --resume` asks those questions again. Code 4 keeps every finished answer: run the same command with `--resume` to pick up.
+## What each code covers
+
+- **0.** The command finished. For `run`, the score is at or above the gate, or there's no gate.
+- **1.** Only with a gate: `--gate 75` on the command line, or `score.gate` in `countermark.yaml`. With `--repeat` and `--min-consistency` (or `score.min_consistency`), also a flip rate above the limit. The report is written either way.
+- **2.** Something to fix before Countermark can go on: a flag or value it doesn't know, a problem in `countermark.yaml`, a secret that isn't set, a test file it can't read, a question file with a missing column, or a `doctor` check that failed.
+- **3.** The agent or platform couldn't be reached, or kept refusing after the retries in `run.retries`. It also covers a run where some questions got an error instead of an answer: the report is still written, but the run counts as unfinished, and `run --resume` asks those questions again.
+- **4.** Stopped with Ctrl+C, or you answered no when `run` asked before sending billed questions. Every finished answer is kept: run the same command with `--resume` to pick up.
+
+## Which commands return which codes
+
+| Command | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| [`demo`](/docs/commands/demo) | Yes | | Yes | | Yes |
+| [`init`](/docs/commands/init) | Yes | | Yes | | Yes |
+| [`doctor`](/docs/commands/doctor) | Yes | | Yes | Yes | |
+| [`gen`](/docs/commands/gen) | Yes | | Yes | Yes | Yes |
+| [`run`](/docs/commands/run) | Yes | Yes | Yes | Yes | Yes |
+| [`report`](/docs/commands/report) | Yes | | Yes | | |
+| [`diff`](/docs/commands/diff) | Yes | | Yes | | |
+| [`auth signout`](/docs/commands/auth-signout) | Yes | | Yes | | |
+| [`telemetry`](/docs/commands/telemetry) | Yes | | Yes | | |
+| [`self-update`](/docs/commands/self-update) | Yes | | Yes | Yes | |
+| [`version`](/docs/commands/version) | Yes | | Yes | | |
+
+## Use them in a script
+
+```sh
+countermark run --gate 75
+```
+
+A shell script reads the code from `$?` right after the command: 0 passed, 1 below the gate, and 2 to 4 something to fix. Any command returns 2 for a flag it doesn't know.
+
+In GitHub Actions, the [setup-countermark action](/docs/action) turns these codes into a passed or failed check and says which in the job summary.
+
+## Related pages
+
+- [Block a pull request when the score drops](/docs/gates): set a gate.
+- [Messages](/docs/messages): what Countermark prints with codes 2 and 3.
+- [CLI overview](/docs/commands): every command.

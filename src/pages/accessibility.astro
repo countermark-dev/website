@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import { email } from '../site.config';
 ---
 <Base title="Accessibility · Countermark" description="How countermark.sh meets WCAG 2.2 AA, the settings in its accessibility panel, how it's checked, and how to report a problem.">
-<PageHero eyebrow="Accessibility" title="Everyone should be able to use this site." lede="countermark.sh aims to meet WCAG 2.2 level AA on every page, and AAA contrast for text where it can." />
+<PageHero eyebrow="Accessibility" title="Accessibility statement." lede="countermark.sh aims to meet WCAG 2.2 level AA on every page, and AAA contrast for text where it can." />
 <div class="wrap pbody prose">
 <h2>The accessibility panel</h2>
 <p>The button on the right edge of every page opens the accessibility panel. You can also press Alt+A, and Escape closes it. What you choose is saved on this device only, in your browser, and applies on every page, the docs included. Nothing is sent anywhere. "Reset all" puts everything back.</p>
@@ -51,7 +51,7 @@ import { email } from '../site.config';
 <p>Every change to the site runs automated checks before it can go live: axe on every page in light and dark, with the panel open and closed, and with each panel setting on, Lighthouse, keyboard journeys, layouts at 320 pixels and at 400% zoom, and the pages with JavaScript and motion turned off. A change that fails any of them doesn't ship. Automated checks don't find everything, so we also test with a keyboard and a screen reader.</p>
 <h2>The report Countermark writes</h2>
 <p>The HTML report the CLI writes is built to the same standard: it works with a keyboard and a screen reader, and follows your system's theme and motion settings.</p>
-<h2>Tell us about a problem</h2>
-<p>If something on this site or in the report doesn't work for you, email <a href={`mailto:${email.hello}`}>{email.hello}</a>. Say which page, what you were trying to do, and what happened. If you use a screen reader, a browser extension or other assistive technology, say which one. We'll reply, and fix it.</p>
+<h2>Report a problem</h2>
+<p>If something on this site or in the report doesn't work for you, email <a href={`mailto:${email.hello}`}>{email.hello}</a>. Say which page, what you were trying to do, and what happened. If you use a screen reader, a browser extension or other assistive technology, say which one. We'll reply and work on a fix.</p>
 </div>
 </Base>

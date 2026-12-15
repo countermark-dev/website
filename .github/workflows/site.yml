@@ -67,6 +67,8 @@ jobs:
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
         run: node scripts/check-site.mjs
+      - name: Release stages match src/data/platforms.json on every page and in the CLI README
+        run: node scripts/check-stages.mjs
       - name: Every command, flag, config key and output on the site, against the CLI
         run: node scripts/check-snippets.mjs "$RUNNER_TEMP/countermark"
       - name: Firefox and WebKit

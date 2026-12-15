@@ -1,17 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { person, launched, repoUrl } from '../site.config';
+import { person, launched, repoUrl, email } from '../site.config';
+const fileUrl = (name: string) => `${repoUrl}/blob/main/${name}`;
 ---
 <Base title="Open source · Countermark" description="The Countermark CLI is Apache 2.0. How the project works: licence, contributing, decisions, trademarks and conduct.">
-<PageHero eyebrow="Open source" title="Free, for everyone." lede="The CLI is Apache 2.0. Here's how the project works." />
+<PageHero eyebrow="Open source" title="Open source under Apache 2.0." lede="How the project works: the licence, contributing, who decides, trademarks and conduct." />
 <div class="wrap pbody">
 <div class="facts">
-<div><h2>Licence</h2><p>Apache 2.0. Use it at work, change it, ship it inside your own tools.</p></div>
-<div><h2>Contributing</h2><p>Read CONTRIBUTING.md, sign off your commits (DCO) and open a pull request. Platform adapters are the best place to start.</p></div>
-<div><h2>Who decides</h2><p>{person} builds and maintains it. Changes are discussed in public issues.</p></div>
-<div><h2>Trademarks</h2><p>The code is open. The Countermark name and logo aren't: forks need a different name. TRADEMARKS.md in the repository has the details.</p></div>
-<div><h2>Code of conduct</h2><p>Contributor Covenant 2.1. Reports go to the address in CODE_OF_CONDUCT.md and are kept private.</p></div>
+<div><h2>Licence</h2><p>Apache 2.0. Use it at work, change it, and ship it inside your own tools.</p></div>
+<div><h2>Contributing</h2><p>Read {launched ? <a href={fileUrl('CONTRIBUTING.md')}>CONTRIBUTING.md</a> : 'CONTRIBUTING.md'}, sign off your commits (DCO) and open a pull request. Issues labelled "good first issue" are a good place to start.</p></div>
+<div><h2>Who decides</h2><p>{person} maintains Countermark. Decisions are made in the open, in issues, pull requests and Discussions. {launched ? <a href={fileUrl('GOVERNANCE.md')}>GOVERNANCE.md</a> : 'GOVERNANCE.md'} has the details.</p></div>
+<div><h2>Trademarks</h2><p>The code is open. The Countermark name and logo aren't: forks need a different name. {launched ? <a href={fileUrl('TRADEMARKS.md')}>TRADEMARKS.md</a> : 'TRADEMARKS.md'} has the details.</p></div>
+<div><h2>Code of conduct</h2><p>Contributor Covenant 2.1. Send reports to <a href={`mailto:${email.conduct}`}>{email.conduct}</a>. They're kept private.</p></div>
 <div><h2>What might be paid</h2><p>Only a hosted version for teams that want score history and alerts, if it happens. The CLI never loses features to it.</p></div>
 </div>
 {launched && <p class="small src">The source: <a href={repoUrl}>countermark-dev/countermark on GitHub</a>.</p>}

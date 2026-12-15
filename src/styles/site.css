@@ -114,7 +114,9 @@ h1, h2, h3 { line-height: 1.1; }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 :root[data-contrast='high'] .badge { border: 1.5px solid currentColor; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 20rem)), 1fr)); }
-.note { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: 12px; background: var(--info-bg); color: var(--info); }
+/* Looks like the docs Note callout (docs.css), so site pages and docs match. */
+.note { display: flex; gap: .75rem; align-items: flex-start; padding: .8rem 1.1rem; border-radius: 10px; border: 1px solid var(--line2); border-left: 5px solid var(--accent); background: var(--soft); color: var(--ink); }
+.note svg { color: var(--accent); }
 .note p { margin: 0; }
 .note a { color: inherit; font-weight: 600; }
 .note svg { flex: 0 0 auto; margin-top: .15em; }
@@ -128,10 +130,12 @@ h1, h2, h3 { line-height: 1.1; }
 .cmd .p { color: var(--codeMuted); user-select: none; }
 .cmd button { min-height: 44px; display: inline-flex; align-items: center; gap: .4em; padding: 0 1em; border: 0; border-radius: 10px; background: #fff; color: #111114; font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 .cmd button:focus-visible { outline-color: #8EA9FF; }
+/* .js-only puts display back to block; copy buttons stay a row of icon and label. */
+.js .cmd button.js-only { display: inline-flex; }
 
 /* Sub-page hero and body. */
-.phero { padding: 3rem 0 0; }
-.pbody { padding: 2.5rem 0 0; }
+.phero { padding-top: 3rem; }
+.pbody { padding-top: 2.5rem; }
 .prose { max-width: 44rem; }
 .prose p, .prose li { color: var(--ink2); font-size: 1.05rem; }
 .prose h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 2.2rem 0 .6rem; }
@@ -284,3 +288,13 @@ h1, h2, h3 { line-height: 1.1; }
 @media print {
   .top, .a11y-fab, .a11y, .a11y-scrim, .rguide, .pause { display: none !important; }
 }
+
+/* Release stage pill (src/components/stage/Stage.astro). GA is quiet;
+   Public preview and Planned stand out. Same look on every page. */
+.stage { display: inline-flex; align-items: center; white-space: nowrap; font: 600 .72rem/1 var(--sans, inherit); letter-spacing: .01em; padding: .32em .7em; border-radius: 999px; text-decoration: none; vertical-align: .12em; }
+.stage-ga { background: var(--ok-bg); color: var(--ok); }
+.stage-preview { background: var(--warn-bg); color: var(--warn); }
+.stage-planned { background: var(--soft); color: var(--muted); }
+a.stage:hover { text-decoration: underline; }
+a.stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:root[data-contrast='high'] .stage { border: 1.5px solid currentColor; }

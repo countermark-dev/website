@@ -1,9 +1,14 @@
 ---
 title: Test file format
-description: Written by gen. Plain YAML, safe to edit and review.
+description: "Every field of the test file gen writes and run reads, which fields are required, and how to add a test by hand."
+kind: reference
 ---
 
-`countermark gen` writes `tests/countermark.tests.yaml` (change the path with `gen.tests`). This is one test, as `gen` writes it for the demo's sample data. The demo uses a fixed date, February 3, 2027, so its answers stay the same, and that's the date in `computed_at`:
+The test file holds your tests: each question, its right answer and how that answer was worked out. `countermark gen` writes it to `tests/countermark.tests.yaml`, and `countermark run` reads it. Change the path with `gen.tests` in [countermark.yaml](/docs/config#gen). It's plain YAML: a list with one entry per test, safe to read, edit and review in a pull request.
+
+## A test, as gen writes it
+
+This is one test, as `gen` writes it for the demo's sample data. The demo uses a fixed date, February 3, 2027, so its answers stay the same, and that's the date in `computed_at`:
 
 ```yaml
 - id: t-0013
@@ -46,29 +51,57 @@ description: Written by gen. Plain YAML, safe to edit and review.
       value: 2526
 ```
 
-| Field | What it is |
-|---|---|
-| `id` | Stable ID. Reports and `diff` use it |
-| `grade` | A, B or C. See [Grades and scoring](/docs/scoring) |
-| `source` | Where the test came from |
-| `question` | What the agent is asked |
-| `phrasings` | Other ways to ask it |
-| `query`, `query_text` | How the right answer was worked out |
-| `unit` | count, currency, percent, number or list |
-| `expected` | The right answer |
-| `computed_by`, `computed_at` | What worked it out, and when |
-| `source_hash` | Lets `gen` tell when the source changed |
-| `alternates` | Common wrong answers, worked out in advance. If the agent's number matches one, the report names the cause: here, 2025 read as a fiscal year |
+## Fields
 
-## Adding your own test
+Only `id` and `question` are required, and a test needs an `expected` answer to be scored. `gen` fills in the rest.
 
-Add an entry with `question` and `expected`. Hand-written tests are grade B.
+| Field | Required | What it is |
+|---|---|---|
+| `id` | Yes | A stable ID, unique in the file. Reports, `diff` and `run --only failed` use it. `gen` numbers its tests `t-0001`, `t-0002` and so on |
+| `question` | Yes | What the agent is asked |
+| `expected` | To be scored | The right answer: a number, like `2699`, or a list of names, like `[Bikes, Helmets]`. A percent is a fraction: `0.389` means 38.9% |
+| `grade` | No | A, B or C: how far to trust the right answer. Tests you write by hand are B. See [Tests, grades and phrasings](/docs/tests-and-grades) |
+| `unit` | No | `count`, `currency`, `percent`, `number` or `list`. When it's missing, a list answer is `list` and anything else is `number` |
+| `tolerance` | No | How close a number must be, for this test only: relative like `1%`, or absolute like `2`. Without it, `score.tolerance` applies |
+| `phrasings` | No | Other ways to ask the same question |
+| `source` | No | Where the test came from, like `semantic-model:Sales` or `file:tests/questions.csv`. Tests with no `source` count as hand-written |
+| `kind` | No | The kind of question: `single`, `filtered`, `change`, `top`, `fiscal`, `relative`, `example`, `file` or `table` |
+| `query`, `query_text` | No | How the right answer was worked out |
+| `computed_by`, `computed_at` | No | What worked out the right answer, and when |
+| `source_hash` | No | Lets `gen` tell when the source changed |
+| `alternates` | No | Common wrong answers, worked out in advance. If the agent's answer matches one, the report names the cause: here, 2025 read as a fiscal year |
+| `relative` | No | For questions like "last month": the period the right answer is for, so it can be worked out again later |
+| `status` | No | `conflict` when two sources give different right answers to the same question, or `stale` when a "last month" answer couldn't be worked out again. Tests with a status aren't asked |
+| `conflict_with` | No | With `status: conflict`, the ID of the other test |
+| `notes` | No | Your own notes. Countermark doesn't read them |
+
+## Add your own test
+
+Add an entry with an `id` you choose, a `question` and an `expected` answer. Pick IDs that don't start with `t-`, so they never clash with the ones `gen` writes:
 
 ```yaml
-- question: What was revenue for Bikes in fiscal 2026?
-  expected: 7055183.40
+- id: my-0001
+  question: Revenue from accessories in 2024
+  expected: 311120.29
 ```
 
-## Freezing tests
+Hand-written tests are grade B, and `gen` keeps them when it writes the file again. Without an `id`, `run` stops before asking anything, and exits with 2:
 
-Commit the file. `gen` only rewrites tests whose source changed, and prints how many it added, changed and removed. `gen --refresh` writes the whole file again.
+```text
+[fail] Can't read tests/countermark.tests.yaml
+  tests/countermark.tests.yaml: test "Revenue from accessories in 2024" has no id.
+  -> Fix: fix the line it names, or write the tests again: countermark gen --refresh
+```
+
+To bring many questions at once, put them in a CSV, Excel, YAML or JSON file and list it under `sources:`. See [Write your own test file](/docs/write-tests).
+
+## Keep tests stable
+
+Commit the file. `gen` only rewrites tests whose source changed, and prints how many it added, changed and removed. `gen --refresh` writes the whole file again, and `gen --seed` picks another set of questions.
+
+## Related pages
+
+- [countermark gen](/docs/commands/gen): write and update this file.
+- [Write your own test file](/docs/write-tests): bring your own questions and right answers.
+- [Scoring and tolerance](/docs/scoring): how an answer is compared with `expected`.
+- [Messages](/docs/messages): every problem Countermark can report about this file.

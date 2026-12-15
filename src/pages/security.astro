@@ -1,24 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { email } from '../site.config';
+import { email, launched, repoUrl } from '../site.config';
 ---
 <Base title="Security · Countermark" description="How Countermark handles your data, your credentials and its releases, and how to report a security problem.">
-<PageHero eyebrow="Security" title="Built for teams who can't send data anywhere." lede="How Countermark handles your data, your credentials and its releases." />
+<PageHero eyebrow="Security" title="How Countermark handles your data and credentials." lede="What the CLI can reach, what it keeps, how releases are signed, and how to report a security problem." />
 <div class="wrap pbody">
 <div class="facts">
-<div><h2>Your data stays with you</h2><p>The CLI runs on your machine or in your CI. It talks to your platform and your agent. Customer data never leaves your machine. The only thing sent to us is anonymous usage counts, which you can turn off.</p></div>
-<div><h2>Read only</h2><p>Countermark only reads from your systems and never writes to your models, tables or agents. Use a read-only role, or a user with Viewer and Build.</p></div>
-<div><h2>Credentials</h2><p>Secrets are read from environment variables, and sign-ins are kept encrypted with a key in your system's keychain. They're never written to countermark.yaml, the report or the logs.</p></div>
-<div><h2>Debug logs stay redacted</h2><p>By default, a <code>--debug</code> log keeps only the shape of each request and answer: every value becomes its type and length, so questions, answers and query results never reach it. Tokens and passwords are taken out even with <code>--debug=full</code>.</p></div>
+<div><h2>Your data stays with you</h2><p>The CLI runs on your machine or in your CI, and talks to your data platform and your agent. Your company's data never comes to us. The only thing sent to us is anonymous usage data, which you can turn off.</p></div>
+<div><h2>Read-only</h2><p>Countermark never creates, changes or deletes anything in your models, tables or agents. A query that could write is refused before it's sent. On Microsoft Fabric, the API that reads an agent's setup asks for a write permission even to read: Countermark asks for it only with your OK, and only reads with it.</p></div>
+<div><h2>Credentials</h2><p>Secrets come from environment variables. Sign-ins are kept in a file encrypted with a key in your OS keychain. Neither is ever written to <code>countermark.yaml</code>, a report or a log.</p></div>
+<div><h2>Debug logs hide your data</h2><p>A <code>--debug</code> log keeps only the shape of each request and answer: every value becomes its type and length, so questions, answers and query results never reach it. Tokens and passwords are taken out, even with <code>--debug=full</code>.</p></div>
 <div><h2>Signed releases</h2><p>Every release is built by GitHub Actions from the public source, with checksums, a software bill of materials and a Sigstore signature.</p></div>
-<div><h2>Open source</h2><p>Apache 2.0. Every line is public, the usage data code included.</p></div>
+<div><h2>Open source</h2><p>Apache 2.0. Every line is public, including the usage data code.</p></div>
 </div>
 <div class="prose rep">
-<h2>Reporting a security problem</h2>
-<p>Email <a href={`mailto:${email.security}`}>{email.security}</a>. Please don't post security problems in public. Tell us what you found, how to reproduce it and what an attacker could do with it.</p>
-<p>We confirm we got your report within 2 working days, and say within 10 working days whether we can reproduce it and how serious we think it is. When it's fixed we release a patched version, publish an advisory and credit you if you'd like.</p>
-<p>The details for each platform are in <a href="/docs/security">Security and privacy</a> in the docs.</p>
+<h2>Report a security problem</h2>
+<p>Email <a href={`mailto:${email.security}`}>{email.security}</a>{launched && <>, or use <a href={`${repoUrl}/security/advisories/new`}>GitHub's private vulnerability reporting</a></>}. Please don't post security problems in public.</p>
+<p>Tell us what you found and where (file, command, version), how to reproduce it, what an attacker could do with it, and whether you'd like to be credited.</p>
+<h3>What happens next</h3>
+<ul>
+<li>Within 2 working days, we confirm we got your report.</li>
+<li>Within 10 working days, we tell you whether we can reproduce it and how serious we think it is.</li>
+<li>When it's fixed, we release a patched version and publish a GitHub security advisory.</li>
+<li>After the fix is out, we credit you in the advisory and the changelog, if you'd like.</li>
+</ul>
+<p>Please give us 90 days to fix it before you talk about it in public. If it's already being exploited, we'll move faster and tell you.</p>
+<h3>Supported versions</h3>
+<p>The latest minor release gets security fixes. For older releases, please upgrade.</p>
+<h2>More in the docs</h2>
+<ul>
+<li><a href="/docs/security">Security</a>: what the CLI connects to, the permissions it asks for, and where it keeps sign-ins and results.</li>
+<li><a href="/docs/read-only">Read-only by design</a>: how Countermark makes sure it never writes.</li>
+<li><a href="/docs/privacy">Privacy and what leaves your machine</a>: what stays on your machine and what's sent.</li>
+<li><a href="/docs/install#verify-your-download">Verify a download</a>: check the checksums and the signature.</li>
+</ul>
 </div>
 </div>
 <style>.rep { margin-top: 1rem; }</style>

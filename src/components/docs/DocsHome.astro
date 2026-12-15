@@ -1,0 +1,50 @@
+---
+// The docs home (/docs): routes by scenario (docs brief, section 6).
+import Stage from '../stage/Stage.astro';
+import DocsSearch from './DocsSearch.astro';
+import { built, planned } from '../../data/platforms';
+const newHere = [
+  { href: '/docs/what-it-does', h: 'What Countermark does', p: 'In plain words: what it checks, and why a data agent needs checking.' },
+  { href: '/docs/quickstart', h: 'Quickstart', p: 'Install, then see a full run on sample data in about a minute.' },
+  { href: '/docs/demo', h: 'Run the demo', p: 'A real run on built-in sample data. No account, nothing to set up.' },
+];
+const tasks = [
+  ['/docs/first-test', 'Run your first real test'],
+  ['/docs/fix-and-rerun', 'Fix what failed and re-run only the failures'],
+  ['/docs/github-actions', 'Add Countermark to GitHub Actions'],
+  ['/docs/gates', 'Block a pull request when the score drops'],
+  ['/docs/after-changes', "Test after changing an agent's instructions or model"],
+  ['/docs/repeat', 'Catch answers that change between runs'],
+  ['/docs/write-tests', 'Write your own test file'],
+  ['/docs/costs', 'Keep costs down'],
+];
+---
+<DocsSearch id="home-search" big />
+
+<h2 id="new-here">New here</h2>
+<ul class="dcards three">
+  {newHere.map((c) => <li><a class="dcard" href={c.href}><span class="h">{c.h}</span><span class="p">{c.p}</span></a></li>)}
+</ul>
+
+<h2 id="test-your-agent">Test your agent</h2>
+<p>Pick where your agent runs. Each card shows the platform's <a href="/docs/release-stages">release stage</a>.</p>
+<ul class="dcards">
+  {built.map((p) => (
+    <li><a class="dcard" href={p.guide ?? p.href} data-platform={p.id}>
+      <span class="h"><span>{p.nav}</span><Stage stage={p.stage} /></span>
+      <span class="p">{p.benefit}</span>
+    </a></li>
+  ))}
+  {planned.map((p) => (
+    <li><a class="dcard muted" href={p.href} data-platform={p.id}>
+      <span class="h"><span>{p.nav}</span><Stage stage={p.stage} /></span>
+      <span class="p">{p.benefit}</span>
+    </a></li>
+  ))}
+</ul>
+
+<h2 id="common-tasks">Common tasks</h2>
+<ul class="dtasks">
+  {tasks.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+</ul>
+<p class="small">Every how-to guide is in the menu under How-to guides. Looking for a command or a flag? See the <a href="/docs/commands">CLI overview</a>. Coding agents can read <a href="/llms.txt">llms.txt</a>.</p>
