@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fabric",
+    "name": "Microsoft Fabric and Power BI data agents",
+    "stage": "Generally available",
+    "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse sources are untested."
+  },
+  {
+    "id": "databricks",
+    "name": "Databricks Genie",
+    "stage": "Generally available",
+    "limitations": null
+  },
+  {
+    "id": "foundry",
+    "name": "Microsoft Foundry (prompt agents)",
+    "stage": "Generally available",
+    "limitations": "Hosted agents and agent applications are Public preview."
+  },
+  {
+    "id": "snowflake",
+    "name": "Snowflake Cortex Analyst",
+    "stage": "Public preview",
+    "limitations": null
+  },
+  {
+    "id": "cortex-agents",
+    "name": "Snowflake Cortex Agents",
+    "stage": "Public preview",
+    "limitations": null
+  },
+  {
+    "id": "http",
+    "name": "Your own agent over HTTP",
+    "stage": "Public preview",
+    "limitations": null
+  },
+  {
+    "id": "mcp",
+    "name": "MCP agents",
+    "stage": "Public preview",
+    "limitations": null
+  },
+  {
+    "id": "dbt",
+    "name": "dbt (MetricFlow)",
+    "stage": "Planned",
+    "limitations": null
+  }
+]
