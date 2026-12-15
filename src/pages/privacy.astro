@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import { company, email } from '../site.config';
 ---
 <Base title="Privacy · Countermark" description="countermark.sh sets no cookies and runs no analytics or third-party scripts. What the Countermark CLI sends, and who to ask.">
-<PageHero eyebrow="Privacy" title="This website's privacy policy." lede="Short, because we collect nothing." />
+<PageHero eyebrow="Privacy" title="Privacy policy." lede="What countermark.sh and the Countermark CLI collect, and who to ask. It's short, because the site collects nothing." />
 <div class="wrap pbody prose">
 <h2>This website</h2>
 <p>countermark.sh sets no cookies, runs no analytics and loads no third-party scripts, fonts or images. Every file comes from this site, except the demo videos. We don't run ads or sell anything.</p>
@@ -13,7 +13,8 @@ import { company, email } from '../site.config';
 <p>The demo videos stream from our own Azure storage account at <code>stcountermarkmedia.blob.core.windows.net</code>. The home page video starts loading only when it scrolls into view, or when you press play if your device asks for reduced motion. Azure handles your IP address to send the video, the same as for the pages.</p>
 <p>The browser demo runs on your device and sends nothing.</p>
 <h2>The Countermark CLI</h2>
-<p>The CLI is separate. It talks to your platform and your agent, and your data never leaves your machine. It sends anonymous usage counts with no data in them, and you can turn those off with <code>DO_NOT_TRACK=1</code>. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field.</p>
+<p>The CLI is separate from this website. It talks to your data platform and your agent, and your data never leaves your machine.</p>
+<p>It sends anonymous usage data with none of your data in it. Turn it off with <code>countermark telemetry off</code> or <code>DO_NOT_TRACK=1</code>. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field, and <a href="/docs/privacy">Privacy and what leaves your machine</a> covers the rest.</p>
 <h2>Who we are</h2>
 <p>Countermark and countermark.sh are run by {company}. For any question about privacy, email <a href={`mailto:${email.privacy}`}>{email.privacy}</a>.</p>
 </div>

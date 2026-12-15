@@ -1,0 +1,50 @@
+---
+title: Get help
+description: Where to ask a question, report a bug, ask for a platform or report a security problem, and what to include.
+kind: reference
+---
+import { email, repoUrl } from '../../../site.config';
+
+Questions, bugs and platform requests go on GitHub, so the answer helps the next person. Security problems and anything private go by email.
+
+## Try these first
+
+1. Run `countermark doctor`. Most first-run problems are a permission or a tenant setting, and `doctor` prints the exact fix.
+2. Look up what you see in [Troubleshooting](/docs/troubleshooting). It lists every message the CLI prints, with its fix.
+3. Check the [FAQ](/docs/faq).
+
+## Where to ask
+
+| You want to | Go to |
+|---|---|
+| Ask how to do something, share an idea or say what you tested | <a href={`${repoUrl}/discussions`}>GitHub Discussions</a> |
+| Report something broken | <a href={`${repoUrl}/issues/new/choose`}>Open an issue</a> |
+| Ask for a new platform or agent | <a href={`${repoUrl}/issues/new/choose`}>Open an issue</a>, and name the agent and the source of truth you'd test it against |
+| Report a security problem | <a href={`mailto:${email.security}`}>{email.security}</a>. Please don't post security problems in public |
+| Ask about privacy or usage data | <a href={`mailto:${email.privacy}`}>{email.privacy}</a> |
+| Report a code of conduct problem | <a href={`mailto:${email.conduct}`}>{email.conduct}</a>. Reports are kept private |
+| Anything that shouldn't be public | <a href={`mailto:${email.hello}`}>{email.hello}</a> |
+
+## What to include in a bug report
+
+- The output of `countermark version`.
+- Your agent kind: Fabric, Genie, Cortex, Foundry, HTTP or MCP.
+- The command you ran and its full output, with company names and data removed.
+- The output of `countermark doctor --json`.
+
+To show what happened in more detail, run the command again with `--debug` and attach the log. It replaces every value with its type and length, and takes out tokens and auth headers, so it's safe to share. Don't attach a `--debug=full` log: it keeps your questions, queries, results and answers.
+
+## Report a security problem
+
+Email <a href={`mailto:${email.security}`}>{email.security}</a>, or use <a href={`${repoUrl}/security/advisories/new`}>GitHub's private vulnerability reporting</a>. Tell us what you found, how to reproduce it and what an attacker could do with it. The [Security](/security) page says when we reply.
+
+## Support
+
+The CLI is supported by the maintainers and the community on a best-effort basis.
+
+## Related pages
+
+- [Troubleshooting](/docs/troubleshooting): find what you see and follow the fix.
+- [FAQ](/docs/faq): short answers to common questions.
+- [Security](/docs/security): what Countermark can reach, and how reports are handled.
+- [Changelog](/changelog): what changed in each release.

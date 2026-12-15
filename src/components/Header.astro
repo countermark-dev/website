@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 interface Props { current?: string }
 const path = (Astro.props.current ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const links = [
-  { href: '/docs/quickstart', label: 'Docs', on: path.startsWith('/docs') },
+  { href: '/docs', label: 'Docs', on: path.startsWith('/docs') },
   { href: '/platforms', label: 'Platforms', on: path === '/platforms' },
   { href: '/example-report', label: 'Example report', on: path.startsWith('/example-report') },
   { href: '/download', label: 'Download', on: path === '/download' },
