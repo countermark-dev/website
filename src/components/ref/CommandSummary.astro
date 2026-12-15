@@ -1,0 +1,7 @@
+---
+// The first line of a command page: the command and what it does, from the CLI.
+import { command, path, sentence } from './cli';
+interface Props { name: string }
+const c = command(Astro.props.name);
+---
+<p class="ref-lead"><code>countermark {path(c)}</code>: {sentence(c.short)}</p>

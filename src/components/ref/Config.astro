@@ -1,10 +1,12 @@
 ---
-// Every key in countermark.yaml, from the CLI's JSON schema.
+// Every key in countermark.yaml, from the CLI's JSON schema: type, default,
+// what it is, and an example. A key the schema has and this file has no
+// example for fails the build, so a new key can't go undocumented.
 import { reference } from '../../data/reference';
 const schema = reference.config_schema;
 type Row = { key: string; type: string; def: string; desc: string };
 const typeOf = (v: any): string =>
-  v.enum ? v.enum.join(' | ') : Array.isArray(v.type) ? v.type.join(' or ') : v.type === 'array' && v.items?.enum ? `list of ${v.items.enum.join(', ')}` : v.type ?? (v.oneOf ? 'one of several forms' : '');
+  v.enum ? v.enum.join(' | ') : Array.isArray(v.type) ? v.type.join(' or ') : v.type === 'array' && v.items?.enum ? `list of ${v.items.enum.join(', ')}` : v.type === 'array' ? 'list' : v.type === 'object' ? 'map' : v.type ?? (v.oneOf ? 'one of several forms' : '');
 const show = (d: any) => (d === undefined ? '' : Array.isArray(d) ? `[${d.join(', ')}]` : String(d));
 function rows(prefix: string, node: any): Row[] {
   const out: Row[] = [];
@@ -15,8 +17,91 @@ function rows(prefix: string, node: any): Row[] {
   }
   return out;
 }
+// One example per key, written as the key and a value. Hosts and names
+// follow the docs' placeholder patterns.
+const examples: Record<string, string> = {
+  version: 'version: 1',
+  agent: 'agent.kind: fabric',
+  'agent.kind': 'agent.kind: genie',
+  'agent.name': 'agent.name: Sales Agent',
+  'agent.workspace': 'agent.workspace: Sales Analytics',
+  'agent.space': 'agent.space: Sales Genie',
+  'agent.host': 'agent.host: https://adb-1234567890123456.7.azuredatabricks.net',
+  'agent.account': 'agent.account: myorg-myaccount',
+  'agent.warehouse': 'agent.warehouse: COMPUTE_WH',
+  'agent.role': 'agent.role: ANALYST',
+  'agent.semantic_view': 'agent.semantic_view: SALES.PUBLIC.ORDERS_SV',
+  'agent.semantic_model_file': 'agent.semantic_model_file: @SALES.PUBLIC.MODELS/sales.yaml',
+  'agent.endpoint': 'agent.endpoint: https://<resource>.services.ai.azure.com/api/projects/<project>',
+  'agent.application': 'agent.application: sales-assistant',
+  'agent.version': 'agent.version: 3',
+  'agent.protocol': 'agent.protocol: invocations',
+  'agent.url': 'agent.url: http://localhost:8000/ask',
+  'agent.headers': 'agent.headers: { Authorization: "Bearer ${AGENT_TOKEN}" }',
+  'agent.method': 'agent.method: GET',
+  'agent.body': 'agent.body: { question: "{{question}}" }',
+  'agent.answer': 'agent.answer: $.answer',
+  'agent.query': 'agent.query: $.sql',
+  'agent.dialect': 'agent.dialect: sql',
+  'agent.stream': 'agent.stream: join',
+  'agent.server': 'agent.server: http://localhost:3000/mcp',
+  'agent.command': 'agent.command: ./my-agent --stdio',
+  'agent.env': 'agent.env: { API_KEY: "${API_KEY}" }',
+  'agent.tool': 'agent.tool: ask',
+  'agent.argument': 'agent.argument: question',
+  'agent.arguments': 'agent.arguments: { language: en }',
+  'agent.discovery': 'agent.discovery: false',
+  'agent.impersonate': 'agent.impersonate: ana@contoso.com',
+  'agent.model_file': 'agent.model_file: models/sales.yaml',
+  'agent.fiscal_start_month': 'agent.fiscal_start_month: 7',
+  sources: 'sources: [auto, { file: tests/questions.xlsx }]',
+  engine: 'engine.powerbi: { workspace: Sales Analytics }',
+  'engine.powerbi': 'engine.powerbi: { workspace: Sales Analytics }',
+  'engine.fabric': 'engine.fabric: { workspace: Sales Analytics }',
+  'engine.databricks': 'engine.databricks: { workspace: https://adb-1234567890123456.7.azuredatabricks.net }',
+  'engine.snowflake': 'engine.snowflake: { account: myorg-myaccount }',
+  'engine.demo': 'engine.demo: {}',
+  auth: 'auth.method: user',
+  'auth.method': 'auth.method: service-principal',
+  'auth.tenant': 'auth.tenant: contoso.onmicrosoft.com',
+  'auth.tenant_id': 'auth.tenant_id: contoso.onmicrosoft.com',
+  'auth.client_id': 'auth.client_id: ${AZURE_CLIENT_ID}',
+  'auth.client_secret': 'auth.client_secret: ${AZURE_CLIENT_SECRET}',
+  'auth.certificate': 'auth.certificate: certs/countermark.pem',
+  'auth.certificate_password': 'auth.certificate_password: ${CERT_PASSWORD}',
+  'auth.user': 'auth.user: COUNTERMARK',
+  'auth.private_key': 'auth.private_key: ${SNOWFLAKE_PRIVATE_KEY_PATH}',
+  'auth.private_key_path': 'auth.private_key_path: keys/rsa_key.p8',
+  'auth.private_key_passphrase': 'auth.private_key_passphrase: ${SNOWFLAKE_PRIVATE_KEY_PASSPHRASE}',
+  'auth.token': 'auth.token: ${DATABRICKS_TOKEN}',
+  'auth.profile': 'auth.profile: DEFAULT',
+  gen: 'gen.max: 50',
+  'gen.max': 'gen.max: 50',
+  'gen.phrasings': 'gen.phrasings: 1',
+  'gen.seed': 'gen.seed: 42',
+  'gen.tests': 'gen.tests: tests/sales.tests.yaml',
+  score: 'score.gate: 75',
+  'score.headline_grades': 'score.headline_grades: [A]',
+  'score.tolerance': 'score.tolerance: 1%',
+  'score.gate': 'score.gate: 75',
+  'score.min_consistency': 'score.min_consistency: 5',
+  run: 'run.concurrency: 2',
+  'run.concurrency': 'run.concurrency: 2',
+  'run.timeout': 'run.timeout: 5m',
+  'run.retries': 'run.retries: 3',
+  'run.rate_per_minute': 'run.rate_per_minute: 30',
+  'run.repeat': 'run.repeat: 3',
+  report: 'report.credit: false',
+  'report.out': 'report.out: reports/countermark.html',
+  'report.badge': 'report.badge: docs/countermark-badge.svg',
+  'report.credit': 'report.credit: false',
+};
 const all = rows('', schema);
+const missing = all.filter((r) => !examples[r.key]).map((r) => r.key);
+if (missing.length) throw new Error(`countermark.yaml keys with no example on the config page: ${missing.join(', ')}. Add them to Config.astro.`);
 const groups = ['version', 'agent', 'sources', 'engine', 'auth', 'gen', 'score', 'run', 'report'];
+const left = Object.keys(schema.properties).filter((k) => !groups.includes(k));
+if (left.length) throw new Error(`countermark.yaml sections not on the config page: ${left.join(', ')}. Add them to Config.astro.`);
 const sourceForms = (schema.properties.sources.items.oneOf ?? []).map((f: any) => (f.const ? f.const : Object.keys(f.properties ?? {})[0])).filter(Boolean);
 ---
 {groups.map((g) => {
@@ -24,9 +109,9 @@ const sourceForms = (schema.properties.sources.items.oneOf ?? []).map((f: any) =
   return (
     <>
       <h2 id={g}><code>{g}</code></h2>
-      {g === 'sources' && <p>Each entry is one of: {sourceForms.map((f: string, i: number) => <>{i > 0 && ', '}<code>{f}</code></>)}.</p>}
-      <div class="tblw"><table tabindex="0"><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>What it is</th></tr></thead><tbody>
-        {list.map((r) => <tr><td><code>{r.key}</code></td><td>{r.type}</td><td>{r.def && <code>{r.def}</code>}</td><td>{r.desc}</td></tr>)}
+      {g === 'sources' && <p>A list. Each entry is one of: {sourceForms.map((f: string, i: number) => <>{i > 0 && ', '}<code>{f}</code></>)}.</p>}
+      <div class="tblw"><table tabindex="0"><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>What it is</th><th>Example</th></tr></thead><tbody>
+        {list.map((r) => <tr id={`key-${r.key.replace(/\./g, '-')}`}><td><code>{r.key}</code></td><td>{r.type}</td><td>{r.def && <code>{r.def}</code>}</td><td>{r.desc}</td><td><code>{examples[r.key]}</code></td></tr>)}
       </tbody></table></div>
     </>
   );

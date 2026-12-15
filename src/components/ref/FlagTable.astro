@@ -1,0 +1,17 @@
+---
+// Flags in four columns: Flag (with its default), What it does, When to use
+// it, Example. The text is the CLI's own, as --help shows it.
+import { flagName, sentence, type Flag } from './cli';
+interface Props { flags: Flag[] }
+const { flags } = Astro.props;
+---
+<div class="tblw"><table tabindex="0"><thead><tr><th>Flag</th><th>What it does</th><th>When to use it</th><th>Example</th></tr></thead><tbody>
+{flags.map((f) => (
+  <tr id={`flag-${f.name}`}>
+    <td><code>{flagName(f)}</code>{f.default && <><br />Default: <code>{f.default}</code></>}</td>
+    <td>{sentence(f.usage)}</td>
+    <td>{sentence(f.when)}</td>
+    <td><code>{f.example}</code></td>
+  </tr>
+))}
+</tbody></table></div>

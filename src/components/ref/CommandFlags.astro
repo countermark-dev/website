@@ -1,0 +1,15 @@
+---
+// A command's own flags. Flags for one platform go under a heading for it.
+import FlagTable from './FlagTable.astro';
+import { command, groups, slug } from './cli';
+interface Props { name: string }
+const c = command(Astro.props.name);
+const g = groups(c.flags ?? []);
+---
+{g.length === 0 && <p>This command has no flags of its own. The <a href="/docs/global-flags">global flags</a> work with it.</p>}
+{g.map((x) => (
+  <>
+    {x.platform && <h3 id={`${slug(x.platform)}-flags`}>{x.platform} flags</h3>}
+    <FlagTable flags={x.flags} />
+  </>
+))}
