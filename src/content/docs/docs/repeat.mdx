@@ -1,61 +1,103 @@
 ---
-title: Asking each question more than once
-description: Use run --repeat to find questions your agent answers differently each time, and fail CI when too many do.
+title: Catch answers that change between runs
+description: Use run --repeat to ask each question several times, find the ones your agent answers differently, and fail CI when too many flip.
+kind: how-to
 ---
-import Screen from '../../../components/ref/Screen.astro';
 
-A data agent can answer the same question differently from one run to the next. It may pick a different measure, a different filter or a different period. Asked once, a question that's right two times in three looks fine. `--repeat` asks each question several times, so you see those flips.
+At the end, you'll know which questions your agent answers differently from one run to the next, how often that happens (the flip rate), and you can fail CI when it happens too often.
+
+A data agent can pick a different measure, filter or period for the same question. Asked once, a question that's right two times in three looks fine. `--repeat` asks each question several times, each in a new conversation, so you see those flips.
+
+## Before you start
+
+- **Countermark** set up for your agent, with a test file from `countermark gen`. If not, start with your platform's guide, such as [Test a Microsoft Fabric data agent](/docs/test-fabric).
+- **Time.** About the time of a normal run, times the repeat count.
+- **Cost.** `--repeat 3` sends three times as many questions. On a platform that bills per answer, so does the bill: at the rates we measured, `--sample 40 --repeat 3` is 120 answers, about $6 on Fabric, or about $4.30 for a Databricks Genie service principal plus warehouse time. See [Keep costs down](/docs/costs).
+
+The output on this page is from real runs against Countermark's built-in sample agent (`countermark init --agent demo`). That agent always answers the same way, so its flip rate is 0%. Real agents flip: the numbers from our live tests are in step 3.
+
+## Steps
+
+### 1. Ask each question three times
+
+:::danger[Warning]
+This step sends each question 3 times. On a platform that bills per answer, it costs three times as much as a normal run.
+:::
+
+`--repeat` takes 1 to 5. Combine it with `--sample` to keep a first try small.
 
 ```sh
 countermark run --repeat 3
 ```
 
-Each question is asked 3 times, each in a new conversation. `--repeat` takes 1 to 5. The default is 1, and with 1 nothing on this page shows up anywhere. To make it the default for a project, set it in `countermark.yaml`:
+You'll see something like:
+
+```text
+  -> This run asks 48 questions, 3 times each (144 in all).
+[....] asking 48 questions, 3 times each. Agents that run code can take 30 seconds or more each.
+[ok] done in 3s
+wrote ./countermark-report.html
+wrote .countermark\runs\20261215-071732.765.json
+asked 3 times each: right every time 37 of 48, flip rate 0%
+score=77 pass=37 fail=8 unclear=3 gate=0 repeat=3 flip_rate=0
+```
+
+Before it asks anything, `run` says how many questions it sends in all.
+
+### 2. Read how a repeated question is scored
+
+A question passes only if every attempt is right. If any attempt is wrong, the question fails, and the report shows the wrong answer. If none is wrong but one is unclear, the question is unclear. If an attempt gets no answer at all, the question counts as not answered.
+
+Two answers count as the same when they're within the tolerance of each other, the same as when they're checked against the right answer. Lists count as the same when they hold the same names in the same order.
+
+The terminal summary, the HTML report, the JSON results and the pull request comment add:
+
+- **Right every time**: questions right in every attempt, out of the questions in the score that got an answer.
+- **Flip rate**: the percent of those questions whose attempts gave different answers.
+- **The flipped questions**, each with every attempt's answer, in order.
+
+### 3. Find the flipped questions in the report
+
+Open `countermark-report.html`. In the list of all tests, a question whose attempts agreed shows its answer once, with "same in all 3 runs". One whose attempts disagreed shows every answer, with "runs disagreed".
+
+A question that failed and gave different answers is grouped under "Different answers between runs" in "Why it failed", with the reason in plain words:
+
+> Gave 2 different answers in 3 runs. Asked the same question, the agent doesn't always take the same path to the answer.
+
+Its fix prompt lists each attempt's answer and ends with `countermark run --only failed --repeat 3`, so you check the fix the same way. A question that was wrong the same way every time keeps its usual cause, such as wrong measure.
+
+What we saw with `run --sample 40 --repeat 3` on real agents:
+
+- Microsoft Fabric (December 13, 2026): flip rate 15%. Six "last month" and "last quarter" questions gave different answers, for example "revenue last quarter": $697,142.50 twice, then $2,480,483.69. Three date rules in the agent's instructions took the flip rate to 0%.
+- Databricks Genie (December 14, 2026): right every time on 27 of 40 questions, flip rate 5%. One "last quarter" answer in three used the current quarter. After the fix, the flip rate was 0%.
+
+### 4. Make it the default for a project
+
+To ask every question three times on every run, set it in `countermark.yaml`:
 
 ```yaml
 run:
   repeat: 3
 ```
 
-Every question costs one call to your agent per run, so `--repeat 3` sends three times as many questions. Before it asks anything, `run` says how many: "This run asks 60 questions, 3 times each (180 in all)."
+### 5. Fail CI when too many questions flip
 
-## How a repeated question is scored
-
-A question passes only if every run is right. If any run is wrong, the question fails, and the report shows the wrong answer. If none is wrong but one is unclear, the question is unclear. If a run gets no answer at all, the question counts as not answered.
-
-Two answers count as the same when they're within the tolerance of each other, the same as when they're checked against the right answer. Lists count as the same when they hold the same names in the same order.
-
-## What you see
-
-Three numbers are added to the terminal summary, the HTML report, the JSON results and the pull request comment:
-
-- **Right every time**: questions that were right in every run, out of the questions in the score that got an answer.
-- **Flip rate**: the percent of those questions whose runs gave different answers.
-- **The flipped questions**, each with every run's answer, in order.
-
-<Screen name="07-result-repeat" title="countermark run --repeat 3" />
-
-In the HTML report's list of all tests, a question whose runs agreed shows its answer once, with "same in all 3 runs". One whose runs disagreed shows every run's answer, with "runs disagreed".
-
-## Why it failed
-
-A question that failed and gave different answers is grouped under "Different answers between runs", with the reason in plain words:
-
-> Gave 2 different answers in 3 runs. Asked the same question, the agent doesn't always take the same path to the answer.
-
-Its fix prompt lists each run's answer and ends with `countermark run --only failed --repeat 3`, so you can check the fix the same way. A question that was wrong the same way every time keeps its usual cause, such as wrong measure.
-
-## Failing CI on flips
-
-`--min-consistency` fails the run, with exit code 1, when the flip rate is above the percent you give. It needs `--repeat` of 2 or more.
+`--min-consistency` fails the run with exit code 1 when the flip rate is above the percent you give. It needs `--repeat` of 2 or more.
 
 ```sh
 countermark run --repeat 3 --min-consistency 5
 ```
 
-This fails when more than 5% of questions gave different answers. `--min-consistency 0` allows no flips at all. It's separate from the score gate: a run can pass `--gate` and still fail here, and the terminal says which one failed. The setting in `countermark.yaml` is `score.min_consistency`.
+This fails when more than 5% of questions gave different answers. `--min-consistency 0` allows no flips at all. The setting in `countermark.yaml` is `score.min_consistency`. With `--min-consistency 0` and `--gate 75` on the sample agent, you'll see:
 
-With the GitHub Action, pass both flags in `args`:
+```text
+[ok] score 77 is above gate 75
+asked 3 times each: right every time 37 of 48, flip rate 0%
+[ok] flip rate 0% is within 0%
+score=77 pass=37 fail=8 unclear=3 gate=75 repeat=3 flip_rate=0
+```
+
+It's separate from the score gate: a run can pass `--gate` and still fail here, and the terminal says which one failed. With the GitHub Action, pass both flags in `args`:
 
 ```yaml
       - uses: countermark-dev/setup-countermark@v1
@@ -64,24 +106,44 @@ With the GitHub Action, pass both flags in `args`:
           args: --repeat 3 --min-consistency 5
 ```
 
-## Comparing runs
+The action's `flip-rate` output then holds the flip rate.
 
-`countermark diff` works with repeated runs. Newly broken questions show every run's answer. A new line gives the flip rate before and after ("asked once" for a run without `--repeat`), and a new list shows the questions that now give different answers.
+## Check it worked
 
-<Screen name="08-diff-repeat" title="countermark diff" />
-
-## In the JSON results
-
-With `--repeat` above 1, `--format json` and `run --json` add:
+- The summary line has `repeat=3` and a `flip_rate`.
+- `countermark diff` between two repeated runs adds a line with the flip rate before and after ("asked once" for a run without `--repeat`), every attempt's answer for newly broken questions, and a list of questions that now give different answers.
+- For a script, `run --json` or `report --format json` add these fields when each question was asked more than once:
 
 | Field | What it is |
 |---|---|
 | `repeat` | Times each question was asked |
-| `consistency.right_every_time` | Questions right in every run |
+| `consistency.right_every_time` | Questions right in every attempt |
 | `consistency.asked` | Questions in the score that got an answer |
-| `consistency.flipped`, `consistency.flip_rate` | Questions whose runs gave different answers, as a count and a percent |
-| `consistency.flips` | Each flipped question's `id`, `question` and `answers`, one per run |
+| `consistency.flipped`, `consistency.flip_rate` | Questions whose attempts gave different answers, as a count and a percent |
+| `consistency.flips` | Each flipped question's `id`, `question` and `answers`, one per attempt |
 | `consistency.max_flip_rate`, `consistency.passed` | With `--min-consistency`: the rate allowed and whether the run kept within it |
-| `tests[].runs`, `tests[].agreed` | Each run's answer for that test, and whether they were all the same |
+| `tests[].runs`, `tests[].agreed` | Each attempt's answer for that test, and whether they were all the same |
 
 With `--repeat 1` none of these fields are there.
+
+## Undo or clean up
+
+- Leave out `--repeat`, or set `run.repeat: 1`, to go back to asking each question once. With 1, nothing on this page shows anywhere.
+- Remove `--min-consistency` and `score.min_consistency` to stop failing on flips.
+- Delete runs you don't need from `.countermark/runs`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "--min-consistency needs --repeat" | Flips are found by asking each question more than once | Add `--repeat 3`: `countermark run --repeat 3 --min-consistency 5` |
+| "--repeat 6 isn't allowed" | `--repeat` takes 1 to 5 | Use a number from 1 to 5 |
+| "--min-consistency ... isn't allowed" | The value isn't a percent | Use a number from 0 to 100 |
+| The run takes much longer than usual | Each question is asked several times | Add `--sample 20` while you try it, or lower the repeat count |
+| The same questions keep flipping after a fix | The agent's instructions leave the choice open, often for dates like "last quarter" | Add a rule that settles it, then `countermark run --only failed --repeat 3` |
+
+## Next steps
+
+- [Fix what failed and re-run only the failures](/docs/fix-and-rerun): fix the flipped questions and check the fix holds.
+- [Consistency and flip rate](/docs/consistency): what the flip rate means and why it matters.
+- [Block a pull request when the score drops](/docs/gates): add the flip rate to your CI gate.
