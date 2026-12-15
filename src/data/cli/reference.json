@@ -1376,6 +1376,12 @@
       "title": "Can't reach …",
       "why": [
         "…."
+      ],
+      "fix": [
+        "give it longer than …: set run: { timeout: 3m } in countermark.yaml, then: …",
+        "the agent is failing (HTTP …): check its logs, then: …",
+        "check your network, then: …",
+        "run slower: countermark run --concurrency 1"
       ]
     },
     {
@@ -1505,6 +1511,9 @@
       "title": "Can't write …",
       "why": [
         "…"
+      ],
+      "fix": [
+        "make sure that folder can be written to, or run init in another folder"
       ]
     },
     {
@@ -1958,6 +1967,9 @@
       "what": "… is stopped",
       "why": [
         "It starts on the first query, which can take a few minutes, and it costs money while it runs."
+      ],
+      "fix": [
+        "Nothing to do: the first question starts it. To skip the wait, start it in Databricks before you run."
       ]
     },
     {
@@ -2594,6 +2606,198 @@
       ]
     },
     {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "This machine doesn't trust the certificate from ….",
+      "why": [
+        "The certificate isn't trusted here."
+      ],
+      "fix": [
+        "On a company network a proxy may be checking traffic: ask IT for its root certificate, then import it into Trusted Root Certification Authorities.",
+        "On a company network a proxy may be checking traffic: ask IT for its root certificate, then add it to the System keychain and trust it.",
+        "On a company network a proxy may be checking traffic: ask IT for its root certificate, then set SSL_CERT_FILE to that certificate file."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "The certificate from … is for a different name.",
+      "why": [
+        "The certificate has expired, isn't valid, or is for another host."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "The certificate from … has expired, or this machine's clock is wrong.",
+      "why": [
+        "The certificate has expired, isn't valid, or is for another host."
+      ],
+      "fix": [
+        "Check the date and time on this machine."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "The certificate from … isn't valid.",
+      "why": [
+        "The certificate has expired, isn't valid, or is for another host."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "… answers over http, not https.",
+      "why": [
+        "An https address answered over http."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't reach ….",
+      "why": [
+        "The proxy can't be reached."
+      ],
+      "fix": [
+        "Check HTTPS_PROXY and HTTP_PROXY, or ask IT for the proxy address."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't reach ….",
+      "why": [
+        "The host name doesn't exist."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "The host … doesn't exist.",
+      "why": [
+        "The host name doesn't exist."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't look up ….",
+      "why": [
+        "The host name couldn't be looked up."
+      ],
+      "fix": [
+        "Check your network or proxy."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't reach ….",
+      "why": [
+        "Nothing is listening at the address."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Nothing is listening at ….",
+      "why": [
+        "Nothing is listening at the address."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check … and your network."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't reach …: it didn't answer in time.",
+      "why": [
+        "No answer in time."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check …."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "… didn't answer in time.",
+      "why": [
+        "No answer in time."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check … and your network."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "Can't reach ….",
+      "why": [
+        "The address can't be reached."
+      ],
+      "fix": [
+        "Check your network or proxy.",
+        "Check … and your network."
+      ]
+    },
+    {
+      "area": "Network and proxies",
+      "file": "internal/netx/problem.go",
+      "kind": "problem",
+      "title": "… answered with a web page, not JSON.",
+      "why": [
+        "The answer is a web page, not JSON."
+      ],
+      "fix": [
+        "…"
+      ]
+    },
+    {
       "area": "Other",
       "file": "internal/platform/data.go",
       "kind": "config",
@@ -2645,33 +2849,6 @@
       "title": "there are no sources",
       "fix": [
         "add a question file under sources: (- file: tests/questions.csv), or a data platform under engine:"
-      ]
-    },
-    {
-      "area": "Question files",
-      "file": "internal/sources/file/file.go",
-      "kind": "file",
-      "title": "row …: …",
-      "fix": [
-        "correct that row, or remove it"
-      ]
-    },
-    {
-      "area": "Question files",
-      "file": "internal/sources/file/file.go",
-      "kind": "file",
-      "title": "the first row has no column named … (found: …)",
-      "fix": [
-        "add a column named … to the first row. Every question file needs a question and an answer column, in any order"
-      ]
-    },
-    {
-      "area": "Question files",
-      "file": "internal/sources/file/file.go",
-      "kind": "file",
-      "title": "the file doesn't exist",
-      "fix": [
-        "check the path under sources: in countermark.yaml. It's relative to the folder you run countermark in"
       ]
     },
     {
@@ -2732,6 +2909,9 @@
       "what": "…, no execution_environment warehouse",
       "why": [
         "The docs don't say whether the agent runs Analyst's SQL without one. If it answers with SQL only, Countermark runs a single SELECT on your warehouse."
+      ],
+      "fix": [
+        "Add a warehouse to the tool's execution_environment in the agent, or set agent.warehouse so Countermark can run the agent's SELECT."
       ]
     },
     {
@@ -2933,12 +3113,66 @@
       ]
     },
     {
+      "area": "Test files",
+      "file": "internal/sources/file/file.go",
+      "kind": "file",
+      "title": "row …: …",
+      "fix": [
+        "correct that row, or remove it"
+      ]
+    },
+    {
+      "area": "Test files",
+      "file": "internal/sources/file/file.go",
+      "kind": "file",
+      "title": "the first row has no column named … (found: …)",
+      "fix": [
+        "add a column named … to the first row. Every question file needs a question and an answer column, in any order"
+      ]
+    },
+    {
+      "area": "Test files",
+      "file": "internal/sources/file/file.go",
+      "kind": "file",
+      "title": "the file doesn't exist",
+      "fix": [
+        "check the path under sources: in countermark.yaml. It's relative to the folder you run countermark in"
+      ]
+    },
+    {
+      "area": "Test files",
+      "file": "internal/sources/file/file.go",
+      "kind": "file",
+      "title": "the first row needs a column named … (found: …)",
+      "fix": [
+        "correct the file and run the command again"
+      ]
+    },
+    {
       "area": "countermark.yaml",
       "file": "internal/config/config.go",
       "kind": "config",
       "title": "there's no config file here",
       "fix": [
         "…"
+      ]
+    },
+    {
+      "area": "countermark.yaml",
+      "file": "internal/config/config.go",
+      "kind": "config",
+      "title": "…: …",
+      "fix": [
+        "check the file can be read"
+      ]
+    },
+    {
+      "area": "countermark.yaml",
+      "file": "internal/config/config.go",
+      "kind": "config",
+      "title": "…: …",
+      "fix": [
+        "see https://countermark.sh/docs/config"
       ]
     },
     {
