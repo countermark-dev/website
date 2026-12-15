@@ -147,10 +147,11 @@ const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') 
   .crumbs { margin: 0 0 1.4rem; }
   .crumbs a { color: var(--muted); }
   .wh .acts { margin-top: 1.4rem; }
-  .parts { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; gap: 3rem; }
-  .part { display: grid; gap: 1.4rem 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; scroll-margin-top: 6rem; }
+  .parts { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .part { min-width: 0; display: grid; gap: 1.4rem 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; scroll-margin-top: 6rem; }
   .fig { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
   .fig p { margin: 0; }
+  .cap { min-width: 0; }
   .cap h2 { margin: 0 0 .6rem; font-size: 1.4rem; letter-spacing: -.02em; display: flex; align-items: center; gap: .7rem; }
   .n { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: .95rem; font-weight: 700; }
   .cap p { margin: .6rem 0 0; color: var(--ink2); }
