@@ -11,7 +11,8 @@ const plain = (s: string) =>
     .replace(/```[\s\S]*?```/g, (m) => m.replace(/```\w*/g, ' '))
     .replace(/<[^>]+>/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[#*_`>|:-]{1,}/g, ' ')
+    .replace(/[#*_`>|]+/g, ' ')
+    .replace(/(^|\s)[:-]+(?=\s|$)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
