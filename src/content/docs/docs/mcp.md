@@ -211,6 +211,12 @@ So `run --sample 40 --repeat 3`, 120 questions, cost about 3 cents in model call
 
 `run` says how many questions it asks before it starts. Start with `--sample 10`. [Keep costs down](/docs/costs) has more ways to spend less.
 
+### When your agent's model is rate limited
+
+If your agent's model deployment hits its tokens-per-minute limit and your agent returns a tool error instead of an answer, Countermark leaves those questions out of the score and says how many weren't answered and what the agent said. The run doesn't count as finished, so a CI job fails instead of passing on fewer questions. In our live test, a deployment limited to 50,000 tokens a minute left 29 of 40 questions unanswered when they were asked 4 at a time.
+
+The fix is to raise the deployment's limit. On Azure Global Standard you pay for tokens, not for the limit, so a higher limit costs nothing more for the same questions. Then ask only the unanswered questions again with `countermark run --resume`.
+
 ## Limitations
 
 - Each question is its own tool call. If your server keeps a conversation per session, questions after the first may see earlier ones.
