@@ -13,3 +13,36 @@ const heads = (toc?.items ?? []).flatMap((i) => (i.slug === '_top' ? i.children 
     </nav>
   )}
 </div>
+<script>
+  // "On this page" marks the section being read: the last heading that has
+  // scrolled up to the header, or the last one at the bottom of the page.
+  const toc = document.querySelector<HTMLElement>('.toc');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]')];
+  const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (toc && links.length) {
+    let shown = -2;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 96;
+      let at = -1;
+      heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top - top <= 8) at = i; });
+      const root = document.documentElement;
+      if (scrollY > 0 && innerHeight + scrollY >= root.scrollHeight - 2) at = heads.length - 1;
+      if (at === shown) return;
+      shown = at;
+      links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const a = links[at];
+      if (a && toc.scrollHeight > toc.clientHeight) {
+        const r = a.getBoundingClientRect();
+        const b = toc.getBoundingClientRect();
+        if (r.top < b.top || r.bottom > b.bottom) toc.scrollTop += r.top - b.top - (toc.clientHeight - r.height) / 2;
+      }
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    addEventListener('hashchange', queue);
+    update();
+  }
+</script>

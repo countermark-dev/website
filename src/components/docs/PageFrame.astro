@@ -2,7 +2,8 @@
 // The docs layout: the site's header, the docs menu on the left, the page,
 // "On this page" on the right, the site's footer and accessibility panel.
 // The menu is a <details>: open on wide screens (set before it paints), one
-// tap to open on phones, and it works without JavaScript.
+// tap to open on phones, and it works without JavaScript. On wide screens it
+// also scrolls, before it paints, so the current page is in view.
 import Footer from '../Footer.astro';
 import A11yPanel from '../A11yPanel.astro';
 ---
@@ -10,7 +11,7 @@ import A11yPanel from '../A11yPanel.astro';
 <div class="wrap docs2">
   <nav class="dside" aria-label="Docs">
     <details class="dmenu" id="dmenu"><summary>Docs menu</summary><slot name="sidebar" /></details>
-    <script is:inline>if(innerWidth>900)document.getElementById('dmenu').open=true</script>
+    <script is:inline>if(innerWidth>900){var d=document.getElementById('dmenu');d.open=true;var n=d.parentNode,a=n.querySelector('a[aria-current=page]');if(a&&n.scrollHeight>n.clientHeight){var r=a.getBoundingClientRect(),b=n.getBoundingClientRect(),s=n.querySelector('.dsearch'),t=b.top+(s?s.offsetHeight:0);if(r.top<t||r.bottom>b.bottom)n.scrollTop+=r.top-t-(b.bottom-t-r.height)/2}}</script>
   </nav>
   <div class="dmain"><slot /></div>
 </div>
