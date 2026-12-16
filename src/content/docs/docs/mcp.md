@@ -12,7 +12,7 @@ Countermark tests any agent that answers questions through an MCP tool, by calli
 - **The MCP server's command or URL**, and the name of the tool that answers questions.
 - **A source of right answers**: a data platform you can read under `engine:` (Power BI or Fabric, Databricks, Snowflake), or a question file with the right answers in it. See [Where the right answers come from](/docs/http#where-the-right-answers-come-from).
 - **Permissions** only on the data platform you name. Your agent's own access is up to your agent.
-- **Cost.** Countermark doesn't bill anything. Your agent's model calls and the engine's queries cost what they usually do. We haven't measured them. See [Cost](#cost).
+- **Cost.** Countermark doesn't bill anything. Your agent's model calls and the engine's queries cost what they usually do. In our live test they cost about $0.0002 an answer. See [Cost](#cost).
 
 [`countermark doctor`](/docs/commands/doctor) checks the connection and says how to fix what fails.
 
@@ -198,7 +198,16 @@ Follow [Add Countermark to GitHub Actions](/docs/github-actions) or [Add Counter
 
 ## Cost
 
-We haven't measured the cost of testing an MCP agent: it depends on your agent. Each test is one tool call, which runs whatever models and tools your agent uses. Working out the right answers runs queries on the engine's data platform, billed as that platform's page says. The `demo` engine and a question file cost nothing.
+Each test is one tool call, which runs whatever models and tools your agent uses. Working out the right answers runs queries on the engine's data platform, billed as that platform's page says.
+
+What our own live test used (December 16, 2026): a small agent on Azure App Service, answering through one MCP tool over streamable HTTP, that asks gpt-4.1-nano (Global Standard, East US) to write one SQL query, runs it on a Databricks SQL warehouse and words the answer. Tokens are from Azure Monitor; prices are Azure's list prices ($0.10 per million input tokens, $0.40 per million output tokens).
+
+| Instructions | Tokens an answer | Model cost an answer |
+|---|---|---|
+| Short (the metric view and its measures) | About 880 in, 126 out | About $0.00014 |
+| With the date and calendar rules added | About 1,730 in, 110 out | About $0.00022 |
+
+So `run --sample 40 --repeat 3`, 120 questions, cost about 3 cents in model calls. Your agent's model, prompt and tools set its cost, so check your own usage after `--sample 10`. Working out the right answers ran on a Databricks trial workspace, so we didn't pay for that warehouse time. Outside a trial, the warehouse costs money for the time it runs, as [Databricks Genie](/docs/databricks#cost) says. The `demo` engine and a question file cost nothing.
 
 `run` says how many questions it asks before it starts. Start with `--sample 10`. [Keep costs down](/docs/costs) has more ways to spend less.
 
