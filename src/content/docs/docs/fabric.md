@@ -12,7 +12,7 @@ Countermark asks a published Microsoft Fabric data agent your test questions and
 <source src="https://stcountermarkmedia.blob.core.windows.net/media/demo-fabric.mp4" type="video/mp4" />
 <track kind="captions" srclang="en" label="English" src="/media/demo-fabric.vtt" default />
 </video>
-<figcaption id="fabric-demo-cap">1 min 26 s, captions only, no sound needed. Real runs of Countermark 0.2.1 on our own Fabric test agent over sample data, signed in as a user, recorded December 14, 2026: a score of 78, three date rules added to the agent's instructions, then 93. Not a customer.</figcaption>
+<figcaption id="fabric-demo-cap">1 min 26 s, captions only, no sound needed. Real runs of Countermark 0.2.1 on our own Fabric test agent over sample data, signed in as a user, recorded December 14, 2026: a score of 78, three date rules added to the agent's instructions, then 93. Not a customer. <a href="/media/demo-fabric-transcript.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 ## Prerequisites
