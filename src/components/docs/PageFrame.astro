@@ -2,15 +2,21 @@
 // The docs layout: the site's header, the docs menu on the left, the page,
 // "On this page" on the right, the site's footer and accessibility panel.
 // The menu is a <details>: open on wide screens (set before it paints), one
-// tap to open on phones, and it works without JavaScript.
+// tap to open on phones, and it works without JavaScript. On wide screens a
+// search box sits above it, and the menu scrolls on its own: before it
+// paints, it scrolls so the current page is in view. Phones get the search
+// box inside the menu instead.
 import Footer from '../Footer.astro';
 import A11yPanel from '../A11yPanel.astro';
+import DocsSearch from './DocsSearch.astro';
+const onHome = Astro.locals.starlightRoute.entry.id === 'docs';
 ---
 <slot name="header" />
 <div class="wrap docs2">
   <nav class="dside" aria-label="Docs">
+    {!onHome && <div class="dsearch-wide"><DocsSearch id="side-search-wide" /></div>}
     <details class="dmenu" id="dmenu"><summary>Docs menu</summary><slot name="sidebar" /></details>
-    <script is:inline>if(innerWidth>900)document.getElementById('dmenu').open=true</script>
+    <script is:inline>if(innerWidth>900){var n=document.getElementById('dmenu');n.open=true;var a=n.querySelector('a[aria-current=page]');if(a&&n.scrollHeight>n.clientHeight){var r=a.getBoundingClientRect(),b=n.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)n.scrollTop+=r.top-b.top-(n.clientHeight-r.height)/2}}</script>
   </nav>
   <div class="dmain"><slot /></div>
 </div>

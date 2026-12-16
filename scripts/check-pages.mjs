@@ -19,7 +19,12 @@
 // panel (a browser in dark mode opens light, Alt+A, Escape, focus stays in
 // the dialog, choices last after a reload). In Chromium, axe also runs on
 // every page with the panel open, with every setting on at once, and with
-// each setting on its own on five pages. The browser demo loads only when Run is pressed, and is 5 MB or less
+// each setting on its own on five pages. The docs columns, at 1280, 1024
+// and 390 pixels and at 960 by 540 (a 1920 screen at 200% zoom): on wide
+// screens the menu and "On this page" stay in place while the page scrolls,
+// each scrolls on its own, the menu shows the current page, "On this page"
+// marks the section being read, focus in the menu shows, and nothing shifts;
+// on phones the menu stays behind its button. The browser demo loads only when Run is pressed, and is 5 MB or less
 // gzipped.
 //
 // Pages are served with the headers in dist/staticwebapp.config.json, the
@@ -354,6 +359,60 @@ async function skipAndMenu(browser, name, base) {
   }
 }
 
+// The docs columns. A page deep in the menu, so the menu is taller than the
+// window and the current page starts out of view.
+async function docsColumns(browser, name, base) {
+  // The last one with wide letter spacing from the accessibility panel.
+  for (const [width, height, prefs] of [[1280, 800], [1024, 768], [960, 540], [390, 844], [1400, 900, { tracking: '3' }]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    if (prefs) await context.addInitScript((v) => localStorage.setItem('cm-prefs', v), JSON.stringify(prefs));
+    const p = await context.newPage();
+    if (name === 'chromium') await p.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    const at = `docs columns at ${width}x${height}${prefs ? ' with wide letter spacing' : ''} in ${name}`;
+    await p.goto(base + '/docs/commands/version', { waitUntil: 'load' });
+    const wide = width > 900;
+    const m = await p.evaluate(() => {
+      // The column (.dside) holds the search box, then the menu (#dmenu),
+      // which scrolls on its own.
+      const side = document.querySelector('.dside');
+      const s = document.getElementById('dmenu');
+      const a = s?.querySelector('a[aria-current=page]');
+      if (!side || !s || !a) return null;
+      const box = side.getBoundingClientRect(), sr = s.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      const q = side.querySelector('.dsearch-wide .dsearch')?.getBoundingClientRect();
+      return { open: document.getElementById('dmenu')?.open, overflow: getComputedStyle(s).overflowY, taller: s.scrollHeight > s.clientHeight, fits: box.bottom <= innerHeight + 1 && sr.bottom <= innerHeight + 1, current: ar.height > 0 && ar.top >= sr.top - 1 && ar.bottom <= sr.bottom + 1, search: !q || (q.height > 0 && q.top >= box.top - 1 && q.bottom <= sr.top + 1) };
+    });
+    if (!m) { fail(at, 'no docs menu with the current page marked'); await context.close(); continue; }
+    if (!wide) {
+      if (m.open) fail(at, 'the menu is open on a phone; it should wait behind its button');
+      await context.close();
+      continue;
+    }
+    if (!m.open) fail(at, "the menu isn't open on a wide screen");
+    if (!m.fits) fail(at, 'the menu runs past the bottom of the window');
+    if (m.taller && !/auto|scroll/.test(m.overflow)) fail(at, "the menu is taller than the window but doesn't scroll on its own");
+    if (!m.current) fail(at, "the menu doesn't show the current page when the page opens");
+    if (!m.search) fail(at, "the search box isn't above the links, in view");
+    await p.focus('.dside a[aria-current=page]');
+    const f = await p.evaluate(() => { const el = document.activeElement, s = document.getElementById('dmenu'); const c = getComputedStyle(el); const r = el.getBoundingClientRect(), b = s.getBoundingClientRect(); const off = parseFloat(c.outlineOffset) || 0, w = parseFloat(c.outlineWidth) || 0; const out = Math.max(0, off + w); return { ring: c.outlineStyle !== 'none' && w > 0, inside: r.left - out >= b.left - 1 && r.right + out <= b.right + 1 }; });
+    if (!f.ring) fail(at, 'no visible focus on the current page in the menu');
+    else if (!f.inside && /auto|scroll/.test(m.overflow)) fail(at, "the menu's edge cuts off the focus ring");
+    await p.goto(base + '/docs/snowflake', { waitUntil: 'load' });
+    const target = await p.evaluate(() => [...document.querySelectorAll('.toc a')][3]?.hash ?? null);
+    const before = await p.evaluate(() => ({ side: document.querySelector('.dside').getBoundingClientRect().top, toc: document.querySelector('.toc')?.getBoundingClientRect().top }));
+    if (target) await p.evaluate((h) => document.getElementById(decodeURIComponent(h.slice(1))).scrollIntoView(), target);
+    else await p.evaluate(() => scrollTo(0, 2000));
+    await p.waitForTimeout(300);
+    const after = await p.evaluate((h) => { const t = document.querySelector('.toc'); const shown = t && getComputedStyle(t).display !== 'none'; return { y: scrollY, side: document.querySelector('.dside').getBoundingClientRect().top, toc: shown ? t.getBoundingClientRect().top : null, mark: shown ? document.querySelector('.toc a[aria-current="true"]')?.hash ?? null : h, shift: window.__shift ?? 0 }; }, target);
+    if (after.y < 500) fail(at, "the test page didn't scroll");
+    if (Math.abs(after.side - before.side) > 1) fail(at, `the menu scrolls with the page (its top moved from ${Math.round(before.side)} to ${Math.round(after.side)})`);
+    if (after.toc !== null && Math.abs(after.toc - before.toc) > 1) fail(at, `"On this page" scrolls with the page (its top moved from ${Math.round(before.toc)} to ${Math.round(after.toc)})`);
+    if (after.toc !== null && target && after.mark !== target) fail(at, `"On this page" marks ${after.mark} while ${target} is being read`);
+    if (after.shift > 0.01) fail(at, `the layout shifts (${after.shift.toFixed(3)})`);
+    await context.close();
+  }
+}
+
 // The accessibility panel, on a page and in the docs, in a browser set to
 // dark mode: the page still opens light; the button opens the dialog with
 // focus inside, and Tab stays inside it; a choice applies at once; Escape
@@ -510,6 +569,7 @@ try {
       }
       for (const j of journeys) await journey(browser, name, base, j);
       await skipAndMenu(browser, name, base);
+      await docsColumns(browser, name, base);
       await a11yPanel(browser, name, base);
       if (name === 'chromium') {
         for (const page of list) await axePanel(browser, base, page, null, true);
@@ -544,4 +604,4 @@ if (problems.length) {
   process.exit(1);
 }
 const chromiumOnly = wanted.includes('chromium') ? ` In Chromium also: axe in light and dark, 200% and 400% zoom, reduced motion, no JavaScript, and ${stops} Tab stops, each with a visible focus ring.` : '';
-console.log(`Checked ${list.length} pages in ${wanted.join(', ')}: ${layouts} layouts, the skip link, the phone menu and ${journeys.length} keyboard journeys and the browser demo in each browser.${chromiumOnly} No problems.`);
+console.log(`Checked ${list.length} pages in ${wanted.join(', ')}: ${layouts} layouts, the skip link, the phone menu, the docs columns and ${journeys.length} keyboard journeys and the browser demo in each browser.${chromiumOnly} No problems.`);

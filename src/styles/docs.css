@@ -2,7 +2,7 @@
    as the design draws docs. Starlight's own styles sit in cascade layers, so
    these win. */
 
-:root { --sl-main-pad: 0; --sl-content-width: 100%; --sl-nav-height: 0px; }
+:root { --sl-main-pad: 0; --sl-content-width: 100%; --sl-nav-height: 0px; --docs-top: 6rem; }
 .sl-skip-link { background: var(--ink); color: var(--bg); font-weight: 600; border-radius: 10px; padding: .7em 1em; text-decoration: none; }
 
 /* Layout: menu, page, "On this page". */
@@ -12,9 +12,23 @@
 .dcols { display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start; }
 .dart { flex: 999 1 30rem; min-width: 0; max-width: 46rem; }
 .dcols.wide .dart { max-width: none; }
-.toc { flex: 0 1 12rem; min-width: 10rem; font-size: .88rem; position: sticky; top: 6rem; }
+.toc { flex: 0 1 12rem; min-width: 10rem; font-size: .88rem; }
+/* On wide screens the menu and "On this page" stay in place below the
+   header while the page scrolls, each with its own scroll when it's taller
+   than the window. Links inside them draw their focus ring inside, so the
+   scroll edge can't cut it off. Phones keep the menu behind its button. */
+.dside, .toc { position: sticky; top: var(--docs-top); align-self: flex-start; max-height: calc(100vh - var(--docs-top) - 1rem); max-height: calc(100dvh - var(--docs-top) - 1rem); }
+.toc, .dmenu { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The menu column: the search box at the top, then the menu, which shrinks
+   to the space left and scrolls. */
+.dside { display: flex; flex-direction: column; }
+.dmenu { min-height: 0; }
+.dsearch-narrow { display: none; }
+.dside :focus-visible, .toc :focus-visible { outline-offset: -3px; }
+.toc a[aria-current='true'] { color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
+@media (forced-colors: active) { .toc a[aria-current='true'] { text-decoration: underline; } }
 .toc ul { margin: 0; padding: 0 0 0 .8rem; list-style: none; border-left: 1px solid var(--line); }
-.toc a { display: block; padding: .3rem 0; color: var(--muted); text-decoration: none; }
+.toc a { display: block; margin-left: calc(-.8rem - 1px); padding: .3rem 0 .3rem calc(.8rem + 1px); color: var(--muted); text-decoration: none; }
 .toc a:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 1100px) { .toc { display: none; } }
 .glabel { margin: 1.6rem 0 .5rem; font-size: .75rem; font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -30,7 +44,10 @@
 }
 @media (max-width: 900px) {
   .docs2, .dcols { display: block; padding-top: 1.5rem; }
-  .dside { min-width: 0; margin-bottom: 1.5rem; }
+  .dside { min-width: 0; margin-bottom: 1.5rem; position: static; max-height: none; display: block; }
+  .dmenu { overflow: visible; }
+  .dsearch-wide { display: none; }
+  .dsearch-narrow { display: block; }
 }
 
 /* Title. */
