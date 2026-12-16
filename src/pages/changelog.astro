@@ -14,6 +14,16 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.4">0.2.4, December 16, 2026</h2>
+<p>HTTP and MCP agents now work with <code>engine: databricks</code>, a wrong answer is called rounding only when it is the right one rounded, and <code>init</code> says what its config still needs.</p>
+<h3>Fixed</h3>
+<ul>
+<li>An HTTP or MCP agent with <code>engine: databricks</code> couldn't read its metric views or tables: <code>gen</code>, <code>run</code> and <code>doctor</code> looked for a Genie space, which an agent you built doesn't have, and failed with <code>no Genie space called ""</code>. Sources named under <code>sources:</code> are now read straight from the SQL warehouse, and the tests file says the right answers were computed on that warehouse. Found in the HTTP live test.</li>
+<li>A wrong answer within 5% of the right one was always given the cause "rounding", with the fix "ask the agent to give more precise numbers", even when the agent's number wasn't the right one rounded. In the HTTP live test, an agent that summed the wrong three months wrote 43.99% for 43.59%, and one that got a percent change wrong wrote 13.86% for 13.94%. It's now rounding only when the number as the agent wrote it is the right answer rounded to the digits it shows, like 100 for 96.4 or 44% for 43.59%. Otherwise the cause is unknown, and the report shows the agent's query and reply.</li>
+<li><code>init</code> for an HTTP, MCP or Foundry agent with a real data platform, like <code>--engine databricks</code>, wrote countermark.yaml and said "Next: countermark doctor", though the file still lacked what that platform needs, like its sources or SQL warehouse. It now says what's missing and how to set it, the same way <code>doctor</code> does. Found in the HTTP live test.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.4`}>v0.2.4 on GitHub</a></p>
+
 <h2 id="v0.2.3">0.2.3, December 15, 2026</h2>
 <p>Every command's help shows examples, every error says why and how to fix it, and sign-out works on machines with no keychain.</p>
 <h3>Changed</h3>
