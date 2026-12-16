@@ -1,0 +1,37 @@
+Countermark on Databricks Genie (86 seconds, captions only, no voice)
+
+[Title] Testing a Databricks Genie space against its own metric view. Real runs, Countermark 0.2.2, December 15, 2026.
+
+A Genie space answers from a metric view. Is it right?
+
+First, doctor checks the sign-in, the space, the warehouse and the view.
+
+Countermark only reads. It never writes to Databricks.
+
+40 questions from the metric view, each asked 3 times.
+
+The real run took 17m 43s. Shown sped up.
+
+Score 80. Right every time: 32 of 40. Flip rate 5%.
+
+Every miss has a cause, and the fix.
+
+6 fail the same way: calendar quarters, asked about fiscal ones.
+
+Q1 of fiscal 2025: Genie answered for calendar Q1. The view says 35.11%.
+
+The fix: fiscal calendar and date rules in the space's instructions.
+
+Changed with the Genie API, the same rules as our live test.
+
+Ask only the 8 failed questions again, 3 times each.
+
+The real run took 4m 26s. Shown sped up.
+
+Score 100. Right every time: 40 of 40.
+
+diff: 80 to 100. 8 fixed. Flip rate 5% to 0%.
+
+[Card] Generally available on Databricks. Signed in as a user, and in the GitHub Action as a service principal. countermark.sh/docs/databricks
+
+[Close] Know when your data agent is wrong. curl -fsSL countermark.sh/install | sh. countermark.sh

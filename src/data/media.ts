@@ -27,3 +27,11 @@ export const demoFabric = {
   captions: '/media/demo-fabric.vtt',
   length: '1:26',
 };
+
+export const demoDatabricks = {
+  // 1920x1080, the 1:26 Databricks Genie demo, captions only. Shown on /docs/databricks.
+  src: `${base}/demo-databricks.mp4`,
+  poster: '/media/demo-databricks-poster.webp',
+  captions: '/media/demo-databricks.vtt',
+  length: '1:26',
+};

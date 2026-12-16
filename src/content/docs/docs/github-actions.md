@@ -6,7 +6,7 @@ kind: how-to
 
 At the end, every pull request runs your Countermark tests, fails when the score is below your gate, and gets a comment with the score against your main branch, what got fixed and what broke.
 
-The action, `countermark-dev/setup-countermark`, installs Countermark, checks the download's checksum and signature, runs `countermark run`, writes a job summary, uploads the report, and can comment on the pull request. Its source is at [countermark-dev/setup-countermark](https://github.com/countermark-dev/setup-countermark).
+The action, `countermark-dev/setup-countermark`, installs Countermark, checks the download's checksum and signature, runs `countermark run`, writes a job summary, uploads the report, and can comment on the pull request. It's listed on the GitHub Marketplace as [Setup Countermark](https://github.com/marketplace/actions/setup-countermark), and its source is at [countermark-dev/setup-countermark](https://github.com/countermark-dev/setup-countermark).
 
 ## Before you start
 

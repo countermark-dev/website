@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.550
+A Genie space answers from a metric view. Is it right?
+
+00:00:05.900 --> 00:00:09.500
+First, doctor checks the sign-in, the space, the warehouse and the view.
+
+00:00:09.500 --> 00:00:13.900
+Countermark only reads. It never writes to Databricks.
+
+00:00:13.900 --> 00:00:19.000
+40 questions from the metric view, each asked 3 times.
+
+00:00:19.000 --> 00:00:23.000
+The real run took 17m 43s. Shown sped up.
+
+00:00:23.000 --> 00:00:27.900
+Score 80. Right every time: 32 of 40. Flip rate 5%.
+
+00:00:27.900 --> 00:00:32.000
+Every miss has a cause, and the fix.
+
+00:00:32.000 --> 00:00:37.000
+6 fail the same way: calendar quarters, asked about fiscal ones.
+
+00:00:37.000 --> 00:00:43.550
+Q1 of fiscal 2025: Genie answered for calendar Q1. The view says 35.11%.
+
+00:00:43.900 --> 00:00:49.000
+The fix: fiscal calendar and date rules in the space's instructions.
+
+00:00:49.000 --> 00:00:53.550
+Changed with the Genie API, the same rules as our live test.
+
+00:00:53.900 --> 00:00:56.700
+Ask only the 8 failed questions again, 3 times each.
+
+00:00:56.700 --> 00:00:59.600
+The real run took 4m 26s. Shown sped up.
+
+00:00:59.600 --> 00:01:02.900
+Score 100. Right every time: 40 of 40.
+
+00:01:02.900 --> 00:01:10.550
+diff: 80 to 100. 8 fixed. Flip rate 5% to 0%.

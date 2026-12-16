@@ -9,7 +9,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { methods, type Method } from '../data/install';
 import release from '../data/release.json';
-import { repoUrl } from '../site.config';
+import { repoUrl, actionMarketplaceUrl } from '../site.config';
 
 const v = release.version;
 const released = new Date(`${release.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -116,6 +116,7 @@ const sums = [
 
 <div class="facts after">
 <div><h2>Works on</h2><p>macOS, Linux and Windows, on Intel and ARM. No admin rights or sudo needed.</p></div>
+<div><h2>In GitHub Actions</h2><p>Use <a href={actionMarketplaceUrl}>Setup Countermark</a> from the GitHub Marketplace. It installs Countermark and fails a pull request when the score drops below your gate. See the <a href="/docs/github-actions">GitHub Actions guide</a>.</p></div>
 <div><h2>What's new</h2><p>Every change in each version is in the <a href="/changelog">changelog</a>.</p></div>
 </div>
 <p class="small next"><a href="/docs/install">Install docs</a> · <a href="/docs/quickstart">Quickstart</a> · <a href="/security">Security</a></p>
