@@ -10,7 +10,7 @@ const clean = (h: string) => h.replace(/\/$/, '') || '/';
 const hasCurrent = (e: any): boolean => (e.type === 'link' ? e.isCurrent : e.entries.some(hasCurrent));
 const flat = (g: any) => (g.type === 'group' ? g.entries : [g]);
 ---
-{!onHome && <DocsSearch id="side-search" />}
+{!onHome && <div class="dsearch-narrow"><DocsSearch id="side-search" /></div>}
 {sidebar.map((g: any) => (
   <>
     {g.type === 'group' && <p class="glabel">{g.label}</p>}

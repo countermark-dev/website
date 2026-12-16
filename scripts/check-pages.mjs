@@ -362,20 +362,25 @@ async function skipAndMenu(browser, name, base) {
 // The docs columns. A page deep in the menu, so the menu is taller than the
 // window and the current page starts out of view.
 async function docsColumns(browser, name, base) {
-  for (const [width, height] of [[1280, 800], [1024, 768], [960, 540], [390, 844]]) {
+  // The last one with wide letter spacing from the accessibility panel.
+  for (const [width, height, prefs] of [[1280, 800], [1024, 768], [960, 540], [390, 844], [1400, 900, { tracking: '3' }]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    if (prefs) await context.addInitScript((v) => localStorage.setItem('cm-prefs', v), JSON.stringify(prefs));
     const p = await context.newPage();
     if (name === 'chromium') await p.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
-    const at = `docs columns at ${width}x${height} in ${name}`;
+    const at = `docs columns at ${width}x${height}${prefs ? ' with wide letter spacing' : ''} in ${name}`;
     await p.goto(base + '/docs/commands/version', { waitUntil: 'load' });
     const wide = width > 900;
     const m = await p.evaluate(() => {
-      const s = document.querySelector('.dside');
+      // The column (.dside) holds the search box, then the menu (#dmenu),
+      // which scrolls on its own.
+      const side = document.querySelector('.dside');
+      const s = document.getElementById('dmenu');
       const a = s?.querySelector('a[aria-current=page]');
-      if (!s || !a) return null;
-      const sr = s.getBoundingClientRect(), ar = a.getBoundingClientRect();
-      const top = sr.top + (s.querySelector('.dsearch')?.offsetHeight ?? 0);
-      return { open: document.getElementById('dmenu')?.open, overflow: getComputedStyle(s).overflowY, taller: s.scrollHeight > s.clientHeight, fits: sr.bottom <= innerHeight + 1, current: ar.height > 0 && ar.top >= top - 1 && ar.bottom <= sr.bottom + 1, search: (() => { const q = s.querySelector('.dsearch'); if (!q) return true; const r = q.getBoundingClientRect(); return r.top >= sr.top - 1 && r.bottom <= sr.bottom + 1; })() };
+      if (!side || !s || !a) return null;
+      const box = side.getBoundingClientRect(), sr = s.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      const q = side.querySelector('.dsearch-wide .dsearch')?.getBoundingClientRect();
+      return { open: document.getElementById('dmenu')?.open, overflow: getComputedStyle(s).overflowY, taller: s.scrollHeight > s.clientHeight, fits: box.bottom <= innerHeight + 1 && sr.bottom <= innerHeight + 1, current: ar.height > 0 && ar.top >= sr.top - 1 && ar.bottom <= sr.bottom + 1, search: !q || (q.height > 0 && q.top >= box.top - 1 && q.bottom <= sr.top + 1) };
     });
     if (!m) { fail(at, 'no docs menu with the current page marked'); await context.close(); continue; }
     if (!wide) {
@@ -387,9 +392,9 @@ async function docsColumns(browser, name, base) {
     if (!m.fits) fail(at, 'the menu runs past the bottom of the window');
     if (m.taller && !/auto|scroll/.test(m.overflow)) fail(at, "the menu is taller than the window but doesn't scroll on its own");
     if (!m.current) fail(at, "the menu doesn't show the current page when the page opens");
-    if (!m.search) fail(at, 'the search box has scrolled out of the menu');
+    if (!m.search) fail(at, "the search box isn't above the links, in view");
     await p.focus('.dside a[aria-current=page]');
-    const f = await p.evaluate(() => { const el = document.activeElement, s = document.querySelector('.dside'); const c = getComputedStyle(el); const r = el.getBoundingClientRect(), b = s.getBoundingClientRect(); const off = parseFloat(c.outlineOffset) || 0, w = parseFloat(c.outlineWidth) || 0; const out = Math.max(0, off + w); return { ring: c.outlineStyle !== 'none' && w > 0, inside: r.left - out >= b.left - 1 && r.right + out <= b.right + 1 }; });
+    const f = await p.evaluate(() => { const el = document.activeElement, s = document.getElementById('dmenu'); const c = getComputedStyle(el); const r = el.getBoundingClientRect(), b = s.getBoundingClientRect(); const off = parseFloat(c.outlineOffset) || 0, w = parseFloat(c.outlineWidth) || 0; const out = Math.max(0, off + w); return { ring: c.outlineStyle !== 'none' && w > 0, inside: r.left - out >= b.left - 1 && r.right + out <= b.right + 1 }; });
     if (!f.ring) fail(at, 'no visible focus on the current page in the menu');
     else if (!f.inside && /auto|scroll/.test(m.overflow)) fail(at, "the menu's edge cuts off the focus ring");
     await p.goto(base + '/docs/snowflake', { waitUntil: 'load' });

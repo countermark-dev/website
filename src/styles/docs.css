@@ -17,10 +17,14 @@
    header while the page scrolls, each with its own scroll when it's taller
    than the window. Links inside them draw their focus ring inside, so the
    scroll edge can't cut it off. Phones keep the menu behind its button. */
-.dside, .toc { position: sticky; top: var(--docs-top); align-self: flex-start; max-height: calc(100vh - var(--docs-top) - 1rem); max-height: calc(100dvh - var(--docs-top) - 1rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dside, .toc { position: sticky; top: var(--docs-top); align-self: flex-start; max-height: calc(100vh - var(--docs-top) - 1rem); max-height: calc(100dvh - var(--docs-top) - 1rem); }
+.toc, .dmenu { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* The menu column: the search box at the top, then the menu, which shrinks
+   to the space left and scrolls. */
+.dside { display: flex; flex-direction: column; }
+.dmenu { min-height: 0; }
+.dsearch-narrow { display: none; }
 .dside :focus-visible, .toc :focus-visible { outline-offset: -3px; }
-.dside .dsearch { position: sticky; top: 0; z-index: 2; margin-bottom: 0; padding-bottom: 1rem; background: var(--bg); }
-@media (max-width: 900px) { .dside .dsearch { position: relative; } }
 .toc a[aria-current='true'] { color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
 @media (forced-colors: active) { .toc a[aria-current='true'] { text-decoration: underline; } }
 .toc ul { margin: 0; padding: 0 0 0 .8rem; list-style: none; border-left: 1px solid var(--line); }
@@ -40,7 +44,10 @@
 }
 @media (max-width: 900px) {
   .docs2, .dcols { display: block; padding-top: 1.5rem; }
-  .dside { min-width: 0; margin-bottom: 1.5rem; position: static; max-height: none; overflow: visible; }
+  .dside { min-width: 0; margin-bottom: 1.5rem; position: static; max-height: none; display: block; }
+  .dmenu { overflow: visible; }
+  .dsearch-wide { display: none; }
+  .dsearch-narrow { display: block; }
 }
 
 /* Title. */

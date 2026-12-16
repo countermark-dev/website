@@ -92,7 +92,7 @@ export function docsSearch() {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const box = document.querySelector<HTMLInputElement>('[data-docs-search] input');
+      const box = [...document.querySelectorAll<HTMLInputElement>('[data-docs-search] input')].find((i) => i.getClientRects().length > 0);
       if (box) { e.preventDefault(); box.focus(); }
     });
   }
