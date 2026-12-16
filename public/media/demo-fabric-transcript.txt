@@ -1,0 +1,35 @@
+Countermark on Microsoft Fabric (85 seconds, captions only, no voice)
+
+[Title] Testing a Fabric data agent against its own semantic model. Real runs, Countermark 0.2.1, December 14, 2026.
+
+A Fabric data agent answers from a Power BI semantic model. Is it right?
+
+First, doctor checks the sign-in, the agent and the model.
+
+Countermark only reads. It never writes to Fabric.
+
+40 questions from the model, each asked 3 times.
+
+The real run took 11m 49s. Shown sped up.
+
+9 fail. 4 answered for December, not November.
+
+Score 78. Right every time: 31 of 40. Flip rate 10%.
+
+Every miss has a cause, and the fix.
+
+"Last quarter": the agent used Q4 2026. The model says Q3.
+
+The fix: three date rules in the data agent's instructions.
+
+Then publish the agent. It answers from its published version.
+
+Ask only the 9 failed questions again, 3 times each.
+
+Score 93. 3 questions still give different answers.
+
+diff: 78 to 93. 6 fixed. Flip rate 10% to 8%.
+
+[Card] Tested live on Fabric, signed in as a user. In CI with a service principal, our live test got answers from a data agent over a lakehouse, and none from one over a semantic model. countermark.sh/docs/fabric
+
+[Close] Know when your data agent is wrong. curl -fsSL countermark.sh/install | sh. countermark.sh

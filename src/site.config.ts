@@ -18,6 +18,8 @@ export const indexing = true;
 
 export const siteUrl = 'https://countermark.sh';
 export const repoUrl = 'https://github.com/countermark-dev/countermark';
+// The GitHub Action's listing on the GitHub Marketplace.
+export const actionMarketplaceUrl = 'https://github.com/marketplace/actions/setup-countermark';
 
 // True once the repositories are public and v0.1.0 is released. Until then
 // no page links to GitHub. runbooks/launch-links.md in the internal repo

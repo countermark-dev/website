@@ -7,6 +7,14 @@ description: Test a Genie space against its own metric views, example SQL and ta
 
 Countermark asks a Databricks Genie space your test questions and checks each answer against the space's own sources of truth: its metric views, its example SQL and benchmarks, and its tables. Genie sends back the SQL it ran, so when an answer is wrong, the report shows Genie's SQL next to the right one and names the cause.
 
+<figure class="demo-video">
+<video controls preload="none" playsinline width="1920" height="1080" poster="/media/demo-databricks-poster.webp" aria-describedby="databricks-demo-cap">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/demo-databricks.mp4" type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src="/media/demo-databricks.vtt" default />
+</video>
+<figcaption id="databricks-demo-cap">1 min 26 s, captions only, no sound needed. Real runs of Countermark 0.2.2 on our own Genie test space over a metric view, signed in as a user, recorded December 15, 2026: a score of 80, a fiscal calendar and date rules added to the space's instructions, then 100. Not a customer. <a href="/media/demo-databricks-transcript.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 ## Prerequisites
 
 :::danger[Warning]
