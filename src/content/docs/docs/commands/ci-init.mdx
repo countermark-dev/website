@@ -1,0 +1,48 @@
+---
+title: "countermark ci init"
+description: "Write a GitHub Actions workflow or an Azure DevOps pipeline for your config, with the secrets it needs: usage, examples and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="ci" />
+
+## Usage
+
+<CommandUsage name="ci" />
+
+## Description
+
+`ci init` reads `countermark.yaml` and writes a CI file that runs Countermark on it: `.github/workflows/countermark.yml` for GitHub Actions, with [setup-countermark](/docs/action), or `azure-pipelines-countermark.yml` for Azure DevOps. It picks the provider from the git remote unless you give `--provider`.
+
+Each `${VAR}` in the config is passed to the job from a secret of the same name, and `ci init` lists them. With `auth.method: azure-cli` the workflow signs in with `azure/login` and the CI's OIDC token, so no secret is stored. When the sign-in needs a person, it says so and gives the fix. It needs the tests file from `countermark gen`, and it won't replace a file that's there without `--force`.
+
+Then run `countermark doctor --ci` to check the setup can run with nobody there.
+
+## Common examples
+
+These are the examples `countermark ci init --help` shows.
+
+<CommandExamples name="ci" />
+
+## Flags
+
+<CommandFlags name="ci" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2]} />
+
+## Related pages
+
+- [Add Countermark to GitHub Actions](/docs/github-actions): the workflow, the secrets and signing in to Azure without a secret.
+- [Azure DevOps](/docs/azure-devops): the pipeline step by step.
+- [countermark doctor](/docs/commands/doctor): `--ci` checks the setup runs unattended.
