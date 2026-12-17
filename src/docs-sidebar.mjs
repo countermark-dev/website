@@ -79,8 +79,8 @@ export const sidebar = [
       {
         label: 'Commands',
         collapsed: true,
-        items: ['demo', 'init', 'doctor', 'gen', 'run', 'report', 'diff', 'auth-signout', 'telemetry', 'self-update', 'version'].map((c) =>
-          page(`commands/${c}`, c === 'auth-signout' ? 'countermark auth signout' : `countermark ${c}`),
+        items: ['demo', 'init', 'doctor', 'gen', 'run', 'report', 'diff', 'auth-signout', 'ci-init', 'telemetry', 'self-update', 'version'].map((c) =>
+          page(`commands/${c}`, c === 'auth-signout' ? 'countermark auth signout' : c === 'ci-init' ? 'countermark ci init' : `countermark ${c}`),
         ),
       },
       page('global-flags', 'Global flags'),

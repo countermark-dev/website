@@ -17,6 +17,61 @@
       ]
     },
     {
+      "name": "ci",
+      "usage": "countermark ci init [flags]",
+      "short": "Writes a CI workflow and lists the secrets it needs",
+      "long": "init writes a GitHub Actions workflow or an Azure DevOps pipeline that runs Countermark on this config, and lists the secrets to add.",
+      "examples": [
+        {
+          "title": "Write a GitHub Actions workflow for this config",
+          "command": "countermark ci init"
+        },
+        {
+          "title": "Write an Azure DevOps pipeline instead",
+          "command": "countermark ci init --provider azure-devops"
+        },
+        {
+          "title": "See the workflow without writing it",
+          "command": "countermark ci init --stdout"
+        },
+        {
+          "title": "Fail the job below a score of 90",
+          "command": "countermark ci init --gate 90"
+        }
+      ],
+      "flags": [
+        {
+          "name": "force",
+          "type": "bool",
+          "usage": "replace a workflow that's already there",
+          "when": "To replace a workflow ci init wrote before",
+          "example": "countermark ci init --force"
+        },
+        {
+          "name": "gate",
+          "type": "int",
+          "usage": "fail the job below this score (default: score.gate, or 75)",
+          "when": "To fail the job below a score other than score.gate",
+          "example": "countermark ci init --gate 90"
+        },
+        {
+          "name": "provider",
+          "type": "string",
+          "default": "auto",
+          "usage": "github or azure-devops; auto reads the git remote",
+          "when": "When the git remote doesn't say which CI you use",
+          "example": "countermark ci init --provider azure-devops"
+        },
+        {
+          "name": "stdout",
+          "type": "bool",
+          "usage": "print the workflow instead of writing it",
+          "when": "To read the workflow first, or add it to one you have",
+          "example": "countermark ci init --stdout"
+        }
+      ]
+    },
+    {
       "name": "demo",
       "usage": "countermark demo [flags]",
       "short": "Full run on built-in sample data",
@@ -113,16 +168,12 @@
     },
     {
       "name": "doctor",
-      "usage": "countermark doctor",
+      "usage": "countermark doctor [flags]",
       "short": "Checks every connection and permission, with fixes",
       "examples": [
         {
           "title": "Check every connection and permission, with the fix for each",
           "command": "countermark doctor"
-        },
-        {
-          "title": "Check the setup in another config file",
-          "command": "countermark doctor --config staging.yaml"
         },
         {
           "title": "Get the checks as JSON, for a script",
@@ -131,6 +182,19 @@
         {
           "title": "See full errors and HTTP logs when a check fails",
           "command": "countermark doctor --debug"
+        },
+        {
+          "title": "Check the setup can run in CI, with nobody there",
+          "command": "countermark doctor --ci"
+        }
+      ],
+      "flags": [
+        {
+          "name": "ci",
+          "type": "bool",
+          "usage": "also check the setup runs unattended: sign-in, secrets, the committed tests file",
+          "when": "In a CI job before countermark run, or on your machine before you commit the workflow",
+          "example": "countermark doctor --ci"
         }
       ]
     },
@@ -1434,6 +1498,18 @@
     },
     {
       "area": "Commands",
+      "file": "internal/cli/ci.go",
+      "kind": "problem",
+      "title": "… isn't a ci command",
+      "why": [
+        "ci has one command: init."
+      ],
+      "fix": [
+        "write a workflow with: countermark ci init"
+      ]
+    },
+    {
+      "area": "Commands",
       "file": "internal/cli/gen.go",
       "kind": "problem",
       "title": "Can't read …",
@@ -1635,6 +1711,16 @@
       ],
       "fix": [
         "fix something in the agent, then: countermark run"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/report.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "fix": [
+        "…"
       ]
     },
     {
