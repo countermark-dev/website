@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: countermark-dev/setup-countermark@v1
         with:
-          version: 0.2.4
+          version: 0.2.5
           gate: 75
           comment: true
         env:
@@ -62,7 +62,7 @@ The inputs you'll use most:
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.2.4` | Countermark version to install. Pin it, so a new release can't change your results |
+| `version` | `0.2.5` | Countermark version to install. Pin it, so a new release can't change your results |
 | `gate` | | Fail the job below this score. Empty uses `score.gate` from the config |
 | `sample` | `auto` | 20 tests on pull requests, every test otherwise. A number asks that many. `0` asks every test |
 | `comment` | `false` | Comment on the pull request, and update it on later runs |
@@ -105,7 +105,7 @@ jobs:
           allow-no-subscriptions: true
       - uses: countermark-dev/setup-countermark@v1
         with:
-          version: 0.2.4
+          version: 0.2.5
           gate: 75
           comment: true
 ```
