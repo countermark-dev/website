@@ -3,7 +3,8 @@
 // With it:
 //   [data-hero-clip]   the home page loop: autoplay, muted, looping, no
 //                      controls, a small pause button in its corner (WCAG 2.2.2).
-//                      An inline script after it drops autoplay when motion is off.
+//                      An inline script after it turns autoplay on only when
+//                      motion is allowed, so with motion off nothing downloads.
 //   video[data-clip]   a docs page clip: plays muted while in view, keeps its
 //                      controls so readers can pause it.
 //   video[data-hover]  a platforms card: plays muted while hovered or focused.

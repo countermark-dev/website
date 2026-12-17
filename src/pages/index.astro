@@ -97,10 +97,10 @@ const canInstall = launched && oneLiner.works;
 <figure class="window hclip" data-hero-clip aria-labelledby="win-cap">
 <div class="winbar" aria-hidden="true"><span></span><span></span><span></span><span class="url">Countermark on Databricks Genie</span></div>
 <div class="clipframe">
-<video id="hero-clip" autoplay muted loop playsinline preload="metadata" poster={clipDatabricks.poster} width="1280" height="720" aria-label={`Clip, ${clipDatabricks.length}, no sound: ${clipDatabricks.label}`}>
+<video id="hero-clip" muted loop playsinline preload="none" poster={clipDatabricks.poster} width="1280" height="720" aria-label={`Clip, ${clipDatabricks.length}, no sound: ${clipDatabricks.label}`}>
 <source src={clipDatabricks.src} type="video/mp4" />
 </video>
-<script is:inline>(function(){var v=document.getElementById('hero-clip'),p={};try{p=JSON.parse(localStorage.getItem('cm-prefs')||'{}')||{}}catch(e){}if(p.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.autoplay=false;v.pause()}})()</script>
+<script is:inline>(function(){var v=document.getElementById('hero-clip'),p={};try{p=JSON.parse(localStorage.getItem('cm-prefs')||'{}')||{}}catch(e){}if(p.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=true}})()</script>
 <button type="button" class="cliptoggle js-only" data-clip-toggle aria-label="Play the clip"><Icon name="pause" size={14} class="i-pause" /><Icon name="play" size={14} class="i-play" /></button>
 </div>
 </figure>
