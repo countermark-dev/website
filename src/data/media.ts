@@ -1,24 +1,8 @@
-// The demo videos. The video files stream from our own Azure storage account
+// The videos. The video files stream from our own Azure storage account
 // (rg-countermark), so the site stays small. Posters and captions are served
 // from this site, so nothing loads from elsewhere until a video plays.
 export const mediaOrigin = 'https://stcountermarkmedia.blob.core.windows.net';
 const base = `${mediaOrigin}/media`;
-
-export const demoShort = {
-  // 1280x720, about 9 MB: the home page copy of the 1:37 cut.
-  src: `${base}/demo-short-web.mp4`,
-  poster: '/media/demo-short-poster.webp',
-  captions: '/media/demo-short.vtt',
-  length: '1:37',
-};
-
-export const demoFull = {
-  // 1920x1080, the full 3:08 demo.
-  src: `${base}/demo.mp4`,
-  poster: '/media/demo-poster.webp',
-  captions: '/media/demo.vtt',
-  length: '3:08',
-};
 
 export const demoFabric = {
   // 1920x1080, the 1:26 Fabric demo, captions only. Shown on /docs/fabric.
@@ -28,32 +12,23 @@ export const demoFabric = {
   length: '1:26',
 };
 
-// The voiced platform demos, 1920x1080, recorded December 17, 2026 from real
-// screens and real runs. Each has captions and a transcript beside its poster.
-export type Demo = { src: string; poster: string; captions: string; transcript: string; length: string; platform: string };
-const demo = (id: string, platform: string, length: string, date = '2026-12-17'): Demo => {
-  const n = `countermark-demo-${id}-${date}`;
-  return { src: `${base}/${n}.mp4`, poster: `/media/${n}-poster.webp`, captions: `/media/${n}.vtt`, transcript: `/media/${n}-transcript.txt`, length, platform };
+// Short silent clips from the live tests, 1280x720, about 20 s, with short
+// captions burned in. Each is cut from the real recordings of December 17,
+// 2026. The voiced long videos are kept off the site, for client demos.
+export type Clip = { src: string; poster: string; length: string; platform: string; label: string };
+const clip = (id: string, platform: string, label: string, date = '2026-12-17'): Clip => {
+  const n = `countermark-clip-${id}-${date}`;
+  return { src: `${base}/${n}.mp4`, poster: `/media/${n}-poster.webp`, length: '20 s', platform, label };
 };
-export const demoDatabricks = demo('databricks', 'Databricks', '3:00');
-export const demoHttp = demo('http', 'HTTP', '2:48');
-export const demoMcp = demo('mcp', 'MCP', '2:45');
+export const clipDatabricks = clip('databricks', 'Databricks', "Genie says 33.9% for gross margin in Q1 of fiscal 2025. Countermark runs 40 questions and scores 83. The report gives the cause: calendar Q1, not fiscal Q1. The fiscal rules go into Genie's instructions, the re-run scores 100, and Genie now says 35.1%.");
+export const clipHttp = clip('http', 'HTTP', "The HTTP agent says 33.92%. Countermark runs 40 questions and scores 70. The report gives the cause: the calendar year, not the fiscal year. The fiscal rules go into the agent's instructions file, the re-run scores 98, and the agent now says 35.11%.");
+export const clipMcp = clip('mcp', 'MCP', "The MCP agent says 33.92%. Countermark runs 40 questions and scores 68. The report gives the cause: the calendar year, not the fiscal year. The fiscal rules go into the agent's instructions file, the re-run scores 98, and the agent now says 35.11%.");
 
-export const demoHome = {
-  // 1280x720, no sound: the Databricks demo for the home page, muted and
-  // looping, with the same captions. "Watch with sound" opens demoDatabricks.
-  src: `${base}/countermark-demo-databricks-2026-12-17-home.mp4`,
-  poster: demoDatabricks.poster,
-  captions: demoDatabricks.captions,
-  length: demoDatabricks.length,
-};
-
-// The demo each platform shows. A platform without its own video shows the
-// Databricks one, under a line that says so (standIn).
-export function platformDemo(id: string): { demo: Demo | typeof demoFabric; standIn: boolean } {
-  if (id === 'fabric') return { demo: demoFabric, standIn: false };
-  if (id === 'databricks') return { demo: demoDatabricks, standIn: false };
-  if (id === 'http') return { demo: demoHttp, standIn: false };
-  if (id === 'mcp') return { demo: demoMcp, standIn: false };
-  return { demo: demoDatabricks, standIn: true };
+// The clip each platform shows, if it has one. Fabric keeps its older video
+// until it's redone; platforms without a live test have none.
+export function platformClip(id: string): Clip | null {
+  if (id === 'databricks') return clipDatabricks;
+  if (id === 'http') return clipHttp;
+  if (id === 'mcp') return clipMcp;
+  return null;
 }
