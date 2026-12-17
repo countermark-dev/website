@@ -85,8 +85,8 @@ const order: S[] = ['ga', 'preview', 'planned'];
   .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; }
   .next { margin-top: 2rem; }
   .pdemo { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
-  .pdemo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); background: var(--code); }
-  .pdemo video:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .pnote { margin: 0; font-size: .88rem; color: var(--ink2); padding-left: .6rem; border-left: 3px solid var(--accent); }
+  .pdemo :global(video) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); background: var(--code); }
+  .pdemo :global(video:focus), .pdemo :global(video:focus-within) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .pdemo :global(.pnote) { margin: 0; font-size: .88rem; color: var(--ink2); padding-left: .6rem; border-left: 3px solid var(--accent); }
 </style>
 </Base>
