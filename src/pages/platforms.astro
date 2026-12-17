@@ -7,10 +7,10 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Stage from '../components/stage/Stage.astro';
 import { platforms, stages, type Stage as S } from '../data/platforms';
-import { platformClip, demoFabric } from '../data/media';
+import { platformClip } from '../data/media';
 
 // A card's clip: its own, or Fabric's older video until that's redone.
-const cardClip = (id: string) => platformClip(id) ?? (id === 'fabric' ? { ...demoFabric, label: 'The Microsoft Fabric demo, captions only.' } : null);
+const cardClip = (id: string) => platformClip(id);
 
 const order: S[] = ['ga', 'preview', 'planned'];
 ---

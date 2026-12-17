@@ -16,6 +16,11 @@ Countermark asks a Databricks Genie space your test questions and checks each an
 </figure>
 <!-- /demo -->
 
+<figure class="demo-video yt-video">
+<a data-yt="tmh8qgPIiCo" href="https://www.youtube.com/watch?v=tmh8qgPIiCo"><img src="/media/youtube-databricks-walkthrough.webp" width="1280" height="720" loading="lazy" alt="" /><span class="yt-play">Watch the full walkthrough</span></a>
+<figcaption>Watch the full walkthrough: 3 minutes, voiced, with captions, on YouTube. The same runs as the clip, from Genie's wrong answer to the re-run that scores 100. Nothing loads from YouTube until you press play.</figcaption>
+</figure>
+
 ## Prerequisites
 
 :::danger[Warning]

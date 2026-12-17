@@ -144,6 +144,12 @@
 /* Above a demo that isn't the page's own platform: says which platform it shows. */
 .dbody .demo-note { margin: 1.4rem 0 -.6rem; padding: .5rem .85rem; border-left: 4px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; font-size: .95rem; color: var(--ink); }
 .dbody .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--code); }
+.dbody .yt-video a { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.dbody .yt-video img, .dbody .yt-video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
+.dbody .yt-video .yt-play { position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); padding: .55rem 1.1rem .55rem 2.3rem; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.dbody .yt-video .yt-play::before { content: ""; position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%); border-style: solid; border-width: .38rem 0 .38rem .62rem; border-color: transparent transparent transparent currentColor; }
+.dbody .yt-video a:hover .yt-play { background: var(--accent); }
+.dbody .yt-video a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .dbody .demo-video figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
 .dbody .demo-video video:focus, .dbody .demo-video video:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
 
