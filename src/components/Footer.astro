@@ -1,11 +1,11 @@
 ---
 import Logo from './Logo.astro';
-import { copyrightLine, person, launched, repoUrl, email } from '../site.config';
+import { copyrightLine, person, launched, repoUrl, youtubeUrl, email } from '../site.config';
 const cols = [
   { h: 'Product', links: [['/#try', 'Demo'], ['/platforms', 'Platforms'], ['/example-report', 'Example report'], ['/download', 'Download'], ['/changelog', 'Changelog'], ['/roadmap', 'Roadmap']] },
   { h: 'Docs', links: [['/docs', 'Docs home'], ['/docs/quickstart', 'Quickstart'], ['/docs/commands', 'CLI reference'], ['/docs/github-actions', 'GitHub Actions'], ['/docs/troubleshooting', 'Troubleshooting'], ['/docs/get-help', 'Get help']] },
   { h: 'Trust', links: [['/security', 'Security'], ['/privacy', 'Privacy'], ['/accessibility', 'Accessibility'], ['/contact', 'Contact']] },
-  { h: 'Project', links: [['/open-source', 'Open source'], ['/community', 'Community'], ['/brand', 'Brand'], ...(launched ? [[repoUrl, 'GitHub']] : [])] },
+  { h: 'Project', links: [['/open-source', 'Open source'], ['/community', 'Community'], ['/brand', 'Brand'], ...(launched ? [[repoUrl, 'GitHub']] : []), [youtubeUrl, 'YouTube']] },
 ];
 ---
 <footer class="foot">

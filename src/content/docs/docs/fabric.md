@@ -7,13 +7,14 @@ description: Test a Fabric data agent against its own semantic model, example qu
 
 Countermark asks a published Microsoft Fabric data agent your test questions and checks each answer against the agent's own sources of truth: its semantic model, its example queries and its lakehouse or warehouse tables. You see which answers were wrong, why, and where to put the fix.
 
+<!-- demo -->
 <figure class="demo-video">
-<video controls preload="none" playsinline width="1920" height="1080" poster="/media/demo-fabric-poster.webp" aria-describedby="fabric-demo-cap">
-<source src="https://stcountermarkmedia.blob.core.windows.net/media/demo-fabric.mp4" type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src="/media/demo-fabric.vtt" default />
+<video data-clip controls muted loop playsinline preload="none" width="1280" height="720" poster="/media/countermark-clip-fabric-2026-12-14-poster.webp" aria-label="Clip, 20 s, no sound: The Fabric data agent says $2,480,483.69 for revenue last quarter. Countermark runs 40 questions and scores 78, with nine failed. The cause: last quarter read as Q4, not Q3. Date rules go into the agent's instructions, the re-run scores 93, and six are fixed.">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-clip-fabric-2026-12-14.mp4" type="video/mp4" />
 </video>
-<figcaption id="fabric-demo-cap">1 min 26 s, captions only, no sound needed. Real runs of Countermark 0.2.1 on our own Fabric test agent over sample data, signed in as a user, recorded December 14, 2026: a score of 78, three date rules added to the agent's instructions, then 93. Not a customer. <a href="/media/demo-fabric-transcript.txt">Read the transcript</a>.</figcaption>
+<figcaption>20 seconds, no sound. Real runs of Countermark 0.2.1 on our own Fabric test agent over sample data, signed in as a user, recorded December 14, 2026: a score of 78, date rules added to the agent's instructions, then 93 with six fixed. Not a customer. <a href="/media/demo-fabric-transcript.txt">Read the transcript of the full demo</a>.</figcaption>
 </figure>
+<!-- /demo -->
 
 ## Prerequisites
 

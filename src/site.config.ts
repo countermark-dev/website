@@ -18,6 +18,7 @@ export const indexing = true;
 
 export const siteUrl = 'https://countermark.sh';
 export const repoUrl = 'https://github.com/countermark-dev/countermark';
+export const youtubeUrl = 'https://www.youtube.com/@countermark-dev';
 // The GitHub Action's listing on the GitHub Marketplace.
 export const actionMarketplaceUrl = 'https://github.com/marketplace/actions/setup-countermark';
 
