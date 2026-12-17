@@ -73,29 +73,7 @@ function hoverClip(v: HTMLVideoElement): void {
   v.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
 }
 
-/**
- * A YouTube walkthrough: a link with our own poster until the reader presses
- * it, then YouTube's privacy-enhanced player in its place. Nothing loads from
- * YouTube before that. Without this script the link opens YouTube.
- */
-function youTube(a: HTMLAnchorElement): void {
-  a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.yt ?? '')}?autoplay=1&rel=0&cc_load_policy=1`;
-    f.title = a.textContent?.trim() || 'Video';
-    f.width = '1280';
-    f.height = '720';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    a.replaceWith(f);
-    f.focus();
-  });
-}
-
 export function clips(): void {
-  document.querySelectorAll<HTMLAnchorElement>('a[data-yt]').forEach(youTube);
   document.querySelectorAll<HTMLElement>('[data-hero-clip]').forEach(heroClip);
   document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach(docsClip);
   document.querySelectorAll<HTMLVideoElement>('video[data-hover]').forEach(hoverClip);
