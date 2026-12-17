@@ -17,7 +17,6 @@ export const methods: Method[] = [
   { id: 'ps', name: 'Windows', icon: 'windows', cmd: 'irm countermark.sh/install.ps1 | iex', note: 'PowerShell. Checks the checksum and installs for your user only.', works: true },
   { id: 'brew', name: 'Homebrew', icon: 'beer', cmd: 'brew install countermark-dev/tap/countermark', note: 'macOS and Linux. Updates with brew upgrade.', works: true },
   { id: 'scoop', name: 'Scoop', icon: 'scoop', cmd: 'scoop bucket add countermark https://github.com/countermark-dev/scoop-bucket\nscoop install countermark', note: 'Windows, no admin rights.', works: true },
-  { id: 'winget', name: 'winget', icon: 'windows', cmd: 'winget install Countermark.Countermark', note: 'The Windows package manager.', works: false },
   { id: 'docker', name: 'Docker', icon: 'box', cmd: 'docker run --rm ghcr.io/countermark-dev/countermark demo', note: 'Runs as non-root. amd64 and arm64.', works: true },
   { id: 'action', name: 'GitHub Action', icon: 'pr', cmd: 'uses: countermark-dev/setup-countermark@v1', note: 'Fails a pull request when the score drops below your gate.', works: true },
 ];

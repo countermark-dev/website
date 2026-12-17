@@ -17,7 +17,7 @@ import ExitCodes from '../../../../components/ref/ExitCodes.astro';
 
 ## Description
 
-`self-update` updates a copy installed with the install script to the latest release. A copy installed by a package manager says which command updates it instead: `brew upgrade countermark`, `scoop update countermark` or `winget upgrade Countermark.Countermark`.
+`self-update` updates a copy installed with the install script to the latest release. A copy installed by a package manager says which command updates it instead: `brew upgrade countermark` or `scoop update countermark`.
 
 If it can't check for updates, for example with no network, it says so in one line and exits with 0: the copy you have still works. If `GITHUB_TOKEN` is set, it's used for the check, so shared CI machines don't hit GitHub's rate limit.
 
