@@ -27,50 +27,24 @@
 .winbar { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); background: var(--soft); }
 .winbar > span:not(.url) { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
 .winbar .url { margin: 0 auto; font-size: .78rem; color: var(--muted); padding: .25rem 1rem; border-radius: 7px; background: var(--card); }
-.winbody { display: flex; flex-wrap: wrap; }
-.scorebox { flex: 1 1 15rem; padding: 1.6rem; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
-.scorebox .tag { margin: 0; font-size: .75rem; font-family: var(--mono); color: var(--muted); }
-.ringbox { position: relative; width: 8.5rem; height: 8.5rem; }
-.ringbox svg { width: 100%; height: 100%; }
-.ringbox circle { fill: none; stroke-width: 10; }
-.ringbox .track { stroke: var(--soft2); }
-.ringbox .arc { stroke: #12B76A; stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: var(--off); }
-.ringbox p { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ringbox b { font-size: 2.2rem; letter-spacing: -.03em; line-height: 1; }
-.ringbox span { font-size: .75rem; color: var(--muted); }
-.counts { margin: 0; display: flex; gap: 1.2rem; font-size: .875rem; color: var(--muted); }
-.counts b { color: var(--ink); }
-.rows { flex: 3 1 26rem; min-width: 0; margin: 0; padding: .6rem 0; list-style: none; }
-.rrow { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .85rem 1.4rem; border-bottom: 1px solid var(--line); }
-.rrow:last-child { border-bottom: 0; }
-.rrow .mark { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; }
-.mark.ok { background: var(--ok-bg); color: var(--ok); }
-.mark.bad { background: var(--warn-bg); color: var(--warn); }
-.rrow .q { flex: 1 1 14rem; min-width: 0; font-size: .92rem; }
-.rrow .got { flex: 0 0 auto; font-family: var(--mono); font-size: .85rem; }
-.chip { flex: 0 0 auto; font-size: .75rem; font-weight: 600; padding: .3em .7em; border-radius: 999px; background: var(--soft); color: var(--muted); }
-.chip.bad { background: var(--warn-bg); color: var(--warn); }
-.catch {
-  position: relative; z-index: 2; margin: 1rem 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  padding: 1.1rem 1.2rem; box-shadow: 0 30px 60px -25px rgba(20, 20, 40, .5);
-}
-@media (min-width: 900px) {
-  .rows { padding-bottom: 2.2rem; }
-  .catch { position: absolute; right: -1rem; top: calc(100% - 1.8rem); width: 21rem; margin: 0; }
-  .herofoot { min-height: 11.5rem; align-items: flex-start; padding-right: 22rem; }
-}
-.catch .ch { display: flex; align-items: center; gap: .6rem; }
-.catch h2 { margin: 0; font-size: .95rem; font-weight: 600; letter-spacing: 0; }
 .tile.sm { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
-.catch > p { margin: .7rem 0 0; font-size: .88rem; color: var(--muted); }
-.catch code { color: var(--ink); }
-.catch .nums { margin-top: .8rem; display: flex; gap: 1.4rem; }
-.catch .nums p { margin: 0; }
-.catch .nums span { display: block; font-size: .75rem; color: var(--muted); }
-.catch .nums s, .catch .nums b { font-weight: 700; font-size: 1.2rem; }
-.catch .nums s { text-decoration-color: #F79009; text-decoration-thickness: 2px; }
-.herofoot { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
-.herofoot p { margin: 0; flex: 1; }
+/* The hero clip: the Databricks clip in the window frame, muted and looping,
+   with a small pause button in its corner (WCAG 2.2.2). The frame keeps its
+   16:9 box before the poster loads, so nothing moves. */
+.clipframe { position: relative; aspect-ratio: 16 / 9; background: #0D0D12; }
+.clipframe video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cliptoggle {
+  position: absolute; right: .6rem; bottom: .6rem; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28); background: rgba(13, 13, 18, .55); color: #fff; opacity: .75;
+  cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0;
+}
+.js .cliptoggle.js-only { display: inline-flex; }
+.cliptoggle:hover, .cliptoggle:focus-visible { opacity: 1; background: rgba(13, 13, 18, .8); }
+.cliptoggle:focus-visible { outline: 3px solid #8EA9FF; outline-offset: 2px; }
+.cliptoggle .i-pause, [data-playing] .cliptoggle .i-play { display: none; }
+[data-playing] .cliptoggle .i-pause { display: block; }
+.herofoot { margin: 1rem 0 0; }
+@media print { .cliptoggle { display: none !important; } }
 
 /* Platform strip. */
 .home .strip { padding-top: 4.5rem; }
@@ -182,14 +156,8 @@
 /* Motion. Entrances only when home.ts asks; nothing while paused. */
 /* A wipe, not a fade: text keeps its full contrast at every frame. */
 @keyframes rise { from { clip-path: inset(0 0 100% 0); transform: translateY(8px); } }
-@keyframes ring { from { stroke-dashoffset: 314; } }
-@keyframes drift { 50% { transform: translate(-2%, 3%) rotate(3deg); } }
 @keyframes slide { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
 @keyframes tint { from { background: var(--soft2); clip-path: inset(0 100% 0 0); } }
-.ribbon { animation: drift 14s ease-in-out infinite; }
-[data-play] .rrow { animation: rise .5s ease calc(.25s + var(--i) * .35s) both; }
-[data-play] .arc { animation: ring 1.2s ease 1.9s both; }
-[data-play] .catch { animation: rise .5s ease 2.6s both; }
 [data-play] .ln { animation: rise .4s ease calc(var(--j) * .5s) both; }
 [data-play] .sources li { animation: rise .5s ease calc(var(--i) * .4s) both; }
 [data-play] .suite li { animation: tint .5s ease calc(1.8s + var(--i) * .4s) both; }
@@ -201,46 +169,6 @@
 @media (max-width: 640px) {
   .hhero { padding-top: 3rem; }
   .home .hs { padding-top: 5rem; }
-  .scorebox { border-right: 0; border-bottom: 1px solid var(--line); }
   .flow { display: none; }
-  .rrow { padding: .8rem 1rem; }
 }
 
-/* The demo video under the hero: the 1:37 cut, in a window like the report's. */
-.vidbox { margin: 2.4rem 0 0; }
-.vidframe { position: relative; border-radius: 18px; overflow: hidden; background: var(--soft); border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: 16 / 9; }
-.vidframe .vid { display: block; width: 100%; height: 100%; object-fit: cover; }
-.vid::cue { font-family: var(--sans); font-size: 1.05rem; line-height: 1.35; background: rgba(13, 13, 18, .82); color: #fff; }
-.vbig {
-  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
-  border: 0; background: var(--ink); color: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 16px 40px -14px rgba(20, 20, 40, .7);
-}
-.js .vbig { display: flex; }
-.vbig svg { margin-left: 4px; }
-[data-playing] .vbig { display: none; }
-.vbar { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; }
-.vbar .small { flex: 1; margin: 0 0 0 .4rem; }
-.vctl { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.js .vctl.js-only { display: inline-flex; }
-.vctl .i-pause, [data-playing] .vctl .i-play { display: none; }
-[data-playing] .vctl .i-pause { display: block; }
-.vwatch { margin: 1.2rem 0 0; }
-.vwatch a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line2); border-radius: 999px; background: var(--card); font-size: .92rem; font-weight: 600; color: var(--ink); text-decoration: none; }
-.vwatch a:hover { background: var(--soft); }
-.vwatch a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.vwatch .dim { font-weight: 400; color: var(--muted); }
-.vdlg { width: min(96vw, 1200px); max-width: none; padding: 0; border: 0; border-radius: 16px; background: #0D0D12; color: #fff; }
-.vdlg::backdrop { background: rgba(13, 13, 18, .78); }
-.vdlg-h { display: flex; align-items: center; gap: 1rem; padding: .6rem .6rem .6rem 1.2rem; }
-.vdlg-t { flex: 1; margin: 0; font-weight: 600; }
-.vdlg .vctl { border-color: #2E2E3A; background: #1A1A22; color: #fff; }
-.vdlg .vctl:focus-visible { outline-color: #8EA9FF; }
-.vdlg .vid { display: block; width: 100%; height: auto; }
-@media (max-width: 640px) {
-  .vbar { flex-wrap: wrap; }
-  .vbar .small { flex-basis: 100%; margin: .2rem 0 0; }
-  .vbig { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
-  .vid::cue { font-size: .78rem; }
-}
-@media print { .vctl, .vbig { display: none !important; } }
