@@ -154,7 +154,8 @@ const secrets = [
   [/[a-z0-9-]+(\.[0-9]+)?\.(services\.ai\.azure\.com|openai\.azure\.com|cognitiveservices\.azure\.com|azuredatabricks\.net|snowflakecomputing\.com)/gi, 'a real-looking service host'],
   [/[A-Za-z]:\\(Users|home)\\[^\s"'<]+/g, 'a local Windows path'],
   [/\/(Users|home)\/(?!you\b|runner\b)[a-z][a-z0-9_-]+\//g, 'a local home folder'],
-  [/OneDrive|ramse\b|Ramsey/g, 'a local name'],
+  // Ramseyxlil, the public GitHub handle in funding.json, is allowed.
+  [/OneDrive|ramse\b|Ramsey(?!xlil\b)/g, 'a local name'],
   [/countermark-dev\/internal\b/g, 'the internal repository'],
   [/\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/g, 'a GitHub token'],
   [/\bsk-[A-Za-z0-9_-]{20,}/g, 'an API key'],
