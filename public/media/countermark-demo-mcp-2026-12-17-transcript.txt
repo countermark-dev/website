@@ -1,0 +1,65 @@
+Countermark on an MCP agent (2 minutes 45 seconds, voiced, with captions)
+
+Real runs of Countermark 0.2.4 on our own test agent served as an MCP server, answering from a Databricks metric view, recorded December 17, 2026. Not a customer.
+
+This agent is an MCP server.
+
+A developer tries it in the MCP Inspector, the tool for testing MCP servers.
+
+We add the server's address and connect over streamable HTTP.
+
+It has one tool, ask.
+
+We call it with our question.
+
+The agent writes SQL, runs it on Databricks, and answers.
+
+It says 33.92%. A clear answer. It's wrong.
+
+The agent reads this metric view in Databricks.
+
+So we ask the metric view directly.
+
+Fiscal 2025 starts in April 2024, so the query moves each date on by nine months to line up the fiscal quarters.
+
+The right answer is 35.11%.
+
+countermark init connects to the same MCP server and calls the same tool.
+
+In the config, we name the metric view, the month the fiscal year starts, and the Databricks warehouse.
+
+doctor checks the server, finds the ask tool, and asks one test question.
+
+gen writes the test questions, each with its right answer from Databricks.
+
+run asks the agent 40 of them, three times each.
+
+The score is 68.
+
+Twelve questions failed. Five read the fiscal year as the calendar year, and three gave different answers between runs.
+
+The report is one HTML file, and it stays on this machine.
+
+It groups the failures by cause, so you can fix the biggest one first.
+
+For each failure, it shows the agent's answer and the right one, both queries side by side, and how to fix it.
+
+This agent's rules live in a text file in the team's repo.
+
+We add the calendar rules: when the fiscal year starts, the fiscal quarters, and what last quarter means.
+
+Saved.
+
+Then the team deploys it to the MCP app the way they always do.
+
+Now we ask only the failed questions again, three times each.
+
+The score goes from 68 to 98, and twelve questions are fixed.
+
+Back in the Inspector, the same tool and the same question.
+
+35.11%. The right answer.
+
+Test your MCP server before your users do.
+
+countermark.sh.
