@@ -8,35 +8,21 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { live, liveDate, asked, test, causeName } from '../data/live';
+import { live, asked, test, causeName } from '../data/live';
 import suite from '../data/live-suite.json';
 import Stage from '../components/stage/Stage.astro';
 import { platforms } from '../data/platforms';
 import { oneLiner } from '../data/install';
 import { launched } from '../site.config';
-import { demoHome, demoDatabricks } from '../data/media';
+import { clipDatabricks } from '../data/media';
 import gen from '../data/cli/screens/05-gen.plain.txt?raw';
 import '../styles/home.css';
-
-/** "2995" -> "2,995"; anything else as it is. */
-const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') : s);
-/** A short cause name for the row chips. */
-const chip: Record<string, string> = { 'fiscal-calendar': 'Fiscal year', 'other-period': 'Wrong period' };
-
-// The report window: five tests from the live run, as the run scored them.
-const rows = ['t-0005', 't-0006', 't-0109', 't-0151', 't-0138'].map((id) => {
-  const t = test(id);
-  const cause = t.note === 'fiscal vs calendar year' ? 'fiscal-calendar' : t.note === 'different period' ? 'other-period' : '';
-  if (t.verdict === 'fail' && !cause) throw new Error(`${id} failed without a cause the home page can show.`);
-  return { id, q: t.question, got: num(t.got), pass: t.verdict === 'pass', chip: t.verdict === 'pass' ? 'Pass' : chip[cause] };
-});
 
 // The cause card: t-0006, with the filters both queries really used.
 const hook = test('t-0006');
 for (const part of ["df['FY']==2026", "'Date'[Year] = 2026"]) {
   if (!`${hook.agent_query}${hook.expected_query}`.includes(part)) throw new Error(`t-0006's queries no longer contain ${part}.`);
 }
-const ringOff = Math.round(314 * (1 - live.score / 100));
 
 // The three steps. Lines are what the CLI printed and ran.
 const genLines = gen.trim().split('\n').filter((l) => l.startsWith('[ok]') && !/sampling/.test(l)).map((l) => l.replace('[ok] ', ''));
@@ -103,70 +89,25 @@ const canInstall = launched && oneLiner.works;
 <p class="hwho">For data teams who build AI agents on Microsoft Fabric, Databricks Genie, Microsoft Foundry, Snowflake or their own stack.</p>
 <div class="row cta" data-ib-after>
 <a class="btn primary" href="/download"><Icon name="download" size={18} width={2} />Install Countermark</a>
-<a class="btn ghost" href="#watch"><Icon name="play" size={18} />Watch the demo</a>
+<a class="btn ghost" href="/example-report"><Icon name="file" size={18} />See an example report</a>
 </div>
 
 <div class="stagewrap">
 <div class="ribbon" aria-hidden="true"></div>
-<figure class="window" aria-labelledby="win-cap">
-<div class="winbar" aria-hidden="true"><span></span><span></span><span></span><span class="url">countermark-report.html</span></div>
-<div class="winbody">
-<div class="scorebox">
-<p class="tag">SALES AGENT · LIVE RUN</p>
-<div class="ringbox">
-<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="track" /><circle cx="60" cy="60" r="50" class="arc" style={`--off:${ringOff}`} transform="rotate(-90 60 60)" /></svg>
-<p><b>{live.score}</b><span>score</span></p>
-</div>
-<p class="counts"><span><b>{live.counts.pass}</b> pass</span><span><b>{live.counts.fail}</b> fail</span><span><b>{live.counts.unclear}</b> unclear</span></p>
-</div>
-<ul class="rows" aria-label={`Five of the ${asked} answers`}>
-{rows.map((r, i) => (
-<li class="rrow" style={`--i:${i}`}>
-<span class:list={['mark', r.pass ? 'ok' : 'bad']}><Icon name={r.pass ? 'check' : 'x'} size={14} width={3} label={r.pass ? 'Pass' : 'Fail'} /></span>
-<span class="q">{r.q}</span>
-<span class="got"><span class="sr">The agent said </span>{r.got}</span>
-<span class:list={['chip', !r.pass && 'bad']}>{r.pass ? <span aria-hidden="true">Pass</span> : <><span class="sr">Cause: </span>{r.chip}</>}</span>
-</li>
-))}
-</ul>
+<figure class="window hclip" data-hero-clip aria-labelledby="win-cap">
+<div class="winbar" aria-hidden="true"><span></span><span></span><span></span><span class="url">Countermark on Databricks Genie</span></div>
+<div class="clipframe">
+<video id="hero-clip" autoplay muted loop playsinline preload="metadata" poster={clipDatabricks.poster} width="1280" height="720" aria-label={`Clip, ${clipDatabricks.length}, no sound: ${clipDatabricks.label}`}>
+<source src={clipDatabricks.src} type="video/mp4" />
+</video>
+<script is:inline>(function(){var v=document.getElementById('hero-clip'),p={};try{p=JSON.parse(localStorage.getItem('cm-prefs')||'{}')||{}}catch(e){}if(p.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.autoplay=false;v.pause()}})()</script>
+<button type="button" class="cliptoggle js-only" data-clip-toggle aria-label="Play the clip"><Icon name="pause" size={14} class="i-pause" /><Icon name="play" size={14} class="i-play" /></button>
 </div>
 </figure>
-<aside class="catch" aria-labelledby="catch-h">
-<div class="ch"><span class="tile amber sm"><Icon name="cal" size={18} width={2} /></span><h2 id="catch-h">{causeName['fiscal-calendar']}</h2></div>
-<p>Asked about clothing returns in 2026, the agent used <code>FY == 2026</code>. Your model says <code>Year = 2026</code>.</p>
-<div class="nums"><p><span>Agent</span><s>{hook.got}</s></p><p><span>Right answer</span><b>{hook.expected}</b></p></div>
-</aside>
 </div>
-<div class="herofoot">
-<p class="small" id="win-cap">A live run on our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer. <a href="/example-report">Read the full report</a>.</p>
-<button type="button" class="pause js-only" data-what="the report animation" aria-label="Pause the report animation"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
-</div>
+<p class="small herofoot" id="win-cap">Real runs of Countermark 0.2.4 on our own Databricks Genie test space, recorded December 17, 2026. Not a customer. <a href="/docs/databricks">How to test a Genie space</a>.</p>
 </section>
 
-<section class="wrap hs vid" id="watch" aria-labelledby="h-vid">
-<h2 class="h2" id="h-vid">Watch it test a real agent. <span class="dim">Genie gets a fiscal quarter wrong. Countermark finds why, and the fix proves it.</span></h2>
-<figure class="vidbox" data-video>
-<div class="vidframe">
-<video class="vid" preload="none" poster={demoHome.poster} width="1280" height="720" muted loop playsinline controls aria-describedby="vid-cap">
-<source src={demoHome.src} type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src={demoHome.captions} default />
-</video>
-<button type="button" class="vbig js-only" data-vbig tabindex="-1" aria-hidden="true"><Icon name="play" size={30} /></button>
-</div>
-<figcaption class="vbar">
-<button type="button" class="vctl js-only" data-vplay aria-label="Play the demo video"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
-<span class="small" id="vid-cap">The Databricks Genie demo, no sound, captions on. Real runs of Countermark 0.2.4 on our own Genie test space, recorded December 17, 2026. Not a customer.</span>
-</figcaption>
-</figure>
-<p class="vwatch"><a href={demoDatabricks.src} data-watch><Icon name="sound" size={16} />Watch with sound<span class="dim"> ({demoDatabricks.length})</span></a></p>
-<dialog class="vdlg js-only" aria-labelledby="vdlg-t">
-<div class="vdlg-h"><p class="vdlg-t" id="vdlg-t">The Databricks Genie demo, with sound, {demoDatabricks.length}</p><button type="button" class="vctl" data-vclose aria-label="Close the video"><Icon name="x" size={18} /></button></div>
-<video class="vid" preload="none" poster={demoDatabricks.poster} width="1920" height="1080" controls playsinline>
-<source src={demoDatabricks.src} type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src={demoDatabricks.captions} default />
-</video>
-</dialog>
-</section>
 
 <section class="wrap hs strip" id="platforms" aria-labelledby="h-strip">
 <h2 class="eyebrow" id="h-strip">Built for the platforms your agents run on</h2>

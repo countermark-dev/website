@@ -9,11 +9,10 @@ Countermark asks a Databricks Genie space your test questions and checks each an
 
 <!-- demo -->
 <figure class="demo-video">
-<video controls preload="none" playsinline width="1920" height="1080" poster="/media/countermark-demo-databricks-2026-12-17-poster.webp" aria-describedby="databricks-demo-cap">
-<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-demo-databricks-2026-12-17.mp4" type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src="/media/countermark-demo-databricks-2026-12-17.vtt" default />
+<video data-clip controls muted loop playsinline preload="none" width="1280" height="720" poster="/media/countermark-clip-databricks-2026-12-17-poster.webp" aria-label="Clip, 20 s, no sound: Genie says 33.9% for gross margin in Q1 of fiscal 2025. Countermark runs 40 questions and scores 83. The report gives the cause: calendar Q1, not fiscal Q1. The fiscal rules go into Genie's instructions, the re-run scores 100, and Genie now says 35.1%.">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-clip-databricks-2026-12-17.mp4" type="video/mp4" />
 </video>
-<figcaption id="databricks-demo-cap">3 min, with sound and captions. Real runs of Countermark 0.2.4 on our own Genie test space over a metric view, recorded December 17, 2026: a score of 83, the fiscal calendar added to the space's instructions in Genie, then 100. Not a customer. <a href="/media/countermark-demo-databricks-2026-12-17-transcript.txt">Read the transcript</a>.</figcaption>
+<figcaption>20 seconds, no sound. Real runs of Countermark 0.2.4 on our own Genie test space over a metric view, recorded December 17, 2026. Not a customer.</figcaption>
 </figure>
 <!-- /demo -->
 

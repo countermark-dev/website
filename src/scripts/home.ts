@@ -2,7 +2,6 @@
 // install-bar.ts). The page reads the same without this:
 // every number, step and the demo's output are already in the HTML.
 import { tryCli } from './try-cli';
-import { demoVideo } from './demo-video';
 import { paused } from './motion';
 import { motionOff } from './prefs';
 
@@ -88,5 +87,4 @@ export function home(): void {
   counter();
   steps();
   tryCli();
-  demoVideo();
 }

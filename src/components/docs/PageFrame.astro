@@ -25,7 +25,9 @@ const onHome = Astro.locals.starlightRoute.entry.id === 'docs';
 <script>
   import { copyButtons, codeBlockButtons } from '../../scripts/copy';
   import { pauseButtons } from '../../scripts/motion';
+  import { clips } from '../../scripts/clips';
   codeBlockButtons();
   copyButtons();
   pauseButtons();
+  clips();
 </script>
