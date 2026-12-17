@@ -312,7 +312,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -997,6 +997,10 @@
           "snowflake": {
             "type": "object",
             "description": "Snowflake: account, warehouse, role, auth."
+          },
+          "dbt": {
+            "type": "object",
+            "description": "dbt MetricFlow: project_dir, command (mf by default), fiscal_start. Runs mf query, which only reads."
           },
           "demo": {
             "type": "object",
@@ -2935,6 +2939,76 @@
       "title": "there are no sources",
       "fix": [
         "add a question file under sources: (- file: tests/questions.csv), or a data platform under engine:"
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "config",
+      "title": "engine.dbt.fiscal_start is …",
+      "fix": [
+        "use a month number from 1 to 12"
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "config",
+      "title": "a … source doesn't work with engine: dbt",
+      "fix": [
+        "use auto (the project's metrics) or a question file"
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "config",
+      "title": "engine.dbt.metric … isn't in the project",
+      "fix": [
+        "use one of its metrics, like …"
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "check",
+      "title": "MetricFlow installed",
+      "what": "…",
+      "fix": [
+        "Install it with pip install dbt-metricflow, or set engine.dbt.command to its path."
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "check",
+      "title": "dbt metrics readable",
+      "what": "…",
+      "fix": [
+        "Run dbt parse in the project, then try again."
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "check",
+      "title": "dbt metrics readable",
+      "what": "…, no dates",
+      "why": [
+        "mf query couldn't group … by metric_time, so there are no period questions."
+      ],
+      "fix": [
+        "Check that the metric has a time dimension, and that the data warehouse is reachable from dbt."
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/dbt.go",
+      "kind": "check",
+      "title": "mf query answers",
+      "what": "…",
+      "fix": [
+        "Run the same mf query yourself to see why: …"
       ]
     },
     {
