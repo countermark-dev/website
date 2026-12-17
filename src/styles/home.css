@@ -225,10 +225,11 @@
 .js .vctl.js-only { display: inline-flex; }
 .vctl .i-pause, [data-playing] .vctl .i-play { display: none; }
 [data-playing] .vctl .i-pause { display: block; }
-.vctl .i-sound, [data-sound] .vctl .i-muted { display: none; }
-[data-sound] .vctl .i-sound { display: block; }
 .vwatch { margin: 1.2rem 0 0; }
-.vwatch a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--ink); }
+.vwatch a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line2); border-radius: 999px; background: var(--card); font-size: .92rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+.vwatch a:hover { background: var(--soft); }
+.vwatch a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vwatch .dim { font-weight: 400; color: var(--muted); }
 .vdlg { width: min(96vw, 1200px); max-width: none; padding: 0; border: 0; border-radius: 16px; background: #0D0D12; color: #fff; }
 .vdlg::backdrop { background: rgba(13, 13, 18, .78); }
 .vdlg-h { display: flex; align-items: center; gap: 1rem; padding: .6rem .6rem .6rem 1.2rem; }

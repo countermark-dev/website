@@ -14,7 +14,7 @@ import Stage from '../components/stage/Stage.astro';
 import { platforms } from '../data/platforms';
 import { oneLiner } from '../data/install';
 import { launched } from '../site.config';
-import { demoShort, demoFull } from '../data/media';
+import { demoHome, demoDatabricks } from '../data/media';
 import gen from '../data/cli/screens/05-gen.plain.txt?raw';
 import '../styles/home.css';
 
@@ -144,27 +144,26 @@ const canInstall = launched && oneLiner.works;
 </section>
 
 <section class="wrap hs vid" id="watch" aria-labelledby="h-vid">
-<h2 class="h2" id="h-vid">Watch it test a real agent. <span class="dim">Four runs, one fix, then a second fix.</span></h2>
+<h2 class="h2" id="h-vid">Watch it test a real agent. <span class="dim">Genie gets a fiscal quarter wrong. Countermark finds why, and the fix proves it.</span></h2>
 <figure class="vidbox" data-video>
 <div class="vidframe">
-<video class="vid" preload="none" poster={demoShort.poster} width="1280" height="720" muted loop playsinline controls aria-describedby="vid-cap">
-<source src={demoShort.src} type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src={demoShort.captions} default />
+<video class="vid" preload="none" poster={demoHome.poster} width="1280" height="720" muted loop playsinline controls aria-describedby="vid-cap">
+<source src={demoHome.src} type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src={demoHome.captions} default />
 </video>
 <button type="button" class="vbig js-only" data-vbig tabindex="-1" aria-hidden="true"><Icon name="play" size={30} /></button>
 </div>
 <figcaption class="vbar">
 <button type="button" class="vctl js-only" data-vplay aria-label="Play the demo video"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
-<button type="button" class="vctl js-only" data-vmute aria-label="Turn on sound"><Icon name="muted" size={18} class="i-muted" /><Icon name="sound" size={18} class="i-sound" /></button>
-<span class="small" id="vid-cap">The {demoShort.length} cut, captions on. Real runs on our own Microsoft Foundry test agent over sample data, recorded December 13, 2026. Not a customer.</span>
+<span class="small" id="vid-cap">The Databricks Genie demo, no sound, captions on. Real runs of Countermark 0.2.4 on our own Genie test space, recorded December 17, 2026. Not a customer.</span>
 </figcaption>
 </figure>
-<p class="vwatch"><a href={demoFull.src} data-watch><Icon name="play" size={16} />Watch the full 3-minute demo</a></p>
+<p class="vwatch"><a href={demoDatabricks.src} data-watch><Icon name="sound" size={16} />Watch with sound<span class="dim"> ({demoDatabricks.length})</span></a></p>
 <dialog class="vdlg js-only" aria-labelledby="vdlg-t">
-<div class="vdlg-h"><p class="vdlg-t" id="vdlg-t">The full demo, {demoFull.length}</p><button type="button" class="vctl" data-vclose aria-label="Close the video"><Icon name="x" size={18} /></button></div>
-<video class="vid" preload="none" poster={demoFull.poster} width="1920" height="1080" controls playsinline>
-<source src={demoFull.src} type="video/mp4" />
-<track kind="captions" srclang="en" label="English" src={demoFull.captions} default />
+<div class="vdlg-h"><p class="vdlg-t" id="vdlg-t">The Databricks Genie demo, with sound, {demoDatabricks.length}</p><button type="button" class="vctl" data-vclose aria-label="Close the video"><Icon name="x" size={18} /></button></div>
+<video class="vid" preload="none" poster={demoDatabricks.poster} width="1920" height="1080" controls playsinline>
+<source src={demoDatabricks.src} type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src={demoDatabricks.captions} default />
 </video>
 </dialog>
 </section>

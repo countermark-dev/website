@@ -141,6 +141,8 @@
 
 /* A demo video in a docs page: full width, click to play, captions under it. */
 .dbody .demo-video { margin: 1.4rem 0; }
+/* Above a demo that isn't the page's own platform: says which platform it shows. */
+.dbody .demo-note { margin: 1.4rem 0 -.6rem; padding: .5rem .85rem; border-left: 4px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; font-size: .95rem; color: var(--ink); }
 .dbody .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--code); }
 .dbody .demo-video figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
 .dbody .demo-video video:focus, .dbody .demo-video video:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }

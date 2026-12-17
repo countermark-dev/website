@@ -32,13 +32,13 @@
   {
     "id": "http",
     "name": "Your own agent over HTTP",
-    "stage": "Public preview",
+    "stage": "Generally available",
     "limitations": null
   },
   {
     "id": "mcp",
     "name": "MCP agents",
-    "stage": "Public preview",
+    "stage": "Generally available",
     "limitations": null
   },
   {

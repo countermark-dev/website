@@ -7,12 +7,22 @@ description: Test an agent you built, through the HTTP endpoint it already has.
 
 If you can send your agent a question over HTTP, Countermark can test it: agents built with LangGraph, CrewAI, the OpenAI Agents SDK or a FastAPI service all work. Countermark sends one question per call and checks each answer against right answers from your own data platform or your own test file.
 
+<!-- demo -->
+<figure class="demo-video">
+<video controls preload="none" playsinline width="1920" height="1080" poster="/media/countermark-demo-http-2026-12-17-poster.webp" aria-describedby="http-demo-cap">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-demo-http-2026-12-17.mp4" type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src="/media/countermark-demo-http-2026-12-17.vtt" default />
+</video>
+<figcaption id="http-demo-cap">2 min 48 s, with sound and captions. Real runs of Countermark 0.2.4 on our own test agent, a small web app that answers over HTTP from a Databricks metric view, recorded December 17, 2026: a score of 70, the calendar rules added to the agent's instructions file and deployed, then 98. Not a customer. <a href="/media/countermark-demo-http-2026-12-17-transcript.txt">Read the transcript</a>.</figcaption>
+</figure>
+<!-- /demo -->
+
 ## Prerequisites
 
 - **Your agent's URL**, and any headers it needs, set from environment variables.
 - **A source of right answers**: a data platform you can read under `engine:` (Power BI or Fabric, Databricks, Snowflake), or a question file with the right answers in it. See [Where the right answers come from](#where-the-right-answers-come-from).
 - **Permissions** only on the data platform you name. Your agent's own access is up to your agent.
-- **Cost.** Countermark doesn't bill anything. Your agent's model calls and the engine's queries cost what they usually do. We haven't measured them. See [Cost](#cost).
+- **Cost.** Countermark doesn't bill anything. Your agent's model calls and the engine's queries cost what they usually do. In our live test they cost about $0.0002 an answer. See [Cost](#cost).
 
 [`countermark doctor`](/docs/commands/doctor) checks the connection and says how to fix what fails.
 
@@ -212,9 +222,24 @@ Follow [Add Countermark to GitHub Actions](/docs/github-actions) or [Add Counter
 
 ## Cost
 
-We haven't measured the cost of testing an HTTP agent: it depends on your agent. Each test is one call to your agent, which runs whatever models and tools it uses. Working out the right answers runs queries on the engine's data platform, billed as that platform's page says. The `demo` engine and a question file cost nothing.
+Each test is one call to your agent, which runs whatever models and tools it uses. Working out the right answers runs queries on the engine's data platform, billed as that platform's page says.
+
+What our own live test used (December 16, 2026): a small agent on Azure App Service that asks gpt-4.1-nano (Global Standard, East US) to write one SQL query, runs it on a Databricks SQL warehouse and words the answer. Tokens are from Azure Monitor; prices are Azure's list prices ($0.10 per million input tokens, $0.40 per million output tokens).
+
+| Instructions | Tokens an answer | Model cost an answer |
+|---|---|---|
+| Short (the metric view and its measures) | About 880 in, 126 out | About $0.00014 |
+| With the date and calendar rules added | About 1,730 in, 110 out | About $0.00022 |
+
+So `run --sample 40 --repeat 3`, 120 questions, cost about 3 cents in model calls. Your agent's model, prompt and tools set its cost, so check your own usage after `--sample 10`. Working out the right answers ran on a Databricks trial workspace, so we didn't pay for that warehouse time. Outside a trial, the warehouse costs money for the time it runs, as [Databricks Genie](/docs/databricks#cost) says. The `demo` engine and a question file cost nothing.
 
 `run` says how many questions it asks before it starts. Start with `--sample 10`. [Keep costs down](/docs/costs) has more ways to spend less.
+
+### When your agent's model is rate limited
+
+If your agent's model deployment hits its tokens-per-minute limit and your agent returns an error instead of an answer, Countermark leaves those questions out of the score and says how many weren't answered and what the agent said. The run doesn't count as finished, so a CI job fails instead of passing on fewer questions.
+
+The fix is to raise the deployment's limit. On Azure Global Standard you pay for tokens, not for the limit, so a higher limit costs nothing more for the same questions. Then ask only the unanswered questions again with `countermark run --resume`.
 
 ## Limitations
 

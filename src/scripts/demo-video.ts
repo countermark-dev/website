@@ -2,10 +2,10 @@
 // browser's own controls, which loads nothing until you press play. With it:
 // the video starts muted, with captions, when it scrolls into view, and stops
 // when it leaves. With motion off (reduced motion, or the panel) it never
-// starts by itself: the poster shows with a play button. Our own buttons
-// replace the browser's: play or pause, and sound on or off.
-// "Watch the full 3-minute demo" opens the full cut in a dialog, with its
-// captions; without this script the link opens the video file itself.
+// starts by itself: the poster shows with a play button. Our own play or
+// pause button replaces the browser's. The loop has no sound: "Watch with
+// sound" opens the voiced cut in a dialog, with its captions; without this
+// script the link opens the video file itself.
 import { motionOff } from './prefs';
 
 function captionsOn(v: HTMLVideoElement): void {
@@ -15,9 +15,8 @@ function captionsOn(v: HTMLVideoElement): void {
 function shortVideo(box: HTMLElement): HTMLVideoElement | null {
   const v = box.querySelector<HTMLVideoElement>('video');
   const play = box.querySelector<HTMLButtonElement>('[data-vplay]');
-  const mute = box.querySelector<HTMLButtonElement>('[data-vmute]');
   const big = box.querySelector<HTMLButtonElement>('[data-vbig]');
-  if (!v || !play || !mute || !big) return null;
+  if (!v || !play || !big) return null;
   v.controls = false;
   v.muted = true;
   captionsOn(v);
@@ -29,8 +28,6 @@ function shortVideo(box: HTMLElement): HTMLVideoElement | null {
     const on = !v.paused;
     box.toggleAttribute('data-playing', on);
     play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} the demo video`);
-    box.toggleAttribute('data-sound', !v.muted);
-    mute.setAttribute('aria-label', v.muted ? 'Turn on sound' : 'Turn off sound');
   };
   const start = () => { captionsOn(v); v.play().catch(() => show()); };
   const toggle = () => {
@@ -38,8 +35,7 @@ function shortVideo(box: HTMLElement): HTMLVideoElement | null {
   };
   play.addEventListener('click', toggle);
   big.addEventListener('click', toggle);
-  mute.addEventListener('click', () => { v.muted = !v.muted; show(); });
-  for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, show);
+  for (const e of ['play', 'pause']) v.addEventListener(e, show);
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {

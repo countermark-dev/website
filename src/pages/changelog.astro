@@ -14,6 +14,20 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.5">0.2.5, December 17, 2026</h2>
+<p>HTTP and MCP agents are Generally available, countermark.exe carries Windows version information, <code>run --resume</code> keeps <code>--repeat</code>, and Genie test conversations are deleted even when a run is throttled.</p>
+<h3>Changed</h3>
+<ul>
+<li>HTTP and MCP agents are now tested live and Generally available: our own agent of each kind, on Azure App Service with gpt-4.1-nano, run against right answers from a real metric view on Azure Databricks. Countermark itself bills nothing; the model calls in that test cost about $0.0002 an answer, measured in December 2026.</li>
+<li>countermark.exe now carries Windows version information (product name, version, description, copyright) and a manifest that asks for no admin rights. Before, Windows showed nothing in its Details tab, and the winget validation's Defender scan blocked the 0.2.4 installer.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><code>run --resume</code> after a run with <code>--repeat 3</code> asked the questions that were left only once and saved the run as asked once, so <code>diff</code> showed "asked once" instead of the flip rate. It now asks them as many times as the run did, unless you give <code>--repeat</code> again. Found while recording the MCP demo, when the agent couldn't reach its database for a moment and 4 questions went unanswered.</li>
+<li>A Databricks run could leave a test conversation in the Genie space and say "1 test conversation couldn't be deleted". A run asks Genie near its rate limit, and a delete that was throttled had only 15 seconds to get through. Deletes now wait up to 2 minutes for their turn, any that still fail are tried again at the end of the run, and the warning says what Databricks answered. Found in the Databricks live test, where each run left one.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.5`}>v0.2.5 on GitHub</a></p>
+
 <h2 id="v0.2.4">0.2.4, December 16, 2026</h2>
 <p>HTTP and MCP agents now work with <code>engine: databricks</code>, a wrong answer is called rounding only when it is the right one rounded, and <code>init</code> says what its config still needs.</p>
 <h3>Fixed</h3>

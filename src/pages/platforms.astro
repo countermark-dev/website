@@ -7,6 +7,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Stage from '../components/stage/Stage.astro';
 import { platforms, stages, type Stage as S } from '../data/platforms';
+import { platformDemo } from '../data/media';
 
 const order: S[] = ['ga', 'preview', 'planned'];
 ---
@@ -24,6 +25,15 @@ const order: S[] = ['ga', 'preview', 'planned'];
 {platforms.map((p) => (
 <li class="card" data-platform={p.id} data-stage={p.stage}>
 <div class="ph"><span class={`tile ${p.tile}`}><Icon name={p.icon} size={22} /></span><h2>{p.name}</h2></div>
+{(() => { const { demo, standIn } = platformDemo(p.id); return (
+<figure class="pdemo">
+{standIn && <p class="pnote">Shown on Databricks. The steps are the same for {p.nav}: connect, run, read the report, fix.</p>}
+<video controls preload="none" playsinline width="1920" height="1080" poster={demo.poster} aria-label={`Demo video${standIn ? ' on Databricks' : ''} for ${p.name}, ${demo.length}, with captions`}>
+<source src={demo.src} type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src={demo.captions} default />
+</video>
+</figure>
+); })()}
 <div class="st"><Stage stage={p.stage} link long />{p.limitations && <p class="lim"><span>Limitations:</span> {p.limitations}</p>}</div>
 <div class="what">
 <h3>What you can test</h3>
@@ -74,5 +84,9 @@ const order: S[] = ['ga', 'preview', 'planned'];
   .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
   .links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; }
   .next { margin-top: 2rem; }
+  .pdemo { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+  .pdemo :global(video) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); background: var(--code); }
+  .pdemo :global(video:focus), .pdemo :global(video:focus-within) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .pdemo :global(.pnote) { margin: 0; font-size: .88rem; color: var(--ink2); padding-left: .6rem; border-left: 3px solid var(--accent); }
 </style>
 </Base>

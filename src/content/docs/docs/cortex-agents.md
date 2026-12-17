@@ -7,6 +7,17 @@ description: Test a Cortex Agent against the semantic views its Cortex Analyst t
 
 Countermark asks a Snowflake Cortex Agents object each test question, with no thread, and scores its final answer as the person asking would see it. The right answers come from the semantic views its Cortex Analyst tools use, with their verified queries.
 
+<!-- demo -->
+<p class="demo-note">Shown on Databricks. The steps are the same for Snowflake Cortex Agents: connect, run, read the report, fix.</p>
+<figure class="demo-video">
+<video controls preload="none" playsinline width="1920" height="1080" poster="/media/countermark-demo-databricks-2026-12-17-poster.webp" aria-describedby="cortex-agents-demo-cap">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-demo-databricks-2026-12-17.mp4" type="video/mp4" />
+<track kind="captions" srclang="en" label="English" src="/media/countermark-demo-databricks-2026-12-17.vtt" default />
+</video>
+<figcaption id="cortex-agents-demo-cap">The Databricks Genie demo, 3 min, with sound and captions. Real runs of Countermark 0.2.4 on our own Genie test space over a metric view, recorded December 17, 2026: a score of 83, the fiscal calendar added to the space's instructions in Genie, then 100. Not a customer. <a href="/media/countermark-demo-databricks-2026-12-17-transcript.txt">Read the transcript</a>.</figcaption>
+</figure>
+<!-- /demo -->
+
 ## Prerequisites
 
 :::danger[Warning]

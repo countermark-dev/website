@@ -28,10 +28,32 @@ export const demoFabric = {
   length: '1:26',
 };
 
-export const demoDatabricks = {
-  // 1920x1080, the 1:26 Databricks Genie demo, captions only. Shown on /docs/databricks.
-  src: `${base}/demo-databricks.mp4`,
-  poster: '/media/demo-databricks-poster.webp',
-  captions: '/media/demo-databricks.vtt',
-  length: '1:26',
+// The voiced platform demos, 1920x1080, recorded December 17, 2026 from real
+// screens and real runs. Each has captions and a transcript beside its poster.
+export type Demo = { src: string; poster: string; captions: string; transcript: string; length: string; platform: string };
+const demo = (id: string, platform: string, length: string, date = '2026-12-17'): Demo => {
+  const n = `countermark-demo-${id}-${date}`;
+  return { src: `${base}/${n}.mp4`, poster: `/media/${n}-poster.webp`, captions: `/media/${n}.vtt`, transcript: `/media/${n}-transcript.txt`, length, platform };
 };
+export const demoDatabricks = demo('databricks', 'Databricks', '3:00');
+export const demoHttp = demo('http', 'HTTP', '2:48');
+export const demoMcp = demo('mcp', 'MCP', '2:45');
+
+export const demoHome = {
+  // 1280x720, no sound: the Databricks demo for the home page, muted and
+  // looping, with the same captions. "Watch with sound" opens demoDatabricks.
+  src: `${base}/countermark-demo-databricks-2026-12-17-home.mp4`,
+  poster: demoDatabricks.poster,
+  captions: demoDatabricks.captions,
+  length: demoDatabricks.length,
+};
+
+// The demo each platform shows. A platform without its own video shows the
+// Databricks one, under a line that says so (standIn).
+export function platformDemo(id: string): { demo: Demo | typeof demoFabric; standIn: boolean } {
+  if (id === 'fabric') return { demo: demoFabric, standIn: false };
+  if (id === 'databricks') return { demo: demoDatabricks, standIn: false };
+  if (id === 'http') return { demo: demoHttp, standIn: false };
+  if (id === 'mcp') return { demo: demoMcp, standIn: false };
+  return { demo: demoDatabricks, standIn: true };
+}

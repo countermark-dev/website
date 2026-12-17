@@ -1,0 +1,67 @@
+Countermark on your own agent over HTTP (2 minutes 48 seconds, voiced, with captions)
+
+Real runs of Countermark 0.2.4 on our own test agent, a small web app that answers over HTTP from a Databricks metric view, recorded December 17, 2026. Not a customer.
+
+This is a sales team's chat page.
+
+Behind it is their own agent, a small web app that answers over HTTP.
+
+We open the browser's network panel to see what the page sends, and ask our question.
+
+The page sends one POST request to /ask with the question.
+
+The agent writes SQL, runs it on Databricks, and sends back an answer with the SQL it ran.
+
+It says 33.92%.
+
+It sounds sure. It's wrong.
+
+The agent reads this metric view in Databricks.
+
+So we ask the metric view directly.
+
+Fiscal 2025 starts in April 2024, so the query moves each date on by nine months to line up the fiscal quarters.
+
+The right answer is 35.11%.
+
+countermark init points at the agent's /ask address, the same one the chat page uses.
+
+In the config, we say where the reply keeps its SQL, and which metric view and warehouse give the right answers.
+
+doctor sends the agent one test question and checks that Databricks is readable.
+
+gen writes the test questions, each with its right answer from Databricks.
+
+run asks the agent 40 of them, three times each.
+
+The score is 70.
+
+Ten questions failed. Five of them read the fiscal year as the calendar year.
+
+The report is one HTML file, and it stays on this machine.
+
+It groups the failures by cause, so you can fix the biggest one first.
+
+For each failure, it shows the agent's answer and the right one, both queries side by side, and how to fix it.
+
+This agent's rules live in a text file in the team's repo.
+
+We add the calendar rules: when the fiscal year starts, the fiscal quarters, and what last quarter means.
+
+Saved.
+
+Then the team deploys it the way they always do.
+
+Now we ask only the failed questions again, three times each.
+
+The score goes from 70 to 98, and eleven questions are fixed.
+
+One still fails, the gross margin last quarter, so there's more to do.
+
+Back on the chat page, the same question.
+
+35.11%. The right answer.
+
+Test the agent behind your chat page.
+
+countermark.sh.
