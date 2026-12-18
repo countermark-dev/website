@@ -19,6 +19,8 @@ app.http('pv', {
     let ref = typeof body?.ref === 'string' ? body.ref.toLowerCase() : '';
     if (!PATH.test(path) || path.startsWith('/_')) return { status: 400 };
     if (!DOMAIN.test(ref)) ref = '';
+    // Our own test views say so, and the analytics job leaves them out.
+    const internal = body?.internal === true;
     if (!key) return { status: 204 };
     try {
       await fetch('https://us.i.posthog.com/i/v0/e/', {
@@ -35,6 +37,7 @@ app.http('pv', {
             $process_person_profile: false,
             $geoip_disable: true,
             $ip: null,
+            ...(internal ? { internal: true } : {}),
           },
         }),
         signal: AbortSignal.timeout(3000),
