@@ -9,7 +9,7 @@ At the end, you'll have an Azure pipeline that installs Countermark, runs your t
 ## Before you start
 
 - A repository with `countermark.yaml` and the tests file from `countermark gen`, both committed.
-- A Linux agent, such as the Microsoft-hosted `ubuntu-latest`. The install script is for Linux and macOS.
+- A Linux agent, such as the Microsoft-hosted `ubuntu-latest`. The install script is for Linux and macOS. For a self-hosted Windows agent, see [Self-hosted Windows agents](#self-hosted-windows-agents).
 - A sign-in that works without a person: a service principal, a token or a key pair. See [Use a service principal](/docs/service-principal).
 - Permission to create pipelines and pipeline variables in the project.
 - Time: about 15 minutes.
@@ -20,7 +20,7 @@ Every pipeline run sends every test to your agent. On Microsoft Fabric, answers 
 :::
 
 :::note
-We haven't run this pipeline against a real agent on record. It uses the same commands as the [GitHub Action](/docs/github-actions), which we have.
+We ran this pipeline on December 18, 2026, with the built-in sample agent, on a Microsoft-hosted Ubuntu agent and on a self-hosted Windows agent. We haven't run it against a real agent on record. It uses the same commands as the [GitHub Action](/docs/github-actions), which we have.
 :::
 
 ## Steps
@@ -62,7 +62,7 @@ steps:
       echo "##vso[task.prependpath]$HOME/.local/bin"
     displayName: Install Countermark
     env:
-      CM_VERSION: 0.2.5
+      CM_VERSION: 0.2.7
 
   - script: countermark run --gate 75
     displayName: Run Countermark
@@ -96,9 +96,29 @@ What each part does:
 - `countermark report --format junit` writes `countermark-junit.xml` from the same run, with one test case per test. Unclear answers count as failures in JUnit, so they're visible.
 - `condition: always()` exports and publishes the results even when the gate fails.
 
+#### Self-hosted Windows agents
+
+On a self-hosted Windows agent, use your agent pool and install with the PowerShell script instead. Change the `pool` and the first step, and keep the other steps:
+
+```yaml
+pool:
+  name: Default
+
+steps:
+  - powershell: |
+      irm https://countermark.sh/install.ps1 | iex
+      Write-Host "##vso[task.prependpath]$env:CM_INSTALL_DIR"
+    displayName: Install Countermark
+    env:
+      CM_VERSION: 0.2.7
+      CM_INSTALL_DIR: $(Agent.ToolsDirectory)\countermark
+```
+
+`CM_INSTALL_DIR` keeps this copy in the agent's tools folder. The script says that folder isn't on your `PATH`. The `prependpath` line adds it for the later steps. The first run waits for permission to use the pool: open the run, select **View**, then **Permit**.
+
 ### 4. Run the pipeline
 
-Create the pipeline from the file (**Pipelines**, **New pipeline**, then your repository and **Existing Azure Pipelines YAML file**), and run it.
+Create the pipeline from the file and run it: open **Pipelines**, select **New pipeline** (**Create Pipeline** for the project's first one), then **Azure Repos Git** and your repository. Azure Pipelines finds `azure-pipelines.yml` at the root and shows it for review. If it doesn't, choose **Existing Azure Pipelines YAML file**. Then select **Run**.
 
 Expected result: the Run Countermark step's log ends with the score. You'll see something like this, from the built-in sample agent with a gate of 85:
 
