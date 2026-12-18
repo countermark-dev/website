@@ -3,11 +3,20 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { company, email } from '../site.config';
 ---
-<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and runs no analytics or third-party scripts. What the Countermark CLI sends, and who to ask.">
-<PageHero eyebrow="Privacy" title="Privacy policy." lede="What countermark.sh and the Countermark CLI collect, and who to ask. It's short, because the site collects nothing." />
+<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and counts page views with no IP address or ID. What the Countermark CLI sends, and who to ask.">
+<PageHero eyebrow="Privacy" title="Privacy policy." lede="What countermark.sh and the Countermark CLI collect, and who to ask. It's short, because the site collects very little." />
 <div class="wrap pbody prose">
 <h2>This website</h2>
-<p>countermark.sh sets no cookies, runs no analytics and loads no third-party scripts, fonts or images. Every file comes from this site, except the demo videos. We don't run ads or sell anything.</p>
+<p>countermark.sh sets no cookies and loads no third-party scripts, fonts or images. Every file comes from this site, except the demo videos. We don't run ads or sell anything.</p>
+<h3>Page views</h3>
+<p>To see which pages people read, each page load sends one small message to this site, which passes it on as one event to our PostHog project (PostHog, US region). The event holds only:</p>
+<ul>
+<li>the page's address, without anything after <code>?</code> or <code>#</code>;</li>
+<li>the website that linked to it, as a domain name only, like <code>github.com</code>;</li>
+<li>the time.</li>
+</ul>
+<p>It holds no cookie and no ID, so a visitor can't be followed from page to page or visit to visit. Your browser never talks to PostHog: the event comes from our site's own server on Azure, so PostHog doesn't get your IP address, and location lookup is off. Your browser's details, like its name or screen size, aren't sent.</p>
+<p>Nothing is sent when your browser asks sites not to track you (Do Not Track or Global Privacy Control). The script is <a href="/pv.js"><code>/pv.js</code></a>, short enough to read.</p>
 <p>The accessibility panel saves your choices in your own browser's storage. They never leave your device.</p>
 <p>The site is static files on Azure Static Web Apps. Like any web server, Azure handles your IP address to send you the page. We don't collect or look at those logs.</p>
 <p>The demo videos stream from our own Azure storage account at <code>stcountermarkmedia.blob.core.windows.net</code>. The home page video starts loading only when it scrolls into view, or when you press play if your device asks for reduced motion. Azure handles your IP address to send the video, the same as for the pages.</p>

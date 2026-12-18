@@ -123,6 +123,13 @@ jobs:
         with:
           name: dist
           path: dist
+      # The page view function, built by the upload step.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: api
+          path: src
+          persist-credentials: false
+      - run: mv src/api api
       - name: Upload to Azure Static Web Apps
         id: deploy
         uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
@@ -130,8 +137,8 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: upload
           app_location: dist
+          api_location: api
           skip_app_build: true
-          skip_api_build: true
           production_branch: main
       - name: Address
         env:
