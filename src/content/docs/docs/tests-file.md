@@ -15,7 +15,7 @@ This is one test, as `gen` writes it for the demo's sample data. The demo uses a
   grade: A
   source: semantic-model:Sales
   kind: filtered
-  question: How many customers for Locks in calendar year 2025?
+  question: How many customers were there for Locks in calendar year 2025?
   phrasings:
     - 2025 Locks customers?
     - number of customers for Locks in 2025
@@ -33,7 +33,7 @@ This is one test, as `gen` writes it for the demo's sample data. The demo uses a
   expected: 2699
   computed_by: sample-engine-dax
   computed_at: 2027-02-03T09:14:00Z
-  source_hash: c4638e6bfa6e
+  source_hash: e4f74edfadd8
   alternates:
     - cause: fiscal-calendar
       agent: fiscal 2025
