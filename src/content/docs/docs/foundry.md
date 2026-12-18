@@ -7,6 +7,15 @@ description: Test prompt agents, hosted agents and published agent applications 
 
 Countermark asks a Microsoft Foundry agent each test question, one request per question with no conversation carried over, and scores the agent's final answer as a person would see it. The right answers come from the data platform the agent's answers come from, such as a Power BI semantic model, a Databricks metric view or a Snowflake semantic view.
 
+<!-- demo -->
+<figure class="demo-video">
+<video data-clip controls muted loop playsinline preload="none" width="1280" height="720" poster="/media/countermark-clip-foundry-2026-12-18-poster.webp" aria-label="Clip, 20 s, no sound: The Foundry agent says the returns rate in 2024 was 0%. Countermark runs 40 questions and scores 50, with 19 failed. The report shows the agent's 0% next to the semantic model's 2.52%. Rules for ratios go into the agent's code, the re-run scores 80, with 12 fixed and 7 still failing, and the agent now says 2.52%.">
+<source src="https://stcountermarkmedia.blob.core.windows.net/media/countermark-clip-foundry-2026-12-18.mp4" type="video/mp4" />
+</video>
+<figcaption>20 seconds, no sound. Real runs of Countermark 0.2.7 on our own Foundry hosted agent, checked against a Power BI semantic model, recorded December 18, 2026. Not a customer. The first run scored 50. The re-run scored 80: 12 questions fixed and 7 still failing.</figcaption>
+</figure>
+<!-- /demo -->
+
 ## Prerequisites
 
 :::danger[Warning]
