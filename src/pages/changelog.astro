@@ -14,6 +14,14 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.9">0.2.9, December 18, 2026</h2>
+<p>dbt is Generally available.</p>
+<h3>Changed</h3>
+<ul>
+<li>dbt (MetricFlow) is now Generally available, from Public preview, after a live test: an HTTP agent over the MetricFlow sample project on DuckDB, with right answers from <code>mf query</code>. Limits: it uses the MetricFlow CLI (<code>mf query</code>) locally, it was tested on DuckDB only, it only reads, and questions cover full years, last quarter and last month.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.9`}>v0.2.9 on GitHub</a></p>
+
 <h2 id="v0.2.8">0.2.8, December 18, 2026</h2>
 <p>Foundry hosted agents are Generally available, and dbt questions read the way people ask them.</p>
 <h3>Changed</h3>
