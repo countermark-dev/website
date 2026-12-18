@@ -18,6 +18,8 @@ export const clipMcp = clip('mcp', 'MCP', "The MCP agent says 33.92%. Countermar
 
 export const clipFoundry = clip('foundry', 'Foundry', "The Foundry agent says the returns rate in 2024 was 0%. Countermark runs 40 questions and scores 50, with 19 failed. The report shows the agent's 0% next to the semantic model's 2.52%. Rules for ratios go into the agent's code, the re-run scores 80, with 12 fixed and 7 still failing, and the agent now says 2.52%.", '2026-12-18');
 
+export const clipDbt = clip('dbt', 'dbt', "The agent says revenue in 2025 was 211,164. Countermark runs 38 questions and scores 37, with 22 failed. The report shows the agent's $16,309.16 next to dbt's 14,650.76. dbt's metric rules go into the agent's instructions file, the re-run scores 50, and revenue for 2025 is still 211,164, with more to fix.", '2026-12-18');
+
 // The clip each platform shows, if it has one. Platforms without a live test have none.
 export function platformClip(id: string): Clip | null {
   if (id === 'databricks') return clipDatabricks;
@@ -25,5 +27,6 @@ export function platformClip(id: string): Clip | null {
   if (id === 'http') return clipHttp;
   if (id === 'mcp') return clipMcp;
   if (id === 'foundry') return clipFoundry;
+  if (id === 'dbt') return clipDbt;
   return null;
 }
