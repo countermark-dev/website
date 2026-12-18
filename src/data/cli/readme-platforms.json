@@ -13,9 +13,9 @@
   },
   {
     "id": "foundry",
-    "name": "Microsoft Foundry (prompt agents)",
+    "name": "Microsoft Foundry (prompt and hosted agents)",
     "stage": "Generally available",
-    "limitations": "Hosted agents and agent applications are Public preview."
+    "limitations": "Agent applications are Public preview."
   },
   {
     "id": "snowflake",
