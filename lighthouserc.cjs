@@ -24,6 +24,10 @@ module.exports = {
         formFactor: 'mobile',
         throttlingMethod: 'simulate',
         chromeFlags: '--no-sandbox --headless=new',
+        // Lighthouse 13's phone user agent looks like a person's, so the
+        // site's page view function would count every run. Saying
+        // Chrome-Lighthouse lets it leave them out (api/src/agents.js).
+        emulatedUserAgent: 'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse',
         ...(indexing ? {} : { skipAudits: ['is-crawlable'] }),
       },
     },
