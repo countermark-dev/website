@@ -16,11 +16,14 @@ export const clipHttp = clip('http', 'HTTP', "The HTTP agent says 33.92%. Counte
 export const clipFabric = clip('fabric', 'Fabric', "The Fabric data agent says $2,480,483.69 for revenue last quarter. Countermark runs 40 questions and scores 78, with nine failed. The cause: last quarter read as Q4, not Q3. Date rules go into the agent's instructions, the re-run scores 93, and six are fixed.", '2026-12-14');
 export const clipMcp = clip('mcp', 'MCP', "The MCP agent says 33.92%. Countermark runs 40 questions and scores 68. The report gives the cause: the calendar year, not the fiscal year. The fiscal rules go into the agent's instructions file, the re-run scores 98, and the agent now says 35.11%.");
 
+export const clipFoundry = clip('foundry', 'Foundry', "The Foundry agent says the returns rate in 2024 was 0%. Countermark runs 40 questions and scores 50, with 19 failed. The report shows the agent's 0% next to the semantic model's 2.52%. Rules for ratios go into the agent's code, the re-run scores 80, with 12 fixed and 7 still failing, and the agent now says 2.52%.", '2026-12-18');
+
 // The clip each platform shows, if it has one. Platforms without a live test have none.
 export function platformClip(id: string): Clip | null {
   if (id === 'databricks') return clipDatabricks;
   if (id === 'fabric') return clipFabric;
   if (id === 'http') return clipHttp;
   if (id === 'mcp') return clipMcp;
+  if (id === 'foundry') return clipFoundry;
   return null;
 }
