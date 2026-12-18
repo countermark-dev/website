@@ -15,7 +15,7 @@ A source of truth is where right answers come from. Countermark reads the source
 
 Grade C tests are shown in the report but don't count in the score, because a sum over a raw table may not be what the business means by the number. To change which grades count, set `score.headline_grades`. See [Scoring and tolerance](/docs/scoring).
 
-dbt MetricFlow metrics are a source for an agent you built, in Public preview. See [dbt](/docs/dbt).
+dbt MetricFlow metrics are a source for an agent you built, Generally available. See [dbt](/docs/dbt).
 
 ## What each platform reads
 
