@@ -14,7 +14,8 @@ const what: Record<string, string> = {
   score_band: `The score as a band, never the score: ${u.score_bands.join(', ')}.`,
   run_seconds: 'How long the command took, in whole seconds.',
   error_code: 'A short code when something failed, like auth or unreachable. Never the message.',
-  ci: 'true when the CI environment variable is set to anything but 0, false or no. Only true or false.',
+  ci: "true when CI, GITHUB_ACTIONS, TF_BUILD or another CI service's variable is set to anything but 0, false or no. Only true or false.",
+  internal: "true when COUNTERMARK_INTERNAL is 1, which the Countermark team sets on its own runs so they're left out of the numbers. Only true or false.",
   $process_person_profile: 'Always false. Tells PostHog not to build a profile from the event.',
 };
 const top: Record<string, string> = {

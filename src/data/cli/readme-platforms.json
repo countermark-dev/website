@@ -44,7 +44,7 @@
   {
     "id": "dbt",
     "name": "dbt (MetricFlow)",
-    "stage": "Planned",
-    "limitations": null
+    "stage": "Public preview",
+    "limitations": "Tested only on the MetricFlow tutorial project. Needs dbt parse first. No cumulative metrics. gen is slow: about 4 minutes for 20 questions."
   }
 ]

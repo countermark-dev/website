@@ -166,12 +166,15 @@
       "icon": "layers",
       "tile": "ink",
       "vendor": "dbt",
-      "stage": "planned",
-      "limitations": null,
+      "stage": "preview",
+      "limitations": "Tested only on the MetricFlow tutorial project. Needs dbt parse first. No cumulative metrics. gen is slow: about 4 minutes for 20 questions.",
       "benefit": "MetricFlow metrics as a source of truth.",
-      "truth": "MetricFlow metrics",
+      "truth": "mf query on your MetricFlow metrics",
       "asks": "",
-      "need": [],
+      "need": [
+        "MetricFlow installed: pip install dbt-metricflow",
+        "target/semantic_manifest.json, which dbt parse writes"
+      ],
       "guide": null
     }
   ]

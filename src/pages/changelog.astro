@@ -14,6 +14,30 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.7">0.2.7, December 18, 2026</h2>
+<p><code>countermark ci init</code> writes a CI workflow, <code>doctor --ci</code> checks a setup can run with nobody there, and dbt MetricFlow metrics are a source of right answers, in Public preview.</p>
+<h3>Added</h3>
+<ul>
+<li><code>countermark ci init</code> writes a CI workflow for your config: GitHub Actions with setup-countermark, or an Azure DevOps pipeline (<code>--provider azure-devops</code>). It passes each <code>$&#123;VAR&#125;</code> in the config from a secret, adds <code>azure/login</code> with an OIDC token for <code>auth.method: azure-cli</code>, and lists the secrets to add. It says up front when the sign-in needs a person, and that a Fabric data agent over a semantic model doesn't answer a service principal yet.</li>
+<li>dbt MetricFlow as a source of right answers, for an agent you built: <code>engine: &#123; dbt: &#123; project_dir: . &#125; &#125;</code>. Countermark reads the metrics from <code>target/semantic_manifest.json</code> (run <code>dbt parse</code> first) and works out each right answer with <code>mf query</code>, which only reads. Totals, a year, quarter or month, a fiscal year with <code>fiscal_start</code>, top N by a dimension and the change from one year to the next. Cumulative metrics are left out. Tested against the project <code>mf tutorial</code> makes, on DuckDB.</li>
+<li><code>countermark doctor --ci</code> also checks the setup can run with nobody there: a sign-in that needs no person, every secret set, and the tests file committed. When the sign-in needs a person, it stops before trying one.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>dbt (MetricFlow) is now Public preview, from Planned. It was tested only on the MetricFlow tutorial project.</li>
+<li>Usage data says whether a run is in CI from more CI services (GitHub Actions, Azure Pipelines, GitLab, Buildkite, CircleCI, Jenkins and others), not only from <code>CI</code>. It also sends <code>internal</code>, true when <code>COUNTERMARK_INTERNAL=1</code>, which the Countermark team sets on its own runs so they're left out of the numbers. Nothing else is added.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.7`}>v0.2.7 on GitHub</a></p>
+
+<h2 id="v0.2.6">0.2.6, December 17, 2026</h2>
+<p>Foundry hosted agents answer again, and <code>init</code> keeps the Power BI workspace for a Foundry agent.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Foundry hosted agents: questions now send <code>api-version=v1</code>. Without it a live hosted agent answered HTTP 400, so doctor and run failed on every hosted agent.</li>
+<li><code>init --agent foundry:&lt;name&gt; --endpoint &lt;url&gt; --engine powerbi --workspace &lt;name&gt;</code> now writes the workspace under <code>engine.powerbi</code>. Before, it was dropped.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.6`}>v0.2.6 on GitHub</a></p>
+
 <h2 id="v0.2.5">0.2.5, December 17, 2026</h2>
 <p>HTTP and MCP agents are Generally available, countermark.exe carries Windows version information, <code>run --resume</code> keeps <code>--repeat</code>, and Genie test conversations are deleted even when a run is throttled.</p>
 <h3>Changed</h3>

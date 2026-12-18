@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  COUNTERMARK_INTERNAL: "1" # our own runs, left out of the usage numbers
+
 jobs:
   up:
     name: site up, certificate current

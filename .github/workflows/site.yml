@@ -19,6 +19,9 @@ concurrency:
   group: site-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  COUNTERMARK_INTERNAL: "1" # our own runs, left out of the usage numbers
+
 jobs:
   drift:
     name: reference matches the CLI

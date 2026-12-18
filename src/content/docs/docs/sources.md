@@ -8,14 +8,14 @@ A source of truth is where right answers come from. Countermark reads the source
 
 | Grade | Source | Examples | In the score |
 |---|---|---|---|
-| A | Semantic layers | Power BI and Fabric semantic models, Databricks metric views, Snowflake semantic views | Yes |
+| A | Semantic layers | Power BI and Fabric semantic models, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
 | C | Tables | Lakehouse, warehouse and other plain tables: row counts, sums and distinct counts | No, shown only |
 
 Grade C tests are shown in the report but don't count in the score, because a sum over a raw table may not be what the business means by the number. To change which grades count, set `score.headline_grades`. See [Scoring and tolerance](/docs/scoring).
 
-dbt MetricFlow isn't a source yet. See [dbt](/docs/dbt).
+dbt MetricFlow metrics are a source for an agent you built, in Public preview. See [dbt](/docs/dbt).
 
 ## What each platform reads
 
@@ -27,7 +27,7 @@ With `sources: auto`, which `init` writes for you, Countermark reads what the ag
 | Databricks Genie space | The metric views and the example SQL in the space | Tables in the space |
 | Snowflake Cortex Analyst | The semantic views and their verified queries | Tables |
 | Snowflake Cortex Agents | The semantic views its Cortex Analyst tools use | |
-| Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views or Snowflake semantic views | |
+| Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views or dbt MetricFlow metrics | |
 
 Any agent can also use question files, grade B. An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
 
