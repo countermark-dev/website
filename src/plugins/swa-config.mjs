@@ -69,6 +69,7 @@ export function config({ indexing, scriptHashes }) {
     // The demo videos stream from our own Azure storage (src/data/media.ts).
     `media-src 'self' ${mediaOrigin}`,
     "font-src 'self' data:", // Vite inlines small font files as data: URLs
+    // pv.js sends one page view to this site's own /api/pv (see /privacy).
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -92,6 +93,8 @@ export function config({ indexing, scriptHashes }) {
   const script = { 'Cache-Control': short };
   return {
     trailingSlash: 'auto',
+    // api/ holds one function, /api/pv, which counts page views.
+    platform: { apiRuntime: 'node:20' },
     routes: [
       { route: '/', headers: { 'Content-Security-Policy': policy(true) } },
       { route: '/index.html', headers: { 'Content-Security-Policy': policy(true) } },

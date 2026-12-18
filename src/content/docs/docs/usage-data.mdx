@@ -13,6 +13,8 @@ This is the whole event, as `countermark telemetry status` prints it, with the r
 
 <UsageData />
 
+Two fields keep our own use out of the counts. `ci` is true when a CI service runs the command, so CI use counts on its own. `internal` is true only when `COUNTERMARK_INTERNAL=1` is set, which our own workflows, release checks and demo recordings do; we leave those events out.
+
 ## Never sent
 
 The event never holds:
@@ -58,7 +60,7 @@ It says whether usage data is on, and if it's off, why. Then it prints the exact
 
 ## This website
 
-The website sends nothing at all. See [Privacy](/privacy).
+The website counts page views with no cookie, no ID and no IP address. [Privacy](/privacy) says exactly what each page view holds.
 
 ## Related pages
 
