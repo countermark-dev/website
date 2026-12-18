@@ -2,8 +2,11 @@
 // and the domain it came from. This function adds the PostHog project key
 // (the app setting POSTHOG_PROJECT_KEY, so no key is in the site's files)
 // and sends the event from Azure, so PostHog never sees the visitor's IP
-// address. Nothing about the request is kept here. See /privacy.
+// address. Nothing about the request is kept here. Visits from Lighthouse,
+// crawlers and other automated agents send nothing: the User-Agent header is
+// only checked here, never sent or kept (agents.js). See /privacy.
 import { app } from '@azure/functions';
+import { isAutomated } from './agents.js';
 
 const PATH = /^\/[A-Za-z0-9\-._~\/]{0,200}$/;
 const DOMAIN = /^[a-z0-9.-]{1,100}$/;
@@ -21,7 +24,7 @@ app.http('pv', {
     if (!DOMAIN.test(ref)) ref = '';
     // Our own test views say so, and the analytics job leaves them out.
     const internal = body?.internal === true;
-    if (!key) return { status: 204 };
+    if (!key || (!internal && isAutomated(req.headers.get('user-agent')))) return { status: 204 };
     try {
       await fetch('https://us.i.posthog.com/i/v0/e/', {
         method: 'POST',
