@@ -66,6 +66,8 @@ jobs:
           binary: ${{ runner.temp }}/countermark
           wasm: public/demo
       - run: npm run build
+      - name: Page views leave out automated agents
+        run: node --test scripts/test-agents.mjs
       - name: Words and em dashes
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
