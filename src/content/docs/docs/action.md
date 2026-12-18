@@ -17,7 +17,7 @@ The `countermark-dev/setup-countermark` action installs Countermark in a GitHub 
 
 | Input | Default | What it does | Example |
 |---|---|---|---|
-| `version` | `0.2.5` | The Countermark version to install, without the v. Pin it, so a new release can't change your results | `version: 0.2.5` |
+| `version` | `0.2.7` | The Countermark version to install, without the v. Pin it, so a new release can't change your results | `version: 0.2.5` |
 | `run` | `true` | Runs `countermark run` after installing. `false` only installs Countermark and adds it to `PATH` | `run: false` |
 | `working-directory` | `.` | The folder with `countermark.yaml` and the test file | `working-directory: agents/sales` |
 | `config` | | The config file, relative to `working-directory`. Empty means `countermark.yaml` | `config: staging.yaml` |

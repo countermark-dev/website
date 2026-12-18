@@ -2,31 +2,48 @@
 platform: dbt
 kind: reference
 title: dbt
-description: What's planned for dbt MetricFlow metrics as a source of truth, and how to check a dbt-backed agent today.
+description: dbt MetricFlow metrics as a source of right answers for an agent you built, with mf query, and what was tested.
 ---
 
-dbt support is planned: see the [roadmap](/roadmap#h-next). Countermark can't read dbt MetricFlow metrics yet. Until it can, you can still test an agent that sits on top of dbt, with a question file of the numbers you trust.
+Countermark can work out right answers from your dbt MetricFlow metrics. It's for whatever agent sits on top of dbt, usually an [HTTP](/docs/http) or [MCP](/docs/mcp) agent: dbt has no agent of its own to test.
 
-## What's planned
+## What it does
 
-The plan is to use dbt MetricFlow metrics as a source of truth: Countermark would work out right answers from your metrics, with `mf query` locally or the dbt Cloud Semantic Layer API. It would work for whatever agent sits on top of dbt, usually an [HTTP](/docs/http) or [MCP](/docs/mcp) agent.
+Countermark reads your metrics and their categorical dimensions from `target/semantic_manifest.json`, which `dbt parse` writes. It writes questions about them, and works out each right answer with `mf query`, which only reads. It runs no other dbt or MetricFlow command except `mf --version` in `doctor`.
 
-Nothing for dbt is built yet, and this page has no setup steps. The [roadmap](/roadmap) shows where it stands.
+It asks about a metric's total, a year, quarter or month, a fiscal year, the top N values of a dimension, and the change from one year to the next. Right answers from MetricFlow metrics get grade A.
 
-## What to use today
+## Set it up
 
-Export the numbers you trust from your metrics to a question file, and use it as a source for your agent:
+1. Install MetricFlow with the adapter for your warehouse, for example `pip install "dbt-metricflow[dbt-duckdb]"`.
+2. Run `dbt parse` in the project, so `target/semantic_manifest.json` exists.
+3. Name dbt under `engine:` in `countermark.yaml`, next to your agent:
 
 ```yaml
 sources:
-  - file: tests/metrics-questions.csv   # columns: question, answer
+  - auto
+engine:
+  dbt:
+    project_dir: analytics   # the dbt project folder; . by default
+    command: mf              # the MetricFlow command; mf by default
+    fiscal_start: 7          # optional: the month your fiscal year starts in
 ```
 
-Point Countermark at the agent as an [HTTP agent](/docs/http) or an [MCP agent](/docs/mcp). Right answers from a question file get grade B. [Write your own test file](/docs/write-tests) shows the file format.
+`countermark init --agent http --workspace http://localhost:8000/ask --engine dbt` writes the `engine:` part for you. Then run `countermark doctor`: it checks that `mf` is installed, that the metrics can be read with their dates, and that one metric answers.
+
+`mf` uses your usual dbt profile, so Countermark reaches your warehouse the same way dbt does.
+
+## Limits
+
+- Tested only on the project `mf tutorial` makes, on DuckDB, with MetricFlow 0.16.0.
+- Needs `dbt parse` first. Without `target/semantic_manifest.json`, `doctor` says so.
+- Cumulative metrics are left out: a running total has no single right answer for a year.
+- `gen` is slow: each `mf query` takes a few seconds to start, and they run one at a time. 20 questions took about 4 minutes.
+- Questions about the last quarter or month need data up to recent dates. If your data stops earlier, those questions get no right answer and are left out.
 
 ## Related pages
 
-- [Write your own test file](/docs/write-tests): bring your own questions and right answers.
+- [Sources of truth](/docs/sources): every source and what its grade means.
 - [HTTP agents](/docs/http): test an agent you built over HTTP.
 - [MCP agents](/docs/mcp): test an agent that answers through an MCP tool.
 - [Release stages](/docs/release-stages): what the stage under the title means.
