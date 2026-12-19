@@ -64,11 +64,14 @@ export const sidebar = [
     items: [
       page('how-it-works', 'How Countermark works'),
       page('sources', 'Sources of truth'),
+      page('discover', 'Find measures with discovery'),
       page('tests-and-grades', 'Tests, grades and phrasings'),
       page('scoring', 'Scoring and tolerance'),
       page('why-it-failed', 'Why it failed (causes)'),
       page('consistency', 'Consistency and flip rate'),
       page('read-only', 'Read-only by design'),
+      page('trust', 'What Countermark guarantees'),
+      page('edge-cases', 'Edge cases'),
       page('privacy', 'Privacy and what leaves your machine'),
     ],
   },
@@ -79,7 +82,7 @@ export const sidebar = [
       {
         label: 'Commands',
         collapsed: true,
-        items: ['demo', 'init', 'doctor', 'gen', 'run', 'report', 'diff', 'auth-signout', 'ci-init', 'telemetry', 'self-update', 'version'].map((c) =>
+        items: ['demo', 'init', 'doctor', 'discover', 'gen', 'run', 'report', 'diff', 'verify', 'auth-signout', 'ci-init', 'telemetry', 'self-update', 'version'].map((c) =>
           page(`commands/${c}`, c === 'auth-signout' ? 'countermark auth signout' : c === 'ci-init' ? 'countermark ci init' : `countermark ${c}`),
         ),
       },

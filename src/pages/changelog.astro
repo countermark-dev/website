@@ -1,5 +1,6 @@
 ---
 // Only real releases go here, in the words of CHANGELOG.md in the code repo.
+// The one exception is the next release, marked upcoming, with no date or link.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
@@ -13,6 +14,38 @@ const ga = platforms.stages.ga.name;
 <div class="wrap pbody prose">
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
+
+<h2 id="v0.3.0">0.3.0, upcoming</h2>
+<p>Not released yet. Discovery, in Public preview, the ambiguous outcome, <code>countermark verify</code> and the trust contract. This entry will carry its date when it's released.</p>
+<h3>Breaking</h3>
+<ul>
+<li>Exit codes: an interrupted run, or a no to "Go on?", now exits 130, the code shells expect after Ctrl+C. It was 4. Exit 4 now means a bug in Countermark. A failed sign-in now exits 3, with can't reach, instead of 2. If a script checks for 4 after Ctrl+C, change it to 130. See <a href="/docs/exit-codes">Exit codes</a>.</li>
+<li><code>doctor --json</code> is now an object: <code>{'{"schema": "countermark.doctor/1", "ok": true, "checks": [...]}'}</code>, with each check's <code>name</code>, <code>status</code> (ok, warn or fail), <code>detail</code>, <code>why</code>, <code>fix</code>, <code>command</code>, <code>note</code> and <code>code</code>. It was a bare list with capitalized keys.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li>Discovery, in Public preview. <code>countermark init</code> reads the tables, keys, views, routines and query history your sign-in can already read on Postgres, SQL Server and Azure SQL, BigQuery and files, and proposes measures, each in one sentence. It asks one question, lets you leave any out by number, and writes them to countermark.yaml. Measures you write yourself always win. A measure with evidence from a view, a routine or your team's queries is grade B and scored; one from the schema alone is grade C and shown but not scored. Discovery uses no language model, only reads, and never asks for more access. <code>countermark discover</code> runs it on its own, <code>--yes</code> and <code>--drop 2,4</code> for CI, and <code>gen --discover</code> uses what it finds without writing anything. See <a href="/docs/discover">Find measures with discovery</a>.</li>
+<li>The ambiguous outcome: when an answer matches another definition of a measure the database also supports, it gets its own section in the report and is left out of the score. <code>score.fail_on_ambiguous</code> or <code>--fail-on-ambiguous</code> fails the run on one.</li>
+<li><code>countermark verify &lt;report.json&gt;</code>. Every report and saved run records the Countermark version, the sha256 of countermark.yaml and the test file, and a fingerprint of each table it used. <code>verify</code> checks each again and works the score out again from the recorded answers. <code>--offline</code> checks only the files and the score.</li>
+<li>The agent's own SQL is run to explain a miss. When an answer fails and the agent shares its query (<code>agent.query</code>) in the language of the database Countermark reads, Countermark runs it read-only, after the guard. If it gives the right answer, the cause is <code>misreported</code>: the query was right and the reply wasn't.</li>
+<li>TRUST.md: seven guarantees, each with the CI tests that hold it. See <a href="/docs/trust">What Countermark guarantees</a>.</li>
+<li>39 numbered edge cases in <code>testdata/edge-cases</code>, each run in CI, the discovery ones on Postgres 17, SQL Server and DuckDB. The Break Countermark issue form turns a new one into a case. See <a href="/docs/edge-cases">Edge cases</a>.</li>
+<li><code>doctor</code> says what discovery can read with your sign-in, and what it couldn't.</li>
+<li>Every <code>--json</code> output has a <code>schema</code>: <code>countermark.report/1</code>, <code>discover/1</code>, <code>gen/1</code>, <code>verify/1</code>, <code>diff/1</code> and <code>version/1</code>.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><code>doctor</code> shows each status as a word beside its symbol, for screen readers, and every failed check has a fix line.</li>
+<li>A bug in Countermark prints what happened and where to report it. The stack trace is shown only with <code>--debug</code>.</li>
+<li>Ctrl+C in any command says nothing is half-written and gives the command to run again. Countermark writes every file whole or not at all.</li>
+<li>Countermark asks a question only when both input and output are a terminal.</li>
+<li>Discovery on files keeps one DuckDB open for its queries: 50 files of 5,000 rows each take about a third of the time.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A reply with a digit from another script, like the Arabic-Indic ٣, hung the run.</li>
+<li>A long reply made of numbers and separators took time in the square of its length.</li>
+</ul>
 
 <h2 id="v0.2.18">0.2.18, December 19, 2026</h2>
 <p>A fix for replies with digits from other scripts.</p>
