@@ -14,6 +14,14 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.15">0.2.15, December 19, 2026</h2>
+<p>Postgres, in Public preview.</p>
+<h3>Added</h3>
+<ul>
+<li>Postgres as a source of right answers, in Public preview: <code>engine: postgres</code> with a host, a database and a sign-in (a password in an environment variable, or Microsoft Entra for Azure Database for PostgreSQL). List measures for scored answers, grade A, or leave them out for table mode, grade C. Every query is one SELECT, checked before it's sent, and runs in a read-only transaction that is rolled back, on a read-only session. <code>doctor</code> checks the sign-in, the connection, each measure's table and columns, and runs a test query. See <a href="/docs/postgres">Postgres</a>.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.15`}>v0.2.15 on GitHub</a></p>
+
 <h2 id="v0.2.14">0.2.14, December 19, 2026</h2>
 <p>CSV, Parquet and Excel files are Generally available.</p>
 <h3>Changed</h3>

@@ -261,6 +261,30 @@ This is what an agent you built (HTTP) prints when no answer is found. In full, 
 
 **How to confirm:** Run `countermark doctor`. The `Measure …` check for it passes and shows the table's dates.
 
+### "password authentication failed for user …" on Postgres
+
+**Cause:** Postgres turned away the sign-in. With `auth.method: password`, the user or the password variable is wrong. With Microsoft Entra, the user has no Entra role on the server, or Entra sign-in is off.
+
+**Fix:**
+
+1. With a password, check `auth.user`, and that the variable named in `auth.password` is set.
+2. With Microsoft Entra, turn on Entra sign-in for the server, then have an Entra admin create the role and let it read:
+
+   ```sql
+   SELECT * FROM pgaadauth_create_principal('name', false, false);
+   GRANT pg_read_all_data TO "name";
+   ```
+
+**How to confirm:** Run `countermark doctor`. `Connected to Postgres` passes.
+
+### "The server needs an encrypted connection" on Postgres
+
+**Cause:** `engine.postgres.sslmode` is `disable` or `allow`, and the server only accepts encrypted connections. Or it's `verify-full` and this machine doesn't trust the server's certificate.
+
+**Fix:** Set `sslmode: require`. Use `verify-full` only when the server's certificate authority is trusted on this machine.
+
+**How to confirm:** Run `countermark doctor`. `Connected to Postgres` passes.
+
 ### "duckdb isn't installed or isn't on PATH"
 
 **Cause:** Countermark reads CSV, Parquet and Excel files with the DuckDB command line, and can't find it.

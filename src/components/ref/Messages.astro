@@ -6,7 +6,7 @@
 import { reference, type Message } from '../../data/reference';
 interface Props { search?: boolean }
 const { search = false } = Astro.props;
-const order = ['Commands', 'countermark.yaml', 'Test files', 'Microsoft sign-in', 'Network and proxies', 'Fabric and Power BI', 'Databricks Genie', 'Snowflake Cortex Analyst', 'Snowflake Cortex Agents', 'Microsoft Foundry', 'Databases you read directly', 'SQL Server and Azure SQL', 'CSV, Parquet and Excel files', 'HTTP agents', 'MCP agents', 'Other'];
+const order = ['Commands', 'countermark.yaml', 'Test files', 'Microsoft sign-in', 'Network and proxies', 'Fabric and Power BI', 'Databricks Genie', 'Snowflake Cortex Analyst', 'Snowflake Cortex Agents', 'Microsoft Foundry', 'Databases you read directly', 'SQL Server and Azure SQL', 'Postgres', 'CSV, Parquet and Excel files', 'HTTP agents', 'MCP agents', 'Other'];
 const unknown = [...new Set(reference.messages.map((m) => m.area))].filter((a) => !order.includes(a));
 if (unknown.length) throw new Error(`Messages: no place for the area ${unknown.join(', ')}. Add it to the order in Messages.astro.`);
 const areas = order.filter((a) => reference.messages.some((m) => m.area === a));

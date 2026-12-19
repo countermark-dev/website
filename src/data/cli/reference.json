@@ -312,7 +312,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, files or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, postgres, files or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -1043,6 +1043,47 @@
             },
             "required": [
               "server",
+              "database"
+            ]
+          },
+          "postgres": {
+            "type": "object",
+            "description": "PostgreSQL: host, database, auth, measures. Sends one SELECT at a time, checked first, in a read-only transaction that is rolled back.",
+            "properties": {
+              "host": {
+                "type": "string",
+                "description": "The server's host name, like sales.postgres.database.azure.com."
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "default": 5432
+              },
+              "database": {
+                "type": "string"
+              },
+              "sslmode": {
+                "enum": [
+                  "disable",
+                  "allow",
+                  "prefer",
+                  "require",
+                  "verify-ca",
+                  "verify-full"
+                ],
+                "default": "prefer"
+              },
+              "auth": {
+                "type": "object",
+                "description": "method password (user and password: ${ENV}), or for Azure Database for PostgreSQL azure-cli, service-principal or env, with user set to the Entra role name."
+              },
+              "measures": {
+                "$ref": "#/properties/engine/$defs/measures"
+              }
+            },
+            "required": [
+              "host",
               "database"
             ]
           },
@@ -3444,6 +3485,153 @@
       "what": "…",
       "fix": [
         "Run the same mf query yourself to see why: …"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres has no host",
+      "fix": [
+        "add host: <name>, like host: sales.postgres.database.azure.com"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres has no database",
+      "fix": [
+        "add database: <name>"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres.port is …",
+      "fix": [
+        "use a port number, like 5432"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres.sslmode is …",
+      "fix": [
+        "use disable, allow, prefer (the default), require, verify-ca or verify-full"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres.auth has no user",
+      "fix": [
+        "add user: <role name>. With Microsoft Entra, it's the Entra user or group name"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres: …",
+      "fix": [
+        "check host, port, database and sslmode"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
+      "title": "engine.postgres.auth.method … doesn't work with Postgres",
+      "fix": [
+        "use password, or for Azure Database for PostgreSQL azure-cli, service-principal or env"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Connected to Postgres",
+      "why": [
+        "Postgres turned away the sign-in."
+      ],
+      "fix": [
+        "Check auth.user and the password variable. With Microsoft Entra, the user must be an Entra role on the server: SELECT * FROM pgaadauth_create_principal('name', false, false)."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Connected to Postgres",
+      "why": [
+        "The database doesn't exist."
+      ],
+      "fix": [
+        "Check engine.postgres.database."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "The role can't read this."
+      ],
+      "fix": [
+        "Give it read access, for example: GRANT pg_read_all_data TO name, or GRANT SELECT ON the table."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "The table or view doesn't exist, or the role can't see it."
+      ],
+      "fix": [
+        "Check the table name, with its schema when it isn't public, like sales.orders."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "A column doesn't exist."
+      ],
+      "fix": [
+        "Check date_column and dimensions against the table's columns."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Connected to Postgres",
+      "why": [
+        "Countermark couldn't reach the server."
+      ],
+      "fix": [
+        "Check engine.postgres.host and the port. For Azure Database for PostgreSQL, add your IP address to the server's firewall rules."
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "check",
+      "title": "Connected to Postgres",
+      "why": [
+        "The server needs an encrypted connection, or its certificate isn't trusted."
+      ],
+      "fix": [
+        "Set engine.postgres.sslmode to require. Use verify-full only when this machine trusts the server's certificate."
       ]
     },
     {
