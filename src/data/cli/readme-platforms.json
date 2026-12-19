@@ -56,8 +56,8 @@
   {
     "id": "postgres",
     "name": "Postgres",
-    "stage": "Public preview",
-    "limitations": "You list the measures by hand. Without them, table mode (grade C)."
+    "stage": "Generally available",
+    "limitations": "You list the measures by hand. Without them, table mode (grade C). Checked on Azure Database for PostgreSQL 17 with Microsoft Entra sign-in, and on PostgreSQL 17 with a password. Read-only."
   },
   {
     "id": "files",
