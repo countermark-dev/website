@@ -196,6 +196,26 @@
         "Measures listed in countermark.yaml"
       ],
       "guide": null
+    },
+    {
+      "id": "files",
+      "href": "/docs/files",
+      "name": "CSV, Parquet and Excel files",
+      "short": "Files",
+      "nav": "Files",
+      "icon": "table",
+      "tile": "violet",
+      "vendor": "DuckDB",
+      "stage": "preview",
+      "limitations": "Needs the DuckDB command line, and its excel extension for Excel files. You list the measures by hand. Without them, table mode (grade C).",
+      "benefit": "Measures you list in countermark.yaml, worked out on CSV, Parquet or Excel files.",
+      "truth": "DuckDB SQL on the measures you list",
+      "asks": "",
+      "need": [
+        "The DuckDB command line on your PATH",
+        "Measures listed in countermark.yaml"
+      ],
+      "guide": null
     }
   ]
 }

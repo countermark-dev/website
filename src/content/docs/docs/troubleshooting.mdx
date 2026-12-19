@@ -261,6 +261,34 @@ This is what an agent you built (HTTP) prints when no answer is found. In full, 
 
 **How to confirm:** Run `countermark doctor`. The `Measure …` check for it passes and shows the table's dates.
 
+### "duckdb isn't installed or isn't on PATH"
+
+**Cause:** Countermark reads CSV, Parquet and Excel files with the DuckDB command line, and can't find it.
+
+**Fix:** Install DuckDB from [duckdb.org](https://duckdb.org/docs/installation), version 1.2 or later. If it's installed somewhere not on your `PATH`, set `engine.files.command` to the file.
+
+**How to confirm:** Run `countermark doctor`. `DuckDB command line` passes and shows the version.
+
+### "Extension "excel" not found"
+
+**Cause:** An Excel file is listed under `engine.files.tables`, and DuckDB's excel extension isn't installed. Countermark doesn't install extensions.
+
+**Fix:** Run this once:
+
+```sh
+duckdb -c "INSTALL excel"
+```
+
+**How to confirm:** Run `countermark doctor`. `DuckDB command line` passes.
+
+### "file system operations are disabled by configuration"
+
+**Cause:** A measure reads a file outside the folders of the files listed under `engine.files.tables`. Countermark limits DuckDB to those folders.
+
+**Fix:** List every file the measures read under `engine.files.tables`, and use those names as `table`.
+
+**How to confirm:** Run `countermark doctor`. Each `Table …` and `Measure …` check passes.
+
 ## Every message
 
 Every problem `doctor`, `run` and the other commands can print, with its fix. Text shown as … is filled in when it runs, such as a name or the platform's own error. [Messages](/docs/messages) is the same list as a reference page.

@@ -312,7 +312,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, files or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -1046,6 +1046,49 @@
               "database"
             ]
           },
+          "files": {
+            "type": "object",
+            "description": "CSV, Parquet and Excel files, read with the DuckDB command line: tables, measures. DuckDB may read only the folders of the files listed.",
+            "properties": {
+              "tables": {
+                "type": "object",
+                "description": "A name for each table and its file: a path or glob (.csv, .tsv, .parquet, .xlsx), or { path, sheet } for an Excel sheet.",
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "command": {
+                "type": "string",
+                "default": "duckdb",
+                "description": "The duckdb command, if it isn't on PATH."
+              },
+              "measures": {
+                "$ref": "#/properties/engine/$defs/measures"
+              }
+            },
+            "required": [
+              "tables"
+            ]
+          },
           "demo": {
             "type": "object",
             "description": "The built-in sample data."
@@ -1441,6 +1484,161 @@
     ]
   },
   "messages": [
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files has no tables",
+      "fix": [
+        "add tables: with a name and a file for each, like tables: { orders: data/orders.parquet }"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables has the name …",
+      "fix": [
+        "use letters, numbers and _ only, starting with a letter, like orders"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.… has …",
+      "fix": [
+        "use path, and sheet for an Excel file"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.… isn't a file",
+      "fix": [
+        "write a path, like …: data/….csv, or { path: ..., sheet: ... }"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.… has no path",
+      "fix": [
+        "add the file, like data/….csv"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.… is …",
+      "fix": [
+        "use a .csv, .tsv, .parquet or .xlsx file, or a glob of them"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.… has a sheet but isn't an Excel file",
+      "fix": [
+        "remove sheet, or use an .xlsx file"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "engine.files.tables.…: … isn't installed or isn't on PATH",
+      "fix": [
+        "check the path"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "config",
+      "title": "measure … has table …, which isn't under engine.files.tables",
+      "fix": [
+        "use one of the names under tables: …"
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "…",
+      "what": "… not found",
+      "why": [
+        "Countermark can't find the file."
+      ],
+      "fix": [
+        "Check the path under engine.files.tables. A relative path starts from the folder you run Countermark in."
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "DuckDB couldn't read …."
+      ],
+      "fix": [
+        "Check that the file is a … file DuckDB can open."
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "DuckDB command line",
+      "why": [
+        "Countermark reads files with the DuckDB command line, and it isn't installed or isn't on PATH."
+      ],
+      "fix": [
+        "Install DuckDB from https://duckdb.org/docs/installation, or set engine.files.command to the duckdb file."
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "DuckDB command line",
+      "why": [
+        "Excel files need DuckDB's excel extension, and it isn't installed. Countermark doesn't install it for you."
+      ],
+      "fix": [
+        "Run duckdb -c \"INSTALL excel\" once, then run doctor again."
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "DuckDB command line",
+      "why": [
+        "This DuckDB is too old to limit which folders a query can read."
+      ],
+      "fix": [
+        "Update DuckDB to 1.2 or later."
+      ]
+    },
+    {
+      "area": "CSV, Parquet and Excel files",
+      "file": "internal/platform/files.go",
+      "kind": "check",
+      "title": "Table …",
+      "why": [
+        "DuckDB was stopped from reading a file outside the folders of the files listed."
+      ],
+      "fix": [
+        "List every file the measures read under engine.files.tables."
+      ]
+    },
     {
       "area": "Commands",
       "file": "internal/cli/app.go",
