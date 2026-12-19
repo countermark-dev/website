@@ -56,7 +56,7 @@
   {
     "id": "files",
     "name": "CSV, Parquet and Excel files",
-    "stage": "Public preview",
-    "limitations": "Needs the DuckDB command line, and its excel extension for Excel files. You list the measures by hand. Without them, table mode (grade C)."
+    "stage": "Generally available",
+    "limitations": "Needs the DuckDB command line, version 1.2 or later, and its excel extension for Excel files. You list the measures by hand. Without them, table mode (grade C). Checked with DuckDB 2.0.1 on CSV, Parquet and Excel files, on Windows and Linux. Read-only."
   }
 ]
