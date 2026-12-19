@@ -1,10 +1,10 @@
 ---
 title: What Countermark guarantees
-description: "The seven guarantees Countermark makes, each with the tests that hold it in place, and how to check a report with countermark verify."
+description: "The eight guarantees Countermark makes, each with the tests that hold it in place, and how to check a report with countermark verify."
 kind: explanation
 ---
 
-Countermark tells you whether a data agent gives the right numbers. You should be able to check that claim, not take it on trust. Countermark makes seven guarantees. Each one names the tests that hold it in place, and those tests run on every pull request in CI. If one stops being true, the build fails.
+Countermark tells you whether a data agent gives the right numbers. You should be able to check that claim, not take it on trust. Countermark makes eight guarantees. Each one names the tests that hold it in place, and those tests run on every pull request in CI. If one stops being true, the build fails.
 
 The same list is in [TRUST.md](https://github.com/countermark-dev/countermark/blob/main/TRUST.md) in the code repository.
 
@@ -52,7 +52,7 @@ The tests:
 
 ## 6. Your data stays with you
 
-Rows from your data are never sent anywhere. Reports are written to your machine. Usage counts, which you can turn off, carry a fixed list of fields and no data. `--debug` logs hide values unless you ask otherwise.
+Rows from your data are never sent anywhere. Reports are written to your machine. Usage counts carry a fixed list of fields and no data (see 8). `--debug` logs hide values unless you ask otherwise.
 
 - [`TestOnlyAllowedFields` and `TestOff`](https://github.com/countermark-dev/countermark/blob/main/internal/telemetry/telemetry_test.go)
 - [`TestLogRedacts`](https://github.com/countermark-dev/countermark/blob/main/internal/httplog/httplog_test.go), [`TestDebugLogKeepsDataOut`](https://github.com/countermark-dev/countermark/blob/main/internal/cli/cli_test.go), and a `DebugLogRedacted` test for every agent platform in [internal/platform](https://github.com/countermark-dev/countermark/tree/main/internal/platform)
@@ -64,6 +64,16 @@ Every report records the Countermark version, the sha256 of `countermark.yaml` a
 - [`TestVerify`](https://github.com/countermark-dev/countermark/blob/main/internal/cli/verify_test.go): a clean report checks out, and a changed score, answer or config is named
 - [`TestFingerprintAndRecheck` and `TestFileSHA256`](https://github.com/countermark-dev/countermark/blob/main/internal/trust/trust_test.go)
 - [`TestGenerateIsDeterministic`](https://github.com/countermark-dev/countermark/blob/main/internal/gen/gen_test.go), [`TestOutputIsStable`](https://github.com/countermark-dev/countermark/blob/main/tools/siteref/main_test.go), and the report tests [`TestHTML` and `TestMarkdownAndJSON`](https://github.com/countermark-dev/countermark/blob/main/internal/report/report_test.go)
+
+## 8. Usage data is only sent from a terminal, and you can turn it off
+
+Countermark sends anonymous usage counts only when a person is at a terminal, and only after it has shown its notice there once. In CI, from a pipe or a script, with `--yes`, or with `--json` before the notice has been seen, nothing is sent. `DO_NOT_TRACK=1` turns it off for any command, and `countermark telemetry off` turns it off for good on that machine. `countermark telemetry status` says whether it's on and why.
+
+When it's on, each command sends exactly this: a random install ID, the CLI version, the OS and CPU type, the command name, the agent kind, the number of tests, a score band like 70-84 (never the score), the run time in seconds, a short error code like `auth`, and whether `COUNTERMARK_INTERNAL` marks it as our own run. Never names, questions, answers, queries, numbers from your data, file paths or credentials. [Usage data](/docs/usage-data) shows the event field by field.
+
+- [`TestNothingSentWithoutATerminal`](https://github.com/countermark-dev/countermark/blob/main/internal/telemetry/telemetry_test.go): no terminal, `--yes`, every CI variable, `DO_NOT_TRACK`, `telemetry off`, and before the notice
+- [`TestUsageDataOnlyFromATerminal`](https://github.com/countermark-dev/countermark/blob/main/internal/cli/usagedata_test.go): the same through the command line, with the notice first in a terminal
+- [`TestReleaseBuildSendsNothingWithoutATerminal` and `TestSourceBuildSendsNothing`](https://github.com/countermark-dev/countermark/blob/main/cmd/countermark/main_test.go): a real release build run from a pipe and in CI, and a build with no usage data key, send nothing
 
 ## Check a report with countermark verify
 

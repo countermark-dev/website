@@ -112,7 +112,7 @@ No data from your company comes to us. Countermark talks to your agent and your 
 
 ### What usage data does it send, and how do I turn it off?
 
-One anonymous event when a command finishes: the command, the platform kind, the number of tests, a score band, how long it took and a short error code. Never names, questions, answers, queries or numbers. Turn it off with `countermark telemetry off` or `DO_NOT_TRACK=1`. [Usage data](/docs/usage-data) shows the exact event.
+One anonymous event when a command finishes in a terminal, never in CI, from a pipe or with `--yes`: the command, the platform kind, the number of tests, a score band, how long it took and a short error code. Never names, questions, answers, queries or numbers. Turn it off with `countermark telemetry off` or `DO_NOT_TRACK=1`. [Usage data](/docs/usage-data) shows the exact event.
 
 ### Where does it keep my credentials?
 

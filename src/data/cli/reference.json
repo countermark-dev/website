@@ -1710,7 +1710,6 @@
       "score_band",
       "run_seconds",
       "error_code",
-      "ci",
       "internal",
       "$process_person_profile"
     ],
@@ -1723,7 +1722,6 @@
       "properties": {
         "$process_person_profile": false,
         "arch": "amd64",
-        "ci": true,
         "command": "run",
         "install_id": "<random install ID>",
         "internal": false,

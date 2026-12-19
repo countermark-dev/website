@@ -28,13 +28,14 @@ const ga = platforms.stages.ga.name;
 <li>The ambiguous outcome: when an answer matches another definition of a measure the database also supports, it gets its own section in the report and is left out of the score. <code>score.fail_on_ambiguous</code> or <code>--fail-on-ambiguous</code> fails the run on one.</li>
 <li><code>countermark verify &lt;report.json&gt;</code>. Every report and saved run records the Countermark version, the sha256 of countermark.yaml and the test file, and a fingerprint of each table it used. <code>verify</code> checks each again and works the score out again from the recorded answers. <code>--offline</code> checks only the files and the score.</li>
 <li>The agent's own SQL is run to explain a miss. When an answer fails and the agent shares its query (<code>agent.query</code>) in the language of the database Countermark reads, Countermark runs it read-only, after the guard. If it gives the right answer, the cause is <code>misreported</code>: the query was right and the reply wasn't.</li>
-<li>TRUST.md: seven guarantees, each with the CI tests that hold it. See <a href="/docs/trust">What Countermark guarantees</a>.</li>
+<li>TRUST.md: eight guarantees, each with the CI tests that hold it. See <a href="/docs/trust">What Countermark guarantees</a>.</li>
 <li>39 numbered edge cases in <code>testdata/edge-cases</code>, each run in CI, the discovery ones on Postgres 17, SQL Server and DuckDB. The Break Countermark issue form turns a new one into a case. See <a href="/docs/edge-cases">Edge cases</a>.</li>
 <li><code>doctor</code> says what discovery can read with your sign-in, and what it couldn't.</li>
 <li>Every <code>--json</code> output has a <code>schema</code>: <code>countermark.report/1</code>, <code>discover/1</code>, <code>gen/1</code>, <code>verify/1</code>, <code>diff/1</code> and <code>version/1</code>.</li>
 </ul>
 <h3>Changed</h3>
 <ul>
+<li>Usage data is only sent from a terminal, after its notice has been shown there once. In CI, from a pipe or a script, with <code>--yes</code>, or with <code>--json</code> before the notice has been seen, nothing is sent. The <code>ci</code> field is gone, since a CI run sends nothing. <code>countermark telemetry status</code> says why it's off. See <a href="/docs/trust#8-usage-data-is-only-sent-from-a-terminal-and-you-can-turn-it-off">guarantee 8</a>.</li>
 <li><code>doctor</code> shows each status as a word beside its symbol, for screen readers, and every failed check has a fix line.</li>
 <li>A bug in Countermark prints what happened and where to report it. The stack trace is shown only with <code>--debug</code>.</li>
 <li>Ctrl+C in any command says nothing is half-written and gives the command to run again. Countermark writes every file whole or not at all.</li>
@@ -43,7 +44,6 @@ const ga = platforms.stages.ga.name;
 </ul>
 <h3>Fixed</h3>
 <ul>
-<li>A reply with a digit from another script, like the Arabic-Indic ٣, hung the run.</li>
 <li>A long reply made of numbers and separators took time in the square of its length.</li>
 </ul>
 

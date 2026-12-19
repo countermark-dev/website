@@ -14,7 +14,7 @@ Countermark reads these environment variables. Most are optional: `countermark.y
 | `DO_NOT_TRACK` | Any value but `0`, `false` or `no` turns usage data off, whatever `countermark telemetry` saved | `DO_NOT_TRACK=1` |
 | `NO_COLOR` | Set to anything, it turns colour off, the same as `--no-color` | `NO_COLOR=1` |
 | `TERM` | `dumb` turns colour off | `TERM=dumb` |
-| `CI` | `true` or `1` gives plain output: one line per step, no colour, no animation, and no questions. Usage data records whether a run was in CI | `CI=true` |
+| `CI` | `true` or `1` gives plain output: one line per step, no colour, no animation, and no questions. No usage data is sent | `CI=true` |
 | `COUNTERMARK_TELEMETRY_URL` | Sends usage data to another address, for testing. Changes nothing in a build with no usage data key | `COUNTERMARK_TELEMETRY_URL=http://localhost:8080` |
 | `GITHUB_TOKEN` | `countermark self-update` sends it when it asks GitHub for the latest release, so shared machines don't hit GitHub's rate limit | `GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}` |
 
