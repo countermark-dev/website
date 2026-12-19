@@ -167,6 +167,42 @@
       ]
     },
     {
+      "name": "discover",
+      "usage": "countermark discover [flags]",
+      "short": "Finds measures in your database, for countermark.yaml",
+      "long": "Reads your database's tables, keys, views, routines and, where your sign-in can\nalready read it, query history, and proposes measures from what your team\nalready wrote. It only reads, asks for no extra permission and uses no\nlanguage model. Measures you wrote always win.",
+      "examples": [
+        {
+          "title": "See what Countermark finds, and choose what to keep",
+          "command": "countermark discover"
+        },
+        {
+          "title": "Add every proposal, for CI",
+          "command": "countermark discover --yes"
+        },
+        {
+          "title": "Print the proposals and their evidence as JSON, writing nothing",
+          "command": "countermark discover --json"
+        }
+      ],
+      "flags": [
+        {
+          "name": "drop",
+          "type": "string",
+          "usage": "proposals to leave out, by number: 2,4",
+          "when": "with --yes, to leave out proposals you've already looked at",
+          "example": "countermark discover --yes --drop 2,4"
+        },
+        {
+          "name": "yes",
+          "type": "bool",
+          "usage": "add every proposal without asking, for scripts and CI",
+          "when": "in CI or a script, where nobody can answer",
+          "example": "countermark discover --yes"
+        }
+      ]
+    },
+    {
       "name": "doctor",
       "usage": "countermark doctor [flags]",
       "short": "Checks every connection and permission, with fixes",
@@ -222,6 +258,13 @@
         }
       ],
       "flags": [
+        {
+          "name": "discover",
+          "type": "bool",
+          "usage": "also use the measures discovery finds in your database, in memory, without writing them to countermark.yaml",
+          "when": "to try discovered measures before adding them with countermark discover",
+          "example": "countermark gen --discover"
+        },
         {
           "name": "max",
           "type": "int",
@@ -300,6 +343,13 @@
           "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli, databricks-cli or password. Each platform's docs page lists the ones it takes",
           "when": "anything but your own browser sign-in: a service principal in CI, a Snowflake key pair, the Azure CLI",
           "example": "countermark init --agent cortex:SALES.PUBLIC.ORDERS_SV --workspace myorg-myaccount --auth keypair"
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, or file paths for files",
+          "when": "with --engine sqlserver, postgres, bigquery or files, so init can connect and find measures",
+          "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data db.example.com/shop"
         },
         {
           "name": "endpoint",
@@ -471,6 +521,13 @@
           "example": "countermark run --concurrency 1"
         },
         {
+          "name": "fail-on-ambiguous",
+          "type": "bool",
+          "usage": "fail (exit 1) when an answer matches another definition of a measure instead of the one in countermark.yaml",
+          "when": "in CI, once your team has settled which definition each measure uses",
+          "example": "countermark run --fail-on-ambiguous"
+        },
+        {
           "name": "gate",
           "type": "int",
           "usage": "fail (exit 1) when the score is below this",
@@ -573,6 +630,31 @@
       ]
     },
     {
+      "name": "verify",
+      "usage": "countermark verify <report.json> [flags]",
+      "short": "Checks a report against the config, tests and data",
+      "long": "Checks a JSON report, or a saved run, against what it was made from: the\nCountermark version, the config and test files, and the data. It works the\nscore out again from the recorded answers. It only reads.",
+      "examples": [
+        {
+          "title": "Check a report against today's config, tests and data",
+          "command": "countermark verify countermark-results.json"
+        },
+        {
+          "title": "Check only the files and the score",
+          "command": "countermark verify countermark-results.json --offline"
+        }
+      ],
+      "flags": [
+        {
+          "name": "offline",
+          "type": "bool",
+          "usage": "don't connect to the data; check the files and the score only",
+          "when": "away from the data, or to check a report someone sent you",
+          "example": "countermark verify countermark-results.json --offline"
+        }
+      ]
+    },
+    {
       "name": "version",
       "usage": "countermark version",
       "short": "Version and build",
@@ -647,17 +729,22 @@
     {
       "code": 2,
       "name": "ExitConfig",
-      "meaning": "config or permission problem"
+      "meaning": "config, usage or permission problem"
     },
     {
       "code": 3,
       "name": "ExitUnreachable",
-      "meaning": "platform or agent unreachable, or rate limited past retries"
+      "meaning": "can't reach or sign in to the platform or agent, or rate limited past retries"
     },
     {
       "code": 4,
+      "name": "ExitInternal",
+      "meaning": "a bug in Countermark; please report it"
+    },
+    {
+      "code": 130,
       "name": "ExitInterrupted",
-      "meaning": "interrupted; finished answers are saved"
+      "meaning": "stopped with Ctrl+C or a no; finished answers are saved"
     }
   ],
   "config_schema": {
@@ -1174,7 +1261,7 @@
         "$defs": {
           "measures": {
             "type": "array",
-            "description": "Measures to ask about. With measures, answers are scored (grade A). Without them, table mode (grade C, shown not scored).",
+            "description": "Measures to ask about. With measures, answers are scored (grade A, or B for a measure countermark discover found with evidence). Without them, table mode (grade C, shown not scored).",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -1212,7 +1299,7 @@
                   "items": {
                     "type": "string"
                   },
-                  "description": "Columns of the same table that questions filter and rank by."
+                  "description": "Columns that questions filter and rank by. A column of a joined table is written table.column."
                 },
                 "unit": {
                   "enum": [
@@ -1222,6 +1309,83 @@
                     "number"
                   ],
                   "description": "Guessed from the name when left out."
+                },
+                "filter": {
+                  "type": "string",
+                  "description": "A condition every row must meet, in the source's own SQL: status <> 'cancelled'."
+                },
+                "joins": {
+                  "type": "array",
+                  "description": "Many-to-one joins to dimension tables.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "table",
+                      "on"
+                    ],
+                    "properties": {
+                      "table": {
+                        "type": "string"
+                      },
+                      "on": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Pairs of this table's column and the joined table's."
+                      },
+                      "filter": {
+                        "type": "string",
+                        "description": "A condition on the joined table, like is_current = 1."
+                      },
+                      "inferred": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "grade": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "description": "Set by countermark discover: B for a measure found in views, routines or history, C for one from the schema only. Leave it out for a measure you wrote."
+                },
+                "evidence": {
+                  "type": "string",
+                  "description": "Set by countermark discover: where the measure was found."
+                },
+                "alternatives": {
+                  "type": "array",
+                  "description": "Other definitions the database also supports. An answer that matches one is ambiguous, not wrong.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "label"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "expr": {
+                        "type": "string"
+                      },
+                      "filter": {
+                        "type": "string"
+                      },
+                      "date_column": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1367,6 +1531,11 @@
             "minimum": 0,
             "maximum": 100,
             "description": "With run.repeat above 1, run exits with 1 when the flip rate, the percent of questions whose runs gave different answers, is above this. 0 allows no flips."
+          },
+          "fail_on_ambiguous": {
+            "type": "boolean",
+            "default": false,
+            "description": "run exits with 1 when an answer matches another definition of a measure rather than the one in countermark.yaml."
           }
         }
       },
@@ -1508,6 +1677,20 @@
       "fix": "give the account or service principal the agent runs as access to the data the agent uses, such as its semantic model or tables. Then ask again: countermark run --resume."
     },
     {
+      "key": "definition",
+      "label": "another definition",
+      "title": "Cause unknown: the agent didn't share its query",
+      "why": "The agent's number matches the measure <definition the agent used>. The evidence supports <definition the evidence supports>.",
+      "fix": "decide which definition your team means, tell the agent, and keep that one in countermark.yaml."
+    },
+    {
+      "key": "misreported",
+      "label": "misreported result",
+      "title": "Misreported: the agent's query is right, the reply isn't",
+      "why": "The agent's own query, run on your data, gives <number its query gives>, the right answer. The reply says <number in the reply>.",
+      "fix": "tell the agent to report the number its query returns, without rounding, converting or rewording it."
+    },
+    {
       "key": "unknown",
       "label": "unknown",
       "title": "Cause unknown: the agent didn't share its query",
@@ -1585,6 +1768,15 @@
       "title": "engine.bigquery.auth.method … doesn't work with BigQuery",
       "fix": [
         "use google, which signs in with Application Default Credentials: gcloud auth application-default login, or GOOGLE_APPLICATION_CREDENTIALS"
+      ]
+    },
+    {
+      "area": "BigQuery",
+      "file": "internal/platform/bigquery.go",
+      "kind": "config",
+      "title": "engine.bigquery has no dataset, so discovery has nothing to read",
+      "fix": [
+        "add dataset: <name>, the dataset that holds your tables"
       ]
     },
     {
@@ -1761,6 +1953,42 @@
       ],
       "fix": [
         "List every file the measures read under engine.files.tables."
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/app.go",
+      "kind": "problem",
+      "title": "Stopped",
+      "why": [
+        "Nothing is half-written: Countermark writes each file whole or not at all."
+      ],
+      "fix": [
+        "run it again when you're ready: …"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/app.go",
+      "kind": "problem",
+      "title": "Couldn't …",
+      "why": [
+        "…. / … ."
+      ],
+      "fix": [
+        "check the folder exists and that you can read and write in it, then run the command again."
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/app.go",
+      "kind": "problem",
+      "title": "Countermark hit a bug: …",
+      "why": [
+        "This isn't caused by your config or your agent. Anything already saved is safe."
+      ],
+      "fix": [
+        "with what you ran and the output of countermark version: https://github.com/countermark-dev/countermark/issues/new?template=bug_report.yml"
       ]
     },
     {
@@ -1944,6 +2172,89 @@
     },
     {
       "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "discover needs a database Countermark reads directly",
+      "why": [
+        "It works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine: in …."
+      ],
+      "fix": [
+        "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "--drop … isn't a list of numbers",
+      "why": [
+        "Each proposal has a number, from 1."
+      ],
+      "fix": [
+        "for example: countermark discover --yes --drop 2,4"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "Couldn't read the tables and views in …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "check the connection and that the sign-in can read the tables: countermark doctor",
+        "try again: countermark discover"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "There's no proposal …",
+      "why": [
+        "Discovery made …."
+      ],
+      "fix": [
+        "see the numbers: countermark discover"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "Can't write …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "make sure the file can be written to, then try again: countermark discover"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "gen --discover needs a database Countermark reads directly",
+      "why": [
+        "Discovery works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine:."
+      ],
+      "fix": [
+        "leave out --discover"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/doctor_discovery.go",
+      "kind": "check",
+      "title": "What discovery can read",
+      "what": "couldn't read the tables and views: …",
+      "fix": [
+        "this doesn't stop a run; measures you write in countermark.yaml still work"
+      ]
+    },
+    {
+      "area": "Commands",
       "file": "internal/cli/gen.go",
       "kind": "problem",
       "title": "Can't read …",
@@ -2061,6 +2372,18 @@
       ],
       "fix": [
         "use --workspace for the URL or command of other agents"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--data needs --engine",
+      "why": [
+        "--data says where the data is in the database --engine names."
+      ],
+      "fix": [
+        "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data db.example.com/shop"
       ]
     },
     {
@@ -2335,6 +2658,30 @@
       ],
       "fix": [
         "check every connection and permission: countermark doctor"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/verify.go",
+      "kind": "problem",
+      "title": "Can't read …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "write a JSON report, then verify it: countermark report --format json"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/verify.go",
+      "kind": "problem",
+      "title": "… has nothing to verify against",
+      "why": [
+        "Reports from Countermark 0.3.0 on say what they were made from. This one is older."
+      ],
+      "fix": [
+        "run again to make a report verify can check: countermark run"
       ]
     },
     {
@@ -4234,6 +4581,15 @@
       "title": "auth: isn't a block of settings",
       "fix": [
         "put tenant: <directory ID> on its own line under auth:"
+      ]
+    },
+    {
+      "area": "countermark.yaml",
+      "file": "internal/config/config.go",
+      "kind": "config",
+      "title": "…: isn't laid out as expected",
+      "fix": [
+        "check it against https://countermark.sh/docs/config"
       ]
     }
   ]
