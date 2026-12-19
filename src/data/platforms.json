@@ -216,6 +216,26 @@
         "Measures listed in countermark.yaml"
       ],
       "guide": null
+    },
+    {
+      "id": "postgres",
+      "href": "/docs/postgres",
+      "name": "Postgres",
+      "short": "Postgres",
+      "nav": "Postgres",
+      "icon": "db",
+      "tile": "sky",
+      "vendor": "PostgreSQL",
+      "stage": "preview",
+      "limitations": "You list the measures by hand. Without them, table mode (grade C).",
+      "benefit": "Measures you list in countermark.yaml, worked out on PostgreSQL.",
+      "truth": "PostgreSQL SQL on the measures you list",
+      "asks": "",
+      "need": [
+        "A role that can read the tables",
+        "Measures listed in countermark.yaml"
+      ],
+      "guide": null
     }
   ]
 }
