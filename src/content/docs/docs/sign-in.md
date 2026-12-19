@@ -26,6 +26,9 @@ At the end, you'll be signed in as the account you want, know where that sign-in
 | Microsoft Foundry | `user`, `service-principal`, `env`, `azure-cli` | `user` |
 | Databricks Genie | `user`, `service-principal`, `token`, `env`, `azure-cli`, `databricks-cli` | `user` |
 | Snowflake Cortex Analyst and Cortex Agents | `keypair`, `token`, `oauth`, `env` | none: set one |
+| SQL Server and Azure SQL | `password`, `user`, `service-principal`, `env`, `azure-cli` | `user` |
+| Postgres | `password`, `service-principal`, `env`, `azure-cli` | none: set one |
+| BigQuery | `google`: Google's Application Default Credentials | `google` |
 | HTTP agents | No sign-in. Countermark sends the `headers` you set, from environment variables | |
 | MCP agents | No sign-in. `headers` for a server URL, `env` for a command | |
 

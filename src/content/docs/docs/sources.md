@@ -9,16 +9,16 @@ A source of truth is where right answers come from. Countermark reads the source
 | Grade | Source | Examples | In the score |
 |---|---|---|---|
 | A | Semantic layers | Power BI and Fabric semantic models, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics | Yes |
-| A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, or CSV, Parquet and Excel files | Yes |
+| A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, BigQuery, or CSV, Parquet and Excel files | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
-| C | Tables | Lakehouse, warehouse, SQL Server, Postgres, file and other plain tables: row counts, sums and distinct counts | No, shown only |
+| C | Tables | Lakehouse, warehouse, SQL Server, Postgres, BigQuery, file and other plain tables: row counts, sums and distinct counts | No, shown only |
 
 Grade C tests are shown in the report but don't count in the score, because a sum over a raw table may not be what the business means by the number. To change which grades count, set `score.headline_grades`. See [Scoring and tolerance](/docs/scoring).
 
 dbt MetricFlow metrics are a source for an agent you built. See [dbt](/docs/dbt).
 
-On a database with no semantic layer, you can list the measures yourself in `countermark.yaml`: a name, an expression in the database's own SQL, one table or view, a date column, and optionally a fiscal start month and dimensions. Right answers from them are grade A. With no measures, Countermark asks about the tables, grade C. SQL Server and Azure SQL, Postgres, and CSV, Parquet and Excel files work this way. See [SQL Server and Azure SQL](/docs/sqlserver), [Postgres](/docs/postgres), [CSV, Parquet and Excel files](/docs/files) and [Measures](/docs/config#measures).
+On a database with no semantic layer, you can list the measures yourself in `countermark.yaml`: a name, an expression in the database's own SQL, one table or view, a date column, and optionally a fiscal start month and dimensions. Right answers from them are grade A. With no measures, Countermark asks about the tables, grade C. SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files work this way. See [SQL Server and Azure SQL](/docs/sqlserver), [Postgres](/docs/postgres), [BigQuery](/docs/bigquery), [CSV, Parquet and Excel files](/docs/files) and [Measures](/docs/config#measures).
 
 ## What each platform reads
 
@@ -30,7 +30,7 @@ With `sources: auto`, which `init` writes for you, Countermark reads what the ag
 | Databricks Genie space | The metric views and the example SQL in the space | Tables in the space |
 | Snowflake Cortex Analyst | The semantic views and their verified queries | Tables |
 | Snowflake Cortex Agents | The semantic views its Cortex Analyst tools use | |
-| Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics, or measures you list on SQL Server, Postgres or files | Tables, on SQL Server, Postgres or files with no measures |
+| Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics, or measures you list on SQL Server, Postgres, BigQuery or files | Tables, on SQL Server, Postgres, BigQuery or files with no measures |
 
 Any agent can also use question files, grade B. An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
 

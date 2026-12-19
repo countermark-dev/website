@@ -86,6 +86,41 @@ engine:
 
 Measures that share a table, date column, fiscal year and dimensions are asked about together. `countermark doctor` checks each measure's table and columns and runs it once.
 
+### BigQuery
+
+For BigQuery, name the project that runs the queries, and write each measure's table as `dataset.table`. A full example, for an HTTP agent:
+
+```yaml
+version: 1
+agent:
+  kind: http
+  url: http://127.0.0.1:8000/ask
+  body: { question: '{{question}}' }
+  answer: $.answer
+sources:
+  - auto
+engine:
+  bigquery:
+    project: my-project
+    dataset: sales
+    maximum_bytes_billed: 1000000000
+    measures:
+      - name: revenue
+        expr: SUM(amount)
+        table: sales.orders
+        date_column: order_date
+        fiscal_start_month: 7
+        dimensions: [region, channel, category]
+      - name: orders
+        expr: COUNT(*)
+        table: sales.orders
+        date_column: order_date
+        fiscal_start_month: 7
+        dimensions: [region, channel, category]
+```
+
+It signs in with Google's Application Default Credentials. See [BigQuery](/docs/bigquery).
+
 ### Files
 
 For CSV, Parquet and Excel files, name each table and its file under `engine.files.tables`, and use those names as each measure's `table`. A full example, for an HTTP agent over a CSV file and an Excel sheet:
