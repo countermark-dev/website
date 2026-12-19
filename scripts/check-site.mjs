@@ -9,7 +9,7 @@
 //    Release stages are checked by scripts/check-stages.mjs.
 // 3. Links and addresses that don't work for a stranger: links to the
 //    private GitHub repos before launch, and email links to any address
-//    but the four in src/site.config.ts.
+//    but the ones in src/site.config.ts.
 // 4. Private things: tenant and subscription IDs, Azure resource names, local
 //    paths, tokens and keys, and source maps.
 // 5. Search and sharing: a unique title and description on every page, a
@@ -25,8 +25,10 @@ const SITE = 'https://countermark.sh';
 const config = readFileSync('src/site.config.ts', 'utf8');
 const launched = /export const launched = true;/.test(config);
 // Set to true in site.config.ts once mail to countermark.sh is delivered.
-const mailboxes = new Set([...config.matchAll(/'([a-z]+@countermark\.sh)'/g)].map((m) => m[1]));
-if (mailboxes.size !== 4) { console.error(`src/site.config.ts should list 4 addresses; found ${mailboxes.size}.`); process.exit(2); }
+// Four entries (hello, security, privacy, conduct); conduct reports go to hello.
+const addressList = [...config.matchAll(/'([a-z]+@countermark\.sh)'/g)].map((m) => m[1]);
+const mailboxes = new Set(addressList);
+if (addressList.length !== 4) { console.error(`src/site.config.ts should list 4 addresses; found ${addressList.length}.`); process.exit(2); }
 
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);
