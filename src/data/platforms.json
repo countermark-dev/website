@@ -236,6 +236,26 @@
         "Measures listed in countermark.yaml"
       ],
       "guide": null
+    },
+    {
+      "id": "bigquery",
+      "href": "/docs/bigquery",
+      "name": "BigQuery",
+      "short": "BigQuery",
+      "nav": "BigQuery",
+      "icon": "db",
+      "tile": "teal",
+      "vendor": "Google Cloud",
+      "stage": "preview",
+      "limitations": "You list the measures by hand. Without them, table mode (grade C). Signs in with Google Application Default Credentials.",
+      "benefit": "Measures you list in countermark.yaml, worked out on Google BigQuery.",
+      "truth": "GoogleSQL on the measures you list",
+      "asks": "",
+      "need": [
+        "A Google Cloud project, or the BigQuery sandbox",
+        "Measures listed in countermark.yaml"
+      ],
+      "guide": null
     }
   ]
 }

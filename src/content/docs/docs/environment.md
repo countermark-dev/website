@@ -71,6 +71,12 @@ A browser sign-in can't work in CI, over SSH, in a container or with no display.
 | The one you name in `auth.password` | With `auth.method: password`, the role's password. Countermark reads no fixed name: write `password: ${PGPASSWORD}` and set that variable. A password written into the file is refused | `PGPASSWORD=${{ secrets.PGPASSWORD }}` |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | With `auth.method: env`, the service principal to sign in to Azure Database for PostgreSQL as | `AZURE_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}` |
 
+## BigQuery
+
+| Variable | What it does | Example |
+|---|---|---|
+| `GOOGLE_APPLICATION_CREDENTIALS` | The path to a Google credentials file: a service account key, or the file workload identity federation writes. Read by Google's Application Default Credentials. Without it, Countermark uses what `gcloud auth application-default login` saved, or the machine's service account on Google Cloud | `GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json` |
+
 ## CSV, Parquet and Excel files
 
 Files need no variables. Countermark finds `duckdb` on your `PATH`, or uses `engine.files.command`. It leaves `AI_AGENT` out of what `duckdb` sees, because DuckDB 2 changes how it prints results when that variable is set.
