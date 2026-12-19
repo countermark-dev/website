@@ -349,7 +349,7 @@
           "type": "string",
           "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, or file paths for files",
           "when": "with --engine sqlserver, postgres, bigquery or files, so init can connect and find measures",
-          "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data db.example.com/shop"
+          "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
         },
         {
           "name": "endpoint",
@@ -1679,7 +1679,7 @@
     {
       "key": "definition",
       "label": "another definition",
-      "title": "Cause unknown: the agent didn't share its query",
+      "title": "Another definition: the answer matches <definition the agent used>, the evidence supports <definition the evidence supports>",
       "why": "The agent's number matches the measure <definition the agent used>. The evidence supports <definition the evidence supports>.",
       "fix": "decide which definition your team means, tell the agent, and keep that one in countermark.yaml."
     },
@@ -2383,7 +2383,7 @@
         "--data says where the data is in the database --engine names."
       ],
       "fix": [
-        "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data db.example.com/shop"
+        "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
       ]
     },
     {
