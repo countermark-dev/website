@@ -86,6 +86,48 @@ engine:
 
 Measures that share a table, date column, fiscal year and dimensions are asked about together. `countermark doctor` checks each measure's table and columns and runs it once.
 
+### Files
+
+For CSV, Parquet and Excel files, name each table and its file under `engine.files.tables`, and use those names as each measure's `table`. A full example, for an HTTP agent over a CSV file and an Excel sheet:
+
+```yaml
+version: 1
+agent:
+  kind: http
+  url: http://127.0.0.1:8000/ask
+  body: { question: '{{question}}' }
+  answer: $.answer
+sources:
+  - auto
+engine:
+  files:
+    tables:
+      orders: data/orders.csv
+      targets: { path: data/plan.xlsx, sheet: Targets }
+    measures:
+      - name: revenue
+        expr: SUM(amount)
+        table: orders
+        date_column: order_date
+        fiscal_start_month: 7
+        dimensions: [region, channel, category]
+      - name: revenue_target
+        expr: SUM(target)
+        table: targets
+        date_column: month
+        fiscal_start_month: 7
+        unit: currency
+        dimensions: [region]
+```
+
+| Key | Required | What it is |
+|---|---|---|
+| `tables` | Yes | A name for each table, and its file: a path or a glob of `.csv`, `.tsv`, `.parquet` or `.xlsx` files, or `{ path, sheet }` for one sheet of an Excel file. A relative path starts from the folder you run Countermark in. |
+| `command` | No | The `duckdb` command, if it isn't on your PATH. |
+| `measures` | No | As above, with `table` set to one of the names under `tables`. |
+
+See [CSV, Parquet and Excel files](/docs/files).
+
 ## Related pages
 
 - [countermark init](/docs/commands/init): write this file.

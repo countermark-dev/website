@@ -64,6 +64,10 @@ A browser sign-in can't work in CI, over SSH, in a container or with no display.
 | The one you name in `auth.password` | With `auth.method: password`, the SQL login's password. Countermark reads no fixed name: write `password: ${SQLSERVER_PASSWORD}` and set that variable. A password written into the file is refused | `SQLSERVER_PASSWORD=${{ secrets.SQLSERVER_PASSWORD }}` |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | With `auth.method: env`, the service principal to sign in to Azure SQL as | `AZURE_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}` |
 
+## CSV, Parquet and Excel files
+
+Files need no variables. Countermark finds `duckdb` on your `PATH`, or uses `engine.files.command`. It leaves `AI_AGENT` out of what `duckdb` sees, because DuckDB 2 changes how it prints results when that variable is set.
+
 ## Network
 
 These are read by Go's own network code, which Countermark uses for every request.
