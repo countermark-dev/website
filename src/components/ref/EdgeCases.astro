@@ -1,0 +1,28 @@
+---
+// The edge cases, from the CLI's testdata/edge-cases, written to
+// src/data/cli/edge-cases.json by tools/siteref. `kind` shows one kind:
+// discovery, answer or period.
+import cases from '../../data/cli/edge-cases.json';
+import { repoUrl } from '../../site.config';
+interface Case { id: number; slug: string; title: string; description: string; trap: string; must: string; kind: string; dir: string; test: string; databases?: string[]; differs_on?: string[] }
+interface Props { kind: string }
+const { kind } = Astro.props;
+const list = (cases as Case[]).filter((c) => c.kind === kind);
+if (list.length === 0) throw new Error(`No edge cases of kind ${kind} in src/data/cli/edge-cases.json.`);
+const num = (n: number) => String(n).padStart(3, '0');
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+---
+{list.map((c) => (
+  <div class="ref-msg" id={`${num(c.id)}-${c.slug}`}>
+    <h3>{num(c.id)} · {c.title}</h3>
+    <p>{c.description}</p>
+    <p><b>The trap:</b> {c.trap}</p>
+    <p><b>What Countermark must do:</b> {c.must}</p>
+    <p class="ref-src">
+      Kind: {c.kind}. Test: <code>{c.test}</code>.
+      {c.databases && c.databases.length > 0 ? <> Run on {and(c.databases)}.</> : <> Run without a database.</>}
+      {c.differs_on && c.differs_on.length > 0 && <> The result differs on {and(c.differs_on)}, as the case says.</>}
+      {' '}<a href={`${repoUrl}/tree/main/${c.dir}`}>The case on GitHub</a>.
+    </p>
+  </div>
+))}

@@ -1,0 +1,193 @@
+---
+title: Find measures with discovery
+description: "How countermark discover finds measures in your database from what your team already wrote, what it reads on each database, what grades B and C mean, and when an answer is ambiguous."
+kind: explanation
+---
+
+:::note
+Discovery is in Public preview, from Countermark 0.3.0. It works on SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files.
+:::
+
+On a database with no semantic layer, Countermark needs measures to ask about: a name, an expression, a table and a date column. You can write them in `countermark.yaml` yourself. Discovery finds them for you, from what your team already wrote: the views, routines and queries that already work out revenue or orders. Each proposal comes with a grade and the evidence for it, and you choose which to keep.
+
+Discovery only reads. It reads only what your sign-in can already read, never asks for more access, and uses no language model: it reads your schema and SQL with a parser, and checks each guess with a count on your data. Measures you wrote yourself always win.
+
+## Three ways to use it
+
+- `countermark discover` reads the database under `engine:`, shows what it found, and asks which proposals to add to `countermark.yaml`.
+- `countermark init --engine <engine> --data <where>` runs discovery while it writes `countermark.yaml`, so a new setup starts with measures.
+- `countermark gen --discover` uses what discovery finds for this run only, in memory, and leaves `countermark.yaml` as it is. Use it to try discovered measures before you keep them.
+
+## An example on two CSV files
+
+A folder holds `orders.csv` (order date, customer, channel, status, amount and quantity) and `customers.csv` (customer, region and segment). `countermark.yaml` lists the two files and no measures:
+
+```yaml
+engine:
+  files:
+    tables: { orders: orders.csv, customers: customers.csv }
+```
+
+```sh
+countermark discover
+```
+
+You'll see something like:
+
+```text
+  Reading Files: tables, keys, views, routines and query history
+  Found 2 tables, 0 views, 0 routines and 0 queries. Checking them, one count at a time
+
+  Read 2 tables, 0 views, 0 routines and 0 queries.
+  [warn] Not read: files have no views, keys or query history, so every proposal is from the schema only
+
+  Proposed (3)
+    1. Number of orders: the number of rows in orders, by channel, status, customer region or customer segment. From the table's columns only: no view or query uses it yet, so it's shown but not scored. (grade C, not scored)
+    2. Amount: the sum of amount on orders, by channel, status, customer region or customer segment. From the table's columns only: no view or query uses it yet, so it's shown but not scored. (grade C, not scored)
+    3. Quantity: the sum of quantity on orders, by channel, status, customer region or customer segment. From the table's columns only: no view or query uses it yet, so it's shown but not scored. (grade C, not scored)
+```
+
+Discovery found the join from `orders` to `customers` by checking that `customer_id` is unique in `customers`, so the customer's region and segment became dimensions. Files have no views or query history, so every proposal here is grade C.
+
+In a terminal, `discover` then asks which to keep. In CI, or anywhere with no terminal, it writes nothing and says how. To add every proposal but the third:
+
+```sh
+countermark discover --yes --drop 3
+```
+
+You'll see something like:
+
+```text
+  [ok] Added 2 measures to countermark.yaml.
+  -> Next: countermark gen
+```
+
+Each measure is added with a comment saying where it was found:
+
+```yaml
+    measures:
+      # Found by countermark discover. From the table's columns only: no view or query uses it yet, so it's shown but not scored.
+      - name: number_of_orders
+        expr: "COUNT(*)"
+        table: orders
+        date_column: order_date
+        dimensions: [channel, status, customers.region, customers.segment]
+        joins:
+          - {table: customers, on: [[customer_id, customer_id]]}
+        grade: C
+```
+
+`discover --json` prints the same proposals with their evidence, schema `countermark.discover/1`, and writes nothing. The settings it writes, `filter`, `joins`, `grade`, `evidence` and `alternatives`, are on [countermark.yaml](/docs/config#measures).
+
+## Start with discovery in init
+
+`init --data` says where the data is, so `init` can connect and propose measures while it writes `countermark.yaml`. Its form depends on the engine:
+
+| Engine | `--data` |
+|---|---|
+| `sqlserver` | `server/database` |
+| `postgres` | `host/database` |
+| `bigquery` | `project.dataset` |
+| `files` | the file paths, separated by commas |
+
+```sh
+countermark init --agent http --workspace http://127.0.0.1:8000/ask --engine files --data orders.csv,customers.csv
+```
+
+## Try discovered measures first
+
+`gen --discover` writes tests from the measures discovery finds, without adding them to `countermark.yaml`:
+
+```sh
+countermark gen --discover
+```
+
+You'll see something like:
+
+```text
+  Reading Files: tables, keys, views, routines and query history
+  Found 2 tables, 0 views, 0 routines and 0 queries. Checking them, one count at a time
+  Using 3 measures found by discovery, in memory only. countermark.yaml is unchanged.
+writing tests for HTTP agent
+[ok] reading the sources: 3 measures, 1 sources
+[ok] sampling real values: Web, South, Retail, shipped ...
+[ok] writing questions: 93 questions, 3 ways each
+[ok] getting right answers: 93 right answers
+tests=93 added=93 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
+```
+
+## Grades B and C
+
+Every proposal has a grade that says how much evidence stands behind it:
+
+| Grade | Where the measure was found | In the score |
+|---|---|---|
+| B | In a view, a routine or a query from history that your team wrote. The evidence names it. | Yes |
+| C | From the table's columns only: no view or query uses it yet. | No, shown only |
+
+A measure you write yourself is grade A, because you chose it. Write `grade:` only on a discovered measure: `B` needs `evidence`, and a measure with no `grade` is yours. [Tests, grades and phrasings](/docs/tests-and-grades#grades) lists every grade.
+
+## When an answer is ambiguous
+
+A database can support more than one definition of a measure. A view sums `amount` where `status = 'shipped'`, while a report query sums every row. Discovery keeps the definition with the most evidence as the measure and lists the others under `alternatives`. The right answer to each one is worked out too.
+
+When the agent's answer matches another definition and not the one in `countermark.yaml`, the answer isn't wrong, and it isn't right either. It's ambiguous. Ambiguous answers get their own section in the report and are left out of the score. From a run on the same CSV files, with `revenue` defined as shipped orders and one other definition with no filter:
+
+```text
+| Ambiguous | Question | Agent said | Definition the agent used | Definition the evidence supports |
+|---|---|---:|---|---|
+| t-0008 | What was revenue for the Web channel in 2025? | 105,167.09 | with no filter | revenue in countermark.yaml: SUM(amount) on orders where status = 'shipped' |
+```
+
+The fix is a decision, not a bug report: decide which definition your team means, tell the agent, and keep that one in `countermark.yaml`. Once your team has decided, make ambiguous answers fail the run with `score.fail_on_ambiguous: true` or `countermark run --fail-on-ambiguous`. The run then exits with 1 when any answer is ambiguous.
+
+## What each database reads
+
+Discovery reads only what your sign-in can already read. When something is out of reach, it carries on with what it can see and says what it didn't read, in `discover` and in `doctor`.
+
+| Database | What discovery reads |
+|---|---|
+| Postgres | Tables, views and row estimates from `pg_class`; columns from `information_schema.columns`; keys from `pg_constraint`; view definitions from `pg_views` and `pg_matviews`; function sources from `pg_proc`; and the most-run queries from `pg_stat_statements`, when the extension is on |
+| SQL Server and Azure SQL | Tables, views and row counts from `sys.objects` and `sys.partitions`; columns from `INFORMATION_SCHEMA.COLUMNS`; keys from `sys.indexes` and `sys.foreign_keys`; view and procedure definitions from `sys.sql_modules`; and the queries people ran from Query Store |
+| BigQuery | One dataset's tables, columns, keys, views and routines from `INFORMATION_SCHEMA`; row counts from `__TABLES__`; and your own SELECT queries from the last 30 days in `INFORMATION_SCHEMA.JOBS_BY_USER`. Every query goes through the dry run and `maximum_bytes_billed` |
+| CSV, Parquet and Excel files | The tables listed under `tables:`, with the columns DuckDB describes and their row counts. Files have no keys, views or query history, so every proposal from files is grade C |
+
+Countermark leaves out every query it sent itself, so it never counts its own questions as evidence.
+
+### What it says it didn't read
+
+Each note names what's missing and what would add it. Countermark never asks you to grant it: these are for you to decide.
+
+| Database | Note |
+|---|---|
+| Postgres | "view definitions: reading pg_views would add the views your team wrote" |
+| Postgres | "routines: reading pg_proc would add the functions your team wrote" |
+| Postgres | "pg_stat_statements: with the extension on and pg_read_all_stats, the queries people ran would add evidence" |
+| SQL Server and Azure SQL | "view and routine definitions: VIEW DEFINITION would add the views and procedures your team wrote" |
+| SQL Server and Azure SQL | "Query Store: VIEW DATABASE STATE would add the queries people ran as evidence" |
+| BigQuery | "view definitions: reading INFORMATION_SCHEMA.VIEWS would add the views your team wrote" |
+| BigQuery | "routines: reading INFORMATION_SCHEMA.ROUTINES would add the functions your team wrote" |
+| BigQuery | "JOBS_BY_USER: reading your own recent queries would add evidence" |
+| BigQuery | "keys: reading INFORMATION_SCHEMA.KEY_COLUMN_USAGE would add declared keys" |
+| Files | "files have no views, keys or query history, so every proposal is from the schema only" |
+
+`countermark doctor` shows the same in its "What discovery can read" line. From the CSV example:
+
+```text
+  [ok] What discovery can read                 2 tables, 0 views, 0 routines, 0 queries from history
+
+  7 ready
+  Discovery didn't read: files have no views, keys or query history, so every proposal is from the schema only. Countermark never asks for more access.
+```
+
+## Why it matters
+
+Writing measures by hand is the slowest part of testing an agent on a plain database, and the definitions your team already wrote are the ones the agent should match. Discovery finds them, shows its evidence, and scores only what has evidence behind it. When the database itself holds two definitions, it says so instead of picking one for you. Every case discovery is tested against is on [Edge cases](/docs/edge-cases).
+
+## Related pages
+
+- [countermark discover](/docs/commands/discover): usage, flags and exit codes.
+- [countermark.yaml](/docs/config#measures): every measure setting, including the ones discovery writes.
+- [Edge cases](/docs/edge-cases): the traps discovery is tested against, and what it must do with each.
+- [What Countermark guarantees](/docs/trust): read-only, no extra access, no language model.
+- [Sources of truth](/docs/sources): where every grade comes from.

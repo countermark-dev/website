@@ -1,0 +1,55 @@
+---
+title: "countermark discover"
+description: "Find measures in your database from what your team already wrote, and add the ones you keep to countermark.yaml: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="discover" />
+
+:::note
+Discovery is in Public preview, from Countermark 0.3.0.
+:::
+
+## Usage
+
+<CommandUsage name="discover" />
+
+## Description
+
+`discover` reads the database under `engine:` in `countermark.yaml`: its tables, keys, views, routines and, where your sign-in can already read it, query history. It proposes measures from what your team already wrote, each with a grade and the evidence for it, and asks which to keep. The ones you keep are added under the engine's `measures:`. Measures you wrote yourself always win.
+
+It works on SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files. It only reads, asks for no extra permission and uses no language model. What it reads on each database, and what each grade means, are on [Find measures with discovery](/docs/discover).
+
+When there's no terminal to ask in, as in CI, `discover` writes nothing unless you give `--yes`. `--json` prints the proposals and their evidence and writes nothing.
+
+## Common examples
+
+The first examples are the ones `countermark discover --help` shows.
+
+<CommandExamples name="discover" />
+
+## Flags
+
+<CommandFlags name="discover" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 3, 130]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Find measures with discovery](/docs/discover): what discovery reads, the grades and the ambiguous outcome.
+- [countermark.yaml](/docs/config#measures): the measure settings `discover` writes.
+- [countermark gen](/docs/commands/gen): write tests from the measures, or try discovered ones first with `gen --discover`.
+- [What Countermark guarantees](/docs/trust): read-only, no extra access, no language model.

@@ -1,0 +1,40 @@
+---
+title: Edge cases
+description: "Every edge case Countermark is tested against: the trap in the data, what Countermark must do, and the test that checks it."
+kind: reference
+---
+import EdgeCases from '../../../components/ref/EdgeCases.astro';
+
+An edge case is a small set of data built to catch a wrong right answer: two definitions of the same measure, a soft delete, a join that counts rows twice, a reply that writes a number in words. Each case below comes from the CLI's own test data, and its test runs on every pull request. If Countermark stops doing what a case says, the build fails.
+
+Each case shows:
+
+- **The trap:** what could go wrong with this data.
+- **What Countermark must do:** the behaviour the test checks.
+- **Kind:** `discovery` for measures [discovery](/docs/discover) proposes, `period` for dates, and `answer` for reading the agent's reply.
+- **Test:** the Go test that runs it. Discovery cases also run on real databases, named under each case, and say where the result differs on one of them.
+
+This page lists the cases. It doesn't claim how many real databases they cover.
+
+:::tip
+Found data that should be a case here? Send it with the [Break Countermark form](https://github.com/countermark-dev/countermark/issues/new?template=break-countermark.yml). Describe the tables and the number you expected, not your real data.
+:::
+
+## Discovery
+
+<EdgeCases kind="discovery" />
+
+## Periods
+
+<EdgeCases kind="period" />
+
+## Reading the answer
+
+<EdgeCases kind="answer" />
+
+## Related pages
+
+- [Find measures with discovery](/docs/discover): what discovery reads and proposes.
+- [What Countermark guarantees](/docs/trust): the guarantees these cases help hold.
+- [Scoring and tolerance](/docs/scoring): how an answer is compared with the right answer.
+- [Get help](/docs/get-help): other ways to report a problem.
