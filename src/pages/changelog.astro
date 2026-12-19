@@ -14,6 +14,14 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.16">0.2.16, December 19, 2026</h2>
+<p>Postgres is Generally available.</p>
+<h3>Changed</h3>
+<ul>
+<li>Postgres is now Generally available, from Public preview, after a live test: an HTTP agent on gpt-4.1-nano over an Azure Database for PostgreSQL server with 10,943 orders, signed in with Microsoft Entra through the Azure CLI, with right answers from 4 measures. The released 0.2.15 was checked against the same server. Limits: you list the measures by hand, and without them it asks about the tables (grade C). Microsoft Entra sign-in works with the Azure CLI, a service principal or env. It only reads.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.16`}>v0.2.16 on GitHub</a></p>
+
 <h2 id="v0.2.15">0.2.15, December 19, 2026</h2>
 <p>Postgres, in Public preview.</p>
 <h3>Added</h3>
