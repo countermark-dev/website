@@ -297,7 +297,7 @@
           "name": "auth",
           "type": "string",
           "default": "user",
-          "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli or databricks-cli. Each platform's docs page lists the ones it takes",
+          "usage": "how to sign in: user, service-principal, keypair, token, oauth, env, azure-cli, databricks-cli or password. Each platform's docs page lists the ones it takes",
           "when": "anything but your own browser sign-in: a service principal in CI, a Snowflake key pair, the Azure CLI",
           "example": "countermark init --agent cortex:SALES.PUBLIC.ORDERS_SV --workspace myorg-myaccount --auth keypair"
         },
@@ -312,7 +312,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -1002,13 +1002,113 @@
             "type": "object",
             "description": "dbt MetricFlow: project_dir, command (mf by default), fiscal_start. Runs mf query, which only reads."
           },
+          "sqlserver": {
+            "type": "object",
+            "description": "SQL Server or Azure SQL: server, database, auth, measures. Sends one SELECT at a time, checked first, in a transaction that is rolled back.",
+            "properties": {
+              "server": {
+                "type": "string",
+                "description": "Host, host:port or host\\instance, like sales.database.windows.net."
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "database": {
+                "type": "string"
+              },
+              "encrypt": {
+                "enum": [
+                  "true",
+                  "strict",
+                  "false",
+                  true,
+                  false
+                ],
+                "default": "true"
+              },
+              "trust_server_certificate": {
+                "type": "boolean",
+                "default": false,
+                "description": "For a local server with its own certificate."
+              },
+              "auth": {
+                "type": "object",
+                "description": "method password (user and password: ${ENV}), azure-cli, user, service-principal or env."
+              },
+              "measures": {
+                "$ref": "#/properties/engine/$defs/measures"
+              }
+            },
+            "required": [
+              "server",
+              "database"
+            ]
+          },
           "demo": {
             "type": "object",
             "description": "The built-in sample data."
           }
         },
         "additionalProperties": false,
-        "maxProperties": 1
+        "maxProperties": 1,
+        "$defs": {
+          "measures": {
+            "type": "array",
+            "description": "Measures to ask about. With measures, answers are scored (grade A). Without them, table mode (grade C, shown not scored).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "expr",
+                "table",
+                "date_column"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "How questions name it: revenue, order_count."
+                },
+                "expr": {
+                  "type": "string",
+                  "description": "One aggregate in the source's own dialect, like SUM(amount)."
+                },
+                "table": {
+                  "type": "string",
+                  "description": "One table or view, like dbo.orders."
+                },
+                "date_column": {
+                  "type": "string",
+                  "description": "The date or time column questions about years, quarters and months filter on."
+                },
+                "fiscal_start_month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12,
+                  "description": "The month the fiscal year starts in. Fiscal 2026 ends in 2026."
+                },
+                "dimensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns of the same table that questions filter and rank by."
+                },
+                "unit": {
+                  "enum": [
+                    "currency",
+                    "count",
+                    "percent",
+                    "number"
+                  ],
+                  "description": "Guessed from the name when left out."
+                }
+              }
+            }
+          }
+        }
       },
       "auth": {
         "type": "object",
@@ -1022,7 +1122,8 @@
               "oauth",
               "env",
               "azure-cli",
-              "databricks-cli"
+              "databricks-cli",
+              "password"
             ],
             "default": "user",
             "description": "How to sign in. Each platform takes some of these, with its own settings next to method: tenant, client_id, client_secret, user, private_key, token and so on. Use ${ENV} for secrets."
@@ -1074,6 +1175,11 @@
           "profile": {
             "type": "string",
             "description": "databricks-cli: the profile to use."
+          },
+          "password": {
+            "type": "string",
+            "pattern": "^\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}$",
+            "description": "method password (SQL Server, Postgres): the password, only as ${ENV}."
           }
         }
       },
@@ -1907,6 +2013,135 @@
       ],
       "fix": [
         "check every connection and permission: countermark doctor"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "tables: … has max …",
+      "fix": [
+        "use a whole number of 1 or more"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "a … source doesn't work with engine: …",
+      "fix": [
+        "use auto (the measures in countermark.yaml, or the tables when there are none), tables:, or a question file"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "there are no sources",
+      "fix": [
+        "add - auto under sources:"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "…",
+      "fix": [
+        "Give the sign-in permission to read the tables, or list measures under engine.….measures."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "no tables found",
+      "why": [
+        "Table mode asks about the tables the sign-in can see, and it sees none."
+      ],
+      "fix": [
+        "Check the database, or the tables: source, and that the sign-in can read them."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "Countermark couldn't read … from …."
+      ],
+      "fix": [
+        "Check that … exists and has those columns, and that the sign-in can read it."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "The test query with expr failed: …"
+      ],
+      "fix": [
+        "Check expr for …. It's written in …'s own SQL, as one aggregate like SUM(amount)."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: the test query gave no number",
+      "why": [
+        "expr over the whole table returned no rows, or NULL, or text."
+      ],
+      "fix": [
+        "Check that … has rows, and that expr returns a number."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: no dates in …",
+      "why": [
+        "Without dates there are no questions about years, quarters or months."
+      ],
+      "fix": [
+        "Check that … is a date or time column with values."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "engine.….auth has method password but no password",
+      "fix": [
+        "add password: ${…} and set that environment variable"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "engine.….auth.password is written into the file",
+      "fix": [
+        "write password: ${…} and set that environment variable"
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "config",
+      "title": "engine.….auth.password: …",
+      "fix": [
+        "set it before running Countermark"
       ]
     },
     {
@@ -3011,6 +3246,183 @@
       "what": "…",
       "fix": [
         "Run the same mf query yourself to see why: …"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver has no server",
+      "fix": [
+        "add server: <host>, like server: sales.database.windows.net"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver has no database",
+      "fix": [
+        "add database: <name>"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.encrypt is …",
+      "fix": [
+        "use true (the default), strict or false"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.trust_server_certificate is …",
+      "fix": [
+        "use true or false"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.auth has method password but no user",
+      "fix": [
+        "add user: <login name>"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver: …",
+      "fix": [
+        "check server and database"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.auth.method … doesn't work with SQL Server",
+      "fix": [
+        "use password (a SQL login), azure-cli, user, service-principal or env"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver port is …",
+      "fix": [
+        "use a port number, like 1433"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.server is …",
+      "fix": [
+        "use a host name, like sales.database.windows.net"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Connected to SQL Server",
+      "why": [
+        "SQL Server turned away the login."
+      ],
+      "fix": [
+        "Check auth.user and the password variable, or the Entra account. With Entra, the account needs a user in the database: CREATE USER [name] FROM EXTERNAL PROVIDER."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Connected to SQL Server",
+      "why": [
+        "The login can't open the database."
+      ],
+      "fix": [
+        "Check engine.sqlserver.database, and give the login a user in that database."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "The login can't read this."
+      ],
+      "fix": [
+        "Give it read access, for example: ALTER ROLE db_datareader ADD MEMBER [name]."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "The table or view doesn't exist, or the login can't see it."
+      ],
+      "fix": [
+        "Check the table name, with its schema, like dbo.orders."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Measure …",
+      "why": [
+        "A column doesn't exist."
+      ],
+      "fix": [
+        "Check date_column and dimensions against the table's columns."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Connected to SQL Server",
+      "why": [
+        "The database isn't available right now. A serverless Azure SQL database may be waking up."
+      ],
+      "fix": [
+        "Wait a minute and run doctor again."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Connected to SQL Server",
+      "why": [
+        "Countermark couldn't reach the server."
+      ],
+      "fix": [
+        "Check engine.sqlserver.server and the port. For Azure SQL, add your IP address to the server's firewall rules."
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "check",
+      "title": "Connected to SQL Server",
+      "why": [
+        "The server's TLS certificate isn't trusted."
+      ],
+      "fix": [
+        "Use the server's full name. For a local server with its own certificate, set trust_server_certificate: true."
       ]
     },
     {

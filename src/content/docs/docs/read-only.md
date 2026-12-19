@@ -12,7 +12,7 @@ Countermark never creates, changes or deletes your data, your models or your age
 |---|---|
 | Workspaces, spaces, agents and their setup, like example queries and the sources they use | Change an agent's instructions, sources or settings |
 | Semantic models, metric views and semantic views: measures, columns, date tables | Change a model, a view, a measure or a table |
-| Query results, from DAX that starts with `EVALUATE` or `DEFINE`, and SQL that starts with `SELECT`, `WITH`, `SHOW`, `DESCRIBE` or `LIST` | Insert, update, delete, create, drop, grant or refresh anything |
+| Query results, from DAX that starts with `EVALUATE` or `DEFINE`, and SQL that starts with `SELECT`, `WITH`, `SHOW`, `DESCRIBE` or `LIST`. On SQL Server, only `SELECT` | Insert, update, delete, create, drop, grant or refresh anything |
 | Your agent's answers to the test questions | Publish, share or deploy an agent |
 
 ## What it does create
@@ -28,6 +28,8 @@ Asking an agent a question creates whatever a user's question would, and Counter
 ## How it's enforced
 
 **Every query is checked before it's sent.** Every query Countermark sends to Microsoft Fabric, Power BI, Databricks or Snowflake goes through one check first, including the agent's own SQL when Countermark runs it again to check it. A query passes only when it's one statement that starts with a read word, and has no word like `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `GRANT` or `REFRESH` outside quotes and comments. Anything else is refused before it leaves your machine, with an error that starts "refused to send a query that might not only read" and says why, like "it starts with DROP".
+
+**Databases it reads directly get a stricter check.** On SQL Server and Azure SQL, where you point Countermark at the database itself, a query must be one `SELECT`, which may start with `WITH`. `SELECT ... INTO`, which makes a table, is refused, and so are functions that reach other servers or change settings. The check reads each query twice, once with a backslash escaping a quote and once without, and refuses it if either reading finds a problem. Then each query runs in a transaction that is always rolled back, so even a query that got past the check can't keep a change. Your measures' `expr` is part of the query, so it's checked too.
 
 **The Fabric client refuses anything but reads.** Before any request to Fabric or Power BI is sent, the client checks it. Only GET requests pass, plus POST to the two read endpoints: `getDefinition`, which returns an item's definition and changes nothing, and `executeQueries`, which runs a DAX query. Anything else is refused: "countermark only reads from Fabric, so it refused to send" the request.
 

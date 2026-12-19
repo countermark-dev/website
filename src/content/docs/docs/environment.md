@@ -57,6 +57,13 @@ A browser sign-in can't work in CI, over SSH, in a container or with no display.
 | `SNOWFLAKE_WAREHOUSE` | The warehouse for right answers, when `agent.warehouse` isn't set | `SNOWFLAKE_WAREHOUSE=COMPUTE_WH` |
 | `SNOWFLAKE_ROLE` | The role to use, when `agent.role` isn't set | `SNOWFLAKE_ROLE=ANALYST` |
 
+## SQL Server and Azure SQL
+
+| Variable | What it does | Example |
+|---|---|---|
+| The one you name in `auth.password` | With `auth.method: password`, the SQL login's password. Countermark reads no fixed name: write `password: ${SQLSERVER_PASSWORD}` and set that variable. A password written into the file is refused | `SQLSERVER_PASSWORD=${{ secrets.SQLSERVER_PASSWORD }}` |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | With `auth.method: env`, the service principal to sign in to Azure SQL as | `AZURE_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}` |
+
 ## Network
 
 These are read by Go's own network code, which Countermark uses for every request.

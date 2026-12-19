@@ -11,8 +11,8 @@ Countermark runs on your machine or in your CI. Only three kinds of traffic leav
 | Destination | What's sent | When | To stop it |
 |---|---|---|---|
 | Your agent, on its platform | The test questions, which use real values from your data, like "Bikes" or "Canada". The agent's answers come back | `run` | Don't run `run` |
-| Your data platform: Microsoft Fabric, Power BI, Databricks or Snowflake | Read-only queries that work out the right answers, and requests that read your agent's and models' setup | `init`, `doctor`, `gen`, and `run` for date questions like "last month" | Use only question files as sources |
-| Your sign-in service: Microsoft Entra ID, Databricks or Snowflake | A sign-in, to get a token for the calls above | When a command needs a token | |
+| Your data platform: Microsoft Fabric, Power BI, Databricks, Snowflake, or a database you name under `engine:`, like SQL Server | Read-only queries that work out the right answers, and requests that read your agent's and models' setup | `init`, `doctor`, `gen`, and `run` for date questions like "last month" | Use only question files as sources |
+| Your sign-in service: Microsoft Entra ID, Databricks, Snowflake, or the database itself for a SQL login | A sign-in, to get a token for the calls above | When a command needs a token | |
 | Countermark's usage data service, PostHog (US) | One anonymous event when a command finishes: the command, version, OS, platform kind, number of tests, a score band, run time and an error code | When any command finishes, unless it's off | `countermark telemetry off` or `DO_NOT_TRACK=1` |
 | GitHub | A request for the latest release, and the download | Only when you run `countermark self-update` | Don't run it |
 

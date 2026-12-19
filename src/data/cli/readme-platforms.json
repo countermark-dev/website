@@ -46,5 +46,11 @@
     "name": "dbt (MetricFlow)",
     "stage": "Generally available",
     "limitations": "Uses the MetricFlow CLI (mf query) locally. Tested on DuckDB only. Read-only. Questions cover full years, last quarter and last month."
+  },
+  {
+    "id": "sqlserver",
+    "name": "SQL Server and Azure SQL",
+    "stage": "Public preview",
+    "limitations": "You list the measures by hand. Without them, table mode (grade C)."
   }
 ]
