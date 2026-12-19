@@ -14,6 +14,14 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.14">0.2.14, December 19, 2026</h2>
+<p>CSV, Parquet and Excel files are Generally available.</p>
+<h3>Changed</h3>
+<ul>
+<li>CSV, Parquet and Excel files are now Generally available, from Public preview, after a live test: an HTTP agent on gpt-4.1-nano over a CSV file with 10,943 orders, with right answers from 4 measures, read with the DuckDB command line. The released 0.2.13 was checked against the same file. Limits: it needs the DuckDB command line, version 1.2 or later, and its excel extension for Excel files. You list the measures by hand, and without them it asks about the tables (grade C). It only reads.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.14`}>v0.2.14 on GitHub</a></p>
+
 <h2 id="v0.2.13">0.2.13, December 19, 2026</h2>
 <p>CSV, Parquet and Excel files, in Public preview.</p>
 <h3>Added</h3>
