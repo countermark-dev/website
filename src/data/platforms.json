@@ -176,6 +176,26 @@
         "target/semantic_manifest.json, which dbt parse writes"
       ],
       "guide": null
+    },
+    {
+      "id": "sqlserver",
+      "href": "/docs/sqlserver",
+      "name": "SQL Server and Azure SQL",
+      "short": "SQL Server",
+      "nav": "SQL Server",
+      "icon": "db",
+      "tile": "teal",
+      "vendor": "Microsoft",
+      "stage": "preview",
+      "limitations": "You list the measures by hand. Without them, table mode (grade C).",
+      "benefit": "Measures you list in countermark.yaml, worked out on SQL Server or Azure SQL.",
+      "truth": "T-SQL on the measures you list",
+      "asks": "",
+      "need": [
+        "A sign-in that can read the tables",
+        "Measures listed in countermark.yaml"
+      ],
+      "guide": null
     }
   ]
 }

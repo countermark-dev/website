@@ -224,6 +224,43 @@ This is what an agent you built (HTTP) prints when no answer is found. In full, 
 
 **How to confirm:** The same run finds an answer for the test. [HTTP agents](/docs/http) has every setting.
 
+## Databases
+
+### "Login failed for user …"
+
+**Cause:** SQL Server turned away the sign-in. With `auth.method: password`, the user or the password variable is wrong. With Microsoft Entra, the account or service principal has no user in the database.
+
+**Fix:**
+
+1. With a SQL login, check `auth.user`, and that the variable named in `auth.password` is set.
+2. With Microsoft Entra, have an admin run this in the database, with your account or app name:
+
+   ```sql
+   CREATE USER [name] FROM EXTERNAL PROVIDER;
+   ALTER ROLE db_datareader ADD MEMBER [name];
+   ```
+
+**How to confirm:** Run `countermark doctor`. `Connected to SQL Server` passes.
+
+### "Countermark couldn't reach the server"
+
+**Cause:** Azure SQL's firewall doesn't let this machine in yet, or the server name or port is wrong.
+
+**Fix:**
+
+1. In the Azure portal, open the SQL server, then **Networking**, and add your IP address to the firewall rules. In CI, add the runner's address or allow Azure services.
+2. Check `engine.sqlserver.server`. Use the full name, like `sales.database.windows.net`.
+
+**How to confirm:** Run `countermark doctor`. `Connected to SQL Server` passes.
+
+### "Invalid column name …" on a measure
+
+**Cause:** A measure's `date_column` or one of its `dimensions` isn't a column of its `table`.
+
+**Fix:** Check the measure against the table's columns, and fix the name in `countermark.yaml`.
+
+**How to confirm:** Run `countermark doctor`. The `Measure …` check for it passes and shows the table's dates.
+
 ## Every message
 
 Every problem `doctor`, `run` and the other commands can print, with its fix. Text shown as … is filled in when it runs, such as a name or the platform's own error. [Messages](/docs/messages) is the same list as a reference page.

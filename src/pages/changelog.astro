@@ -14,6 +14,19 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.2.11">0.2.11, December 19, 2026</h2>
+<p>SQL Server and Azure SQL, in Public preview.</p>
+<h3>Added</h3>
+<ul>
+<li>SQL Server and Azure SQL as a source of right answers, in Public preview: <code>engine: sqlserver</code> with a server, a database and a sign-in (a SQL login with the password in an environment variable, or Microsoft Entra). List measures under <code>measures:</code> (name, expr in T-SQL, one table or view, date column, optional fiscal start month and dimensions) for scored answers, grade A. Without measures, it asks about the tables, grade C. Every query is one SELECT, checked before it's sent, and runs in a transaction that is rolled back. <code>doctor</code> checks the sign-in, the connection, each measure's table and columns, and runs a test query. See <a href="/docs/sqlserver">SQL Server and Azure SQL</a>.</li>
+<li><code>auth.method: password</code>, for databases that sign in with a user and password. The password can only be a <code>{'${NAME}'}</code> reference to an environment variable.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>gen words two more kinds of filter the way people say them: "for the Partner channel", not "for Partner", and "for Non-Member customers", not "for customer types that weren't Member". Found in the SQL Server live test.</li>
+</ul>
+<p><a href={`${repoUrl}/releases/tag/v0.2.11`}>v0.2.11 on GitHub</a></p>
+
 <h2 id="v0.2.10">0.2.10, December 18, 2026</h2>
 <p>Questions from gen read the way people ask them, on every platform.</p>
 <h3>Fixed</h3>

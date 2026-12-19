@@ -21,7 +21,7 @@ This page is for anyone deciding whether to allow Countermark: what it reaches, 
 
 ## It only reads
 
-Countermark never creates, changes or deletes anything on your data platform. It lists workspaces and items, reads definitions when you let it, runs read-only queries (DAX `EVALUATE`, `SELECT`), and asks your agent questions. A query that could write is refused before it's sent.
+Countermark never creates, changes or deletes anything on your data platform. It lists workspaces and items, reads definitions when you let it, runs read-only queries (DAX `EVALUATE`, `SELECT`), and asks your agent questions. A query that could write is refused before it's sent. On a database you point it at directly, like SQL Server, each query must be one `SELECT`, and it runs in a transaction that is rolled back. See [Read-only by design](/docs/read-only).
 
 :::caution[Important]
 On Microsoft Fabric, the API that reads an agent's or a semantic model's setup asks for a write permission, even to read: `Item.ReadWrite.All` or `SemanticModel.ReadWrite.All`. Countermark uses that API only to find your sources, and only reads with it.
@@ -38,7 +38,7 @@ How Countermark handles the Fabric write permissions:
 
 ## Sign-in and secrets
 
-- Secrets come from environment variables, never from the config file in plain text. `countermark.yaml` holds only the names of environment variables, like `${AGENT_TOKEN}`.
+- Secrets come from environment variables, never from the config file in plain text. `countermark.yaml` holds only the names of environment variables, like `${AGENT_TOKEN}`. A database password, with `auth.method: password`, can only be a `${NAME}` reference: a password written into the file is refused.
 - The browser sign-in uses the authorization code flow with PKCE. The code comes back to a local address (`http://localhost` on a free port) in a form post, not in the URL.
 - On your own machine, Microsoft and Databricks sign-ins are kept in a file encrypted with a key in your OS keychain. Without a keychain, nothing is kept.
 - `countermark auth signout` deletes the saved sign-ins.

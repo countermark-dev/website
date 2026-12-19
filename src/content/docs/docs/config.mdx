@@ -32,6 +32,60 @@ Every key below comes from the CLI's own schema. The examples show the key and a
 
 <Config />
 
+## Measures
+
+On a database with no semantic layer, like SQL Server, list the measures you want questions about under the engine's `measures:`. Each one needs a name, an expression in the database's own SQL, one table or view, and a date column. With measures, right answers are grade A and count in the score. Without them, Countermark asks about the tables, grade C, shown but not scored.
+
+A full example, for an HTTP agent over Azure SQL:
+
+```yaml
+version: 1
+agent:
+  kind: http
+  url: http://127.0.0.1:8000/ask
+  body: { question: '{{question}}' }
+  answer: $.answer
+sources:
+  - auto
+engine:
+  sqlserver:
+    server: sales.database.windows.net
+    database: shop
+    auth: { method: password, user: countermark_reader, password: ${SQLSERVER_PASSWORD} }
+    measures:
+      - name: revenue
+        expr: SUM(amount)
+        table: sales.orders
+        date_column: order_date
+        fiscal_start_month: 7
+        dimensions: [region, channel, category, customer_type]
+      - name: orders
+        expr: COUNT(*)
+        table: sales.orders
+        date_column: order_date
+        fiscal_start_month: 7
+        dimensions: [region, channel, category, customer_type]
+      - name: average_order_value
+        expr: SUM(amount) / NULLIF(COUNT(*), 0)
+        table: sales.orders
+        date_column: order_date
+        fiscal_start_month: 7
+        unit: currency
+        dimensions: [region, channel, category, customer_type]
+```
+
+| Key | Required | What it is |
+|---|---|---|
+| `name` | Yes | How questions name the measure. Starts with a letter. Unique. |
+| `expr` | Yes | One aggregate in the database's own SQL, like `SUM(amount)`. It's checked as part of every query, so it can't hold a second statement. |
+| `table` | Yes | One table or view. Join tables in a view. |
+| `date_column` | Yes | The column that years, quarters and months filter on. |
+| `fiscal_start_month` | No | 1 to 12. Fiscal 2026 ends in 2026. Without it, questions use calendar years only. |
+| `dimensions` | No | Columns of the same table that questions filter and rank by. |
+| `unit` | No | `currency`, `count`, `percent` or `number`. Guessed from the name when left out. |
+
+Measures that share a table, date column, fiscal year and dimensions are asked about together. `countermark doctor` checks each measure's table and columns and runs it once.
+
 ## Related pages
 
 - [countermark init](/docs/commands/init): write this file.
