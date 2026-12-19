@@ -3955,6 +3955,15 @@
       "area": "Postgres",
       "file": "internal/platform/postgres.go",
       "kind": "config",
+      "title": "engine.postgres.…",
+      "fix": [
+        "set it before running Countermark"
+      ]
+    },
+    {
+      "area": "Postgres",
+      "file": "internal/platform/postgres.go",
+      "kind": "config",
       "title": "engine.postgres.auth has no user",
       "fix": [
         "add user: <role name>. With Microsoft Entra, it's the Entra user or group name"
@@ -4096,6 +4105,15 @@
       "title": "engine.sqlserver.trust_server_certificate is …",
       "fix": [
         "use true or false"
+      ]
+    },
+    {
+      "area": "SQL Server and Azure SQL",
+      "file": "internal/platform/sqlserver.go",
+      "kind": "config",
+      "title": "engine.sqlserver.…",
+      "fix": [
+        "set it before running Countermark"
       ]
     },
     {

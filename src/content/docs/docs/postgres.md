@@ -41,7 +41,7 @@ engine:
         dimensions: [region, channel, category]
 ```
 
-`countermark init --agent http --workspace http://localhost:8000/ask --engine postgres` writes the `engine:` part for you. Then add your host, database, sign-in and measures.
+`countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data <host>/<database> --auth password` writes the `engine:` part for you, with the user and password as `${PGUSER}` and `${PGPASSWORD}`. With both set, init connects and proposes measures with [discovery](/docs/discover). Without `--data`, add your host, database, sign-in and measures yourself.
 
 `port` is 5432 unless you set it. `sslmode` is `prefer` unless you set it: `require` encrypts the connection, and `verify-full` also checks the server's certificate. Most cloud servers need at least `require`.
 

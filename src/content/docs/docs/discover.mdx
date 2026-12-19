@@ -127,6 +127,10 @@ Every proposal has a grade that says how much evidence stands behind it:
 
 A measure you write yourself is grade A, because you chose it. Write `grade:` only on a discovered measure: `B` needs `evidence`, and a measure with no `grade` is yours. [Tests, grades and phrasings](/docs/tests-and-grades#grades) lists every grade.
 
+## What discovery never uses as a dimension
+
+Discovery never offers a column that looks like personal or secret data as a dimension: names, email addresses, phone numbers, usernames, passwords, tokens and street addresses. A dimension's values go into the questions sent to your agent, so these never do. A column with only one value isn't a dimension either, since it can't tell rows apart, and a table is joined once: when two keys point to it, the one filled in on more rows is used, and discovery says why the other isn't.
+
 ## When an answer is ambiguous
 
 A database can support more than one definition of a measure. A view sums `amount` where `status = 'shipped'`, while a report query sums every row. Discovery keeps the definition with the most evidence as the measure and lists the others under `alternatives`. The right answer to each one is worked out too.
@@ -140,6 +144,84 @@ When the agent's answer matches another definition and not the one in `counterma
 ```
 
 The fix is a decision, not a bug report: decide which definition your team means, tell the agent, and keep that one in `countermark.yaml`. Once your team has decided, make ambiguous answers fail the run with `score.fail_on_ambiguous: true` or `countermark run --fail-on-ambiguous`. The run then exits with 1 when any answer is ambiguous.
+
+## An example on PostgreSQL 17
+
+This is a real run, on the Pagila sample database (version 3.1.0, MIT licence) on PostgreSQL 17 in GitHub Actions, on December 19, 2026: [workflow run 50548464588](https://github.com/countermark-dev/countermark/actions/runs/50548464588). The [setup script](https://github.com/countermark-dev/countermark/tree/main/testdata/pagila) adds three views with business rules: customers leaving out cancelled accounts, rentals counted by the day they came back, and revenue through a join to `customer`. It runs 66 analyst queries, so `pg_stat_statements` has history, and Countermark signs in as a role that can only read.
+
+```sh
+countermark init --agent http --workspace http://127.0.0.1:8000/ask   --engine postgres --data 127.0.0.1/pagila --auth password
+```
+
+With `PGUSER` and `PGPASSWORD` set, init connects and runs discovery. Its output, with proposals 2 to 9 left out here:
+
+```text
+  Reading Postgres: tables, keys, views, routines and query history
+  Found 27 tables, 13 views, 9 routines and 78 queries. Checking them, one count at a time
+
+  Read 27 tables, 13 views, 9 routines and 78 queries. 106 SQL statements were skipped, not guessed at.
+
+  Proposed (11)
+    1. Customers: the number of rows in customer, only customer where active is 1. Found in the view reporting.active_customers. (grade B, scored)
+       Also possible: with no filter. An agent that gives this answer is marked ambiguous, not wrong.
+       Also possible: by last_update. An agent that gives this answer is marked ambiguous, not wrong.
+   10. Revenue: the sum of amount on payment. Found in 4 views and 27 of your team's queries. (grade B, scored)
+       Note: payment_date has a time zone. Periods are compared in the database session's time zone.
+   11. Rentals: the number of rows in rental. Found in the view reporting.monthly_returns and 32 of your team's queries. (grade B, scored)
+       Also possible: by return_date. An agent that gives this answer is marked ambiguous, not wrong.
+       Also possible: by last_update. An agent that gives this answer is marked ambiguous, not wrong.
+       Note: rental_date has a time zone. Periods are compared in the database session's time zone.
+
+  Left out (1)
+    [unclear] the join from film to language on original_language_id: film already joins language on language_id, and a second join to the same table would make its columns ambiguous.
+
+  [ok] Added 11 measures to countermark.yaml.
+```
+
+Each grade B measure names its evidence. Customers keeps the view's rule, `active = 1`, as its main definition, and works out the count with no filter as an alternative. Rentals is counted by `rental_date`, the column most of the team's queries use, and `return_date`, which the returns view uses, is an alternative. Its entry in `countermark.yaml`:
+
+```yaml
+      # Found by countermark discover. Found in the view reporting.monthly_returns and 32 of your team's queries.
+      - name: rentals
+        expr: "COUNT(*)"
+        table: public.rental
+        date_column: rental_date
+        grade: B
+        evidence: "Found in the view reporting.monthly_returns and 32 of your team's queries"
+        alternatives:
+          - label: by return_date
+            filter: ""
+            date_column: return_date
+          - label: by last_update
+            filter: ""
+            date_column: last_update
+```
+
+`countermark gen` then wrote 30 tests. The agent in this run is a stand-in, in the same folder as the setup script: it answers from the tests file, mostly right, and on every other question that has another definition, it gives that definition's answer. `countermark run` gave:
+
+```text
+score=82 pass=23 fail=2 unclear=3 gate=0 ambiguous=2
+```
+
+The report's ambiguous section shows the two rentals answers counted by the day the film came back:
+
+```text
+| Ambiguous | Question | Agent said | Definition the agent used | Definition the evidence supports |
+|---|---|---:|---|---|
+| t-0024 | How many rentals did we have in June 2022? | 3,064 | by return_date | rentals in countermark.yaml: COUNT(*) on public.rental by rental_date |
+| t-0028 | How many rentals did we have in May 2022? | 402 | by return_date | rentals in countermark.yaml: COUNT(*) on public.rental by rental_date |
+```
+
+They're left out of the score, so 82 is from the other 28 answers. `countermark verify` on the JSON report found the config, tests, data and score the same:
+
+```text
+  [ok] Config: same. countermark.yaml sha256 94cb9ad71c9b
+  [ok] Tests: same. tests/countermark.tests.yaml sha256 b3d3ada97d81
+  [ok] Data: same. 5 tables, every measure gives the same whole-table value
+  [ok] Score: same. 82, worked out again from the recorded answers; 27 verdicts checked against the right answers
+```
+
+The run's artifact holds everything: the proposals and their evidence from `discover --json`, `countermark.yaml`, the tests file, the report in every format and the output of each step.
 
 ## What each database reads
 
