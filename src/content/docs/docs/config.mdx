@@ -28,13 +28,13 @@ score:
 Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads. If one isn't set, Countermark stops before asking anything, names it, and exits with 2.
 :::
 
-Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
+Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
 
 <Config />
 
 ## Measures
 
-On a database with no semantic layer, like SQL Server, list the measures you want questions about under the engine's `measures:`. Each one needs a name, an expression in the database's own SQL, one table or view, and a date column. With measures, right answers are grade A and count in the score. Without them, Countermark asks about the tables, grade C, shown but not scored.
+On a database with no semantic layer, like SQL Server, list the measures you want questions about under the engine's `measures:`. Each one needs a name, an expression in the database's own SQL, one table or view, and a date column. With measures, right answers are grade A and count in the score. Without them, Countermark asks about the tables, grade C, shown but not scored. `countermark discover` can find measures for you from the views, routines and queries your team already wrote, and write them here: see [Find measures with discovery](/docs/discover).
 
 A full example, for an HTTP agent over Azure SQL:
 
@@ -81,10 +81,37 @@ engine:
 | `table` | Yes | One table or view. Join tables in a view. |
 | `date_column` | Yes | The column that years, quarters and months filter on. |
 | `fiscal_start_month` | No | 1 to 12. Fiscal 2026 ends in 2026. Without it, questions use calendar years only. |
-| `dimensions` | No | Columns of the same table that questions filter and rank by. |
+| `dimensions` | No | Columns that questions filter and rank by. A column of a joined table is written `table.column`. |
 | `unit` | No | `currency`, `count`, `percent` or `number`. Guessed from the name when left out. |
+| `filter` | No | A condition every row must meet, in the database's own SQL, like `status <> 'cancelled'`. |
+| `joins` | No | Many-to-one joins to dimension tables, each `{ table, on, filter }`. `on` lists pairs of this table's column and the joined table's: `on: [[customer_id, id]]`. `filter` is a condition on the joined table, like `is_current = 1`. A dimension on a joined table is written `table.column`. |
+| `grade` | No | Set by `countermark discover`: `B` for a measure found in a view, a routine or query history, `C` for one from the schema only. Leave it out for a measure you wrote, which is grade A. `B` needs `evidence`. |
+| `evidence` | No | Set by `countermark discover`: where the measure was found. |
+| `alternatives` | No | Other definitions the database also supports, each `{ label, expr, filter, date_column }`. Only `label` is required: a few words on how it differs, like `with no filter`. Leave out `expr` or `date_column` to use the measure's own. `filter` is the whole filter for that definition. An answer that matches one is [ambiguous](/docs/discover#when-an-answer-is-ambiguous), not wrong. |
 
 Measures that share a table, date column, fiscal year and dimensions are asked about together. `countermark doctor` checks each measure's table and columns and runs it once.
+
+A measure with a filter, a join and one other definition, in the form [discovery](/docs/discover) writes:
+
+```yaml
+    measures:
+      - name: revenue
+        expr: SUM(amount)
+        table: sales.orders
+        date_column: order_date
+        filter: "status = 'shipped'"
+        dimensions: [channel, customers.region]
+        joins:
+          - { table: sales.customers, on: [[customer_id, id]] }
+        grade: B
+        evidence: Found in the view sales.v_revenue
+        alternatives:
+          - { label: with no filter, filter: "" }
+```
+
+### Ambiguous answers in the score
+
+`score.fail_on_ambiguous: true` makes `run` exit with 1 when any answer matches one of a measure's `alternatives` instead of the measure itself. Without it, ambiguous answers are listed in the report and left out of the score. `run --fail-on-ambiguous` does the same for one run.
 
 ### BigQuery
 
