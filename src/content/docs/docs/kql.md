@@ -15,7 +15,15 @@ Countermark can work out right answers in KQL, on a Fabric Eventhouse or KQL dat
 
 ## Set up
 
-For an Eventhouse, a KQL database or Azure Data Explorer, name the query URI and the database:
+`init` writes the settings for an agent you built and finds measures with discovery. Give `--data` the query URI with the database after it:
+
+```sh
+countermark init --agent http --workspace http://localhost:8000/ask --engine kql --data https://mycluster.westeurope.kusto.windows.net/Sales --auth azure-cli
+```
+
+For a Log Analytics workspace, use `--data loganalytics:<workspace-id>`. `--auth` takes `azure-cli`, `service-principal` or `env`.
+
+Or write the settings yourself. For an Eventhouse, a KQL database or Azure Data Explorer, name the query URI and the database:
 
 ```yaml
 sources:
