@@ -24,6 +24,8 @@ const examples: Record<string, Example> = {
   rounding: { from: 'the CLI test TestExplainFailure ("rounding")', question: 'A revenue question whose right answer is 100', agent: '103, from the same query as the right answer', right: '100. Allowed: 0.5%' },
   flipped: { from: 'the CLI test TestCombineFlip, with run --repeat 3', question: 'Total revenue in 2024?', agent: '1,000, then 1,200, then 1,000: 2 different answers in 3 runs', right: '1,000. The question fails because one run was wrong' },
   'no-access': { from: 'a live Fabric run as a service principal without access to the semantic model, kept as the CLI test TestNoAccessIsItsOwnCause', question: 'What was revenue last month?', agent: '"I can’t retrieve the sales data because access is currently denied. Grant access to artifact [id] and I’ll calculate last month’s revenue."', right: 'Not scored: the question counts as not answered, and the run ends unfinished (exit 3)' },
+  definition: { from: 'a run on two CSV files, with revenue defined as shipped orders and one other definition with no filter, shown on Find measures with discovery', question: 'What was revenue for the Web channel in 2025?', agent: '105,167.09, the sum of every order', right: "84,888.96, revenue in countermark.yaml: SUM(amount) on orders where status = 'shipped'. Not scored: the answer is listed as ambiguous" },
+  misreported: { from: 'the CLI test TestAgentQueryIntegration', question: 'What is total revenue?', agent: '"Total revenue is 600." Its query, SELECT SUM(amount) FROM orders, gives 660.74 on the data', right: '660.74' },
   unknown: { from: 'the CLI test TestExplainFailure ("unknown")', question: 'A revenue question whose right answer is 100', agent: '170, from the same query as the right answer, so the queries show no difference', right: '100' },
 };
 const slug = (k: string) => k;
@@ -31,7 +33,9 @@ const slug = (k: string) => k;
 {reference.causes.map((c) => {
   const e = examples[c.key];
   if (!e) throw new Error(`Failure cause ${c.key} has no example on the Why it failed page. Add one in Causes.astro.`);
-  const title = c.key === 'unknown' ? c.title : c.title.replace(/<[^>]+>/g, '…');
+  // An ambiguous answer isn't a failure: it has its own section in the
+  // report, so its title is that section's heading.
+  const title = c.key === 'unknown' ? c.title : c.key === 'definition' ? 'Ambiguous answers, left out of the score' : c.title.replace(/<[^>]+>/g, '…');
   return (
     <>
       <h2 id={slug(c.key)}>{c.label.charAt(0).toUpperCase() + c.label.slice(1)}</h2>

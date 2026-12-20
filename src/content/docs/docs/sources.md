@@ -12,13 +12,15 @@ A source of truth is where right answers come from. Countermark reads the source
 | A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, BigQuery, or CSV, Parquet and Excel files | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
+| B | Measures discovery found, with evidence | Measures `countermark discover` found in a view, a routine or your team's queries, on SQL Server and Azure SQL, Postgres or BigQuery | Yes |
+| C | Measures discovery found in the schema only | Measures `countermark discover` proposed from a table's columns, with no view or query behind them | No, shown only |
 | C | Tables | Lakehouse, warehouse, SQL Server, Postgres, BigQuery, file and other plain tables: row counts, sums and distinct counts | No, shown only |
 
 Grade C tests are shown in the report but don't count in the score, because a sum over a raw table may not be what the business means by the number. To change which grades count, set `score.headline_grades`. See [Scoring and tolerance](/docs/scoring).
 
 dbt MetricFlow metrics are a source for an agent you built. See [dbt](/docs/dbt).
 
-On a database with no semantic layer, you can list the measures yourself in `countermark.yaml`: a name, an expression in the database's own SQL, one table or view, a date column, and optionally a fiscal start month and dimensions. Right answers from them are grade A. With no measures, Countermark asks about the tables, grade C. SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files work this way. See [SQL Server and Azure SQL](/docs/sqlserver), [Postgres](/docs/postgres), [BigQuery](/docs/bigquery), [CSV, Parquet and Excel files](/docs/files) and [Measures](/docs/config#measures).
+On a database with no semantic layer, you can list the measures yourself in `countermark.yaml`: a name, an expression in the database's own SQL, one table or view, a date column, and optionally a fiscal start month and dimensions. Right answers from them are grade A. With no measures, Countermark asks about the tables, grade C. SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files work this way. Or let `countermark discover` find measures from what your team already wrote. A measure it found in a view, a routine or query history is grade B, and the evidence says where; one from the schema alone is grade C. Discovery is in Public preview: see [Find measures with discovery](/docs/discover). See [SQL Server and Azure SQL](/docs/sqlserver), [Postgres](/docs/postgres), [BigQuery](/docs/bigquery), [CSV, Parquet and Excel files](/docs/files) and [Measures](/docs/config#measures).
 
 ## What each platform reads
 
@@ -61,6 +63,7 @@ A test is only as good as its right answer. Grades let you see where each right 
 ## Related pages
 
 - [Tests, grades and phrasings](/docs/tests-and-grades): what's in each test Countermark writes.
+- [Find measures with discovery](/docs/discover): measures from your database, graded B or C.
 - [Write your own test file](/docs/write-tests): bring your own questions and right answers.
 - [How Countermark works](/docs/how-it-works): how sources, engines and the scorer fit together.
 - [countermark.yaml](/docs/config): every key, including `sources` and `engine`.

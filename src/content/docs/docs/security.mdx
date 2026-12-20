@@ -16,7 +16,7 @@ This page is for anyone deciding whether to allow Countermark: what it reaches, 
 | Your agent | `run`, `doctor` | To ask it the test questions |
 | Your data platform | `init`, `doctor`, `gen`, `run` | To find your sources of truth and run read-only queries for the right answers |
 | Your identity provider, like Microsoft Entra ID | When you sign in | To get a sign-in for your agent and platform |
-| The usage data endpoint | When a command finishes, if usage data is on | To send one anonymous event. [Usage data](/docs/usage-data) shows the exact event |
+| The usage data endpoint | When a command finishes in a terminal, if usage data is on | To send one anonymous event. [Usage data](/docs/usage-data) shows the exact event |
 | GitHub Releases | Only when you run `countermark self-update` | To check for and download a newer version |
 
 ## It only reads
@@ -62,7 +62,7 @@ Check what a report holds before you share it or upload it from CI.
 
 ## Usage data
 
-Countermark sends anonymous usage data: the command, the platform kind, the number of tests, a score band, how long it took and a short error code. It never sends names, questions, queries, results or the exact score.
+From a terminal, Countermark sends anonymous usage data: the command, the platform kind, the number of tests, a score band, how long it took and a short error code. It never sends names, questions, queries, results or the exact score. In CI, from a pipe or a script, and with `--yes`, it sends nothing.
 
 Turn it off:
 

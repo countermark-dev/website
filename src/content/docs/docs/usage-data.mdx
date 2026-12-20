@@ -13,7 +13,7 @@ This is the whole event, as `countermark telemetry status` prints it, with the r
 
 <UsageData />
 
-Two fields keep our own use out of the counts. `ci` is true when a CI service runs the command, so CI use counts on its own. `internal` is true only when `COUNTERMARK_INTERNAL=1` is set, which our own workflows, release checks and demo recordings do; we leave those events out.
+`internal` keeps our own use out of the counts. It is true only when `COUNTERMARK_INTERNAL=1` is set, which we set for our own runs; we leave those events out.
 
 ## Never sent
 
@@ -26,11 +26,16 @@ The event never holds:
 
 ## When nothing is sent
 
+Usage data is only sent from a terminal, after the notice below has been shown there once. Nothing is sent:
+
+- Without a terminal: in CI (when `CI`, `GITHUB_ACTIONS` or another CI service's variable is set), from a pipe, or from a script.
+- With `--yes`, which means nobody is watching.
+- With `--json` or `--quiet` before the notice has ever been shown.
 - After you run `countermark telemetry off`, or while `DO_NOT_TRACK` is set to anything but `0`, `false` or `no`.
 - In the Docker image, which has usage data turned off.
 - In builds without a project key, like builds from source.
 
-The first run prints a notice once, so nobody is surprised.
+The first run in a terminal prints a notice once, before anything is sent. This is [guarantee 8](/docs/trust#8-usage-data-is-only-sent-from-a-terminal-and-you-can-turn-it-off), and tests hold it in place.
 
 ## Turn it off
 

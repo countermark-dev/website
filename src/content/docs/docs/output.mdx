@@ -67,12 +67,21 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 
 `run` writes `countermark-report.html` (or the path in `report.out`) and opens it in a browser when there is one. It shows the score, what changed since the last run, the causes of failures with how many tests each explains, and every failed test with the agent's answer, the right answer, both queries when there are any, why it failed and how to fix it. See the [example report](/example-report).
 
+The report also has:
+
+- **Ambiguous answers.** Answers that match another definition of a measure the database also supports, in their own section, with the definition the agent used and the one the evidence supports. They're left out of the score, unless `score.fail_on_ambiguous` makes them fail the run. See [When an answer is ambiguous](/docs/discover#when-an-answer-is-ambiguous).
+- **What the agent ran.** When the agent shares a SQL query, in the language of the database Countermark reads, Countermark runs it read-only on your data to explain the miss, after the same guard as every other query. A note after "Why" says what it gave: the right answer, so the mistake is in the reply (the [misreported](/docs/why-it-failed#misreported) cause); the agent's own number, so the difference is in the query; or neither. When the query couldn't run, the note says why. The score still comes only from the answer.
+- **The proof line.** The footer says what the run was made from, so anyone with the files and the data can check it with [countermark verify](/docs/commands/verify).
+
 ## JSON
 
 `run --json` prints the result as JSON instead of the terminal screen, and `report --format json` writes the same to `countermark-results.json`. It's format 1: fields are only ever added, never renamed or removed.
 
+Every command's `--json` output names its layout in `schema`: `countermark.report/1` for a run, and `countermark.discover/1`, `countermark.gen/1`, `countermark.verify/1`, `countermark.diff/1`, `countermark.version/1` and `countermark.doctor/1` for the others.
+
 | Field | What it is |
 |---|---|
+| `schema` | `countermark.report/1` |
 | `format` | The JSON format version, `1` |
 | `countermark_version` | The CLI version that ran |
 | `agent`, `platform` | The agent and its kind |
@@ -84,9 +93,12 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 | `since_last_run` | The score change and the tests fixed and newly broken since the last run |
 | `causes` | Each cause of failure, with how many tests it explains |
 | `conflicts` | Tests kept out because two sources disagree |
-| `tests` | Every test: its ID, grade, source, question, verdict, right answer, the agent's answer, and for failures, why and the fix |
+| `ambiguous` | Answers that match another definition of a measure: the test, question, the agent's answer, the right answer, `definition_used` and `definition_supported` |
+| `tests` | Every test: its ID, grade, source, question, verdict (`pass`, `fail`, `unclear` or `ambiguous`), right answer, the agent's answer, and for failures, why and the fix, with both queries when there are any |
 | `repeat`, `consistency` | With `--repeat`: right every time, the flip rate and each question whose answers changed |
 | `credit` | Whether the "Tested with Countermark" link is on (`report.credit`) |
+| `run_id` | The saved run in `.countermark/runs` |
+| `provenance` | What the run was made from: `countermark_version`, `config_sha256`, `tests_sha256`, and `data`, a fingerprint of each table: each measure's whole-table value and their sha256. [countermark verify](/docs/commands/verify) checks them |
 
 ## Markdown and the pull request comment
 
@@ -105,6 +117,24 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 | Filter value: "UK" vs "United Kingdom" | 1 |
 ```
 
+A run with an ambiguous answer adds its table, and every report ends with the proof line. From a run on two CSV files with an agent that shares its SQL:
+
+```text
+| Why it failed | Tests |
+|---|---:|
+| Misreported: the agent's query is right, the reply isn't | 1 |
+
+| Test | Question | Agent said | Right answer | Cause |
+|---|---|---:|---:|---|
+| t-0005 | How many orders were there for the Store channel in 2025? | 510 | 500 | misreported result |
+
+| Ambiguous | Question | Agent said | Definition the agent used | Definition the evidence supports |
+|---|---|---:|---|---|
+| t-0008 | What was revenue for the Web channel in 2025? | 105,167.09 | with no filter | revenue in countermark.yaml: SUM(amount) on orders where status = 'shipped' |
+
+<sub>Run 20261219-163411.917. Config sha256 815ed2fba77c, tests sha256 b01b170ae265, data fingerprints for 1 table. Check them with countermark verify.</sub>
+```
+
 `diff --format md` writes the comparison of two runs the same way. In GitHub Actions, the [setup-countermark action](/docs/action) posts a comment on the pull request with `comment: true`, and updates the same comment on each run. To leave out the "Tested with Countermark" link, set `report.credit: false`.
 
 ## JUnit XML
@@ -117,7 +147,7 @@ countermark report --format junit
 
 ## Plain result line
 
-With `--quiet`, `run` prints only one line, for scripts. With `--repeat` it adds `repeat` and `flip_rate`. From the sample agent:
+With `--quiet`, `run` prints only one line, for scripts. With `--repeat` it adds `repeat` and `flip_rate`, and with an ambiguous answer, `ambiguous`. From the sample agent:
 
 ```text
 score=77 pass=37 fail=8 unclear=3 gate=0
@@ -131,3 +161,4 @@ Plain mode, when the output isn't a terminal or `CI` is set, ends with the same 
 - [Read the example report](/example-report): a real report.
 - [GitHub Action inputs and outputs](/docs/action): the comment and the outputs CI steps can read.
 - [Exit codes](/docs/exit-codes): what a script gets back besides the output.
+- [What Countermark guarantees](/docs/trust): how the proof line and `verify` let anyone check a report.

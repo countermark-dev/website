@@ -40,7 +40,7 @@ engine:
         dimensions: [region, channel, category]
 ```
 
-`countermark init --agent http --workspace http://localhost:8000/ask --engine sqlserver` writes the `engine:` part for you. Then add your server, database and measures.
+`countermark init --agent http --workspace http://localhost:8000/ask --engine sqlserver --data <server>/<database>` writes the `engine:` part for you. With `--auth password`, it writes the user and password as `${SQLSERVER_USER}` and `${SQLSERVER_PASSWORD}`. Once it can sign in, init connects and proposes measures with [discovery](/docs/discover). Without `--data`, add your server, database and measures yourself.
 
 For a SQL Server on your own network with its own certificate, add `trust_server_certificate: true`. To turn encryption off for a server that doesn't support it, set `encrypt: false`. The default is `true`.
 

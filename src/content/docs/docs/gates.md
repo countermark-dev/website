@@ -172,9 +172,9 @@ Fix: remove the filter from the Countermark workflow, or make the check required
 
 How to confirm it's fixed: the check shows on the pull request.
 
-### The job fails with exit code 2, 3 or 4
+### The job fails with exit code 2, 3, 4 or 130
 
-Cause: Countermark didn't finish, so there's no score to gate on. 2 is a config or permission problem, 3 means it couldn't reach the platform or agent, and 4 means it was interrupted.
+Cause: Countermark didn't finish, so there's no score to gate on. 2 is a config or permission problem, 3 means it couldn't reach or sign in to the platform or agent, 4 is a bug in Countermark, and 130 means it was stopped.
 
 Fix: read the first lines of the error in the job log, and run `countermark doctor` with the same config. See [Exit codes](/docs/exit-codes).
 

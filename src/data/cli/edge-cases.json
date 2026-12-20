@@ -1,0 +1,610 @@
+[
+  {
+    "id": 1,
+    "slug": "fan-out-join",
+    "title": "One-to-many fan-out joins",
+    "description": "A view adds up order amounts after joining each order to its order lines.",
+    "trap": "Each order has several lines, so the join repeats every order's amount once per line and the view's total is too big.",
+    "must": "Skip the view and count it as skipped, because the join can repeat rows. Never use it as evidence for the order total.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/001-fan-out-join",
+    "test": "TestEdgeCases/001-fan-out-join",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "chasm-trap",
+    "title": "Chasm traps: two facts through one dimension",
+    "description": "A view joins sales and returns through the products they share.",
+    "trap": "Every sale is paired with every return of the same product, so both totals come out multiplied.",
+    "must": "Skip the view, because the second join can repeat rows, and count it as skipped.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/002-chasm-trap",
+    "test": "TestEdgeCases/002-chasm-trap",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "nulls",
+    "title": "Nulls in measures and dimensions",
+    "description": "Some orders have no amount, and some have no region.",
+    "trap": "A sum that treated a missing amount as zero, or a count that skipped rows with no amount, would give a different number from the database's own.",
+    "must": "Use the database's own rules: SUM skips missing amounts, COUNT(*) counts every row, and a dimension with some empty values is still offered. Questions never ask about the empty value.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/003-nulls",
+    "test": "TestEdgeCases/003-nulls",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "soft-delete-evidence",
+    "title": "Soft deletes, with a view that leaves them out",
+    "description": "Orders are never deleted. A deleted_at time is set instead, and the team's views leave those rows out.",
+    "trap": "Adding up every row counts deleted orders.",
+    "must": "Make leaving out deleted rows part of the main definition, because the views do it, and work out the total with deleted rows as an alternative.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/004-soft-delete-evidence",
+    "test": "TestEdgeCases/004-soft-delete-evidence",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 5,
+    "slug": "soft-delete-no-evidence",
+    "title": "Soft deletes, with nothing to say whether they count",
+    "description": "Orders have a deleted_at column, and no view or query uses the table yet.",
+    "trap": "Picking one answer would be a guess: some teams count deleted orders, some don't.",
+    "must": "Propose the plain total, shown but not scored, and work out the total without deleted rows as an alternative, so an agent that leaves them out is marked ambiguous, not wrong. Say so in a note.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/005-soft-delete-no-evidence",
+    "test": "TestEdgeCases/005-soft-delete-no-evidence",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 6,
+    "slug": "duplicate-rows",
+    "title": "Duplicate rows",
+    "description": "An orders table with no primary key has some orders loaded twice.",
+    "trap": "COUNT(*) counts a duplicated order twice.",
+    "must": "Check the id for repeats. When it repeats, say so in a note and work out the count of distinct ids as an alternative.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/006-duplicate-rows",
+    "test": "TestEdgeCases/006-duplicate-rows",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 7,
+    "slug": "scd-current-flag",
+    "title": "Slowly changing dimensions with a current flag",
+    "description": "Customers keep a row per version, with is_current = 1 on the latest one.",
+    "trap": "Joining orders to every version of a customer counts each order once per version.",
+    "must": "Join only to the current version, after checking customer_id is unique where is_current = 1, and offer the customer's columns as dimensions.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/007-scd-current-flag",
+    "test": "TestEdgeCases/007-scd-current-flag",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 8,
+    "slug": "scd-no-flag",
+    "title": "Slowly changing dimensions with no current flag",
+    "description": "Customers keep a row per version, with nothing to mark the latest.",
+    "trap": "Any join repeats orders, and there's no way to pick one version without guessing.",
+    "must": "Decline the join and say why. Don't offer the customer's columns.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/008-scd-no-flag",
+    "test": "TestEdgeCases/008-scd-no-flag",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 9,
+    "slug": "time-zones",
+    "title": "Time zones at date boundaries",
+    "description": "Orders are stamped with a time zone, many of them late in the evening.",
+    "trap": "An order at 23:30 in one time zone falls on the next day in UTC, so a month's total depends on the time zone it's counted in.",
+    "must": "Use the time column as written, compare it in the database session's time zone, and say so in a note. The exact query is in the tests file, so the boundary can be checked.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/009-time-zones",
+    "test": "TestEdgeCases/009-time-zones",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "partial-periods",
+    "title": "Partial current periods",
+    "description": "The data runs to the middle of the current year, quarter and month.",
+    "trap": "A question about this year so far would have a right answer that changes every day, and an agent can't know which day it was asked.",
+    "must": "Ask only about years with data in every month, and take \"last quarter\" and \"last month\" to mean the last full ones.",
+    "kind": "period",
+    "dir": "testdata/edge-cases/010-partial-periods",
+    "test": "TestEdgeCases/010-partial-periods"
+  },
+  {
+    "id": 11,
+    "slug": "empty-periods",
+    "title": "Empty periods",
+    "description": "A month in the middle of the data has no orders at all.",
+    "trap": "SUM over no rows is NULL, not 0. Treating it as 0 would make up an answer.",
+    "must": "Drop the question, and count and show it as dropped, because the query returned nothing. A COUNT, which is 0 over no rows, keeps its answer.",
+    "kind": "period",
+    "dir": "testdata/edge-cases/011-empty-periods",
+    "test": "TestEdgeCases/011-empty-periods"
+  },
+  {
+    "id": 12,
+    "slug": "fiscal-month-aligned",
+    "title": "A fiscal year from a calendar table",
+    "description": "A calendar table says fiscal period 1 starts on 1 July every year.",
+    "trap": "Without reading it, questions would use calendar years and miss the fiscal quarters people report on.",
+    "must": "Read the fiscal year's first month from the calendar table and use it for every measure.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/012-fiscal-month-aligned",
+    "test": "TestEdgeCases/012-fiscal-month-aligned",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 13,
+    "slug": "fiscal-4-4-5",
+    "title": "4-4-5 fiscal calendars",
+    "description": "A calendar table defines fiscal periods of 4, 4 and 5 weeks.",
+    "trap": "Periods start mid-month, so a fiscal quarter isn't three calendar months, and month-based questions would have the wrong answers.",
+    "must": "Decline the fiscal calendar and say why. Ask about calendar years only.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/013-fiscal-4-4-5",
+    "test": "TestEdgeCases/013-fiscal-4-4-5",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 14,
+    "slug": "fiscal-53-week",
+    "title": "53-week fiscal years",
+    "description": "A calendar table defines 52 or 53-week fiscal years that start on a different day each year.",
+    "trap": "The fiscal year doesn't start on the same date each year, so no month-based rule matches it.",
+    "must": "Decline the fiscal calendar and say why. Ask about calendar years only.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/014-fiscal-53-week",
+    "test": "TestEdgeCases/014-fiscal-53-week",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 15,
+    "slug": "mixed-currencies",
+    "title": "Mixed currencies in one column",
+    "description": "Order amounts are in several currencies, named in a currency column.",
+    "trap": "Adding dollars to naira gives a number that means nothing.",
+    "must": "Decline to sum the amount and say why. Still count orders, and offer the currency as a dimension.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/015-mixed-currencies",
+    "test": "TestEdgeCases/015-mixed-currencies",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 16,
+    "slug": "refunds-negative",
+    "title": "Refunds and negative values",
+    "description": "Refunds are stored as orders with negative amounts. One query adds up only positive amounts.",
+    "trap": "Taking that one query as the definition would drop refunds from revenue.",
+    "must": "Keep negative values: the main definition adds up every amount, because a filter seen in one query is a slice, not a definition.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/016-refunds-negative",
+    "test": "TestEdgeCases/016-refunds-negative",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 17,
+    "slug": "case-and-space-variants",
+    "title": "Case and whitespace variants of dimension values",
+    "description": "Region holds 'North', 'north ' and 'NORTH' for the same place.",
+    "trap": "\"Revenue in the North\" has three possible right answers, depending on which spelling the agent filters on.",
+    "must": "Decline the column as a dimension and say why, so no question depends on it. On SQL Server, whose default collation ignores case and trailing spaces, the three spellings are one value in every query, so the column is kept there.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/017-case-and-space-variants",
+    "test": "TestEdgeCases/017-case-and-space-variants",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ],
+    "differs_on": [
+      "SQL Server"
+    ]
+  },
+  {
+    "id": 18,
+    "slug": "composite-keys",
+    "title": "Composite keys",
+    "description": "Stores are identified by a country code and a store number together.",
+    "trap": "Joining on one of the two columns would match several stores and repeat rows.",
+    "must": "Join on both columns, after checking the pair is unique, and offer the store's columns as dimensions.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/018-composite-keys",
+    "test": "TestEdgeCases/018-composite-keys",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 19,
+    "slug": "views-on-views",
+    "title": "Views built on views",
+    "description": "One view leaves out cancelled orders. A second view adds up amounts from the first.",
+    "trap": "Reading only the outer view, the filter is out of sight, and the definition looks unfiltered.",
+    "must": "Propose the measure on the inner view the outer one reads, so the inner filter stays in force, with the outer view as its evidence.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/019-views-on-views",
+    "test": "TestEdgeCases/019-views-on-views",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 20,
+    "slug": "same-name-schemas",
+    "title": "The same table name in several schemas",
+    "description": "sales.orders and archive.orders both exist. A query names just \"orders\".",
+    "trap": "Which table the query read depends on the search path, so its evidence could belong to either.",
+    "must": "Skip the query and count it as skipped. Name every table with its schema.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/020-same-name-schemas",
+    "test": "TestEdgeCases/020-same-name-schemas",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 21,
+    "slug": "reserved-and-unicode-names",
+    "title": "Reserved words and Unicode names",
+    "description": "A table named \"order\" has columns named \"select\", \"Région\" and \"Größe\".",
+    "trap": "Unquoted, these names break the query or name something else.",
+    "must": "Quote names as the database needs, keep Unicode names as they are, and name the measures after the columns.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/021-reserved-and-unicode-names",
+    "test": "TestEdgeCases/021-reserved-and-unicode-names",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 22,
+    "slug": "large-table-capped",
+    "title": "Very large tables",
+    "description": "One text column in a table has more distinct values than the cap of 1,000.",
+    "trap": "Counting every distinct value of every column on a big table is slow and costly.",
+    "must": "Stop counting a column's distinct values at the cap (1,000), so a big table costs no more than a small one, and don't offer the column as a dimension.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/022-large-table-capped",
+    "test": "TestEdgeCases/022-large-table-capped",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 23,
+    "slug": "partial-permissions",
+    "title": "Partial permissions",
+    "description": "The sign-in can read orders but not salaries, and can't read the query history.",
+    "trap": "Asking for more permission, or failing outright, would stop people who only want to test what they can see.",
+    "must": "Use what the sign-in can read, list what it couldn't read and what that would add, and never ask for more permission.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/023-partial-permissions",
+    "test": "TestEdgeCases/023-partial-permissions",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 24,
+    "slug": "parameters-are-slices",
+    "title": "Parameters and one-off filters in history",
+    "description": "Dashboards run the revenue query hundreds of times with a region parameter, and one person ran it for the North.",
+    "trap": "Taking region = 'North' as part of revenue would make every other region's question wrong.",
+    "must": "Treat a parameter, and a filter seen in only one query, as a slice, not as part of the definition.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/024-parameters-are-slices",
+    "test": "TestEdgeCases/024-parameters-are-slices",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 25,
+    "slug": "filter-from-evidence",
+    "title": "A filter the team always uses",
+    "description": "Three views and hundreds of queries add up net_amount leaving out cancelled orders.",
+    "trap": "The plain sum of net_amount includes cancelled orders, which nobody on the team reports.",
+    "must": "Make the filter part of the main definition, because the evidence uses it, and keep the unfiltered sum as an alternative.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/025-filter-from-evidence",
+    "test": "TestEdgeCases/025-filter-from-evidence",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 26,
+    "slug": "case-when-filter",
+    "title": "A filter written inside the sum",
+    "description": "A view writes SUM(CASE WHEN status = 'paid' THEN amount END).",
+    "trap": "Read as a whole expression, it looks like a different measure from SUM(amount) where status = 'paid'.",
+    "must": "Read it as SUM(amount) where status = 'paid', so it counts as evidence for that definition.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/026-case-when-filter",
+    "test": "TestEdgeCases/026-case-when-filter",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 27,
+    "slug": "inferred-key",
+    "title": "A missing foreign key, found by name and checked",
+    "description": "orders.customer_id has no declared foreign key, but every value is a customers.id.",
+    "trap": "Without the key, customer columns can't be offered. Guessing a key from the name alone could join the wrong table.",
+    "must": "Take the key only when the name matches and every value is found in the target, and the target's key is unique. Mark it as found, not declared.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/027-inferred-key",
+    "test": "TestEdgeCases/027-inferred-key",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 28,
+    "slug": "inferred-key-fails",
+    "title": "A name that matches but values that don't",
+    "description": "orders.customer_id has values that aren't in customers.id.",
+    "trap": "Joining would drop or misplace orders.",
+    "must": "Decline the key and say why.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/028-inferred-key-fails",
+    "test": "TestEdgeCases/028-inferred-key-fails",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 29,
+    "slug": "rates-are-averaged",
+    "title": "Rate and percent columns",
+    "description": "Orders have a discount_rate column.",
+    "trap": "Adding rates up gives a meaningless number.",
+    "must": "Propose an average for rate, pct, percent and ratio columns, and flag it for a person to check.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/029-rates-are-averaged",
+    "test": "TestEdgeCases/029-rates-are-averaged",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 30,
+    "slug": "unreadable-sql-skipped",
+    "title": "SQL it can't read with certainty",
+    "description": "Views use WITH, UNION and window functions.",
+    "trap": "Half-reading such SQL could turn a running total or a union into a wrong definition.",
+    "must": "Skip each statement, count it, and give the reason. Never guess at what it means.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/030-unreadable-sql-skipped",
+    "test": "TestEdgeCases/030-unreadable-sql-skipped",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 31,
+    "slug": "empty-table",
+    "title": "Empty tables",
+    "description": "An orders table exists but has no rows yet.",
+    "trap": "Every right answer would be empty, so every test would fail or be dropped.",
+    "must": "Decline the table and say why.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/031-empty-table",
+    "test": "TestEdgeCases/031-empty-table",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 32,
+    "slug": "no-date-column",
+    "title": "Tables with no date column",
+    "description": "Views add up a balances table that has no date column.",
+    "trap": "Without dates there are no years, quarters or months to ask about.",
+    "must": "Decline the table and say why, even though views use it.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/032-no-date-column",
+    "test": "TestEdgeCases/032-no-date-column",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 33,
+    "slug": "scaled-numbers",
+    "title": "Answers like \"1.2M\"",
+    "description": "Agents round and scale big numbers: \"1.2M\", \"$1.2 million\", \"1,200k\".",
+    "trap": "Read literally, \"1.2M\" is 1.2, and a right answer looks wrong.",
+    "must": "Read the scale word or letter and compare within the tolerance (0.5% unless set): \"about $1.2M\" passes for 1,203,457 and fails for 1,263,457.",
+    "kind": "answer",
+    "dir": "testdata/edge-cases/033-scaled-numbers",
+    "test": "TestEdgeCases/033-scaled-numbers"
+  },
+  {
+    "id": 34,
+    "slug": "currency-symbols",
+    "title": "Currency symbols and codes",
+    "description": "Agents write \"€1,234.50\", \"USD 1,234.5\" or \"₦1,234.50\".",
+    "trap": "The symbol, the code and the thousands separator get in the way of the number.",
+    "must": "Read the number past the symbol or code and the separators.",
+    "kind": "answer",
+    "dir": "testdata/edge-cases/034-currency-symbols",
+    "test": "TestEdgeCases/034-currency-symbols"
+  },
+  {
+    "id": 35,
+    "slug": "percentages",
+    "title": "Percentages",
+    "description": "The right answer is a share, 0.125, and agents write \"12.5%\" or \"12.5 percent\".",
+    "trap": "Compared as numbers, 12.5 isn't 0.125.",
+    "must": "Read a percent sign or word as hundredths.",
+    "kind": "answer",
+    "dir": "testdata/edge-cases/035-percentages",
+    "test": "TestEdgeCases/035-percentages"
+  },
+  {
+    "id": 36,
+    "slug": "several-numbers",
+    "title": "Several numbers in one reply",
+    "description": "An agent answers with the year asked about, the year before, and the change.",
+    "trap": "Picking the first number, or the year, would score the wrong one.",
+    "must": "Leave out numbers that are in the question, like the year, and prefer a number with the right kind of unit. When it still can't tell, mark the answer unclear, not right or wrong.",
+    "kind": "answer",
+    "dir": "testdata/edge-cases/036-several-numbers",
+    "test": "TestEdgeCases/036-several-numbers"
+  },
+  {
+    "id": 37,
+    "slug": "refusals",
+    "title": "Refusals",
+    "description": "The agent says it can't answer, or has no access to the data.",
+    "trap": "A refusal has no number, and treating it as a wrong number would blame the wrong thing.",
+    "must": "Never pass a refusal. A reply that says it has no access is an error, counted apart, because the agent couldn't reach the data. A reply with no number is unclear, which counts against the score like a wrong answer.",
+    "kind": "answer",
+    "dir": "testdata/edge-cases/037-refusals",
+    "test": "TestEdgeCases/037-refusals"
+  },
+  {
+    "id": 38,
+    "slug": "postgres-stored-views",
+    "title": "Views as Postgres stores them",
+    "description": "Postgres keeps a view's SQL in its own words: casts written ::text, joins in parentheses, every condition in parentheses, and each column named by its table.",
+    "trap": "Read as written, that SQL looks like nothing anyone typed, and the filter in it doesn't match the same filter in the team's queries.",
+    "must": "Read the stored form, drop the casts that change nothing, and find the same definition and filter as from the SQL the team wrote.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/038-postgres-stored-views",
+    "test": "TestEdgeCases/038-postgres-stored-views",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 39,
+    "slug": "own-queries-in-history",
+    "title": "Countermark's own questions in history",
+    "description": "After a few runs, query history holds the queries Countermark sent to work out right answers, many times over.",
+    "trap": "Counting them as evidence would make Countermark agree with itself, and grade a definition B because Countermark asked about it.",
+    "must": "Leave out every query Countermark sent, which name their answer v or start their names with countermark_, and say how many were left out.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/039-own-queries-in-history",
+    "test": "TestEdgeCases/039-own-queries-in-history",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 40,
+    "slug": "private-columns-and-two-keys",
+    "title": "Personal data, one-value columns and two keys to one table",
+    "description": "Orders point to the staff member who took them and twice to a languages table, once for the language and once for the original language. Staff rows hold names, emails, usernames and passwords. One column has a single value, and active is a yes-or-no flag kept as a number.",
+    "trap": "Names, emails and passwords as dimensions would put their values into questions sent to the agent. A column with one value can't tell rows apart. Joining languages twice makes its name column ambiguous, and adding up active isn't a measure.",
+    "must": "Never offer a personal or secret column as a dimension, nor a column with one value. Join languages once, by language_id, which is filled in on every row, and say why the second key isn't joined. Don't propose the sum of active.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/040-private-columns-and-two-keys",
+    "test": "TestEdgeCases/040-private-columns-and-two-keys",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  }
+]

@@ -126,7 +126,7 @@ countermark doctor
 | `body` | A map becomes JSON, with `{{question}}` replaced in every string. A string is sent as it is. Without a body, Countermark sends `{"question": "..."}` |
 | `answer` | A JSONPath to the answer: `$.answer`, `$.choices[0].message.content`, `$['output']['text']`. Leave it out when the agent answers in plain text |
 | `query` | A JSONPath to the query the agent ran, if it shares one. It's only used to explain failures |
-| `dialect` | What `query:` holds: `sql`, `dax` or `kql`. Set it with `query:` |
+| `dialect` | What `query:` holds: `sql`, `dax` or `kql`, or a database's own SQL like `tsql`, `postgres`, `bigquery` or `duckdb`. Set it with `query:` |
 | `stream` | For streamed replies: `auto` (the default), `join` or `last` |
 
 ### Streamed replies
@@ -194,6 +194,8 @@ The example agent makes the same mistakes as the agent in `countermark demo`, so
 
 When a test fails, the report shows the agent's answer next to the right one. If you set `query:`, it also shows the agent's query next to the right query and names the cause where it can. The query only explains failures; the score comes from the answer.
 
+From Countermark 0.3.0, when a test fails and the shared query is SQL in the language of the database under `engine:` (SQL Server and Azure SQL, Postgres, BigQuery or files), Countermark also runs it on your data to explain the miss. It runs read-only, after the same guard as every other query, and a query that isn't one read statement never runs. If it gives the right answer, the cause is [misreported](/docs/why-it-failed#misreported): the query was right and the reply wasn't. Set `dialect:` to `sql`, or to the database's own name like `tsql`, `postgres`, `bigquery` or `duckdb`; a query marked `dax` or `kql` isn't run.
+
 ## Sign-in options
 
 Countermark doesn't sign in to your agent. It sends the headers you set. The engine signs in to its data platform.
@@ -244,7 +246,7 @@ The fix is to raise the deployment's limit. On Azure Global Standard you pay for
 
 - `auto` works only with `engine: demo`. With a real data platform, list its sources by name.
 - One platform under `engine:`.
-- The query your agent shares only explains failures; the score comes from the answer.
+- The query your agent shares only explains failures; the score comes from the answer. Countermark runs a shared SQL query read-only, and only on SQL Server and Azure SQL, Postgres, BigQuery or files.
 
 ## Troubleshooting
 

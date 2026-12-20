@@ -21,6 +21,8 @@ import ExitCodes from '../../../../components/ref/ExitCodes.astro';
 
 Test IDs stay the same between runs. `gen` rewrites only the tests whose source changed, keeps tests you wrote by hand, and prints how many it added, changed and removed. Commit the file, so reviews show what changed. If you stop it with Ctrl+C, nothing is written and the file stays as it was.
 
+With `--discover`, on SQL Server and Azure SQL, Postgres, BigQuery or files, `gen` also uses the measures [discovery](/docs/discover) finds, for this run only. `countermark.yaml` stays as it is, so you can see the questions before you keep the measures with `countermark discover`. Discovery is in Public preview.
+
 `gen` doesn't ask your agent anything. It runs queries on your data platform, which can use warehouse or capacity time.
 
 ## Common examples
@@ -28,6 +30,12 @@ Test IDs stay the same between runs. `gen` rewrites only the tests whose source 
 The first examples are the ones `countermark gen --help` shows.
 
 <CommandExamples name="gen" />
+
+### Try the measures discovery finds, without keeping them
+
+```sh
+countermark gen --discover
+```
 
 ### Pick another set of questions from the same sources
 
@@ -51,7 +59,7 @@ Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet
 
 ## Exit codes
 
-<ExitCodes only={[0, 2, 3, 4]} />
+<ExitCodes only={[0, 2, 3, 130]} />
 
 What each code means for CI: [Exit codes](/docs/exit-codes).
 

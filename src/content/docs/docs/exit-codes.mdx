@@ -5,29 +5,38 @@ kind: reference
 ---
 import ExitCodes from '../../../components/ref/ExitCodes.astro';
 
-Every command ends with one of five exit codes. A CI job reads them to tell a low score (1) from a setup that needs fixing (2), a platform it couldn't reach (3) or a run someone stopped (4).
+Every command ends with one of six exit codes. A CI job reads them to tell a low score (1) from a setup that needs fixing (2), a platform it couldn't reach (3), a bug in Countermark (4) or a run someone stopped (130).
 
 <ExitCodes />
+
+:::caution[Important]
+Countermark 0.3.0 changes three codes. A run stopped with Ctrl+C, or a no to the question before billed answers, now exits with 130, not 4. Code 4 now means a bug in Countermark. A sign-in that fails now exits with 3, the same as a platform Countermark can't reach. It was 2. If a CI script checks for 4, change it to 130.
+:::
 
 ## What each code covers
 
 - **0.** The command finished. For `run`, the score is at or above the gate, or there's no gate.
-- **1.** Only with a gate: `--gate 75` on the command line, or `score.gate` in `countermark.yaml`. With `--repeat` and `--min-consistency` (or `score.min_consistency`), also a flip rate above the limit. The report is written either way.
-- **2.** Something to fix before Countermark can go on: a flag or value it doesn't know, a problem in `countermark.yaml`, a secret that isn't set, a test file it can't read, a question file with a missing column, or a `doctor` check that failed.
-- **3.** The agent or platform couldn't be reached, or kept refusing after the retries in `run.retries`. It also covers a run where some questions got an error instead of an answer: the report is still written, but the run counts as unfinished, and `run --resume` asks those questions again.
-- **4.** Stopped with Ctrl+C, or you answered no when `run` asked before sending billed questions. Every finished answer is kept: run the same command with `--resume` to pick up.
+- **1.** For `run`, only with a gate: `--gate 75` on the command line, or `score.gate` in `countermark.yaml`. With `--repeat` and `--min-consistency` (or `score.min_consistency`), also a flip rate above the limit. With `--fail-on-ambiguous` (or `score.fail_on_ambiguous`), also an answer that matches another definition of a measure. The report is written either way. For `verify`, a check that found something changed.
+- **2.** Something to fix before Countermark can go on: a flag or value it doesn't know, a problem in `countermark.yaml`, a secret that isn't set, a test file it can't read, a question file with a missing column, a permission the sign-in doesn't have, or a `doctor` check that failed.
+- **3.** The agent or platform couldn't be reached or signed in to, or kept refusing after the retries in `run.retries`. It also covers a run where some questions got an error instead of an answer: the report is still written, but the run counts as unfinished, and `run --resume` asks those questions again.
+- **4.** A bug in Countermark. The message says it isn't caused by your config or your agent, and that anything already saved is safe. Please report it on [Get help](/docs/get-help).
+- **130.** Stopped with Ctrl+C, or you answered no when `run` asked before sending billed questions. Every finished answer is kept: run the same command with `--resume` to pick up.
 
 ## Which commands return which codes
 
-| Command | 0 | 1 | 2 | 3 | 4 |
+Any command can return 4.
+
+| Command | 0 | 1 | 2 | 3 | 130 |
 |---|---|---|---|---|---|
 | [`demo`](/docs/commands/demo) | Yes | | Yes | | Yes |
 | [`init`](/docs/commands/init) | Yes | | Yes | | Yes |
 | [`doctor`](/docs/commands/doctor) | Yes | | Yes | Yes | |
+| [`discover`](/docs/commands/discover) | Yes | | Yes | Yes | Yes |
 | [`gen`](/docs/commands/gen) | Yes | | Yes | Yes | Yes |
 | [`run`](/docs/commands/run) | Yes | Yes | Yes | Yes | Yes |
 | [`report`](/docs/commands/report) | Yes | | Yes | | |
 | [`diff`](/docs/commands/diff) | Yes | | Yes | | |
+| [`verify`](/docs/commands/verify) | Yes | Yes | Yes | | |
 | [`auth signout`](/docs/commands/auth-signout) | Yes | | Yes | | |
 | [`telemetry`](/docs/commands/telemetry) | Yes | | Yes | | |
 | [`self-update`](/docs/commands/self-update) | Yes | | Yes | Yes | |
@@ -39,7 +48,7 @@ Every command ends with one of five exit codes. A CI job reads them to tell a lo
 countermark run --gate 75
 ```
 
-A shell script reads the code from `$?` right after the command: 0 passed, 1 below the gate, and 2 to 4 something to fix. Any command returns 2 for a flag it doesn't know.
+A shell script reads the code from `$?` right after the command: 0 passed, 1 below the gate, 2 or 3 something to fix, 4 a bug, and 130 stopped. Any command returns 2 for a flag it doesn't know.
 
 In GitHub Actions, the [setup-countermark action](/docs/action) turns these codes into a passed or failed check and says which in the job summary.
 

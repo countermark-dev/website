@@ -21,6 +21,44 @@ import ExitCodes from '../../../../components/ref/ExitCodes.astro';
 
 Run it after `init`, after anyone changes permissions, and first whenever something fails. It only reads. A warning doesn't fail `doctor`: you can still run, with what the warning says. For Fabric, in a terminal, `doctor` can ask whether to allow the permission that reads the agent's definition. See `agent.discovery` in [countermark.yaml](/docs/config#agent).
 
+Each check shows its status as a word beside its symbol, so a screen reader says it too: `✓ ok`, `! warn` and `✗ fail`, or `[ok]`, `[warn]` and `[fail]` in plain mode. Every failed check has a fix line.
+
+On SQL Server and Azure SQL, Postgres, BigQuery and files, the last check says what [discovery](/docs/discover) can read with your sign-in, and a note says what it couldn't. From a run on two CSV files:
+
+```text
+  [ok] Table customers                         customers.csv, 200 rows
+  [ok] Table orders                            orders.csv, 3,000 rows
+  [ok] Tables readable                         2 tables, table mode
+  [ok] What discovery can read                 2 tables, 0 views, 0 routines, 0 queries from history
+
+  7 ready
+  Discovery didn't read: files have no views, keys or query history, so every proposal is from the schema only. Countermark never asks for more access.
+```
+
+## JSON output
+
+`doctor --json` prints one object, schema `countermark.doctor/1`. `ok` is false when any check failed. Each check has a `name`, a `status` (`ok`, `warn` or `fail`) and a `detail`, and, when it has them, `why`, `fix`, `command`, `note` and `code`:
+
+```json
+{
+  "schema": "countermark.doctor/1",
+  "ok": true,
+  "checks": [
+    {
+      "name": "Tables readable",
+      "status": "ok",
+      "detail": "2 tables, table mode",
+      "why": "With no measures, answers are shown but not scored (grade C).",
+      "fix": "List measures under engine.files.measures for scored answers. See https://countermark.sh/docs/config#measures"
+    }
+  ]
+}
+```
+
+:::caution[Important]
+Before Countermark 0.3.0, `doctor --json` printed a bare list of checks with capitalized keys. A script that reads it needs to read `checks` from the object now.
+:::
+
 ## Common examples
 
 The first examples are the ones `countermark doctor --help` shows.

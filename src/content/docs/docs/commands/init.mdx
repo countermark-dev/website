@@ -33,11 +33,21 @@ After it writes the file, `init` connects to the agent and lists the sources of 
 | `mcp` | The command that starts the MCP server, or its URL |
 | `demo` | Not used |
 
+### Find measures while you set up
+
+With `--engine sqlserver`, `postgres`, `bigquery` or `files`, `--data` says where the data is: `server/database`, `host/database`, `project.dataset`, or the file paths separated by commas. `init` then connects, runs [discovery](/docs/discover) and proposes measures from what your team already wrote, in one sentence each. In a terminal it asks one question and lets you leave any out by number. With no terminal it writes the file without measures and says how to add them with `countermark discover --yes`. Discovery is in Public preview.
+
 ## Common examples
 
 The first examples are the ones `countermark init --help` shows.
 
 <CommandExamples name="init" />
+
+### Set up an HTTP agent over CSV files, with discovery
+
+```sh
+countermark init --agent http --workspace http://127.0.0.1:8000/ask --engine files --data orders.csv,customers.csv
+```
 
 ### Set up Snowflake Cortex Analyst with a key pair
 
@@ -73,7 +83,7 @@ Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet
 
 ## Exit codes
 
-<ExitCodes only={[0, 2, 4]} />
+<ExitCodes only={[0, 2, 130]} />
 
 What each code means for CI: [Exit codes](/docs/exit-codes).
 

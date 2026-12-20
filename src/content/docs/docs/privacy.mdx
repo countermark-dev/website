@@ -13,7 +13,7 @@ Countermark runs on your machine or in your CI. Only three kinds of traffic leav
 | Your agent, on its platform | The test questions, which use real values from your data, like "Bikes" or "Canada". The agent's answers come back | `run` | Don't run `run` |
 | Your data platform: Microsoft Fabric, Power BI, Databricks, Snowflake, or a database you name under `engine:`, like SQL Server, Postgres or BigQuery. Files you name under `engine.files` are read on your machine by DuckDB, and nothing is sent | Read-only queries that work out the right answers, and requests that read your agent's and models' setup | `init`, `doctor`, `gen`, and `run` for date questions like "last month" | Use only question files as sources |
 | Your sign-in service: Microsoft Entra ID, Google, Databricks, Snowflake, or the database itself for a password sign-in | A sign-in, to get a token for the calls above | When a command needs a token | |
-| Countermark's usage data service, PostHog (US) | One anonymous event when a command finishes: the command, version, OS, platform kind, number of tests, a score band, run time and an error code | When any command finishes, unless it's off | `countermark telemetry off` or `DO_NOT_TRACK=1` |
+| Countermark's usage data service, PostHog (US) | One anonymous event when a command finishes: the command, version, OS, platform kind, number of tests, a score band, run time and an error code | When a command finishes in a terminal, unless it's off. Never in CI, from a pipe or with `--yes` | `countermark telemetry off` or `DO_NOT_TRACK=1` |
 | GitHub | A request for the latest release, and the download | Only when you run `countermark self-update` | Don't run it |
 
 Nothing else is sent. Countermark doesn't check for updates on its own, and it doesn't send your questions, answers, queries or results to us.
@@ -30,7 +30,7 @@ See the exact event, whether it's on and why:
 countermark telemetry status
 ```
 
-Usage data is off when `DO_NOT_TRACK` is set to anything but `0`, `false` or `no`, after `countermark telemetry off`, in the Docker image, and in builds without a project key, like builds from source. Sending never makes a command wait more than 2 seconds and never makes it fail. [Usage data](/docs/usage-data) lists every field.
+Usage data is only sent from a terminal, after its notice has been shown there once. It is off in CI, from a pipe or a script, with `--yes`, when `DO_NOT_TRACK` is set to anything but `0`, `false` or `no`, after `countermark telemetry off`, in the Docker image, and in builds without a project key, like builds from source. Sending never makes a command wait more than 2 seconds and never makes it fail. [Usage data](/docs/usage-data) lists every field.
 
 ## What stays on your machine
 

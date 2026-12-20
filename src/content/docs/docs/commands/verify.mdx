@@ -1,0 +1,73 @@
+---
+title: "countermark verify"
+description: "Check a report against the Countermark version, config, tests and data it was made from, and work its score out again: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="verify" />
+
+## Usage
+
+<CommandUsage name="verify" />
+
+## Description
+
+Every report records what it was made from: the Countermark version, the sha256 of `countermark.yaml` and of the test file, and a fingerprint of each table it used, which is each measure's value over the whole table. `verify` reads a JSON report from `countermark run --json`, or a saved run from `.countermark/runs`, and checks each of these again. Then it works the score out again from the recorded answers. It only reads.
+
+Each check says `same`, `changed` or `not checked`:
+
+| Check | What it compares |
+|---|---|
+| Countermark version | The version that made the report and the one running now |
+| Config | The sha256 of `countermark.yaml` |
+| Tests | The sha256 of the test file |
+| Data | Each measure's whole-table value, worked out again on your data |
+| Score | The score, worked out again from the recorded answers |
+
+From a run on two CSV files, after one row of `orders.csv` changed:
+
+```sh
+countermark verify countermark-results.json
+```
+
+You'll see something like:
+
+```text
+  [ok] Config: same. countermark.yaml sha256 6b34a90293db
+  [ok] Tests: same. tests/countermark.tests.yaml sha256 ae0d18d8a674
+  [fail] Data: changed. orders amount was 599918.2399999985, now 699865.759999998
+  [ok] Score: same. 0, worked out again from the recorded answers; 0 verdicts checked against the right answers
+```
+
+With `--offline`, the data check says `not checked` and nothing connects to the data. `--json` prints the checks as JSON, schema `countermark.verify/1`.
+
+## Common examples
+
+The first examples are the ones `countermark verify --help` shows.
+
+<CommandExamples name="verify" />
+
+## Flags
+
+<CommandFlags name="verify" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 1, 2]} />
+
+`verify` exits with 1 when something changed, and with 2 when it can't read the report. What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [What Countermark guarantees](/docs/trust): the seven guarantees, and the tests behind each.
+- [Output formats](/docs/output#json): the provenance a JSON report records.
+- [countermark report](/docs/commands/report): write a saved run in another format.

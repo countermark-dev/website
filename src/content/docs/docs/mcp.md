@@ -134,6 +134,7 @@ countermark doctor
 | `arguments` | Other arguments, sent with every call: `{ mode: brief }` |
 | `answer` | A JSONPath into the tool's structured content, or its text when that's JSON. Without it, the text is the answer |
 | `query` | A JSONPath to the query the agent ran, to explain failures |
+| `dialect` | What `query:` holds: `sql`, `dax` or `kql`, or a database's own SQL like `tsql`, `postgres`, `bigquery` or `duckdb` |
 
 Right answers come from `engine:` and your sources, as for [HTTP agents](/docs/http#where-the-right-answers-come-from).
 
@@ -177,7 +178,7 @@ Open `countermark-report.html` to see which answer was wrong and why.
 
 ### 3. Read the results
 
-When a test fails, the report shows the agent's answer next to the right one. If you set `query:`, it also shows the agent's query next to the right query. A tool result marked as an error counts as an error, with its text.
+When a test fails, the report shows the agent's answer next to the right one. If you set `query:`, it also shows the agent's query next to the right query. From Countermark 0.3.0, when a test fails and the shared query is SQL in the language of the database under `engine:` (SQL Server and Azure SQL, Postgres, BigQuery or files), Countermark also runs it on your data to explain the miss. It runs read-only, after the same guard as every other query, and a query that isn't one read statement never runs. If it gives the right answer, the cause is [misreported](/docs/why-it-failed#misreported): the query was right and the reply wasn't. Set `dialect:` to `sql`, or to the database's own name like `tsql`, `postgres`, `bigquery` or `duckdb`; a query marked `dax` or `kql` isn't run. A tool result marked as an error counts as an error, with its text.
 
 ## Sign-in options
 

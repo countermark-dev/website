@@ -1,5 +1,6 @@
 {
   "agent": "SalesAgent",
+  "ambiguous": [],
   "causes": [
     {
       "cause": "wrong-measure",
@@ -37,6 +38,7 @@
   ],
   "countermark_version": "0.1.0",
   "counts": {
+    "ambiguous": 0,
     "conflicts": 1,
     "errors": 0,
     "fail": 24,
@@ -48,7 +50,77 @@
   "credit": true,
   "format": 1,
   "gate_passed": true,
+  "provenance": {
+    "config_sha256": "",
+    "countermark_version": "0.1.0",
+    "data": [
+      {
+        "sha256": "6cf6546d12db76f85e5d866e116fd70d5726bc0cb7443d0b43f4c7922bd7a046",
+        "table": "Customer",
+        "values": [
+          {
+            "measure": "rows",
+            "value": 9000
+          }
+        ]
+      },
+      {
+        "sha256": "21666005c999eb28af89e9e1d38527410858042c121f3a1df543a73bae4fe584",
+        "table": "Product",
+        "values": [
+          {
+            "measure": "rows",
+            "value": 36
+          }
+        ]
+      },
+      {
+        "sha256": "e668fa1e75ca5761f20e891a50dcef03fc97eec155877577c9cdc84b0cc96b0d",
+        "table": "Sales",
+        "values": [
+          {
+            "measure": "Avg Order Value",
+            "value": 634.87
+          },
+          {
+            "measure": "Customers",
+            "value": 8954
+          },
+          {
+            "measure": "Gross Margin %",
+            "value": 0.391459
+          },
+          {
+            "measure": "Orders",
+            "value": 48719
+          },
+          {
+            "measure": "Returns Rate",
+            "value": 0.025491
+          },
+          {
+            "measure": "Revenue",
+            "value": 30930316.65
+          },
+          {
+            "measure": "Sales Amount",
+            "value": 31509710.56
+          },
+          {
+            "measure": "Units Sold",
+            "value": 146598
+          },
+          {
+            "measure": "rows",
+            "value": 97175
+          }
+        ]
+      }
+    ],
+    "tests_sha256": ""
+  },
   "sample_data": true,
+  "schema": "countermark.report/1",
   "score": 81,
   "started_at": "2027-02-03T09:14:00Z",
   "tests": [

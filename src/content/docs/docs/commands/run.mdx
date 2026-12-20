@@ -23,6 +23,10 @@ Before it asks an agent that bills for each answer, `run` says how many answers 
 
 With a gate, from `--gate` or `score.gate`, `run` exits with 1 when the score is below it, so a CI job fails. With `--repeat`, each question is asked more than once and passes only when every answer is right.
 
+An answer that matches another definition of a measure, one the database also supports, is [ambiguous](/docs/discover#when-an-answer-is-ambiguous): it gets its own section in the report and is left out of the score. With `--fail-on-ambiguous`, or `score.fail_on_ambiguous: true`, `run` exits with 1 when any answer is ambiguous.
+
+When an answer fails and the agent shares its SQL query, in the language of the database Countermark reads, `run` runs that query read-only, after the same guard as every other query, to explain the miss. If it gives the right answer, the cause is [misreported](/docs/why-it-failed#misreported): the query was right and the reply wasn't. The score still comes only from the answer.
+
 ## Common examples
 
 The first examples are the ones `countermark run --help` shows.
@@ -39,6 +43,12 @@ countermark run --repeat 3
 
 ```sh
 countermark run --repeat 3 --min-consistency 5
+```
+
+### Fail a CI job on an ambiguous answer
+
+```sh
+countermark run --fail-on-ambiguous
 ```
 
 ### Pick up a run that stopped part way
@@ -63,7 +73,7 @@ Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet
 
 ## Exit codes
 
-<ExitCodes only={[0, 1, 2, 3, 4]} />
+<ExitCodes only={[0, 1, 2, 3, 130]} />
 
 What each code means for CI: [Exit codes](/docs/exit-codes).
 

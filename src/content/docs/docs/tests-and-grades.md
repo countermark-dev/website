@@ -64,8 +64,8 @@ A `relative` question means something different each day. Before each run, Count
 Every test has a grade that says how far to trust its right answer:
 
 - **A**: from a semantic layer, or from an example or verified query someone checked. Counts in the score.
-- **B**: from a question file that people wrote. Counts in the score.
-- **C**: a count, sum or distinct count on a plain table. Shown in the report, but not in the score.
+- **B**: from a question file that people wrote, or a measure [discovery](/docs/discover) found in a view, a routine or your team's queries. Counts in the score.
+- **C**: a count, sum or distinct count on a plain table, or a measure discovery found from the schema alone. Shown in the report, but not in the score.
 
 [Sources of truth](/docs/sources) says which sources give which grade on each platform.
 
