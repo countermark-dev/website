@@ -136,7 +136,21 @@ It reads `summarize` patterns from KQL: the table or function, `where` filters, 
 countermark doctor
 ```
 
-`doctor` checks the sign-in, the connection, which of discovery's `.show` commands the sign-in may send, the read-only properties, and each measure. Then:
+`doctor` checks the sign-in, the connection, which of discovery's `.show` commands the sign-in may send, the read-only properties, and each measure.
+This is its output in a test run, from the integration test against the Kusto emulator in CI, which has no sign-in:
+
+```text
+Right answers from: engine: kql
+Signed in to Microsoft Entra: no sign-in: the Kusto emulator on this machine has none
+Connected to Kusto: http://127.0.0.1:8080, database NetDefaultDB, with Microsoft Entra (azure-cli)
+Read-only: every query is checked by Countermark's KQL guard and sent with request_readonly, request_readonly_hardline and x-ms-readonly
+Database schema readable: .show database schema
+Definitions and history readable: .show functions, .show materialized-views, .show queries
+Measure revenue: orders, dates 2024-01-01 to 2026-12-14
+Measure orders: orders, dates 2024-01-01 to 2026-12-14
+```
+
+Then:
 
 ```sh
 countermark gen --max 40
