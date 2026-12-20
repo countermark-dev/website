@@ -1075,6 +1075,39 @@
               "required": [
                 "space"
               ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "dashboard": {
+                  "type": "string",
+                  "description": "Databricks: an AI/BI dashboard's ID, or its address. Each widget that shows a number becomes a grade B question."
+                },
+                "pages": {
+                  "type": [
+                    "array",
+                    "string"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only these pages, by name."
+                },
+                "widgets": {
+                  "type": [
+                    "array",
+                    "string"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only these widgets, by title."
+                }
+              },
+              "required": [
+                "dashboard"
+              ],
+              "additionalProperties": false
             }
           ]
         }
@@ -3003,7 +3036,7 @@
       "kind": "config",
       "title": "a Genie space can't use a … source",
       "fix": [
-        "use auto, metric_view:, tables: or file:"
+        "use auto, metric_view:, tables:, dashboard: or file:"
       ]
     },
     {
@@ -3031,6 +3064,33 @@
       "title": "agent.name is missing",
       "fix": [
         "set it to the Genie space's title or ID"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "a dashboard source needs the dashboard's ID",
+      "fix": [
+        "write it like dashboard: 01ef0123456789abcdef0123456789ab (the part after /dashboardsv3/ in its address)"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "… for dashboard … isn't a list of names",
+      "fix": [
+        "write it like …: [Overview, Regions]"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "a dashboard source has no setting …",
+      "fix": [
+        "use pages: or widgets:"
       ]
     },
     {
@@ -3134,6 +3194,19 @@
       "what": "… measures, no date field, so no model questions",
       "fix": [
         "Add a date field to the metric view."
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "No widget gives a number Countermark can work out again, so this dashboard adds no tests."
+      ],
+      "fix": [
+        "See which widgets are read and why some are skipped: https://countermark.sh/docs/databricks-dashboards"
       ]
     },
     {
