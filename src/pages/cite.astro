@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import release from '../data/release.json';
+import { company, repoUrl } from '../site.config';
+
+// The same text tools/citation writes into the CLI's README from CITATION.cff.
+const year = release.date.slice(0, 4);
+const apa = `Izuafa, A. (${year}). Countermark (Version ${release.version}) [Computer software]. ${company}. ${repoUrl}`;
+const bibtex = `@software{izuafa_countermark_${year},
+  author    = {Izuafa, Abdulrafiu},
+  title     = {Countermark},
+  version   = {${release.version}},
+  year      = {${year}},
+  publisher = {${company}},
+  url       = {${repoUrl}},
+  license   = {Apache-2.0}
+}`;
+---
+<Base title="Cite Countermark · Countermark" description="How to cite Countermark in a paper or report, in APA and BibTeX, from its CITATION.cff file.">
+<PageHero eyebrow="Cite" title="Cite Countermark." lede={`If you use Countermark in research or a report, please cite the version you used. This is version ${release.version}, released ${release.date}.`} />
+<div class="wrap pbody prose">
+<h2>APA</h2>
+<p class="apa">Izuafa, A. ({year}). <i>Countermark</i> (Version {release.version}) [Computer software]. {company}. <a href={repoUrl}>{repoUrl}</a></p>
+<div class="codebox"><pre id="apa" tabindex="0">{apa}</pre><button type="button" class="js-only copyb" data-copy="apa" aria-label="Copy the APA citation"><span data-label>Copy</span></button></div>
+<h2>BibTeX</h2>
+<div class="codebox"><pre id="bibtex" tabindex="0">{bibtex}</pre><button type="button" class="js-only copyb" data-copy="bibtex" aria-label="Copy the BibTeX entry"><span data-label>Copy</span></button></div>
+<h2>Other formats</h2>
+<p>The repository has a <a href={`${repoUrl}/blob/main/CITATION.cff`}>CITATION.cff</a> file. GitHub's <b>Cite this repository</b> button turns it into APA or BibTeX, and reference managers like Zotero read it directly. <a href={`${repoUrl}/blob/main/codemeta.json`}>codemeta.json</a> has the same details for software catalogues.</p>
+<p>For an older version, change the version and year to the ones you used. The <a href="/changelog">changelog</a> lists every release with its date.</p>
+</div>
+<style>
+.apa { padding-left: 2em; text-indent: -2em; }
+.codebox { position: relative; border-radius: 12px; background: var(--code); border: 1px solid #2A2A35; margin: .8rem 0 1.4rem; }
+.codebox pre { margin: 0; padding: 1rem 1.1rem; padding-right: 5.5rem; color: var(--codeInk); background: none; font-size: .84rem; line-height: 1.7; overflow-x: auto; white-space: pre-wrap; }
+.codebox pre:focus-visible { outline-color: #8EA9FF; outline-offset: -3px; }
+.copyb { min-height: 36px; min-width: 44px; padding: 0 .8rem; border-radius: 8px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; position: absolute; top: .5rem; right: .5rem; background: #fff; color: #111114; border: 1px solid transparent; }
+</style>
+<script>
+  import { copyButtons } from '../scripts/copy';
+  copyButtons();
+</script>
+</Base>

@@ -33,7 +33,7 @@ export const email = {
   hello: 'hello@countermark.sh',
   security: 'security@countermark.sh',
   privacy: 'privacy@countermark.sh',
-  conduct: 'conduct@countermark.sh',
+  conduct: 'hello@countermark.sh',
 };
 
 /** The footer's legal line, for example "© 2026 Izusoft Technologies. Countermark is open source under the Apache 2.0 licence." */
