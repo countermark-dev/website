@@ -185,9 +185,9 @@
     "id": 13,
     "slug": "fiscal-4-4-5",
     "title": "4-4-5 fiscal calendars",
-    "description": "A calendar table defines fiscal periods of 4, 4 and 5 weeks.",
+    "description": "A calendar table has a row for every day, with fiscal periods of 4, 4 and 5 weeks.",
     "trap": "Periods start mid-month, so a fiscal quarter isn't three calendar months, and month-based questions would have the wrong answers.",
-    "must": "Decline the fiscal calendar and say why. Ask about calendar years only.",
+    "must": "Read the week-to-period mapping from the calendar table and join every measure to it for fiscal questions.",
     "kind": "discovery",
     "dir": "testdata/edge-cases/013-fiscal-4-4-5",
     "test": "TestEdgeCases/013-fiscal-4-4-5",
@@ -201,9 +201,9 @@
     "id": 14,
     "slug": "fiscal-53-week",
     "title": "53-week fiscal years",
-    "description": "A calendar table defines 52 or 53-week fiscal years that start on a different day each year.",
-    "trap": "The fiscal year doesn't start on the same date each year, so no month-based rule matches it.",
-    "must": "Decline the fiscal calendar and say why. Ask about calendar years only.",
+    "description": "A calendar table defines 52 or 53-week fiscal years that start on a different day each year, with a fiscal week column.",
+    "trap": "The fiscal year doesn't start on the same date each year, so no month-based rule matches it, and a 53-week year has a week the others don't.",
+    "must": "Read the calendar table, check its 53-week year puts the extra week in its last period, and join every measure to it for fiscal questions.",
     "kind": "discovery",
     "dir": "testdata/edge-cases/014-fiscal-53-week",
     "test": "TestEdgeCases/014-fiscal-53-week",
@@ -650,5 +650,69 @@
     "kind": "answer",
     "dir": "testdata/edge-cases/044-phrasing-no-clear-answer",
     "test": "TestEdgeCases/044-phrasing-no-clear-answer"
+  },
+  {
+    "id": 45,
+    "slug": "retail-calendar-gaps",
+    "title": "A calendar table that stops before the data",
+    "description": "A clean 4-4-5 calendar table covers fiscal 2024 and 2025, but orders go on into fiscal 2026.",
+    "trap": "Joining to the calendar would drop every order after it ends, so fiscal answers would be too low.",
+    "must": "Decline the calendar for orders and name the dates it doesn't have. Ask about calendar years only.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/045-retail-calendar-gaps",
+    "test": "TestEdgeCases/045-retail-calendar-gaps",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 46,
+    "slug": "retail-calendar-holes",
+    "title": "A calendar table with a missing day",
+    "description": "A 4-4-5 calendar table has no row for one day in the middle of a fiscal period.",
+    "trap": "The period looks like five weeks, but a join would drop the orders on the missing day.",
+    "must": "Decline the calendar and name the period with the missing day. Ask about calendar years only.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/046-retail-calendar-holes",
+    "test": "TestEdgeCases/046-retail-calendar-holes",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 47,
+    "slug": "retail-53-week-year",
+    "title": "A 53-week year inside the data",
+    "description": "A 5-4-4 calendar table with fiscal quarter and week columns has a 53-week year in the middle of the orders.",
+    "trap": "The 53rd week belongs to no calendar month or other year, and the year's last period is a week longer than the same period a year later.",
+    "must": "Read the calendar, its quarters and its weeks, and join every measure to it, so a question about the 53rd week has a right answer.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/047-retail-53-week-year",
+    "test": "TestEdgeCases/047-retail-53-week-year",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
+  },
+  {
+    "id": 48,
+    "slug": "retail-mixed-pattern",
+    "title": "A calendar table that changes pattern",
+    "description": "A calendar table uses 4-4-5 periods one year and 4-5-4 the next.",
+    "trap": "No one rule says which weeks are in which period, so a mistake in the table would pass unseen.",
+    "must": "Decline the calendar and say which years differ. Ask about calendar years only.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/048-retail-mixed-pattern",
+    "test": "TestEdgeCases/048-retail-mixed-pattern",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
   }
 ]
