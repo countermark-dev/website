@@ -197,7 +197,7 @@ Each grade B measure names its evidence. Customers keeps the view's rule, `activ
             date_column: last_update
 ```
 
-`countermark gen` then wrote 30 tests. The agent in this run is a stand-in, in the same folder as the setup script: it answers from the tests file, mostly right, and on every other question that has another definition, it gives that definition's answer. `countermark run` gave:
+`countermark gen` then wrote 30 tests. The agent in this run is a small test agent, in [testdata/pagila/agent](https://github.com/countermark-dev/countermark/tree/main/testdata/pagila/agent). It answers from the tests file, mostly right, and it's built to give the other definition's answer on every other question that has one, so the ambiguous outcome shows. That's not how a real agent behaves. `countermark run` gave:
 
 ```text
 score=82 pass=23 fail=2 unclear=3 gate=0 ambiguous=2
