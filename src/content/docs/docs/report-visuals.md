@@ -86,10 +86,10 @@ A visual is skipped, and counted, when its number can't be reproduced exactly in
 
 This is a live run on a test workspace, December 20, 2026. It reads the sample Power BI project in the CLI repository, `testdata/report-visuals/sample`, whose data is made up, and works out the right answers on a copy of its semantic model published to the workspace. The report has 2 pages: cards, a slicer saved on Bikes that a page interaction keeps off one card, a column chart, a line chart, a card with a visual filter, and a table and a matrix Countermark skips. The agent is a stand-in that answers from the tests file and gets every fourth answer 15% too high, so the run has something to fail. The script is `testdata/report-visuals/live.sh`.
 
-`doctor`, with the stand-in agent running. The folder path is shortened here:
+`doctor`, with the stand-in agent running. It has no tests file yet, because `gen` hasn't written one. The folder path is shortened here:
 
 ```text
-  [ok] Agent answers                           asked "What data can you answer questions about?", got "I can only answer the questions in the tests file."
+  [ok] Agent answers                           asked "What data can you answer questions about?", got "I have no tests file yet, so I can't answer questions."
   [ok] Right answers from                      engine: powerbi
   [ok] Signed in to Microsoft Entra ID         auth.method azure-cli
   [ok] Workspace found                         Countermark Foundry Test
@@ -100,18 +100,17 @@ This is a live run on a test workspace, December 20, 2026. It reads the sample P
   7 ready
 ```
 
-`gen --only report --json` writes 8 tests and lists the 2 visuals it skipped, with the reason for each. Part of its output:
+`gen --only report` writes 8 tests, and lists the 2 visuals it skipped with the reason for each:
 
-```json
-{
-  "tests": 8, "added": 8, "failed": 0,
-  "skipped": [
-    {"source": "report:Countermark Sample Sales", "what": "page Overview, visual Running revenue",
-     "why": "it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model"},
-    {"source": "report:Countermark Sample Sales", "what": "page Trends, visual Orders by category",
-     "why": "a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it"}
-  ]
-}
+```text
+writing tests for HTTP agent
+[ok] reading the sources: 1 sources
+[ok] sampling real values: no dimensions to sample
+[ok] writing questions: 8 questions, 3 ways each
+[ok] getting right answers: 8 right answers
+note: skipped page Overview, visual Running revenue in Countermark Sample Sales report: it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
+note: skipped page Trends, visual Orders by category in Countermark Sample Sales report: a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it
+tests=8 added=8 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
 ```
 
 One of the tests, from the Orders card. The slicer was saved on Bikes, the report filter keeps 2025, and the page filter leaves out Germany:
@@ -133,11 +132,35 @@ One of the tests, from the Orders card. The slicer was saved on Bikes, the repor
         TREATAS({"Bikes"}, 'Product'[Category])))
   unit: count
   expected: 5
+  computed_by: Fabric (DAX on the semantic model, with the report visual's filters)
   notes: 'Filters: report filter: in 2025; page filter: Country isn''t Germany; slicer Category: for Bikes.'
   evidence: Report Countermark Sample Sales, page Overview, visual Orders (card)
 ```
 
 The Total revenue card's test has no Bikes filter, because the page's visual interactions keep the slicer off that card.
+
+A test from the Revenue by month line chart. Its month is said the way people say it, and the report filter's year isn't said twice:
+
+```yaml
+- id: t-0006
+  grade: A
+  source: report:Countermark Sample Sales
+  kind: report
+  question: What was revenue in April 2025?
+  phrasings:
+    - Revenue in April 2025?
+  query_text: |-
+    -- on: Countermark Sample Sales
+    EVALUATE ROW("v",
+      CALCULATE([Revenue],
+        TREATAS({2025}, 'Date'[Year]),
+        TREATAS({"2025-04"}, 'Date'[Month])))
+  unit: currency
+  expected: 2666
+  computed_by: Fabric (DAX on the semantic model, with the report visual's filters)
+  notes: 'Filters: report filter: in 2025.'
+  evidence: Report Countermark Sample Sales, page Trends, visual Revenue by month (line chart)
+```
 
 `run` asks the 8 questions. The stand-in agent got 2 of them wrong on purpose:
 
@@ -150,12 +173,16 @@ score=75 pass=6 fail=2 unclear=0 gate=0
 ```text
   [ok] Countermark version: same. dev
   [ok] Config: same. countermark.yaml sha256 492435a38bbf
-  [ok] Tests: same. tests/countermark.tests.yaml sha256 b791051d00d7
+  [ok] Tests: same. tests/countermark.tests.yaml sha256 92cde0568833
   [warn] Data: not checked. the run recorded no data fingerprint
   [ok] Score: same. 75, worked out again from the recorded answers; 8 verdicts checked against the right answers
 ```
 
-The same report read from Fabric with `api: true` gives the same 8 tests. Its `doctor` adds a warning that the API route needs Contributor and Item.ReadWrite.All.
+The same report read from Fabric with `api: true` gives the same 8 tests, with the same 2 visuals skipped. Its `doctor` shows 7 ready and this warning:
+
+```text
+  [warn] Report Countermark Sample Sales read with Microsoft's API api: true reads the report with Get Report Definition. Microsoft requires Contributor on the workspace and the write-capable Item.ReadWrite.All scope for that call, even though Countermark only reads
+```
 
 ## Permissions
 
