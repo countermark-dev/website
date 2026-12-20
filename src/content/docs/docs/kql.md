@@ -11,7 +11,7 @@ Countermark can work out right answers in KQL, on a Fabric Eventhouse or KQL dat
 
 - A KQL database (an Eventhouse's database in Fabric, or a database in Azure Data Explorer), or a Log Analytics workspace.
 - A Microsoft Entra sign-in with the viewer role on the database, or Log Analytics Reader on the workspace. See [Permissions](#permissions).
-- The Azure CLI, signed in with `az login`, unless you sign in as a service principal.
+- The Azure CLI, signed in with `az login`, unless you sign in as an app.
 
 ## Set up
 
@@ -89,11 +89,11 @@ Countermark signs in with Microsoft Entra, with the same settings as [Fabric](/d
 
 | `auth.method` | Who signs in |
 |---|---|
-| `azure-cli` (the default) | You, through the Azure CLI. Run `az login` first. |
+| `azure-cli` | You, through the Azure CLI. Run `az login` first. `user`, the default, means the same for KQL. |
 | `service-principal` | An app, with `tenant`, `client_id`, and a secret or certificate. |
 | `env` | An app, from `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`. |
 
-`auth.method: user`, the browser sign-in through Countermark's own app, isn't available for KQL yet. The token is for `https://kusto.kusto.windows.net` on a Kusto database and `https://api.loganalytics.io` on a workspace.
+Countermark's own app isn't registered for Kusto or Log Analytics yet, so for KQL a person signs in through the Azure CLI rather than in the browser. The token is for `https://kusto.kusto.windows.net` on a Kusto database and `https://api.loganalytics.io` on a workspace.
 
 ## The read-only guard
 
@@ -157,7 +157,7 @@ Only aggregates come back: one number, or a short ranked list, per question, plu
 ## Limitations
 
 - Public preview. Tested in CI against the Kusto emulator, and against a fake Log Analytics server built from the documented request and response shapes. Not yet run against a real cluster, Eventhouse or workspace.
-- `auth.method: user` isn't available yet. Use `azure-cli`, `service-principal` or `env`.
+- A person signs in through the Azure CLI, not in the browser.
 - One table, materialized view or function per measure. A join comes from discovery, or write it in a function.
 - Discovery skips KQL it can't read with certainty, and says how many queries it skipped and why.
 - A fiscal year is named by the year it ends in.
