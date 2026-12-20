@@ -81,6 +81,7 @@ engine:
 | `table` | Yes | One table or view. Join tables in a view. |
 | `date_column` | Yes | The column that years, quarters and months filter on. |
 | `fiscal_start_month` | No | 1 to 12. Fiscal 2026 ends in 2026. Without it, questions use calendar years only. |
+| `calendar` | No | A calendar table for a 4-4-5, 4-5-4 or 5-4-4 calendar with 52 or 53-week years, written `{ table, date_column, fiscal_year, fiscal_period, fiscal_quarter, fiscal_week }`. The table needs one row per day, and a row for every date in the measure's table. `fiscal_quarter` and `fiscal_week` are optional: without a quarter column, periods 1 to 3 are quarter 1, and questions about a 53rd week need the week column. Fiscal questions join the measure's table to it on `date_column`. Use it instead of `fiscal_start_month`. See [fiscal calendars](/docs/discover#fiscal-calendars). |
 | `dimensions` | No | Columns that questions filter and rank by. A column of a joined table is written `table.column`. |
 | `unit` | No | `currency`, `count`, `percent` or `number`. Guessed from the name when left out. |
 | `filter` | No | A condition every row must meet, in the database's own SQL, like `status <> 'cancelled'`. |
@@ -90,6 +91,18 @@ engine:
 | `alternatives` | No | Other definitions the database also supports, each `{ label, expr, filter, date_column }`. Only `label` is required: a few words on how it differs, like `with no filter`. Leave out `expr` or `date_column` to use the measure's own. `filter` is the whole filter for that definition. An answer that matches one is [ambiguous](/docs/discover#when-an-answer-is-ambiguous), not wrong. |
 
 Measures that share a table, date column, fiscal year and dimensions are asked about together. `countermark doctor` checks each measure's table and columns and runs it once.
+
+A measure on a retail calendar names the calendar table and its columns:
+
+```yaml
+      - name: revenue
+        expr: SUM(amount)
+        table: sales.orders
+        date_column: order_date
+        calendar: { table: sales.dim_date, date_column: day, fiscal_year: fiscal_year, fiscal_period: fiscal_period, fiscal_week: fiscal_week }
+```
+
+`countermark doctor` reads the calendar the way `gen` does and says why it can't be used when it can't. Without a calendar it can use, there are no questions about fiscal periods, quarters or weeks, and questions about calendar years still run.
 
 A measure with a filter, a join and one other definition, in the form [discovery](/docs/discover) writes:
 

@@ -223,6 +223,37 @@ They're left out of the score, so 82 is from the other 28 answers. `countermark 
 
 The run's artifact holds everything: the proposals and their evidence from `discover --json`, `countermark.yaml`, the tests file, the report in every format and the output of each step.
 
+## Fiscal calendars
+
+Discovery reads the fiscal year from a calendar table when the database has one: a table with a date column and a fiscal period column, like `fiscal_period` or `fiscal_month`.
+
+- When fiscal period 1 starts on the 1st of the same month every year, every measure gets `fiscal_start_month`, and questions ask about fiscal quarters.
+- When the periods are whole weeks, discovery reads the table as a retail calendar. It needs a row for every day, a fiscal year column, periods in a 4-4-5, 4-5-4 or 5-4-4 pattern (or 13 periods of 4 weeks), and years of 52 or 53 weeks, each starting the day after the last one ends. A 53-week year must put its extra week in its last period. A fiscal quarter column and a fiscal week column are read too, when the table has them.
+
+Discovery reads the calendar with one grouped SELECT, then checks with one count that every date in each measure's table has a row in it. When the calendar fits, each measure gets [`calendar:`](/docs/config#measures), and questions name periods the way retail does. From the CLI's tests, on a test calendar:
+
+```text
+What was revenue in fiscal period 3 of FY2025?
+What was revenue in Q1 of fiscal 2025?
+What was revenue in the 53rd week of fiscal 2025?
+```
+
+Each of these joins the measure's table to the calendar on the date column, on SQL Server and Azure SQL, Postgres, BigQuery and files. A question about a 53rd week needs the fiscal week column. When an agent answers for the calendar month a fiscal period mostly falls in, or the calendar quarter for a fiscal quarter, the report names it as a fiscal calendar mix-up.
+
+Each measure that uses the calendar says so in a note. From edge case 13, a test run on an in-memory fixture:
+
+```text
+Fiscal quarters and periods come from the 4-4-5 calendar in dim_date, FY2024 to FY2026, joined on order_date.
+```
+
+Discovery is strict. When the pattern isn't clean, it declines the calendar with the reason and asks about calendar years only. When the calendar lacks a date the measure's table has, a join would drop those rows, so it declines the calendar for that table and names the dates. From edge case 45, a test run where the calendar stops before the orders do:
+
+```text
+orders.order_date has 58 dates with no row in dim_date: 2025-06-30, 2025-07-03, 2025-07-06, 2025-07-09, 2025-07-12 and 53 more. Countermark uses a calendar table only when it has every date, so it asks about calendar years only for orders.
+```
+
+[Edge cases](/docs/edge-cases) 13, 14 and 45 to 48 cover 4-4-5 and 53-week calendars, gaps, a missing day and a change of pattern.
+
 ## What each database reads
 
 Discovery reads only what your sign-in can already read. When something is out of reach, it carries on with what it can see and says what it didn't read, in `discover` and in `doctor`.
