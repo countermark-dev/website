@@ -37,6 +37,7 @@ Usage data is only sent from a terminal, after its notice has been shown there o
 - **Runs and reports.** Test runs, questions and answers are saved in `.countermark/` in your project. Reports are written where you ask. Countermark never uploads them.
 - **Replies in reports.** For each unclear answer, the report shows the agent's reply with every number shown as `#` and every ID as `[id]`, unless you run with `--debug=full`. Check what a report holds before you share it or upload it from CI.
 - **Logs.** `--debug` writes requests and answers with every value replaced by its type and length, and with tokens and sign-in headers taken out, so it's safe to attach to a bug report. `--debug=full` keeps everything, warns you first, and is for your eyes only.
+- **Query history.** `gen --from-history` reads your query history on your machine. It never writes the text of a query to the tests file or a report, only how many queries a test is based on.
 - **Sign-ins.** Saved sign-ins are kept in your user cache folder, encrypted with a key in your OS keychain. Without a keychain, nothing is kept. `countermark auth signout` deletes them.
 
 ## Why it matters

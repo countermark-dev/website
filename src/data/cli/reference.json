@@ -266,6 +266,21 @@
           "example": "countermark gen --discover"
         },
         {
+          "name": "from-history",
+          "type": "bool",
+          "usage": "ask first what your team's queries ask most: filter values, periods and groupings from query history",
+          "when": "to test the questions people actually ask, on a database whose query history your sign-in can read",
+          "example": "countermark gen --from-history"
+        },
+        {
+          "name": "history-max",
+          "type": "int",
+          "default": "40",
+          "usage": "with --from-history: most questions taken from query history",
+          "when": "to take more or fewer questions from history; the rest are the usual questions",
+          "example": "countermark gen --from-history --history-max 20"
+        },
+        {
           "name": "max",
           "type": "int",
           "default": "200",
@@ -276,7 +291,7 @@
         {
           "name": "only",
           "type": "stringSlice",
-          "usage": "only these sources: model, examples, file, tables",
+          "usage": "only these sources: model, examples, file, tables, report",
           "when": "one source changed and only its tests need writing again",
           "example": "countermark gen --only file"
         },
@@ -399,7 +414,7 @@
         {
           "name": "source",
           "type": "stringSlice",
-          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake) or file=PATH (repeat it)",
+          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake), report=PATH (a Power BI project folder) or file=PATH (repeat it)",
           "when": "you'd rather name the sources of truth than let init find them",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --source file=tests/questions.xlsx"
         },
@@ -1108,6 +1123,44 @@
                 "dashboard"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "report": {
+                  "type": "string",
+                  "description": "Fabric or Power BI: a Power BI report. Each visual that shows a number becomes questions. Its name, used in each test's evidence; with api: true, its name or ID in Fabric."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "The report's Power BI project (PBIP) folder: a <name>.Report folder, the folder that holds one, or the .pbip file. Read from disk, with no write permission. The default route."
+                },
+                "model": {
+                  "type": "string",
+                  "description": "The published semantic model the right answers come from, by name or ID, when the report binds to a local model folder (byPath). Needs Build on it."
+                },
+                "api": {
+                  "type": "boolean",
+                  "description": "Read the report from Fabric with Microsoft's Get Report Definition API instead of a folder. Microsoft requires Contributor on the workspace and Item.ReadWrite.All for it, even to read, and agent.discovery must not be false."
+                },
+                "workspace": {
+                  "type": "string",
+                  "description": "With path: the workspace of the semantic model. With api: the report's workspace. The agent's workspace when left out."
+                },
+                "model_workspace": {
+                  "type": "string",
+                  "description": "The workspace of the report's semantic model, when it isn't in the report's workspace and the report doesn't say."
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Most tests from this source."
+                }
+              },
+              "required": [
+                "report"
+              ],
+              "additionalProperties": false
             }
           ]
         }
@@ -1615,6 +1668,13 @@
             "type": "string",
             "default": "tests/countermark.tests.yaml",
             "description": "Where gen writes the tests and run reads them."
+          },
+          "history_max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 40,
+            "description": "Most questions gen --from-history takes from query history. The rest of the plan is the usual questions."
           }
         }
       },
@@ -2389,6 +2449,15 @@
       "area": "Commands",
       "file": "internal/cli/gen.go",
       "kind": "problem",
+      "title": "--history-max is …",
+      "fix": [
+        "use a number from 1 to 1000"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/gen.go",
+      "kind": "problem",
       "title": "Can't read …",
       "why": [
         "…"
@@ -2431,6 +2500,19 @@
       ],
       "fix": [
         "make sure that folder can be written to, then: countermark gen"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/gen.go",
+      "kind": "problem",
+      "title": "gen --from-history needs a database Countermark reads directly, with measures",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "find measures first: countermark discover",
+        "leave out --from-history"
       ]
     },
     {
@@ -3246,7 +3328,16 @@
       "kind": "config",
       "title": "a Fabric agent can't use a … source",
       "fix": [
-        "use auto, model:, tables: or file:"
+        "use auto, model:, tables:, report: or file:"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has api: true, which reads its definition from Fabric, and agent.discovery is false",
+      "fix": [
+        "read it from its Power BI project folder instead: path: reports/Sales.Report, or set agent.discovery: true"
       ]
     },
     {
@@ -3288,6 +3379,51 @@
     {
       "area": "Fabric and Power BI",
       "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "a report source needs a name",
+      "fix": [
+        "write it like - report: Sales Overview, with path: reports/Sales.Report under it"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "api for the report … is …",
+      "fix": [
+        "use api: true, or leave it out to read the report's folder"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has both path: and api: true",
+      "fix": [
+        "keep path: to read its Power BI project folder (no write permission needed), or api: true to read it from Fabric"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has no path:",
+      "fix": [
+        "point path: at the report's Power BI project folder, like path: reports/Sales.Report, and name its published semantic model with model: and workspace:. Reading a report by name or ID from Fabric needs api: true, and Microsoft requires Contributor and Item.ReadWrite.All for it"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "max for the report … is …",
+      "fix": [
+        "use a whole number of tests, like max: 50"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
       "kind": "check",
       "title": "Signed in to Microsoft Entra ID",
       "what": "…",
@@ -3306,16 +3442,6 @@
       "what": "…",
       "fix": [
         "On a server with no keychain, use a service principal: auth.method service-principal"
-      ]
-    },
-    {
-      "area": "Fabric and Power BI",
-      "file": "internal/platform/fabric.go",
-      "kind": "check",
-      "title": "… read",
-      "what": "…",
-      "fix": [
-        "Check the model has a date table with a date column; or read its definition (needs Contributor)."
       ]
     },
     {
@@ -3362,6 +3488,91 @@
       ],
       "fix": [
         "Check that port 1433 is open to *.datawarehouse.fabric.microsoft.com and that you can read …."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… read",
+      "what": "…",
+      "fix": [
+        "Check the model has a date table with a date column; or read its definition (needs Contributor)."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… read with Microsoft's API",
+      "what": "api: true reads the report with Get Report Definition. Microsoft requires Contributor on the workspace and the write-capable Item.ReadWrite.All scope for that call, even though Countermark only reads",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run it against a test workspace, or read the report from its Power BI project folder with path: instead, which needs only Build on the semantic model."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… semantic model definition",
+      "what": "…",
+      "why": [
+        "With path:, the model's definition is read from the model folder beside the report, if there is one. Nothing is read from Fabric for it."
+      ],
+      "fix": [
+        "Keep the <name>.SemanticModel folder beside the report in the project, or leave it: the report is still read."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "not read: Fabric requires Item.ReadWrite.All to read a report's definition, and it wasn't granted",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal to be asked, or set agent.discovery: true to allow it."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "the sign-in doesn't include Item.ReadWrite.All",
+      "why": [
+        "Microsoft's Get Report Definition API asks for Report.ReadWrite.All or Item.ReadWrite.All, even though reading changes nothing."
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal and allow it when asked."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "Microsoft's Get Report Definition API needs read and write permission on the report, even though Countermark only reads. Right answers then need Read and Build permission on the report's semantic model."
+      ],
+      "fix": [
+        "Ask for Contributor (or higher) on the report's workspace, and Build on its semantic model."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "fix": [
+        "Check the report source in countermark.yaml. If its semantic model is in another workspace, add workspace: under it (model_workspace: with api: true)."
       ]
     },
     {
@@ -3673,6 +3884,19 @@
       ],
       "fix": [
         "Check the database, or the tables: source, and that the sign-in can read them."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "Without it there are no questions about fiscal periods, quarters or weeks. Questions about calendar years still run."
+      ],
+      "fix": [
+        "Check calendar: under the measures on …. See https://countermark.sh/docs/config#measures"
       ]
     },
     {

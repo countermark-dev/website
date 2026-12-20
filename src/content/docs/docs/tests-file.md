@@ -73,7 +73,9 @@ Only `id` and `question` are required, and a test needs an `expected` answer to 
 | `relative` | No | For questions like "last month": the period the right answer is for, so it can be worked out again later |
 | `status` | No | `conflict` when two sources give different right answers to the same question, or `stale` when a "last month" answer couldn't be worked out again. Tests with a status aren't asked |
 | `conflict_with` | No | With `status: conflict`, the ID of the other test |
-| `notes` | No | Your own notes. Countermark doesn't read them |
+| `origin` | No | `history` for a test `gen --from-history` took from your query history |
+| `history_queries` | No | With `origin: history`, how many queries from history the test is based on. The query text itself is never written |
+| `notes` | No | Your own notes. Countermark doesn't read them. `gen --from-history` adds a line like "based on 300 queries from history" |
 
 ## Add your own test
 

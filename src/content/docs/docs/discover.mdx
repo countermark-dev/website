@@ -238,7 +238,7 @@ What was revenue in Q1 of fiscal 2025?
 What was revenue in the 53rd week of fiscal 2025?
 ```
 
-Each of these joins the measure's table to the calendar on the date column, on SQL Server and Azure SQL, Postgres, BigQuery and files. A question about a 53rd week needs the fiscal week column. When an agent answers for the calendar month a fiscal period mostly falls in, or the calendar quarter for a fiscal quarter, the report names it as a fiscal calendar mix-up.
+Each of these joins the measure's table to the calendar on the date column, on SQL Server and Azure SQL, Postgres, BigQuery and files. On [KQL](/docs/kql), it keeps the rows whose day is in the calendar's days for that period. A question about a 53rd week needs the fiscal week column. When an agent answers for the calendar month a fiscal period mostly falls in, or the calendar quarter for a fiscal quarter, the report names it as a fiscal calendar mix-up.
 
 Each measure that uses the calendar says so in a note. From edge case 13, a test run on an in-memory fixture:
 

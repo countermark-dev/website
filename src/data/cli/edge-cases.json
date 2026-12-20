@@ -716,6 +716,72 @@
     ]
   },
   {
+    "id": 49,
+    "slug": "history-most-asked-first",
+    "title": "The questions people ask most",
+    "description": "Query history shows the filter values, periods and groupings a team uses most, each query run a different number of times.",
+    "trap": "Picking questions at random tests slices nobody asks about, and can miss the ones the team checks every day.",
+    "must": "Ask first what history asks most, ranked by how often each query ran, and keep only the number of queries, never their text.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/049-history-most-asked-first",
+    "test": "TestEdgeCases/049-history-most-asked-first"
+  },
+  {
+    "id": 50,
+    "slug": "history-private-values",
+    "title": "Private columns and personal values in history",
+    "description": "The most run queries filter by a customer's email, a flag kept as a number, and references that are card numbers, IBANs and phone numbers.",
+    "trap": "Taking the values people filter by most would copy personal data into questions, the tests file and the report.",
+    "must": "Never take a value from a column discovery treats as private, and drop any value that looks like an email, a phone, card or account number, a national ID or a UUID, while keeping values like Q1-2025 and UK-North.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/050-history-private-values",
+    "test": "TestEdgeCases/050-history-private-values"
+  },
+  {
+    "id": 51,
+    "slug": "history-values-not-in-data",
+    "title": "Values in history that aren't in the data",
+    "description": "History holds filter values the data no longer has, a region that was renamed and a value typed in the wrong case.",
+    "trap": "A question about a value with no rows has no right answer, or an answer of zero that tests nothing.",
+    "must": "Check every value against the data with one read-only query per dimension, and leave out each value that isn't there.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/051-history-values-not-in-data",
+    "test": "TestEdgeCases/051-history-values-not-in-data"
+  },
+  {
+    "id": 52,
+    "slug": "history-nothing-usable",
+    "title": "A history with nothing usable in it",
+    "description": "Every query in history is one Countermark sent, SQL the parser can't read with certainty, a query on a table it can't see, or one with no aggregate.",
+    "trap": "Guessing at what those queries meant, or taking Countermark's own questions as what people ask, would make it agree with itself.",
+    "must": "Leave every one out and say why, then write the usual questions as if history had not been asked for.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/052-history-nothing-usable",
+    "test": "TestEdgeCases/052-history-nothing-usable"
+  },
+  {
+    "id": 53,
+    "slug": "history-cap",
+    "title": "More questions in history than the cap",
+    "description": "History asks about six regions, two of them the same number of times, and two queries ask the same thing in different words.",
+    "trap": "Taking all of them crowds out the usual questions, and a tie broken by chance gives different tests each run.",
+    "must": "Take at most the cap, most run first, add up queries that ask the same thing, break ties the same way every time, and fill the rest of the plan with the usual questions.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/053-history-cap",
+    "test": "TestEdgeCases/053-history-cap"
+  },
+  {
+    "id": 54,
+    "slug": "history-periods",
+    "title": "Date ranges in history",
+    "description": "History filters by a calendar quarter, a month, a fiscal year and a fiscal quarter, written as ranges, with BETWEEN and with YEAR and MONTH, and also by ranges that are none of these.",
+    "trap": "A range from the 15th to the 15th, an open range or a year with no data isn't a period anyone can check, and a fiscal quarter read as a calendar one asks about the wrong months.",
+    "must": "Turn each range into the year, quarter, month or fiscal period it is, leave out any range that isn't one or has no data for every month, and ask about the latest full year when history kept no dates.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/054-history-periods",
+    "test": "TestEdgeCases/054-history-periods"
+  },
+  {
     "id": 55,
     "slug": "kql-function-leaves-out-cancelled-and-returned",
     "title": "A stored function that leaves out cancelled and returned orders",
@@ -889,5 +955,60 @@
     "kind": "dashboard",
     "dir": "testdata/edge-cases/069-dashboard-relative-date-filter",
     "test": "TestEdgeCases/069-dashboard-relative-date-filter"
+  },
+  {
+    "id": 70,
+    "slug": "report-visual-calculation",
+    "title": "A report visual with a visual calculation",
+    "description": "A table visual in a Power BI report shows a running total made with a visual calculation, beside a card on the same page.",
+    "trap": "A visual calculation is worked out inside the visual, not in the semantic model, so no DAX query on the model gives the number the visual shows.",
+    "must": "Skip the table and count it, with the reason in plain words. Keep the card beside it, whose number the model does give.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/070-report-visual-calculation",
+    "test": "TestEdgeCases/070-report-visual-calculation"
+  },
+  {
+    "id": 71,
+    "slug": "report-slicer-saved-state",
+    "title": "A report slicer at its saved selection",
+    "description": "A slicer on a report page was saved with one category picked, Bikes. A card on the same page shows orders.",
+    "trap": "The card's number is for Bikes only, because the slicer filters it. Reading the card's measure alone gives the total for every category.",
+    "must": "Apply the slicer's saved selection to every visual it filters, in the DAX and in the question's words.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/071-report-slicer-saved-state",
+    "test": "TestEdgeCases/071-report-slicer-saved-state"
+  },
+  {
+    "id": 72,
+    "slug": "report-relative-date-filter",
+    "title": "A report page filtered to the last three months",
+    "description": "A report page has a relative date filter: the last three months, including today.",
+    "trap": "The dates move every day. A question that says \"the last three months\" has a different right answer tomorrow.",
+    "must": "Work out the dates as of the run, put them in the DAX, and say them in the question, so the question and its answer stay true.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/072-report-relative-date-filter",
+    "test": "TestEdgeCases/072-report-relative-date-filter"
+  },
+  {
+    "id": 73,
+    "slug": "report-slicer-not-applied",
+    "title": "A report slicer that doesn't filter one visual",
+    "description": "A slicer saved on Bikes filters one card but not another: the page's visual interactions say it doesn't apply to the revenue card.",
+    "trap": "Applying every slicer on the page to every visual gives the wrong number for the card the slicer leaves alone.",
+    "must": "Respect the interaction the definition sets: the revenue card is asked about every category, the orders card about Bikes.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/073-report-slicer-not-applied",
+    "test": "TestEdgeCases/073-report-slicer-not-applied"
+  },
+  {
+    "id": 74,
+    "slug": "report-top-n-filter",
+    "title": "A report visual with a Top N filter",
+    "description": "A table visual keeps only the top three categories by a measure, with a Top N filter.",
+    "trap": "Which items are in the top three depends on how Power BI orders them against the visual's other filters, which DAX on the model doesn't reproduce exactly.",
+    "must": "Skip the visual and count it, with the reason in plain words, rather than guess which items it keeps.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/074-report-top-n-filter",
+    "test": "TestEdgeCases/074-report-top-n-filter"
   }
 ]

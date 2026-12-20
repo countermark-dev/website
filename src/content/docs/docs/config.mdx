@@ -28,7 +28,7 @@ score:
 Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads. If one isn't set, Countermark stops before asking anything, names it, and exits with 2.
 :::
 
-Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, `run --phrasings` over `run.phrasings`, `--fail-on-phrasing` over `score.fail_on_phrasing`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
+Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, `run --phrasings` over `run.phrasings`, `--fail-on-phrasing` over `score.fail_on_phrasing`, and `gen --max`, `--phrasings`, `--seed` and `--history-max` over the `gen` keys.
 
 <Config />
 
