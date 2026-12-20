@@ -87,6 +87,8 @@ Each source gives the right answers a grade:
 
 **Metric views.** Countermark reads the view's definition with `DESCRIBE TABLE EXTENDED ... AS JSON`. It needs a date field for questions about years, quarters and months; it writes those as functions of the date, so the view needs no year or month fields. A metric view has no fiscal calendar, so set `fiscal_start_month` to get fiscal questions.
 
+**Dashboards.** An AI/BI dashboard can be a source too, grade B, in Public preview: `- dashboard: <ID>`. Each widget that shows a number becomes a question, worked out from the widget's own dataset SQL. See [Databricks AI/BI dashboards](/docs/databricks-dashboards).
+
 **Two views with the same measure.** If two metric views both have a Revenue measure, each gets its own questions, and the question names the view: "What was the revenue (orders_mv) in 2025?". The report shows which view each test came from.
 
 ### Without CAN EDIT

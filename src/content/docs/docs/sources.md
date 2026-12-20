@@ -12,6 +12,7 @@ A source of truth is where right answers come from. Countermark reads the source
 | A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, BigQuery, KQL, or CSV, Parquet and Excel files | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
+| B | Databricks AI/BI dashboards | The numbers a dashboard's counters, charts and tables show, worked out from each widget's dataset SQL. Public preview | Yes |
 | B | Measures discovery found, with evidence | Measures `countermark discover` found in a view, a routine or your team's queries, on SQL Server and Azure SQL, Postgres, BigQuery or KQL | Yes |
 | C | Measures discovery found in the schema only | Measures `countermark discover` proposed from a table's columns, with no view or query behind them | No, shown only |
 | C | Tables | Lakehouse, warehouse, SQL Server, Postgres, BigQuery, KQL, file and other plain tables: row counts, sums and distinct counts | No, shown only |
@@ -34,7 +35,7 @@ With `sources: auto`, which `init` writes for you, Countermark reads what the ag
 | Snowflake Cortex Agents | The semantic views its Cortex Analyst tools use | |
 | Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics, or measures you list on SQL Server, Postgres, BigQuery, KQL or files | Tables, on SQL Server, Postgres, BigQuery, KQL or files with no measures |
 
-Any agent can also use question files, grade B. An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
+Any agent can also use question files, grade B. A Genie space, or an agent you built with Databricks under `engine:`, can also use an AI/BI dashboard, grade B: add `- dashboard: <ID>` under `sources`. See [Databricks AI/BI dashboards](/docs/databricks-dashboards). An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
 
 Each platform's page lists the exact permissions reading these sources needs.
 
@@ -64,6 +65,7 @@ A test is only as good as its right answer. Grades let you see where each right 
 
 - [Tests, grades and phrasings](/docs/tests-and-grades): what's in each test Countermark writes.
 - [Find measures with discovery](/docs/discover): measures from your database, graded B or C.
+- [Databricks AI/BI dashboards](/docs/databricks-dashboards): a dashboard's widgets as grade B tests.
 - [Write your own test file](/docs/write-tests): bring your own questions and right answers.
 - [How Countermark works](/docs/how-it-works): how sources, engines and the scorer fit together.
 - [countermark.yaml](/docs/config): every key, including `sources` and `engine`.
