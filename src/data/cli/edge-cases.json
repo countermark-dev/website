@@ -714,5 +714,125 @@
       "SQL Server",
       "DuckDB"
     ]
+  },
+  {
+    "id": 55,
+    "slug": "kql-function-leaves-out-cancelled-and-returned",
+    "title": "A stored function that leaves out cancelled and returned orders",
+    "description": "A KQL database has a stored function that sums Amount on Sales with cancelled and returned orders left out, and people query it every day.",
+    "trap": "The plain sum of Amount counts cancelled and returned orders, which the team's own function never does.",
+    "must": "Read the function's KQL, make Status !in (\"Cancelled\", \"Returned\") part of the main definition, write it back in KQL, and keep the plain sum as an alternative.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/055-kql-function-leaves-out-cancelled-and-returned",
+    "test": "TestEdgeCases/055-kql-function-leaves-out-cancelled-and-returned"
+  },
+  {
+    "id": 56,
+    "slug": "kql-materialized-view-on-another-date",
+    "title": "A materialized view that counts days by when orders shipped",
+    "description": "A materialized view sums Amount by the day orders shipped, while the team's queries sum it by the day they were ordered.",
+    "trap": "Taking the view's date column as the only one would move every order to the quarter it shipped in.",
+    "must": "Keep the date column most of the evidence uses as the main one, and offer the other date column as an alternative.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/056-kql-materialized-view-on-another-date",
+    "test": "TestEdgeCases/056-kql-materialized-view-on-another-date"
+  },
+  {
+    "id": 57,
+    "slug": "kql-lookup-current-customers",
+    "title": "A lookup to the current row of each customer",
+    "description": "Customers keeps a row for every change to a customer, with IsCurrent marking the current one. Queries look up the current row to slice Sales by segment.",
+    "trap": "A lookup to every row of Customers would repeat the sales of customers who changed segment.",
+    "must": "Count the lookup to IsCurrent == true rows as evidence, because that filter makes the key unique, and skip the lookup to every row, which may repeat sales.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/057-kql-lookup-current-customers",
+    "test": "TestEdgeCases/057-kql-lookup-current-customers"
+  },
+  {
+    "id": 58,
+    "slug": "kql-text-operators-skipped",
+    "title": "Text operators that match more than one value",
+    "description": "Queries filter with has, contains and =~, which match words inside a value or ignore case.",
+    "trap": "Reading Status has 'paid' as Status == 'paid' would change which rows count.",
+    "must": "Skip every query whose filter uses a text operator, say why, and propose nothing from it.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/058-kql-text-operators-skipped",
+    "test": "TestEdgeCases/058-kql-text-operators-skipped"
+  },
+  {
+    "id": 59,
+    "slug": "kql-own-queries-in-history",
+    "title": "Countermark's own KQL queries in history",
+    "description": "After a few runs, .show queries lists the KQL Countermark sent to work out right answers, many times over.",
+    "trap": "Counting them as evidence would make Countermark agree with itself.",
+    "must": "Leave out every query Countermark sent, which name their answer v, or k and v, or start their names with countermark_.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/059-kql-own-queries-in-history",
+    "test": "TestEdgeCases/059-kql-own-queries-in-history"
+  },
+  {
+    "id": 60,
+    "slug": "kql-take-before-summarize",
+    "title": "A sample taken before adding up",
+    "description": "A query takes 100 rows and then sums them, a quick look someone ran many times.",
+    "trap": "take keeps any 100 rows, so its sum isn't a total of anything.",
+    "must": "Skip a query that takes rows or computes columns before it adds up, and say why.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/060-kql-take-before-summarize",
+    "test": "TestEdgeCases/060-kql-take-before-summarize"
+  },
+  {
+    "id": 61,
+    "slug": "kql-join-kinds",
+    "title": "KQL joins that drop or repeat rows",
+    "description": "Queries join Sales to Customers with KQL's default join kind and with a full outer join.",
+    "trap": "KQL's default join keeps one row per key on the left before joining, so it can drop sales; a full outer join adds rows.",
+    "must": "Skip a join unless it names kind=inner or kind=leftouter, or is a lookup.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/061-kql-join-kinds",
+    "test": "TestEdgeCases/061-kql-join-kinds"
+  },
+  {
+    "id": 62,
+    "slug": "kql-ago-is-a-slice",
+    "title": "A time window written with ago()",
+    "description": "The most-run query sums Amount for the last 30 days with ago(30d), through a let.",
+    "trap": "Making the 30 days part of the definition would give a measure that changes every day.",
+    "must": "Read ago() and now() as the slice a person chose, like a parameter, and keep only the rest as the definition.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/062-kql-ago-is-a-slice",
+    "test": "TestEdgeCases/062-kql-ago-is-a-slice"
+  },
+  {
+    "id": 63,
+    "slug": "kql-countif-and-sumif",
+    "title": "countif and sumif carry their own filter",
+    "description": "Queries count returned orders with countif and sum kept sales with sumif.",
+    "trap": "Reading countif(Status == 'Returned') as count() would count every order.",
+    "must": "Read countif(c) as a count where c, and sumif(x, c) as a sum of x where c.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/063-kql-countif-and-sumif",
+    "test": "TestEdgeCases/063-kql-countif-and-sumif"
+  },
+  {
+    "id": 64,
+    "slug": "kql-quoted-names-and-private-columns",
+    "title": "Names that need ['...'] and a private column",
+    "description": "A table's name and columns have spaces, and one column holds customers' email addresses.",
+    "trap": "Writing the names bare breaks the query; offering the email column as a dimension would put personal data in questions.",
+    "must": "Quote names as ['Order Lines'] and ['Unit Price'] in the KQL it writes, and never offer a private column as a dimension.",
+    "kind": "discovery",
+    "dialect": "kql",
+    "dir": "testdata/edge-cases/064-kql-quoted-names-and-private-columns",
+    "test": "TestEdgeCases/064-kql-quoted-names-and-private-columns"
   }
 ]

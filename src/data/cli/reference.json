@@ -347,8 +347,8 @@
         {
           "name": "data",
           "type": "string",
-          "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, or file paths for files",
-          "when": "with --engine sqlserver, postgres, bigquery or files, so init can connect and find measures",
+          "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, https://<cluster>/<database> or loganalytics:<workspace ID> for kql, or file paths for files",
+          "when": "with --engine sqlserver, postgres, bigquery, kql or files, so init can connect and find measures",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
         },
         {
@@ -362,7 +362,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, postgres, bigquery, files or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, postgres, bigquery, kql, files or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -1221,6 +1221,44 @@
             "required": [
               "project"
             ]
+          },
+          "kql": {
+            "type": "object",
+            "description": "KQL, in public preview: a Fabric Eventhouse or KQL database, Azure Data Explorer (kind kusto: cluster, database), or an Azure Monitor Log Analytics workspace (kind loganalytics: workspace). Signs in with Microsoft Entra. Each query passes Countermark's KQL guard and is sent with Kusto's read-only request properties.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "kusto",
+                  "loganalytics"
+                ],
+                "default": "kusto",
+                "description": "kusto for a Fabric Eventhouse, a KQL database or Azure Data Explorer; loganalytics for a Log Analytics workspace."
+              },
+              "cluster": {
+                "type": "string",
+                "description": "kusto: the query URI, like https://mycluster.westeurope.kusto.windows.net, or an Eventhouse's query URI from Fabric."
+              },
+              "database": {
+                "type": "string",
+                "description": "kusto: the KQL database to read, like Sales."
+              },
+              "workspace": {
+                "type": "string",
+                "description": "loganalytics: the workspace ID, a GUID from the workspace's Overview page in the Azure portal."
+              },
+              "scope": {
+                "type": "string",
+                "description": "kusto: the token scope, when it isn't the default https://kusto.kusto.windows.net/.default. Rarely needed."
+              },
+              "auth": {
+                "type": "object",
+                "description": "method azure-cli (after az login), service-principal or env: Microsoft Entra, as for Fabric. user, the default, signs in through the Azure CLI for KQL."
+              },
+              "measures": {
+                "$ref": "#/properties/engine/$defs/measures"
+              }
+            }
           },
           "files": {
             "type": "object",
@@ -2237,7 +2275,7 @@
       "kind": "problem",
       "title": "discover needs a database Countermark reads directly",
       "why": [
-        "It works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine: in …."
+        "It works with SQL Server, Azure SQL, Postgres, BigQuery, KQL and files, named under engine: in …."
       ],
       "fix": [
         "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres"
@@ -2298,7 +2336,7 @@
       "kind": "problem",
       "title": "gen --discover needs a database Countermark reads directly",
       "why": [
-        "Discovery works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine:."
+        "Discovery works with SQL Server, Azure SQL, Postgres, BigQuery, KQL and files, named under engine:."
       ],
       "fix": [
         "leave out --discover"
@@ -2445,6 +2483,18 @@
       ],
       "fix": [
         "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--auth … doesn't work with --engine kql",
+      "why": [
+        "KQL signs in with Microsoft Entra."
+      ],
+      "fix": [
+        "use --auth azure-cli (after az login), service-principal or env"
       ]
     },
     {
@@ -3419,6 +3469,189 @@
       "title": "agent.stream is …",
       "fix": [
         "use auto, join (each event has a piece of the answer) or last (the last event has all of it)"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has no cluster",
+      "fix": [
+        "add cluster: <query URI>, like https://mycluster.westeurope.kusto.windows.net, or an Eventhouse's query URI from its details page in Fabric"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has no database",
+      "fix": [
+        "add database: <name>, the KQL database to read"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.database is …",
+      "fix": [
+        "use the database's name: letters, digits, spaces, dots, dashes and underscores"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has kind loganalytics but no workspace",
+      "fix": [
+        "add workspace: <workspace ID>, the GUID on the workspace's Overview page in the Azure portal"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has kind loganalytics and a cluster or database",
+      "fix": [
+        "a Log Analytics workspace takes only workspace: <workspace ID>; leave out cluster and database"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.kind is …",
+      "fix": [
+        "use kusto (Fabric Eventhouse, KQL database or Azure Data Explorer) or loganalytics (an Azure Monitor Log Analytics workspace)"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.auth.method … doesn't work with KQL",
+      "fix": [
+        "use azure-cli (after az login), service-principal or env: KQL signs in with Microsoft Entra"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.cluster is …",
+      "fix": [
+        "use the query URI, like https://mycluster.westeurope.kusto.windows.net"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.cluster is …",
+      "fix": [
+        "use an https:// query URI; only the Kusto emulator on this machine may use http://localhost"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "tables: … has max …",
+      "fix": [
+        "use a whole number of 1 or more"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "a … source doesn't work with engine: kql",
+      "fix": [
+        "use auto (the measures in countermark.yaml, or the tables when there are none), tables:, or a question file"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "there are no sources",
+      "fix": [
+        "add - auto under sources:"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "…",
+      "fix": [
+        "Give the sign-in permission to read the tables, or list measures under engine.kql.measures."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "no tables found",
+      "why": [
+        "Table mode asks about the tables the sign-in can see, and it sees none."
+      ],
+      "fix": [
+        "Check the database, or the tables: source, and that the sign-in can read them."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "Countermark couldn't read … from …."
+      ],
+      "fix": [
+        "Check that … exists and has those columns, and that the sign-in can read it."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "The test query with expr failed: …"
+      ],
+      "fix": [
+        "Check expr for …. It's one KQL aggregate, like sum(Amount) or dcount(CustomerId)."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: the test query gave no number",
+      "why": [
+        "expr over the whole table returned no rows, or null, or text."
+      ],
+      "fix": [
+        "Check that … has rows, and that expr returns a number."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: no dates in …",
+      "why": [
+        "Without dates there are no questions about years, quarters or months."
+      ],
+      "fix": [
+        "Check that … is a datetime column with values."
       ]
     },
     {
