@@ -12,30 +12,34 @@ const cols = [
     id: 'now', when: 'Now', h: `In version ${release.series}`, platforms: built,
     items: [
       'Semantic models, example queries, test files and tables as sources of truth',
+      'Power BI report visuals as a source of truth, worked out with DAX against the semantic model behind the report, new in 0.4.0',
+      'Databricks AI/BI dashboards as a source of truth, worked out from the SQL behind each widget, new in 0.4.0',
       'Each question asked several times with --repeat, with a flip rate and a gate on it',
       'HTML, Markdown, JSON and JUnit reports, a README badge and a GitHub Action',
       'countermark ci init, which writes the CI workflow, and doctor --ci, which checks it can run with nobody there',
     ],
   },
   {
-    id: 'preview', when: 'Public preview', h: 'New in 0.3.0', platforms: [],
+    id: 'preview', when: 'Public preview', h: 'New in 0.4.0', platforms: [],
     items: [
-      'Discovery: measures found in your database from the views, routines and queries your team already wrote, on SQL Server and Azure SQL, Postgres, BigQuery and files',
-      'countermark verify, which checks a report against the config, tests and data it was made from',
+      'KQL: Fabric Eventhouse and KQL databases, Azure Data Explorer and Azure Monitor Log Analytics, with discovery and a stricter read-only guard. Tested against the Kusto emulator so far, not yet a real cluster',
+      'Questions taken from query history, with gen --from-history',
+      'Phrasing checks: does the answer change when the question is reworded? With a gate, --fail-on-phrasing',
+      'Retail calendars in discovery: 4-4-5, 4-5-4 and 5-4-4 periods and 53-week years',
+      'Discovery and countermark verify, new in 0.3.0',
     ],
   },
   {
     id: 'next', when: 'Next', h: 'Being built next', platforms: planned,
     items: [
-      'KQL',
+      'A live test for KQL on a real cluster, to move it out of public preview',
+      'Browser sign-in for KQL',
+      'Countermark for Fabric: a Fabric workload so teams can run Countermark inside their own Fabric workspace. Public preview for pilot partners first',
     ],
   },
   {
     id: 'later', when: 'Later', h: 'After that', platforms: [],
     items: [
-      'Power BI report visuals and Databricks dashboards as sources of truth',
-      'Questions taken from query history',
-      'Phrasing checks: does the answer change when the question is reworded?',
       'Maybe a hosted version for teams, with score history, alerts and team admin. The CLI never loses features to it',
     ],
   },

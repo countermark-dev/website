@@ -25,6 +25,8 @@ With a gate, from `--gate` or `score.gate`, `run` exits with 1 when the score is
 
 An answer that matches another definition of a measure, one the database also supports, is [ambiguous](/docs/discover#when-an-answer-is-ambiguous): it gets its own section in the report and is left out of the score. With `--fail-on-ambiguous`, or `score.fail_on_ambiguous: true`, `run` exits with 1 when any answer is ambiguous.
 
+With `--phrasings N`, `run` also asks up to N other phrasings of each question, once each, and lists the questions whose phrasings got a different number as [phrasing-sensitive](/docs/output#phrasing-sensitive-questions), with a phrasing consistency rate. The verdict stays the main question's. With `--fail-on-phrasing`, or `score.fail_on_phrasing: true`, `run` exits with 1 when any question is phrasing-sensitive. Each phrasing is one more question sent to the agent, and the count before the run includes them.
+
 When an answer fails and the agent shares its SQL query, in the language of the database Countermark reads, `run` runs that query read-only, after the same guard as every other query, to explain the miss. If it gives the right answer, the cause is [misreported](/docs/why-it-failed#misreported): the query was right and the reply wasn't. The score still comes only from the answer.
 
 ## Common examples
@@ -49,6 +51,18 @@ countermark run --repeat 3 --min-consistency 5
 
 ```sh
 countermark run --fail-on-ambiguous
+```
+
+### Find answers that change with the wording
+
+```sh
+countermark run --phrasings 2
+```
+
+### Fail a CI job when the wording changes an answer
+
+```sh
+countermark run --phrasings 2 --fail-on-phrasing
 ```
 
 ### Pick up a run that stopped part way

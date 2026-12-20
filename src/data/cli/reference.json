@@ -266,6 +266,21 @@
           "example": "countermark gen --discover"
         },
         {
+          "name": "from-history",
+          "type": "bool",
+          "usage": "ask first what your team's queries ask most: filter values, periods and groupings from query history",
+          "when": "to test the questions people actually ask, on a database whose query history your sign-in can read",
+          "example": "countermark gen --from-history"
+        },
+        {
+          "name": "history-max",
+          "type": "int",
+          "default": "40",
+          "usage": "with --from-history: most questions taken from query history",
+          "when": "to take more or fewer questions from history; the rest are the usual questions",
+          "example": "countermark gen --from-history --history-max 20"
+        },
+        {
           "name": "max",
           "type": "int",
           "default": "200",
@@ -276,7 +291,7 @@
         {
           "name": "only",
           "type": "stringSlice",
-          "usage": "only these sources: model, examples, file, tables",
+          "usage": "only these sources: model, examples, file, tables, report",
           "when": "one source changed and only its tests need writing again",
           "example": "countermark gen --only file"
         },
@@ -347,8 +362,8 @@
         {
           "name": "data",
           "type": "string",
-          "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, or file paths for files",
-          "when": "with --engine sqlserver, postgres, bigquery or files, so init can connect and find measures",
+          "usage": "with --engine: where the data is. server/database for sqlserver, host/database for postgres, project.dataset for bigquery, https://<cluster>/<database> or loganalytics:<workspace ID> for kql, or file paths for files",
+          "when": "with --engine sqlserver, postgres, bigquery, kql or files, so init can connect and find measures",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
         },
         {
@@ -362,7 +377,7 @@
         {
           "name": "engine",
           "type": "string",
-          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, postgres, bigquery, files or demo",
+          "usage": "for an agent you built: where right answers come from: powerbi, databricks, snowflake, dbt, sqlserver, postgres, bigquery, kql, files or demo",
           "when": "an HTTP, MCP or Foundry agent: names the platform that works out the right answers",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --engine powerbi"
         },
@@ -399,7 +414,7 @@
         {
           "name": "source",
           "type": "stringSlice",
-          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake) or file=PATH (repeat it)",
+          "usage": "a source of truth: auto, model, examples, tables, metric_view (Databricks), semantic_view (Snowflake), report=PATH (a Power BI project folder) or file=PATH (repeat it)",
           "when": "you'd rather name the sources of truth than let init find them",
           "example": "countermark init --agent http --workspace http://localhost:8000/ask --source file=tests/questions.xlsx"
         },
@@ -528,6 +543,13 @@
           "example": "countermark run --fail-on-ambiguous"
         },
         {
+          "name": "fail-on-phrasing",
+          "type": "bool",
+          "usage": "with --phrasings: fail (exit 1) when another phrasing of any question gets a different answer",
+          "when": "in CI with --phrasings, so an answer that changes with the wording fails the job",
+          "example": "countermark run --phrasings 2 --fail-on-phrasing"
+        },
+        {
           "name": "gate",
           "type": "int",
           "usage": "fail (exit 1) when the score is below this",
@@ -554,6 +576,13 @@
           "usage": "failed: ask only the tests that failed or were unclear last time",
           "when": "after a fix, to ask again only what went wrong",
           "example": "countermark run --only failed"
+        },
+        {
+          "name": "phrasings",
+          "type": "int",
+          "usage": "also ask up to N other phrasings of each question from the tests file, 0 to 10; each is one more question sent to the agent",
+          "when": "to find questions the agent answers differently when they're worded another way",
+          "example": "countermark run --phrasings 2"
         },
         {
           "name": "repeat",
@@ -1061,6 +1090,77 @@
               "required": [
                 "space"
               ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "dashboard": {
+                  "type": "string",
+                  "description": "Databricks: an AI/BI dashboard's ID, or its address. Each widget that shows a number becomes a grade B question."
+                },
+                "pages": {
+                  "type": [
+                    "array",
+                    "string"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only these pages, by name."
+                },
+                "widgets": {
+                  "type": [
+                    "array",
+                    "string"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Only these widgets, by title."
+                }
+              },
+              "required": [
+                "dashboard"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "report": {
+                  "type": "string",
+                  "description": "Fabric or Power BI: a Power BI report. Each visual that shows a number becomes questions. Its name, used in each test's evidence; with api: true, its name or ID in Fabric."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "The report's Power BI project (PBIP) folder: a <name>.Report folder, the folder that holds one, or the .pbip file. Read from disk, with no write permission. The default route."
+                },
+                "model": {
+                  "type": "string",
+                  "description": "The published semantic model the right answers come from, by name or ID, when the report binds to a local model folder (byPath). Needs Build on it."
+                },
+                "api": {
+                  "type": "boolean",
+                  "description": "Read the report from Fabric with Microsoft's Get Report Definition API instead of a folder. Microsoft requires Contributor on the workspace and Item.ReadWrite.All for it, even to read, and agent.discovery must not be false."
+                },
+                "workspace": {
+                  "type": "string",
+                  "description": "With path: the workspace of the semantic model. With api: the report's workspace. The agent's workspace when left out."
+                },
+                "model_workspace": {
+                  "type": "string",
+                  "description": "The workspace of the report's semantic model, when it isn't in the report's workspace and the report doesn't say."
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Most tests from this source."
+                }
+              },
+              "required": [
+                "report"
+              ],
+              "additionalProperties": false
             }
           ]
         }
@@ -1208,6 +1308,44 @@
               "project"
             ]
           },
+          "kql": {
+            "type": "object",
+            "description": "KQL, in public preview: a Fabric Eventhouse or KQL database, Azure Data Explorer (kind kusto: cluster, database), or an Azure Monitor Log Analytics workspace (kind loganalytics: workspace). Signs in with Microsoft Entra. Each query passes Countermark's KQL guard and is sent with Kusto's read-only request properties.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "kusto",
+                  "loganalytics"
+                ],
+                "default": "kusto",
+                "description": "kusto for a Fabric Eventhouse, a KQL database or Azure Data Explorer; loganalytics for a Log Analytics workspace."
+              },
+              "cluster": {
+                "type": "string",
+                "description": "kusto: the query URI, like https://mycluster.westeurope.kusto.windows.net, or an Eventhouse's query URI from Fabric."
+              },
+              "database": {
+                "type": "string",
+                "description": "kusto: the KQL database to read, like Sales."
+              },
+              "workspace": {
+                "type": "string",
+                "description": "loganalytics: the workspace ID, a GUID from the workspace's Overview page in the Azure portal."
+              },
+              "scope": {
+                "type": "string",
+                "description": "kusto: the token scope, when it isn't the default https://kusto.kusto.windows.net/.default. Rarely needed."
+              },
+              "auth": {
+                "type": "object",
+                "description": "method azure-cli (after az login), service-principal or env: Microsoft Entra, as for Fabric. user, the default, signs in through the Azure CLI for KQL."
+              },
+              "measures": {
+                "$ref": "#/properties/engine/$defs/measures"
+              }
+            }
+          },
           "files": {
             "type": "object",
             "description": "CSV, Parquet and Excel files, read with the DuckDB command line: tables, measures. DuckDB may read only the folders of the files listed.",
@@ -1293,6 +1431,43 @@
                   "minimum": 1,
                   "maximum": 12,
                   "description": "The month the fiscal year starts in. Fiscal 2026 ends in 2026."
+                },
+                "calendar": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "table",
+                    "date_column",
+                    "fiscal_year",
+                    "fiscal_period"
+                  ],
+                  "description": "A calendar table with a row for every day that defines 4-4-5, 4-5-4 or 5-4-4 fiscal periods and 52 or 53-week years. Fiscal questions join the measure's table to it on date_column. Use it instead of fiscal_start_month. It must have a row for every date in the measure's table.",
+                  "properties": {
+                    "table": {
+                      "type": "string",
+                      "description": "The calendar table, like dbo.dim_date."
+                    },
+                    "date_column": {
+                      "type": "string",
+                      "description": "Its date column, one row per day."
+                    },
+                    "fiscal_year": {
+                      "type": "string",
+                      "description": "Its fiscal year column, a whole number like 2025."
+                    },
+                    "fiscal_period": {
+                      "type": "string",
+                      "description": "Its fiscal period column, 1 to 12 or 1 to 13."
+                    },
+                    "fiscal_quarter": {
+                      "type": "string",
+                      "description": "Its fiscal quarter column, 1 to 4, when it has one. Without it, periods 1 to 3 are quarter 1 and so on."
+                    },
+                    "fiscal_week": {
+                      "type": "string",
+                      "description": "Its fiscal week column, 1 to 52 or 53, when it has one. Questions about a 53rd week need it."
+                    }
+                  }
                 },
                 "dimensions": {
                   "type": "array",
@@ -1493,6 +1668,13 @@
             "type": "string",
             "default": "tests/countermark.tests.yaml",
             "description": "Where gen writes the tests and run reads them."
+          },
+          "history_max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 40,
+            "description": "Most questions gen --from-history takes from query history. The rest of the plan is the usual questions."
           }
         }
       },
@@ -1536,6 +1718,11 @@
             "type": "boolean",
             "default": false,
             "description": "run exits with 1 when an answer matches another definition of a measure rather than the one in countermark.yaml."
+          },
+          "fail_on_phrasing": {
+            "type": "boolean",
+            "default": false,
+            "description": "With run.phrasings above 0, run exits with 1 when any question is phrasing-sensitive: another phrasing of it got a different answer."
           }
         }
       },
@@ -1572,6 +1759,13 @@
             "maximum": 5,
             "default": 1,
             "description": "Times to ask each question. A question passes only when every run is right."
+          },
+          "phrasings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0,
+            "description": "Also ask up to this many other phrasings of each question, once each, and report questions whose phrasings got different answers. Each phrasing is one more question sent to the agent. 0 asks only the main question."
           }
         }
       },
@@ -2174,7 +2368,7 @@
       "kind": "problem",
       "title": "discover needs a database Countermark reads directly",
       "why": [
-        "It works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine: in …."
+        "It works with SQL Server, Azure SQL, Postgres, BigQuery, KQL and files, named under engine: in …."
       ],
       "fix": [
         "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres"
@@ -2235,7 +2429,7 @@
       "kind": "problem",
       "title": "gen --discover needs a database Countermark reads directly",
       "why": [
-        "Discovery works with SQL Server, Azure SQL, Postgres, BigQuery and files, named under engine:."
+        "Discovery works with SQL Server, Azure SQL, Postgres, BigQuery, KQL and files, named under engine:."
       ],
       "fix": [
         "leave out --discover"
@@ -2249,6 +2443,15 @@
       "what": "couldn't read the tables and views: …",
       "fix": [
         "this doesn't stop a run; measures you write in countermark.yaml still work"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/gen.go",
+      "kind": "problem",
+      "title": "--history-max is …",
+      "fix": [
+        "use a number from 1 to 1000"
       ]
     },
     {
@@ -2297,6 +2500,19 @@
       ],
       "fix": [
         "make sure that folder can be written to, then: countermark gen"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/gen.go",
+      "kind": "problem",
+      "title": "gen --from-history needs a database Countermark reads directly, with measures",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "find measures first: countermark discover",
+        "leave out --from-history"
       ]
     },
     {
@@ -2382,6 +2598,18 @@
       ],
       "fix": [
         "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine postgres --data sales.postgres.database.azure.com/shop"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/init.go",
+      "kind": "problem",
+      "title": "--auth … doesn't work with --engine kql",
+      "why": [
+        "KQL signs in with Microsoft Entra."
+      ],
+      "fix": [
+        "use --auth azure-cli (after az login), service-principal or env"
       ]
     },
     {
@@ -2530,6 +2758,18 @@
       "area": "Commands",
       "file": "internal/cli/run.go",
       "kind": "problem",
+      "title": "--phrasings … isn't allowed",
+      "why": [
+        "Ask from 0 to … other phrasings of each question."
+      ],
+      "fix": [
+        "for example: countermark run --phrasings 2"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
       "title": "--repeat … isn't allowed",
       "why": [
         "Ask each question from 1 to … times."
@@ -2660,6 +2900,18 @@
     },
     {
       "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "--fail-on-phrasing needs --phrasings",
+      "why": [
+        "Phrasing-sensitive questions are found by asking each question in other words too."
+      ],
+      "fix": [
+        "also ask up to 2 other phrasings of each question: countermark run --phrasings 2 --fail-on-phrasing"
+      ]
+    },
+    {
+      "area": "Commands",
       "file": "internal/cli/verify.go",
       "kind": "problem",
       "title": "Can't read …",
@@ -2730,6 +2982,19 @@
       ],
       "fix": [
         "Check the database, or the tables: source, and that the sign-in can read them."
+      ]
+    },
+    {
+      "area": "Databases you read directly",
+      "file": "internal/platform/sqlsource.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "Without it there are no questions about fiscal periods, quarters or weeks. Questions about calendar years still run."
+      ],
+      "fix": [
+        "Check calendar: under the measures on …. See https://countermark.sh/docs/config#measures"
       ]
     },
     {
@@ -2853,7 +3118,7 @@
       "kind": "config",
       "title": "a Genie space can't use a … source",
       "fix": [
-        "use auto, metric_view:, tables: or file:"
+        "use auto, metric_view:, tables:, dashboard: or file:"
       ]
     },
     {
@@ -2881,6 +3146,33 @@
       "title": "agent.name is missing",
       "fix": [
         "set it to the Genie space's title or ID"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "a dashboard source needs the dashboard's ID",
+      "fix": [
+        "write it like dashboard: 01ef0123456789abcdef0123456789ab (the part after /dashboardsv3/ in its address)"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "… for dashboard … isn't a list of names",
+      "fix": [
+        "write it like …: [Overview, Regions]"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "config",
+      "title": "a dashboard source has no setting …",
+      "fix": [
+        "use pages: or widgets:"
       ]
     },
     {
@@ -2990,6 +3282,19 @@
       "area": "Databricks Genie",
       "file": "internal/platform/genie.go",
       "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "No widget gives a number Countermark can work out again, so this dashboard adds no tests."
+      ],
+      "fix": [
+        "See which widgets are read and why some are skipped: https://countermark.sh/docs/databricks-dashboards"
+      ]
+    },
+    {
+      "area": "Databricks Genie",
+      "file": "internal/platform/genie.go",
+      "kind": "check",
       "title": "Space setup readable",
       "what": "not read: that needs CAN EDIT on the space",
       "why": [
@@ -3023,7 +3328,16 @@
       "kind": "config",
       "title": "a Fabric agent can't use a … source",
       "fix": [
-        "use auto, model:, tables: or file:"
+        "use auto, model:, tables:, report: or file:"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has api: true, which reads its definition from Fabric, and agent.discovery is false",
+      "fix": [
+        "read it from its Power BI project folder instead: path: reports/Sales.Report, or set agent.discovery: true"
       ]
     },
     {
@@ -3065,6 +3379,51 @@
     {
       "area": "Fabric and Power BI",
       "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "a report source needs a name",
+      "fix": [
+        "write it like - report: Sales Overview, with path: reports/Sales.Report under it"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "api for the report … is …",
+      "fix": [
+        "use api: true, or leave it out to read the report's folder"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has both path: and api: true",
+      "fix": [
+        "keep path: to read its Power BI project folder (no write permission needed), or api: true to read it from Fabric"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "the report … has no path:",
+      "fix": [
+        "point path: at the report's Power BI project folder, like path: reports/Sales.Report, and name its published semantic model with model: and workspace:. Reading a report by name or ID from Fabric needs api: true, and Microsoft requires Contributor and Item.ReadWrite.All for it"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
+      "title": "max for the report … is …",
+      "fix": [
+        "use a whole number of tests, like max: 50"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
       "kind": "check",
       "title": "Signed in to Microsoft Entra ID",
       "what": "…",
@@ -3083,16 +3442,6 @@
       "what": "…",
       "fix": [
         "On a server with no keychain, use a service principal: auth.method service-principal"
-      ]
-    },
-    {
-      "area": "Fabric and Power BI",
-      "file": "internal/platform/fabric.go",
-      "kind": "check",
-      "title": "… read",
-      "what": "…",
-      "fix": [
-        "Check the model has a date table with a date column; or read its definition (needs Contributor)."
       ]
     },
     {
@@ -3139,6 +3488,91 @@
       ],
       "fix": [
         "Check that port 1433 is open to *.datawarehouse.fabric.microsoft.com and that you can read …."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… read",
+      "what": "…",
+      "fix": [
+        "Check the model has a date table with a date column; or read its definition (needs Contributor)."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… read with Microsoft's API",
+      "what": "api: true reads the report with Get Report Definition. Microsoft requires Contributor on the workspace and the write-capable Item.ReadWrite.All scope for that call, even though Countermark only reads",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run it against a test workspace, or read the report from its Power BI project folder with path: instead, which needs only Build on the semantic model."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… semantic model definition",
+      "what": "…",
+      "why": [
+        "With path:, the model's definition is read from the model folder beside the report, if there is one. Nothing is read from Fabric for it."
+      ],
+      "fix": [
+        "Keep the <name>.SemanticModel folder beside the report in the project, or leave it: the report is still read."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "not read: Fabric requires Item.ReadWrite.All to read a report's definition, and it wasn't granted",
+      "why": [
+        "Countermark never writes: its Fabric client refuses any request that isn't a read. See https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go (readOnly)"
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal to be asked, or set agent.discovery: true to allow it."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "the sign-in doesn't include Item.ReadWrite.All",
+      "why": [
+        "Microsoft's Get Report Definition API asks for Report.ReadWrite.All or Item.ReadWrite.All, even though reading changes nothing."
+      ],
+      "fix": [
+        "Run countermark doctor in a terminal and allow it when asked."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "Microsoft's Get Report Definition API needs read and write permission on the report, even though Countermark only reads. Right answers then need Read and Build permission on the report's semantic model."
+      ],
+      "fix": [
+        "Ask for Contributor (or higher) on the report's workspace, and Build on its semantic model."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "fix": [
+        "Check the report source in countermark.yaml. If its semantic model is in another workspace, add workspace: under it (model_workspace: with api: true)."
       ]
     },
     {
@@ -3319,6 +3753,202 @@
       "title": "agent.stream is …",
       "fix": [
         "use auto, join (each event has a piece of the answer) or last (the last event has all of it)"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has no cluster",
+      "fix": [
+        "add cluster: <query URI>, like https://mycluster.westeurope.kusto.windows.net, or an Eventhouse's query URI from its details page in Fabric"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has no database",
+      "fix": [
+        "add database: <name>, the KQL database to read"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.database is …",
+      "fix": [
+        "use the database's name: letters, digits, spaces, dots, dashes and underscores"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has kind loganalytics but no workspace",
+      "fix": [
+        "add workspace: <workspace ID>, the GUID on the workspace's Overview page in the Azure portal"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql has kind loganalytics and a cluster or database",
+      "fix": [
+        "a Log Analytics workspace takes only workspace: <workspace ID>; leave out cluster and database"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.kind is …",
+      "fix": [
+        "use kusto (Fabric Eventhouse, KQL database or Azure Data Explorer) or loganalytics (an Azure Monitor Log Analytics workspace)"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.auth.method … doesn't work with KQL",
+      "fix": [
+        "use azure-cli (after az login), service-principal or env: KQL signs in with Microsoft Entra"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.cluster is …",
+      "fix": [
+        "use the query URI, like https://mycluster.westeurope.kusto.windows.net"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "engine.kql.cluster is …",
+      "fix": [
+        "use an https:// query URI; only the Kusto emulator on this machine may use http://localhost"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "tables: … has max …",
+      "fix": [
+        "use a whole number of 1 or more"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "a … source doesn't work with engine: kql",
+      "fix": [
+        "use auto (the measures in countermark.yaml, or the tables when there are none), tables:, or a question file"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "config",
+      "title": "there are no sources",
+      "fix": [
+        "add - auto under sources:"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "…",
+      "fix": [
+        "Give the sign-in permission to read the tables, or list measures under engine.kql.measures."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Tables readable",
+      "what": "no tables found",
+      "why": [
+        "Table mode asks about the tables the sign-in can see, and it sees none."
+      ],
+      "fix": [
+        "Check the database, or the tables: source, and that the sign-in can read them."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "…",
+      "what": "…",
+      "why": [
+        "Without it there are no questions about fiscal periods, quarters or weeks. Questions about calendar years still run."
+      ],
+      "fix": [
+        "Check calendar: under the measures on …. See https://countermark.sh/docs/config#measures"
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "Countermark couldn't read … from …."
+      ],
+      "fix": [
+        "Check that … exists and has those columns, and that the sign-in can read it."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…",
+      "why": [
+        "The test query with expr failed: …"
+      ],
+      "fix": [
+        "Check expr for …. It's one KQL aggregate, like sum(Amount) or dcount(CustomerId)."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: the test query gave no number",
+      "why": [
+        "expr over the whole table returned no rows, or null, or text."
+      ],
+      "fix": [
+        "Check that … has rows, and that expr returns a number."
+      ]
+    },
+    {
+      "area": "KQL",
+      "file": "internal/platform/kql.go",
+      "kind": "check",
+      "title": "Measure …",
+      "what": "…: no dates in …",
+      "why": [
+        "Without dates there are no questions about years, quarters or months."
+      ],
+      "fix": [
+        "Check that … is a datetime column with values."
       ]
     },
     {

@@ -73,7 +73,7 @@ Every test has a grade that says how far to trust its right answer:
 
 A phrasing is one way of asking a test's question. People ask the same thing in different words, so `gen` writes up to three: a full question, a short one and a casual one. The first is the test's `question`, and the others are kept under `phrasings`. In the example, "What was the average order value in Q1 of fiscal 2025?" has two more phrasings: "Average order value fiscal Q1 2025?" and "what's our average order value in Q1 of fiscal 2025".
 
-`run` asks the agent the test's `question`. To write fewer phrasings, use `countermark gen --phrasings 1`, or set `gen.phrasings` in `countermark.yaml`. It takes 1, 2 or 3.
+`run` asks the agent the test's `question`. `run --phrasings 2` also asks two of the other phrasings, and lists any question whose phrasings got a different number: see [Phrasing-sensitive questions](/docs/output#phrasing-sensitive-questions). You can add your own phrasings under `phrasings` in the tests file, and `gen` keeps them. To write fewer phrasings, use `countermark gen --phrasings 1`, or set `gen.phrasings` in `countermark.yaml`. It takes 1, 2 or 3.
 
 ## Why it matters
 

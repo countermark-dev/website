@@ -75,6 +75,8 @@ Expected result: the count is the number of failed and unclear tests, not all of
 
 Use `--repeat` to find questions whose answers change, then fix them with `--only failed --repeat 3`, not a full repeated run.
 
+`--phrasings` adds one question for each other phrasing it asks, and the count before the run includes them. In a test run against the built-in sample agent, `run --phrasings 2` sent 48 questions and 62 other phrasings of them, 110 in all. Try it with `--sample` first.
+
 ### 5. Write fewer tests
 
 Every test is a question on every full run. `gen --max` caps how many tests `gen` writes from a model (200 by default).
