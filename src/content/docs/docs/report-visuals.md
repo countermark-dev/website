@@ -84,47 +84,78 @@ A visual is skipped, and counted, when its number can't be reproduced exactly in
 
 ## An example
 
-This is a test run on the fake Fabric service in the CLI's own tests, not a real tenant. It reads the sample Power BI project in the CLI repository, `testdata/report-visuals/sample`, whose data is made up. Its report has 2 pages: cards, a slicer saved on Bikes that a page interaction keeps off one card, a column chart, a line chart, a card with a visual filter, and a table and a matrix Countermark skips. `doctor` reads the report first:
+This is a live run on a test workspace, December 20, 2026. It reads the sample Power BI project in the CLI repository, `testdata/report-visuals/sample`, whose data is made up, and works out the right answers on a copy of its semantic model published to the workspace. The report has 2 pages: cards, a slicer saved on Bikes that a page interaction keeps off one card, a column chart, a line chart, a card with a visual filter, and a table and a matrix Countermark skips. The agent is a stand-in that answers from the tests file and gets every fourth answer 15% too high, so the run has something to fail. The script is `testdata/report-visuals/live.sh`.
+
+`doctor`, with the stand-in agent running. The folder path is shortened here:
 
 ```text
-  [ok] Report Sales read                       PBIR from the folder /home/runner/work/countermark/countermark/cm/testdata/report-visuals/sample/Sales.Report, 2 pages, semantic model Sales Model
-  [ok] Report Sales visuals                    5 visuals give 8 questions, 2 skipped. First skipped: Running revenue on Overview, because it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
-  [ok] Model Sales Model answers DAX queries   executeQueries, up to 120 queries a minute
+  [ok] Agent answers                           asked "What data can you answer questions about?", got "I can only answer the questions in the tests file."
+  [ok] Right answers from                      engine: powerbi
+  [ok] Signed in to Microsoft Entra ID         auth.method azure-cli
+  [ok] Workspace found                         Countermark Foundry Test
+  [ok] Report Countermark Sample Sales read    PBIR from the folder .../testdata/report-visuals/sample/Sales.Report, 2 pages, semantic model Countermark Sample Sales
+  [ok] Report Countermark Sample Sales visuals 5 visuals give 8 questions, 2 skipped. First skipped: Running revenue on Overview, because it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
+  [ok] Model Countermark Sample Sales answers DAX queries executeQueries, up to 120 queries a minute
+
+  7 ready
 ```
 
-`gen` writes the tests, and lists what it skipped:
+`gen --only report --json` writes 8 tests and lists the 2 visuals it skipped, with the reason for each. Part of its output:
 
-```text
-[ok] writing questions: 8 questions, 3 ways each
-[ok] getting right answers: 8 right answers
-tests=8 added=0 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
-note: skipped page Overview, visual Running revenue in Sales report: it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
-note: skipped page Trends, visual Orders by category in Sales report: a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it
+```json
+{
+  "tests": 8, "added": 8, "failed": 0,
+  "skipped": [
+    {"source": "report:Countermark Sample Sales", "what": "page Overview, visual Running revenue",
+     "why": "it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model"},
+    {"source": "report:Countermark Sample Sales", "what": "page Trends, visual Orders by category",
+     "why": "a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it"}
+  ]
+}
 ```
 
-One of the tests, from the Orders card. The slicer was saved on Bikes, the report filter keeps 2025, and the page filter leaves out Germany. You'll see something like:
+One of the tests, from the Orders card. The slicer was saved on Bikes, the report filter keeps 2025, and the page filter leaves out Germany:
 
 ```yaml
 - id: t-0001
   grade: A
-  source: report:Sales
+  source: report:Countermark Sample Sales
   kind: report
   question: How many orders were there for Bikes in 2025 where Country isn't Germany?
   phrasings:
     - Orders for Bikes in 2025 where Country isn't Germany?
   query_text: |-
-    -- on: Sales Model
+    -- on: Countermark Sample Sales
     EVALUATE ROW("v",
       CALCULATE([Orders],
         TREATAS({2025}, 'Date'[Year]),
         FILTER(ALL('Customer'[Country]), NOT ('Customer'[Country] IN {"Germany"})),
         TREATAS({"Bikes"}, 'Product'[Category])))
   unit: count
+  expected: 5
   notes: 'Filters: report filter: in 2025; page filter: Country isn''t Germany; slicer Category: for Bikes.'
-  evidence: Report Sales, page Overview, visual Orders (card)
+  evidence: Report Countermark Sample Sales, page Overview, visual Orders (card)
 ```
 
 The Total revenue card's test has no Bikes filter, because the page's visual interactions keep the slicer off that card.
+
+`run` asks the 8 questions. The stand-in agent got 2 of them wrong on purpose:
+
+```text
+score=75 pass=6 fail=2 unclear=0 gate=0
+```
+
+`verify` on the saved report finds the version, config, tests and score the same. It doesn't check the data for report tests yet:
+
+```text
+  [ok] Countermark version: same. dev
+  [ok] Config: same. countermark.yaml sha256 492435a38bbf
+  [ok] Tests: same. tests/countermark.tests.yaml sha256 b791051d00d7
+  [warn] Data: not checked. the run recorded no data fingerprint
+  [ok] Score: same. 75, worked out again from the recorded answers; 8 verdicts checked against the right answers
+```
+
+The same report read from Fabric with `api: true` gives the same 8 tests. Its `doctor` adds a warning that the API route needs Contributor and Item.ReadWrite.All.
 
 ## Permissions
 
