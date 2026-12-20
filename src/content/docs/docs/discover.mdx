@@ -5,7 +5,7 @@ kind: explanation
 ---
 
 :::note
-Discovery is in Public preview, from Countermark 0.3.0. It works on SQL Server and Azure SQL, Postgres, BigQuery, and CSV, Parquet and Excel files.
+Discovery is in Public preview, from Countermark 0.3.0. It works on SQL Server and Azure SQL, Postgres, BigQuery, KQL (Fabric Eventhouse, Azure Data Explorer and Log Analytics), and CSV, Parquet and Excel files.
 :::
 
 On a database with no semantic layer, Countermark needs measures to ask about: a name, an expression, a table and a date column. You can write them in `countermark.yaml` yourself. Discovery finds them for you, from what your team already wrote: the views, routines and queries that already work out revenue or orders. Each proposal comes with a grade and the evidence for it, and you choose which to keep.
@@ -238,7 +238,7 @@ What was revenue in Q1 of fiscal 2025?
 What was revenue in the 53rd week of fiscal 2025?
 ```
 
-Each of these joins the measure's table to the calendar on the date column, on SQL Server and Azure SQL, Postgres, BigQuery and files. A question about a 53rd week needs the fiscal week column. When an agent answers for the calendar month a fiscal period mostly falls in, or the calendar quarter for a fiscal quarter, the report names it as a fiscal calendar mix-up.
+Each of these joins the measure's table to the calendar on the date column, on SQL Server and Azure SQL, Postgres, BigQuery and files. On [KQL](/docs/kql), it keeps the rows whose day is in the calendar's days for that period. A question about a 53rd week needs the fiscal week column. When an agent answers for the calendar month a fiscal period mostly falls in, or the calendar quarter for a fiscal quarter, the report names it as a fiscal calendar mix-up.
 
 Each measure that uses the calendar says so in a note. From edge case 13, a test run on an in-memory fixture:
 
@@ -263,6 +263,8 @@ Discovery reads only what your sign-in can already read. When something is out o
 | Postgres | Tables, views and row estimates from `pg_class`; columns from `information_schema.columns`; keys from `pg_constraint`; view definitions from `pg_views` and `pg_matviews`; function sources from `pg_proc`; and the most-run queries from `pg_stat_statements`, when the extension is on |
 | SQL Server and Azure SQL | Tables, views and row counts from `sys.objects` and `sys.partitions`; columns from `INFORMATION_SCHEMA.COLUMNS`; keys from `sys.indexes` and `sys.foreign_keys`; view and procedure definitions from `sys.sql_modules`; and the queries people ran from Query Store |
 | BigQuery | One dataset's tables, columns, keys, views and routines from `INFORMATION_SCHEMA`; row counts from `__TABLES__`; and your own SELECT queries from the last 30 days in `INFORMATION_SCHEMA.JOBS_BY_USER`. Every query goes through the dry run and `maximum_bytes_billed` |
+| KQL: Eventhouse and Azure Data Explorer | Tables, materialized views and columns from `.show database ['<database>'] schema as json`, a row count for each, stored functions with no parameters from `.show functions`, materialized view queries from `.show materialized-views`, and the completed queries `.show queries` shows your sign-in. Proposals are written in KQL |
+| KQL: Log Analytics | Tables, columns and saved functions from the workspace's metadata, and row counts. A workspace keeps no history Countermark can read |
 | CSV, Parquet and Excel files | The tables listed under `tables:`, with the columns DuckDB describes and their row counts. Files have no keys, views or query history, so every proposal from files is grade C |
 
 Countermark leaves out every query it sent itself, so it never counts its own questions as evidence.
@@ -282,6 +284,10 @@ Each note names what's missing and what would add it. Countermark never asks you
 | BigQuery | "routines: reading INFORMATION_SCHEMA.ROUTINES would add the functions your team wrote" |
 | BigQuery | "JOBS_BY_USER: reading your own recent queries would add evidence" |
 | BigQuery | "keys: reading INFORMATION_SCHEMA.KEY_COLUMN_USAGE would add declared keys" |
+| KQL | "stored functions: reading .show functions would add the functions your team wrote" |
+| KQL | "materialized views: reading .show materialized-views would add the views your team wrote" |
+| KQL | ".show queries: the queries people ran would add evidence; every user sees their own, and a database admin sees everyone's" |
+| KQL | "query history: Log Analytics keeps no history Countermark can read, so proposals come from tables and saved functions only" |
 | Files | "files have no views, keys or query history, so every proposal is from the schema only" |
 
 `countermark doctor` shows the same in its "What discovery can read" line. From the CSV example:

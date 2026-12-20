@@ -28,7 +28,7 @@ score:
 Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads. If one isn't set, Countermark stops before asking anything, names it, and exits with 2.
 :::
 
-Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, `run --phrasings` over `run.phrasings`, `--fail-on-phrasing` over `score.fail_on_phrasing`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
+Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, `run --phrasings` over `run.phrasings`, `--fail-on-phrasing` over `score.fail_on_phrasing`, and `gen --max`, `--phrasings`, `--seed` and `--history-max` over the `gen` keys.
 
 <Config />
 
@@ -175,6 +175,28 @@ engine:
 ```
 
 It signs in with Google's Application Default Credentials. See [BigQuery](/docs/bigquery).
+
+### KQL
+
+For a Fabric Eventhouse, a KQL database or Azure Data Explorer, name the query URI and the database. Each measure's `expr` is one KQL aggregate, and `filter` one KQL condition:
+
+```yaml
+engine:
+  kql:
+    cluster: https://mycluster.westeurope.kusto.windows.net
+    database: Sales
+    auth: { method: azure-cli }
+    measures:
+      - name: revenue
+        expr: sum(Amount)
+        table: Orders
+        date_column: OrderDate
+        fiscal_start_month: 7
+        dimensions: [Region, Channel]
+        filter: Status != "Cancelled"
+```
+
+For a Log Analytics workspace, write `kind: loganalytics` and `workspace: <workspace ID>` in place of `cluster` and `database`. It signs in with Microsoft Entra through the Azure CLI, a service principal or `env`. See [KQL](/docs/kql).
 
 ### Files
 

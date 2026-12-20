@@ -256,6 +256,26 @@
         "Measures listed in countermark.yaml"
       ],
       "guide": null
+    },
+    {
+      "id": "kql",
+      "href": "/docs/kql",
+      "name": "KQL: Eventhouse, Azure Data Explorer and Log Analytics",
+      "short": "KQL",
+      "nav": "KQL",
+      "icon": "db",
+      "tile": "teal",
+      "vendor": "Microsoft",
+      "stage": "preview",
+      "limitations": "Signs in with Microsoft Entra through the Azure CLI, a service principal or env. Every query passes a KQL read-only guard and is sent with Kusto's read-only request properties. Checked against the Kusto emulator and a fake Log Analytics server in CI, not yet against a real cluster or workspace. Read-only.",
+      "benefit": "Measures you list, or discovery finds, worked out in KQL on Fabric Eventhouse, Azure Data Explorer or Log Analytics.",
+      "truth": "KQL on the measures you list or discovery finds",
+      "asks": "",
+      "need": [
+        "A Microsoft Entra sign-in with the viewer role on the database, or Log Analytics Reader on the workspace",
+        "Measures listed in countermark.yaml, or found by countermark discover"
+      ],
+      "guide": null
     }
   ]
 }

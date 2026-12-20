@@ -24,7 +24,7 @@ import { company, email } from '../site.config';
 <p>The demo videos stream from our own Azure storage account at <code>stcountermarkmedia.blob.core.windows.net</code>. The home page video starts loading only when it scrolls into view, or when you press play if your device asks for reduced motion. Azure handles your IP address to send the video, the same as for the pages.</p>
 <p>The browser demo runs on your device and sends nothing.</p>
 <h2>The Countermark CLI</h2>
-<p>The CLI is separate from this website. It talks to your data platform and your agent, and your data never leaves your machine.</p>
+<p>The CLI is separate from this website. It talks to your data platform and your agent, and your data never leaves your machine. When it reads your query history, it never writes the text of a query to a file or a report.</p>
 <p>From a terminal, after showing a notice once, it sends anonymous usage data with none of your data in it: a random install ID, the CLI version, the OS and CPU type, the command name, the agent kind, the number of tests, a score band (never the score), the run time, a short error code, and whether it was our own run. Never names, questions, answers, queries, numbers from your data, file paths or credentials. In CI, from a pipe or a script, and with <code>--yes</code>, it sends nothing. Turn it off everywhere with <code>countermark telemetry off</code> or <code>DO_NOT_TRACK=1</code>. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field, and <a href="/docs/privacy">Privacy and what leaves your machine</a> covers the rest.</p>
 <h2>Who we are</h2>
 <p>Countermark and countermark.sh are run by {company}. For any question about privacy, email <a href={`mailto:${email.privacy}`}>{email.privacy}</a>.</p>
