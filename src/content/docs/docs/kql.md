@@ -42,7 +42,7 @@ For a Log Analytics workspace, name the workspace ID instead:
 engine:
   kql:
     kind: loganalytics
-    workspace: 11111111-2222-3333-4444-555555555555
+    workspace: <workspace-id>
     auth: { method: azure-cli }
 ```
 
