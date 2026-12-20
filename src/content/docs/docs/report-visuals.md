@@ -1,39 +1,51 @@
 ---
 title: Power BI report visuals as a source of truth
-description: "How Countermark turns the cards, tables and charts in a Power BI report into tests, works out each right answer with the visual's own filters, and which visuals it skips."
+description: "How Countermark turns the cards, tables and charts in a Power BI report into tests, from the report's project folder, works out each right answer with the visual's own filters, and which visuals it skips."
 kind: explanation
 ---
 
 :::note
-Report visuals are in Public preview, from Countermark 0.4.0. They work with a Microsoft Fabric data agent, on reports saved in the PBIR format.
+Report visuals are in Public preview, from Countermark 0.4.0. They work with a Microsoft Fabric data agent, or any agent with `engine: powerbi`, on reports saved in the PBIR format.
 :::
 
-The numbers people trust are often the ones on a Power BI report. Name a report as a source, and Countermark reads it, turns each visual that shows a number into questions, and works out each right answer on the report's semantic model with the filters that visual has. Then it asks your data agent the same questions. If the agent's answer doesn't match the report, you see which visual it disagrees with.
+The numbers people trust are often the ones on a Power BI report. Point Countermark at the report, and it turns each visual that shows a number into questions, works out each right answer on the report's semantic model with the filters that visual has, and asks your agent the same questions. If the agent's answer doesn't match the report, you see which visual it disagrees with.
+
+## Read the report from its project folder
+
+Countermark reads the report from its Power BI project (PBIP) folder, on your machine or in your repository. This is the default, and it needs no write permission: right answers need only Build on the published semantic model.
+
+```yaml
+sources:
+  - report: Sales
+    path: reports/Sales.Report      # the report's folder, the folder above it, or the .pbip file
+    model: Sales Model              # the published semantic model, by name or ID
+    workspace: Sales Analytics      # its workspace; the agent's when left out
+```
+
+- `report:` is the name tests use as evidence.
+- `path:` is a `<name>.Report` folder, a folder that holds one, or the `.pbip` file. To get one, save the report in Power BI Desktop as a Power BI project (File, Save as, `.pbip`), or use the folder Fabric Git integration writes.
+- `model:` names the published model to ask. It's needed when the report binds to a model folder beside it (`byPath` in `definition.pbir`), which is how Power BI Desktop saves a project. A report bound to a published model (`byConnection`) finds it by itself.
+- `max:` caps the tests from the report.
+
+`countermark init --source report=reports/Sales.Report` writes the source. Add `model:` and `workspace:` under it. See [countermark.yaml](/docs/config).
+
+From the folder, Countermark reads `definition.pbir`, the report, page and visual filters, each slicer's saved selection, each visual's type, title, measures and fields, and which slicers a page's visual interactions turn off for a visual. When the model folder is beside the report, it also reads the model's TMDL files there, for hierarchy levels, calculation groups and units. From Fabric, it reads only the workspace's item list, to find the model, and runs DAX queries through the Power BI `executeQueries` API, like every other Fabric source.
+
+A report saved in the older PBIR-Legacy format (one `report.json` file) is refused, with a note. Open it in Power BI Desktop with the PBIR preview on, or in the Power BI service, and save it again. See Microsoft's [PBIR format](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report).
+
+## Read the report from Fabric instead
+
+With `api: true` in place of `path:`, Countermark reads the report from Fabric with Microsoft's [Get Report Definition](https://learn.microsoft.com/en-us/rest/api/fabric/report/items/get-report-definition) API:
 
 ```yaml
 agent:
-  kind: fabric
-  workspace: Sales Analytics
-  name: Sales Agent
   discovery: true
 sources:
-  - report: Sales Overview
+  - report: Sales Overview          # the report's name or ID in Fabric
+    api: true
 ```
 
-`report:` takes the report's name or ID. Add `workspace:` under it when the report is in another workspace than the agent, `model_workspace:` when its semantic model is in a third one, and `max:` to cap the tests from it. `countermark init --source "report=Sales Overview"` writes the same source. See [countermark.yaml](/docs/config).
-
-## What Countermark reads
-
-Countermark reads the report's definition with Microsoft's [Get Report Definition](https://learn.microsoft.com/en-us/rest/api/fabric/report/items/get-report-definition) API. It never changes the report. It reads:
-
-- `definition.pbir`, to find the report's semantic model. If the model can't be found, Countermark stops and says why.
-- The report, page and visual filters, and each slicer's saved selection.
-- Each visual's type, title, measures and fields.
-- Which slicers a page's visual interactions say don't apply to a visual.
-
-The right answers come from DAX queries on the semantic model, through the Power BI `executeQueries` API, like every other Fabric source. Countermark also reads the model's definition, with the same OK, for hierarchy levels, calculation groups and units. Without it, the report is still read, and visuals on a hierarchy are skipped.
-
-A report saved in the older PBIR-Legacy format (one `report.json` file) is refused, with a note. Open the report in the Power BI service and save it again, and Power BI saves it as PBIR. See Microsoft's [PBIR format](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report).
+Use it only when you can't get the project folder, and run it against a test workspace. Microsoft asks for more permission for this call than Countermark needs: see [Permissions for the API route](#permissions-for-the-api-route). A report source with neither `path:` nor `api: true` is refused, with a note that points at the folder route.
 
 ## Which visuals give tests
 
@@ -44,7 +56,7 @@ A report saved in the older PBIR-Legacy format (one `report.json` file) is refus
 | Table, matrix | Up to three of its rows, for up to two measures |
 | Bar, column and line charts | Up to three of its bars or points |
 
-Every test from a report is grade A and in the score. Its evidence names the report, the page and the visual's title, like `Report Sales Overview, page Overview, visual Total revenue (card)`. A visual with no title is named by what it shows: `an untitled card of Orders`.
+Every test from a report is grade A and in the score. Its evidence names the report, the page and the visual's title, like `Report Sales, page Overview, visual Total revenue (card)`. A visual with no title is named by what it shows: `an untitled card of Orders`.
 
 ## Filters
 
@@ -72,59 +84,73 @@ A visual is skipped, and counted, when its number can't be reproduced exactly in
 
 ## An example
 
-This is a test run on the fake Fabric service in the CLI's own tests, not a real tenant. Its report has 3 pages and one visual for each case Countermark skips. `doctor` reads the report first:
+This is a test run on the fake Fabric service in the CLI's own tests, not a real tenant. It reads the sample Power BI project in the CLI repository, `testdata/report-visuals/sample`, whose data is made up. Its report has 2 pages: cards, a slicer saved on Bikes that a page interaction keeps off one card, a column chart, a line chart, a card with a visual filter, and a table and a matrix Countermark skips. `doctor` reads the report first:
 
 ```text
-  [ok] Report Sales Overview read              PBIR, 3 pages, semantic model Sales Model
-  [ok] Report Sales Overview visuals           6 visuals give 10 questions, 7 skipped. First skipped: Revenue target on Overview, because it uses Revenue Target, a measure defined in the report itself, not in the semantic model
+  [ok] Report Sales read                       PBIR from the folder /home/runner/work/countermark/countermark/cm/testdata/report-visuals/sample/Sales.Report, 2 pages, semantic model Sales Model
+  [ok] Report Sales visuals                    5 visuals give 8 questions, 2 skipped. First skipped: Running revenue on Overview, because it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
+  [ok] Model Sales Model answers DAX queries   executeQueries, up to 120 queries a minute
 ```
 
-`gen` writes the tests, and lists what it skipped. You'll see something like:
+`gen` writes the tests, and lists what it skipped:
 
 ```text
-[ok] writing questions: 10 questions, 3 ways each
-[ok] getting right answers: 10 right answers
-tests=10 added=0 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
-note: skipped page Overview, visual Delivery plan in Sales Overview report: it's a custom visual, so how it works out its numbers isn't known
-note: skipped page Overview, visual Running revenue in Sales Overview report: it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
-note: skipped page Trends, visual Orders by category in Sales Overview report: a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it
+[ok] writing questions: 8 questions, 3 ways each
+[ok] getting right answers: 8 right answers
+tests=8 added=0 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
+note: skipped page Overview, visual Running revenue in Sales report: it uses a visual calculation, which Power BI works out inside the visual, not in the semantic model
+note: skipped page Trends, visual Orders by category in Sales report: a visual filter keeps only the top or bottom items, and which items that is depends on how Power BI orders it against the other filters, so Countermark doesn't rebuild it
 ```
 
-One of the tests, from an untitled card on a page where a slicer was saved on Bikes, under a report filter for FY2026 and a page filter that leaves out Germany. You'll see something like:
+One of the tests, from the Orders card. The slicer was saved on Bikes, the report filter keeps 2025, and the page filter leaves out Germany. You'll see something like:
 
 ```yaml
-- id: t-0002
+- id: t-0001
   grade: A
-  source: report:Sales Overview
+  source: report:Sales
   kind: report
-  question: How many orders were there for Bikes in FY2026 where Country isn't Germany?
+  question: How many orders were there for Bikes in 2025 where Country isn't Germany?
   phrasings:
-    - Orders for Bikes in FY2026 where Country isn't Germany?
+    - Orders for Bikes in 2025 where Country isn't Germany?
   query_text: |-
     -- on: Sales Model
     EVALUATE ROW("v",
       CALCULATE([Orders],
-        TREATAS({"FY2026"}, 'Date'[Fiscal Year]),
+        TREATAS({2025}, 'Date'[Year]),
         FILTER(ALL('Customer'[Country]), NOT ('Customer'[Country] IN {"Germany"})),
         TREATAS({"Bikes"}, 'Product'[Category])))
   unit: count
-  notes: 'Filters: report filter: in FY2026; page filter: Country isn''t Germany; slicer Category: for Bikes.'
-  evidence: Report Sales Overview, page Overview, visual an untitled card of Orders
+  notes: 'Filters: report filter: in 2025; page filter: Country isn''t Germany; slicer Category: for Bikes.'
+  evidence: Report Sales, page Overview, visual Orders (card)
 ```
+
+The Total revenue card's test has no Bikes filter, because the page's visual interactions keep the slicer off that card.
 
 ## Permissions
 
+The folder route needs:
+
 | What | Why |
 |---|---|
-| `agent.discovery: true`, or a yes when `doctor` asks | Microsoft's API asks for `Item.ReadWrite.All` to read a report's definition, the same permission Countermark uses to read an agent's. |
+| Read access to the project folder | The report's files are read from disk. Nothing is sent anywhere. |
+| Read and Build on the published semantic model | For the DAX queries that work out the right answers. |
+| The tenant setting "Dataset Execute Queries REST API" on | Microsoft's `executeQueries` API needs it. |
+
+### Permissions for the API route
+
+Microsoft requires more for Get Report Definition than Countermark needs. Even though Countermark only reads, the call needs:
+
+| What | Why |
+|---|---|
 | Contributor (or higher) on the report's workspace | Microsoft's API asks for read and write permission on the report, even to read it. |
+| The `Item.ReadWrite.All` scope, which can write | Microsoft names it for this call. Countermark asks for it only with `agent.discovery: true` or your yes when `doctor` asks, the same permission it uses to read an agent's setup. |
 | Read and Build on the report's semantic model | For the DAX queries that work out the right answers. |
 
-Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. With `agent.discovery: false`, a report source is refused. `doctor` says which of these is missing. See [Permissions that Fabric asks for to read a setup](/docs/fabric#permissions-that-fabric-asks-for-to-read-a-setup).
+Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. Still, run the API route against a test workspace, or use the folder route. `doctor` says this for every `api: true` source, and names any permission that's missing. With `agent.discovery: false`, an `api: true` source is refused. See [Permissions that Fabric asks for to read a setup](/docs/fabric#permissions-that-fabric-asks-for-to-read-a-setup).
 
 ## Why it matters
 
-A report is what your team already checked and signed off. Testing the agent against it catches the answers that would disagree with the dashboard people use every day, with the filter that made the difference written in the test. Skipping what can't be reproduced exactly, and saying so, keeps every right answer one you can trust.
+A report is what your team already checked and signed off. Testing the agent against it catches the answers that would disagree with the dashboard people use every day, with the filter that made the difference written in the test. Reading the report from its folder keeps the permissions to what working out a number needs, and skipping what can't be reproduced exactly, and saying so, keeps every right answer one you can trust.
 
 ## Related pages
 
