@@ -716,6 +716,72 @@
     ]
   },
   {
+    "id": 49,
+    "slug": "history-most-asked-first",
+    "title": "The questions people ask most",
+    "description": "Query history shows the filter values, periods and groupings a team uses most, each query run a different number of times.",
+    "trap": "Picking questions at random tests slices nobody asks about, and can miss the ones the team checks every day.",
+    "must": "Ask first what history asks most, ranked by how often each query ran, and keep only the number of queries, never their text.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/049-history-most-asked-first",
+    "test": "TestEdgeCases/049-history-most-asked-first"
+  },
+  {
+    "id": 50,
+    "slug": "history-private-values",
+    "title": "Private columns and personal values in history",
+    "description": "The most run queries filter by a customer's email, a flag kept as a number, and references that are card numbers, IBANs and phone numbers.",
+    "trap": "Taking the values people filter by most would copy personal data into questions, the tests file and the report.",
+    "must": "Never take a value from a column discovery treats as private, and drop any value that looks like an email, a phone, card or account number, a national ID or a UUID, while keeping values like Q1-2025 and UK-North.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/050-history-private-values",
+    "test": "TestEdgeCases/050-history-private-values"
+  },
+  {
+    "id": 51,
+    "slug": "history-values-not-in-data",
+    "title": "Values in history that aren't in the data",
+    "description": "History holds filter values the data no longer has, a region that was renamed and a value typed in the wrong case.",
+    "trap": "A question about a value with no rows has no right answer, or an answer of zero that tests nothing.",
+    "must": "Check every value against the data with one read-only query per dimension, and leave out each value that isn't there.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/051-history-values-not-in-data",
+    "test": "TestEdgeCases/051-history-values-not-in-data"
+  },
+  {
+    "id": 52,
+    "slug": "history-nothing-usable",
+    "title": "A history with nothing usable in it",
+    "description": "Every query in history is one Countermark sent, SQL the parser can't read with certainty, a query on a table it can't see, or one with no aggregate.",
+    "trap": "Guessing at what those queries meant, or taking Countermark's own questions as what people ask, would make it agree with itself.",
+    "must": "Leave every one out and say why, then write the usual questions as if history had not been asked for.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/052-history-nothing-usable",
+    "test": "TestEdgeCases/052-history-nothing-usable"
+  },
+  {
+    "id": 53,
+    "slug": "history-cap",
+    "title": "More questions in history than the cap",
+    "description": "History asks about six regions, two of them the same number of times, and two queries ask the same thing in different words.",
+    "trap": "Taking all of them crowds out the usual questions, and a tie broken by chance gives different tests each run.",
+    "must": "Take at most the cap, most run first, add up queries that ask the same thing, break ties the same way every time, and fill the rest of the plan with the usual questions.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/053-history-cap",
+    "test": "TestEdgeCases/053-history-cap"
+  },
+  {
+    "id": 54,
+    "slug": "history-periods",
+    "title": "Date ranges in history",
+    "description": "History filters by a calendar quarter, a month, a fiscal year and a fiscal quarter, written as ranges, with BETWEEN and with YEAR and MONTH, and also by ranges that are none of these.",
+    "trap": "A range from the 15th to the 15th, an open range or a year with no data isn't a period anyone can check, and a fiscal quarter read as a calendar one asks about the wrong months.",
+    "must": "Turn each range into the year, quarter, month or fiscal period it is, leave out any range that isn't one or has no data for every month, and ask about the latest full year when history kept no dates.",
+    "kind": "history",
+    "dir": "testdata/edge-cases/054-history-periods",
+    "test": "TestEdgeCases/054-history-periods"
+  },
+  {
     "id": 55,
     "slug": "kql-function-leaves-out-cancelled-and-returned",
     "title": "A stored function that leaves out cancelled and returned orders",
