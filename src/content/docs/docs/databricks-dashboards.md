@@ -4,10 +4,6 @@ title: Databricks AI/BI dashboards
 description: Use a Databricks AI/BI dashboard as a source of truth. Which widgets become questions, which are skipped and why, what is read, and the permissions it needs.
 ---
 
-:::note
-Dashboards as a source are in Public preview, from Countermark 0.4.0. They're built from the documented Lakeview API and tested against a fake workspace, not yet against a real one.
-:::
-
 An AI/BI dashboard (once called a Lakeview dashboard) holds numbers people already check: total amount this year, orders in the West, the top categories. Countermark reads a dashboard, turns each widget that shows a number into a question in the dashboard's own words, and works out the right answer by running the widget's own dataset SQL on your SQL warehouse. Then it asks your agent the same question.
 
 It works for a Genie space and for an agent you built with Databricks under `engine:`.
@@ -62,7 +58,7 @@ WHERE status = 'paid'
 WHERE `region` = 'West'
 ```
 
-The question uses the dashboard's own names: the widget's title, the field's display name, and the filter's values. For the query above: "What was the total amount in West?".
+The question uses the dashboard's own names: the widget's title, the field's display name, and the filter's values. For the query above: "What was the total amount in West?". A field with no display name is named from its column the way people say it: a short table prefix is dropped and run-together words are split, so `o_orderpriority` is "order priority". A filter saved at a short code, like `F`, names its field: "How many finished orders were there with order status F?".
 
 | Widget | Questions |
 |---|---|
@@ -98,6 +94,7 @@ A widget whose number can't be worked out exactly gives no question. Countermark
 | Permission | Why | Read-only? |
 |---|---|---|
 | Can View on the dashboard (`CAN_READ` in the API) | Reads the dashboard's definition | Yes |
+| The Workspace access entitlement, for a service principal | Without it, reading a dashboard returns 403 even with Can View. Databricks SQL access alone isn't enough | Yes |
 | Can Use on the SQL warehouse | Runs the dataset SQL | Yes |
 | `SELECT` on the tables the datasets read, and `USE CATALOG` and `USE SCHEMA` above them | The dataset SQL runs as you, not as the dashboard's owner | Yes |
 
@@ -106,47 +103,22 @@ A widget whose number can't be worked out exactly gives no question. Countermark
 ## Example output
 
 :::note
-A test run against the fake Databricks workspace in the CLI's tests (`TestDashboardIntegration` in `internal/cli`), on December 20, 2026. The dashboard is a fixture with 13 widgets on two pages; the numbers are the fake warehouse's, not real data.
+A live run on a test workspace, December 20, 2026. The dashboard is a small sample on `samples.tpch.orders`, the TPC-H data Databricks provides in every workspace, with 8 widgets on two pages. The output is from Countermark's live test, which reads the dashboard and works out each right answer on the SQL warehouse. It asks Genie nothing.
 :::
 
-`countermark doctor`:
+Each line is the evidence, the question, and the right answer with its unit:
 
 ```text
-  [ok] Signed in to Databricks                 auth.method user
-  [ok] Genie space found                       Sales Genie
-  [ok] SQL warehouse                           Shared, running
-  [ok] Dashboard Sales overview                13 widgets read, 7 questions; 6 widgets skipped: no number to ask about (2), SQL fails the read-only check (1), calculation or filter that can't be reproduced exactly (1), field the dataset doesn't have (1), parameter with no saved value (1)
+6 tests; 2 widgets skipped: no number to ask about (1), parameter with no saved value (1)
+Dashboard "Countermark sample", page "Overview", widget "Total order value" | What was the total order value? | 1133439215246.25 (number)
+Dashboard "Countermark sample", page "Overview", widget "Number of orders" | How many orders were there? | 7500000 (count)
+Dashboard "Countermark sample", page "Overview", widget "Customers" | How many customers were there? | 499989 (count)
+Dashboard "Countermark sample", page "Overview", widget "Order value by priority" | Which 3 priorities had the highest total price? | 1-URGENT, 4-NOT SPECIFIED, 2-HIGH (list)
+Dashboard "Countermark sample", page "Overview", widget "Order value by month" | Which 3 months had the highest total price? | 1993-07, 1995-01, 1993-01 (list)
+Dashboard "Countermark sample", page "Finished orders", widget "Finished orders" | How many finished orders were there with order status F? | 3654501 (count)
 ```
 
-`countermark gen`, in plain output:
-
-```text
-tests=7 added=7 changed=0 removed=0 failed=0 conflicts=0 file=tests/countermark.tests.yaml
-warning: dashboard:Sales overview: 6 widgets skipped: no number to ask about (2), SQL fails the read-only check (1), calculation or filter that can't be reproduced exactly (1), field the dataset doesn't have (1), parameter with no saved value (1)
-```
-
-One of the tests it wrote:
-
-```yaml
-- id: t-0001
-  grade: B
-  source: dashboard:Sales overview
-  kind: dashboard
-  question: What was the total amount in West?
-  query_text: |-
-    SELECT SUM(`amount`) AS v
-    FROM (
-    SELECT order_date, region, category, amount, customer_id
-    FROM main.sales.orders
-    WHERE status = 'paid'
-    ) AS d
-    WHERE `region` = 'West'
-  unit: currency
-  expected: 63200.3
-  computed_by: Databricks SQL on the space's SQL warehouse
-  notes: dashboard widget
-  evidence: Dashboard "Sales overview", page "Overview", widget "Total amount"
-```
+The two skipped widgets are a text box, and a counter whose dataset has a `:priority` parameter with no saved value. "Finished orders" sits under a status filter saved at `F`, so its SQL keeps only those orders.
 
 ## Limits
 

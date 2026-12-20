@@ -56,7 +56,7 @@ export const sidebar = [
     label: 'Platforms',
     items: [
       ...['fabric', 'databricks', 'foundry', 'snowflake', 'cortex-agents', 'http', 'mcp', 'dbt', 'sqlserver', 'postgres', 'bigquery', 'kql', 'files'].map(platform),
-      { slug: 'docs/databricks-dashboards', label: 'Databricks AI/BI dashboards', badge: stagePill('preview'), attrs: { 'data-stage': 'preview' } },
+      { slug: 'docs/databricks-dashboards', label: 'Databricks AI/BI dashboards', badge: stagePill('ga'), attrs: { 'data-stage': 'ga' } },
       page('release-stages', 'Release stages'),
     ],
   },

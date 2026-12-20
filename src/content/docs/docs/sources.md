@@ -12,7 +12,7 @@ A source of truth is where right answers come from. Countermark reads the source
 | A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, BigQuery, KQL, or CSV, Parquet and Excel files | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
-| B | Databricks AI/BI dashboards | The numbers a dashboard's counters, charts and tables show, worked out from each widget's dataset SQL. Public preview | Yes |
+| B | Databricks AI/BI dashboards | The numbers a dashboard's counters, charts and tables show, worked out from each widget's dataset SQL | Yes |
 | B | Measures discovery found, with evidence | Measures `countermark discover` found in a view, a routine or your team's queries, on SQL Server and Azure SQL, Postgres, BigQuery or KQL | Yes |
 | C | Measures discovery found in the schema only | Measures `countermark discover` proposed from a table's columns, with no view or query behind them | No, shown only |
 | C | Tables | Lakehouse, warehouse, SQL Server, Postgres, BigQuery, KQL, file and other plain tables: row counts, sums and distinct counts | No, shown only |
