@@ -1,6 +1,6 @@
 ---
 title: Power BI report visuals as a source of truth
-description: "How Countermark turns the cards, tables and charts in a Power BI report into tests, from the report's project folder, works out each right answer with the visual's own filters, and which visuals it skips."
+description: "How Countermark turns the visuals in a Power BI report into tests, from its project folder or Fabric, works out each right answer with the visual's own filters, and which visuals it skips."
 kind: explanation
 ---
 
