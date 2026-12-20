@@ -11,6 +11,7 @@ A source of truth is where right answers come from. Countermark reads the source
 | A | Semantic layers | Power BI and Fabric semantic models, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics | Yes |
 | A | Measures you list | Measures in `countermark.yaml`, worked out on SQL Server and Azure SQL, Postgres, BigQuery, KQL, or CSV, Parquet and Excel files | Yes |
 | A | Example and verified queries | Fabric data agent example queries, Genie example SQL, Cortex Analyst verified queries | Yes |
+| A | Report visuals (Public preview) | Cards, KPIs, tables, matrices, bar, column and line charts in a Power BI report, with each visual's filters | Yes |
 | B | Question files | CSV, Excel, YAML or JSON files with questions and answers that people wrote | Yes |
 | B | Databricks AI/BI dashboards | The numbers a dashboard's counters, charts and tables show, worked out from each widget's dataset SQL | Yes |
 | B | Measures discovery found, with evidence | Measures `countermark discover` found in a view, a routine or your team's queries, on SQL Server and Azure SQL, Postgres, BigQuery or KQL | Yes |
@@ -34,6 +35,8 @@ With `sources: auto`, which `init` writes for you, Countermark reads what the ag
 | Snowflake Cortex Analyst | The semantic views and their verified queries | Tables |
 | Snowflake Cortex Agents | The semantic views its Cortex Analyst tools use | |
 | Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics, or measures you list on SQL Server, Postgres, BigQuery, KQL or files | Tables, on SQL Server, Postgres, BigQuery, KQL or files with no measures |
+
+A Fabric data agent can also use a Power BI report: `- report: Sales Overview` turns each visual that shows a number into grade A tests, with the visual's filters. Report visuals are in Public preview. See [Power BI report visuals](/docs/report-visuals).
 
 Any agent can also use question files, grade B. A Genie space, or an agent you built with Databricks under `engine:`, can also use an AI/BI dashboard, grade B: add `- dashboard: <ID>` under `sources`. See [Databricks AI/BI dashboards](/docs/databricks-dashboards). An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
 
@@ -66,6 +69,7 @@ A test is only as good as its right answer. Grades let you see where each right 
 - [Tests, grades and phrasings](/docs/tests-and-grades): what's in each test Countermark writes.
 - [Find measures with discovery](/docs/discover): measures from your database, graded B or C.
 - [Databricks AI/BI dashboards](/docs/databricks-dashboards): a dashboard's widgets as grade B tests.
+- [Power BI report visuals](/docs/report-visuals): a report's visuals as tests, with their filters.
 - [Write your own test file](/docs/write-tests): bring your own questions and right answers.
 - [How Countermark works](/docs/how-it-works): how sources, engines and the scorer fit together.
 - [countermark.yaml](/docs/config): every key, including `sources` and `engine`.
