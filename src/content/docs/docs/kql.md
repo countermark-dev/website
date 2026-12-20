@@ -76,6 +76,7 @@ Each measure is one number people ask about, as on the other databases:
 | `dimensions` | Optional. Columns that questions filter and rank by. |
 | `filter` | Optional. One KQL condition every row must meet, like `Status != "Cancelled"`. |
 | `unit` | Optional. `currency`, `count`, `percent` or `number`. |
+| `calendar` | Optional. A retail calendar table for fiscal periods and weeks. Discovery writes it. See [Fiscal calendars](/docs/discover#fiscal-calendars). |
 
 Names that aren't plain words are quoted as `['Order Date']` in the queries Countermark writes. With measures, right answers are grade A, or B for a measure discovery found with evidence. Without measures, Countermark asks about the tables: row counts, sums and distinct counts, grade C, shown but not scored.
 
@@ -137,6 +138,12 @@ See [Read-only by design](/docs/read-only).
 | Log Analytics | Tables, columns and saved functions from the workspace's metadata, and row counts. In a workspace with more than 50 tables, only the tables a saved function names are counted. A workspace keeps no history Countermark can read. |
 
 It reads `summarize` patterns from KQL: the table or function, `where` filters, the aggregate, `by` columns and `bin()` on the date. `countif(c)` is read as a count where `c`, and `sumif(x, c)` as a sum of `x` where `c`. A `lookup`, or a `join` that names `kind=inner` or `kind=leftouter`, counts only when the joined table's key is unique, after any filter on it. `ago()` and `now()` are read as the slice a person chose, not part of the definition. It skips, and counts, anything it can't read with certainty: text operators like `has`, `contains` and `=~`, `take` or `extend` before `summarize`, KQL's default join kind, and plugins. It proposes in KQL, with the same grades, alternatives, ambiguous outcome and refusal of private columns as on SQL databases. See [Find measures with discovery](/docs/discover).
+
+Discovery also reads a retail calendar table, with 4-4-5, 4-5-4 or 5-4-4 periods and 53-week years, as it does on the SQL databases, and writes `calendar:` on each measure that uses it. A question about a fiscal period keeps the rows whose day the calendar puts in that period. See [Fiscal calendars](/docs/discover#fiscal-calendars).
+
+## Questions from query history
+
+`gen --from-history` takes questions from `.show queries` on Azure Data Explorer and Fabric Eventhouse, read as KQL. That lists the queries your own sign-in ran, unless it's a database admin or monitor, so history covers only those. `gen` says so once per run. Log Analytics keeps no history Countermark can read, so there `--from-history` gives no questions. See [gen](/docs/commands/gen).
 
 ## Run your first test
 

@@ -955,5 +955,60 @@
     "kind": "dashboard",
     "dir": "testdata/edge-cases/069-dashboard-relative-date-filter",
     "test": "TestEdgeCases/069-dashboard-relative-date-filter"
+  },
+  {
+    "id": 70,
+    "slug": "report-visual-calculation",
+    "title": "A report visual with a visual calculation",
+    "description": "A table visual in a Power BI report shows a running total made with a visual calculation, beside a card on the same page.",
+    "trap": "A visual calculation is worked out inside the visual, not in the semantic model, so no DAX query on the model gives the number the visual shows.",
+    "must": "Skip the table and count it, with the reason in plain words. Keep the card beside it, whose number the model does give.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/070-report-visual-calculation",
+    "test": "TestEdgeCases/070-report-visual-calculation"
+  },
+  {
+    "id": 71,
+    "slug": "report-slicer-saved-state",
+    "title": "A report slicer at its saved selection",
+    "description": "A slicer on a report page was saved with one category picked, Bikes. A card on the same page shows orders.",
+    "trap": "The card's number is for Bikes only, because the slicer filters it. Reading the card's measure alone gives the total for every category.",
+    "must": "Apply the slicer's saved selection to every visual it filters, in the DAX and in the question's words.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/071-report-slicer-saved-state",
+    "test": "TestEdgeCases/071-report-slicer-saved-state"
+  },
+  {
+    "id": 72,
+    "slug": "report-relative-date-filter",
+    "title": "A report page filtered to the last three months",
+    "description": "A report page has a relative date filter: the last three months, including today.",
+    "trap": "The dates move every day. A question that says \"the last three months\" has a different right answer tomorrow.",
+    "must": "Work out the dates as of the run, put them in the DAX, and say them in the question, so the question and its answer stay true.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/072-report-relative-date-filter",
+    "test": "TestEdgeCases/072-report-relative-date-filter"
+  },
+  {
+    "id": 73,
+    "slug": "report-slicer-not-applied",
+    "title": "A report slicer that doesn't filter one visual",
+    "description": "A slicer saved on Bikes filters one card but not another: the page's visual interactions say it doesn't apply to the revenue card.",
+    "trap": "Applying every slicer on the page to every visual gives the wrong number for the card the slicer leaves alone.",
+    "must": "Respect the interaction the definition sets: the revenue card is asked about every category, the orders card about Bikes.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/073-report-slicer-not-applied",
+    "test": "TestEdgeCases/073-report-slicer-not-applied"
+  },
+  {
+    "id": 74,
+    "slug": "report-top-n-filter",
+    "title": "A report visual with a Top N filter",
+    "description": "A table visual keeps only the top three categories by a measure, with a Top N filter.",
+    "trap": "Which items are in the top three depends on how Power BI orders them against the visual's other filters, which DAX on the model doesn't reproduce exactly.",
+    "must": "Skip the visual and count it, with the reason in plain words, rather than guess which items it keeps.",
+    "kind": "report",
+    "dir": "testdata/edge-cases/074-report-top-n-filter",
+    "test": "TestEdgeCases/074-report-top-n-filter"
   }
 ]

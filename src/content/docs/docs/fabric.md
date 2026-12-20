@@ -80,6 +80,9 @@ sources:
   - model: Finance Model         # another semantic model in the workspace
     fiscal_start_month: 7        # only if Countermark can't tell
   - tables: SalesLakehouse       # table mode on a lakehouse or warehouse
+  - report: Sales                # a Power BI report's visuals, from its project folder
+    path: reports/Sales.Report
+    model: Sales Model
   - file: tests/questions.xlsx
 ```
 
@@ -89,6 +92,7 @@ Each source gives the right answers a grade:
 |---|---|---|
 | Example queries in the agent | A | Each example query is run as written: DAX on the semantic model, T-SQL on the lakehouse or warehouse |
 | Semantic model | A | Countermark writes the DAX from the model's measures, columns and date table, and runs it with the Power BI `executeQueries` API |
+| Power BI report | A | Read from the report's project folder. Each visual's measures with the visual's report, page and visual filters and saved slicers, in DAX on the report's semantic model. See [Power BI report visuals](/docs/report-visuals) |
 | Lakehouse or warehouse tables | C | Row counts, sums and distinct counts in T-SQL on the SQL analytics endpoint. Shown, not scored |
 | Question files | B | Your own questions and answers |
 
@@ -240,7 +244,7 @@ The first sign-in asks you (or an admin) to consent to these permissions. Micros
 | `DataAgent.Execute.All` (Power BI and Fabric) | Asks your data agent the test questions | Yes |
 | `user_impersonation` (Azure SQL Database) | Runs `SELECT` queries on SQL endpoints, as you | Yes |
 | `user_impersonation` (Azure Machine Learning Services) | Asks Microsoft Foundry agents the test questions, as you | Yes |
-| `Item.ReadWrite.All` (asked for later, with your OK) | Reads the agent's setup: its sources and example queries | Countermark only reads, but Microsoft names it a write permission |
+| `Item.ReadWrite.All` (asked for later, with your OK) | Reads the agent's setup: its sources and example queries, and a report's definition for a `report:` source with `api: true` | Countermark only reads, but Microsoft names it a write permission |
 | `SemanticModel.ReadWrite.All` (asked for later, with your OK) | Reads a semantic model's setup: its measures, columns and date table | Countermark only reads, but Microsoft names it a write permission |
 
 ### Permissions that Fabric asks for to read a setup
@@ -251,8 +255,9 @@ Countermark never changes anything in Fabric. But to find an agent's sources by 
 |---|---|---|
 | The agent's setup: its sources and example queries | `Item.ReadWrite.All` | Contributor on the workspace |
 | A semantic model's setup: its measures, columns and date table | `SemanticModel.ReadWrite.All` | Contributor, or write permission on the model |
+| A Power BI report's definition, for a `report:` source with `api: true` | `Item.ReadWrite.All` | Contributor on the report's workspace, plus Build on its semantic model. A report read from its project folder needs neither: only Build |
 
-Microsoft's API reference lists only these for [reading an agent's definition](https://learn.microsoft.com/en-us/rest/api/fabric/dataagent/items/get-data-agent-definition) and [reading a semantic model's definition](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/get-semantic-model-definition). Fabric requires them even to read. Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. See `readOnly` in [internal/fabric/client.go](https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go) and its test.
+Microsoft's API reference lists only these for [reading an agent's definition](https://learn.microsoft.com/en-us/rest/api/fabric/dataagent/items/get-data-agent-definition), [reading a report's definition](https://learn.microsoft.com/en-us/rest/api/fabric/report/items/get-report-definition) and [reading a semantic model's definition](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/get-semantic-model-definition). Fabric requires them even to read. Countermark never writes: its Fabric client refuses any request that isn't a read before it's sent. See `readOnly` in [internal/fabric/client.go](https://github.com/countermark-dev/countermark/blob/main/internal/fabric/client.go) and its test.
 
 How Countermark asks:
 
