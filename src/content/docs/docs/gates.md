@@ -104,7 +104,15 @@ score=77 pass=37 fail=8 unclear=3 gate=0 repeat=3 flip_rate=0
 
 `score.min_consistency` sets the same limit in the config. It needs `--repeat` 2 or more (or `run.repeat`); without it, `run` stops with exit code 2. See [Catch answers that change between runs](/docs/repeat).
 
-### 5. Make the check required
+### 5. Optional: fail when the wording changes an answer
+
+`--phrasings 2` also asks two other phrasings of each question, and `--fail-on-phrasing` fails the run when any of them gets a different number from the question as written. Each phrasing is one more question sent to the agent. `score.fail_on_phrasing` sets the same in the config, and needs `--phrasings` (or `run.phrasings`); without it, `run` stops with exit code 2. See [Phrasing-sensitive questions](/docs/output#phrasing-sensitive-questions).
+
+```sh
+countermark run --phrasings 2 --fail-on-phrasing
+```
+
+### 6. Make the check required
 
 A failed job only blocks merging once the check is required.
 

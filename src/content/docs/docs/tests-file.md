@@ -63,7 +63,7 @@ Only `id` and `question` are required, and a test needs an `expected` answer to 
 | `grade` | No | A, B or C: how far to trust the right answer. Tests you write by hand are B. See [Tests, grades and phrasings](/docs/tests-and-grades) |
 | `unit` | No | `count`, `currency`, `percent`, `number` or `list`. When it's missing, a list answer is `list` and anything else is `number` |
 | `tolerance` | No | How close a number must be, for this test only: relative like `1%`, or absolute like `2`. Without it, `score.tolerance` applies |
-| `phrasings` | No | Other ways to ask the same question |
+| `phrasings` | No | Other ways to ask the same question. `run --phrasings` asks them and compares their numbers with the question's. Add your own here: `gen` keeps them when it writes the test again |
 | `source` | No | Where the test came from, like `semantic-model:Sales` or `file:tests/questions.csv`. Tests with no `source` count as hand-written |
 | `kind` | No | The kind of question: `single`, `filtered`, `change`, `top`, `fiscal`, `relative`, `example`, `file` or `table` |
 | `query`, `query_text` | No | How the right answer was worked out |

@@ -70,6 +70,7 @@ The screens below are the CLI's own screen tests, so they're exactly what it pri
 The report also has:
 
 - **Ambiguous answers.** Answers that match another definition of a measure the database also supports, in their own section, with the definition the agent used and the one the evidence supports. They're left out of the score, unless `score.fail_on_ambiguous` makes them fail the run. See [When an answer is ambiguous](/docs/discover#when-an-answer-is-ambiguous).
+- **Asked in other words.** With `run --phrasings N`, each phrasing-sensitive question, with every way it was asked and the answer each got, and the phrasing consistency rate: the questions whose other phrasings got the same number as the question, as a percent of the questions compared. See [Phrasing-sensitive questions](#phrasing-sensitive-questions).
 - **What the agent ran.** When the agent shares a SQL query, in the language of the database Countermark reads, Countermark runs it read-only on your data to explain the miss, after the same guard as every other query. A note after "Why" says what it gave: the right answer, so the mistake is in the reply (the [misreported](/docs/why-it-failed#misreported) cause); the agent's own number, so the difference is in the query; or neither. When the query couldn't run, the note says why. The score still comes only from the answer.
 - **The proof line.** The footer says what the run was made from, so anyone with the files and the data can check it with [countermark verify](/docs/commands/verify).
 
@@ -96,6 +97,7 @@ Every command's `--json` output names its layout in `schema`: `countermark.repor
 | `ambiguous` | Answers that match another definition of a measure: the test, question, the agent's answer, the right answer, `definition_used` and `definition_supported` |
 | `tests` | Every test: its ID, grade, source, question, verdict (`pass`, `fail`, `unclear` or `ambiguous`), right answer, the agent's answer, and for failures, why and the fix, with both queries when there are any |
 | `repeat`, `consistency` | With `--repeat`: right every time, the flip rate and each question whose answers changed |
+| `phrasings` | With `--phrasings`: `max_per_question`, `checked`, `sensitive`, `consistency_rate`, `sensitive_questions` (each with every way it was asked and the answer it got), `fail_on_phrasing` and `passed`, which is false only when `--fail-on-phrasing` is on and a question was phrasing-sensitive. Each test also gets `phrasings` and, when one differs, `phrasing_sensitive: true` |
 | `credit` | Whether the "Tested with Countermark" link is on (`report.credit`) |
 | `run_id` | The saved run in `.countermark/runs` |
 | `provenance` | What the run was made from: `countermark_version`, `config_sha256`, `tests_sha256`, and `data`, a fingerprint of each table: each measure's whole-table value and their sha256. [countermark verify](/docs/commands/verify) checks them |
@@ -139,7 +141,7 @@ A run with an ambiguous answer adds its table, and every report ends with the pr
 
 ## JUnit XML
 
-`report --format junit` writes `countermark-junit.xml`, which CI systems show as test results. Each test is a test case named by its ID and question. A failed test is a failure whose message is the agent's answer and the right answer, with why and the fix in its body. An unclear answer is a failure of type `unclear`. Tests kept out of the score are skipped, with the reason.
+`report --format junit` writes `countermark-junit.xml`, which CI systems show as test results. Each test is a test case named by its ID and question. A failed test is a failure whose message is the agent's answer and the right answer, with why and the fix in its body. An unclear answer is a failure of type `unclear`. Tests kept out of the score are skipped, with the reason. A phrasing-sensitive test lists each way it was asked in its `system-out`; with `--fail-on-phrasing` it's a failure of type `phrasing` instead.
 
 ```sh
 countermark report --format junit
@@ -147,13 +149,43 @@ countermark report --format junit
 
 ## Plain result line
 
-With `--quiet`, `run` prints only one line, for scripts. With `--repeat` it adds `repeat` and `flip_rate`, and with an ambiguous answer, `ambiguous`. From the sample agent:
+With `--quiet`, `run` prints only one line, for scripts. With `--repeat` it adds `repeat` and `flip_rate`, with `--phrasings` it adds `phrasing_sensitive` and `phrasing_rate`, and with an ambiguous answer, `ambiguous`. From the sample agent:
 
 ```text
 score=77 pass=37 fail=8 unclear=3 gate=0
 ```
 
 Plain mode, when the output isn't a terminal or `CI` is set, ends with the same line after its one-line-per-step output.
+
+## Phrasing-sensitive questions
+
+`gen` writes each question up to three ways: a full question, a short one and a casual one, all from fixed templates. `run` asks only the first, unless you ask for more. `run --phrasings 2` also asks up to two of the other phrasings of each question, once each, and compares the numbers they get with the main question's. A question is phrasing-sensitive when another phrasing gets a different number.
+
+The numbers are compared the way the scorer compares an answer with the right one, within the same tolerance, so "$1.2M" and "1,200,000" are the same answer. A phrasing that gets no clear number, or no answer, is never counted, and nothing is compared when the main question has no clear answer. The verdict and the score are always the main question's: a phrasing never turns a pass into a fail. With `--repeat`, the main question is asked that many times and each phrasing once, and a phrasing that matches any of the main question's answers doesn't count as different, so an answer that changes between runs is a flip, not a wording problem.
+
+Each phrasing is one more question sent to the agent, so it's off by default, and the count before a run includes them. In a test run against the built-in sample agent (`agent: {kind: demo}`), whose answers come from sample data:
+
+```text
+  -> This run asks 48 questions and 62 other phrasings of them (110 in all).
+```
+
+Some tests have fewer than two phrasings: tests from example queries and question files have one wording, unless you add more. The Markdown report from the same test run:
+
+```text
+Other phrasings asked: up to 2 per question. **Phrasing consistency:** 97% (1 of 30 questions got a different answer in other words).
+
+| Phrasing-sensitive | Asked as | Agent said |
+|---|---|---|
+| t-0043 | What was revenue last month? | $697,142.50 |
+|  | Revenue last month? | $697,142.50 |
+|  | what's our revenue last month | **$708,148.99** (different) |
+```
+
+The sample agent reads that casual question with the wrong measure on purpose, so there's something to find. Only 30 of the 48 questions were compared: the others have no other phrasing, or the main question got no clear number.
+
+To fail a CI job when any question is phrasing-sensitive, add `--fail-on-phrasing`, or set `score.fail_on_phrasing: true` in [countermark.yaml](/docs/config#phrasing-checks). The run exits with 1, like the other gates. It needs `--phrasings` (or `run.phrasings`); without it, `run` stops with exit code 2.
+
+You can add your own phrasings to any test in the [tests file](/docs/tests-file), under `phrasings`. `run --phrasings` asks them in order after the ones `gen` wrote, and `gen` keeps them when it writes the test again.
 
 ## Related pages
 
