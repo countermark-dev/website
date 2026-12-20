@@ -11,7 +11,7 @@ Each case shows:
 
 - **The trap:** what could go wrong with this data.
 - **What Countermark must do:** the behaviour the test checks.
-- **Kind:** `discovery` for measures [discovery](/docs/discover) proposes, `period` for dates, `history` for questions from query history, `answer` for reading the agent's reply, including comparing the replies to [other phrasings](/docs/output#phrasing-sensitive-questions) of a question, and `dashboard` for [Databricks AI/BI dashboards](/docs/databricks-dashboards) made into questions.
+- **Kind:** `discovery` for measures [discovery](/docs/discover) proposes, `period` for dates, `history` for questions from query history, `report` for [Power BI report visuals](/docs/report-visuals), `answer` for reading the agent's reply, including comparing the replies to [other phrasings](/docs/output#phrasing-sensitive-questions) of a question, and `dashboard` for [Databricks AI/BI dashboards](/docs/databricks-dashboards) made into questions.
 - **Test:** the Go test that runs it. Discovery cases also run on real databases, named under each case, and say where the result differs on one of them.
 
 This page lists the cases. It doesn't claim how many real databases they cover.
@@ -31,6 +31,10 @@ Found data that should be a case here? Send it with the [Break Countermark form]
 ## Questions from query history
 
 <EdgeCases kind="history" />
+
+## Report visuals
+
+<EdgeCases kind="report" />
 
 ## Reading the answer
 
