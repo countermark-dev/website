@@ -104,9 +104,14 @@ function keyErrors(node, value, path) {
     // Only the alternatives of the same shape: a list, or a map.
     const shape = alts.map(deref).filter((a) => (Array.isArray(value) ? a.type === 'array' || a.items : a.type === 'object' || a.properties));
     if (!shape.length) return [];
-    // A map that names one alternative's required key is that alternative.
-    const named = shape.find((a) => (a.required ?? []).some((k) => k in value));
-    if (named) return keyErrors(named, value, path);
+    // A map that names an alternative's required key is that alternative. A
+    // map can name more than one, like a report source with model:, so take
+    // the one that fits.
+    const named = shape.filter((a) => (a.required ?? []).some((k) => k in value));
+    if (named.length) {
+      const fits = named.map((a) => keyErrors(a, value, path));
+      return fits.find((t) => t.length === 0) ?? fits.reduce((a, b) => (b.length < a.length ? b : a));
+    }
     const tries = shape.map((a) => keyErrors(a, value, path));
     return tries.some((t) => t.length === 0) ? [] : tries.reduce((a, b) => (b.length < a.length ? b : a));
   }
