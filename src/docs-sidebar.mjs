@@ -55,7 +55,7 @@ export const sidebar = [
   {
     label: 'Platforms',
     items: [
-      ...['fabric', 'databricks', 'foundry', 'snowflake', 'cortex-agents', 'http', 'mcp', 'dbt', 'sqlserver', 'postgres', 'bigquery', 'files'].map(platform),
+      ...['fabric', 'databricks', 'foundry', 'snowflake', 'cortex-agents', 'http', 'mcp', 'dbt', 'sqlserver', 'postgres', 'bigquery', 'kql', 'files'].map(platform),
       page('release-stages', 'Release stages'),
     ],
   },
