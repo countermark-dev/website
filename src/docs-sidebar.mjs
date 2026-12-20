@@ -56,6 +56,7 @@ export const sidebar = [
     label: 'Platforms',
     items: [
       ...['fabric', 'databricks', 'foundry', 'snowflake', 'cortex-agents', 'http', 'mcp', 'dbt', 'sqlserver', 'postgres', 'bigquery', 'kql', 'files'].map(platform),
+      { slug: 'docs/databricks-dashboards', label: 'Databricks AI/BI dashboards', badge: stagePill('ga'), attrs: { 'data-stage': 'ga' } },
       page('release-stages', 'Release stages'),
     ],
   },
@@ -64,6 +65,7 @@ export const sidebar = [
     items: [
       page('how-it-works', 'How Countermark works'),
       page('sources', 'Sources of truth'),
+      page('report-visuals', 'Power BI report visuals'),
       page('discover', 'Find measures with discovery'),
       page('tests-and-grades', 'Tests, grades and phrasings'),
       page('scoring', 'Scoring and tolerance'),

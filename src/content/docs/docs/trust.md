@@ -52,10 +52,11 @@ The tests:
 
 ## 6. Your data stays with you
 
-Rows from your data are never sent anywhere. Reports are written to your machine. Usage counts carry a fixed list of fields and no data (see 8). `--debug` logs hide values unless you ask otherwise.
+Rows from your data are never sent anywhere. Reports are written to your machine. Usage counts carry a fixed list of fields and no data (see 8). `--debug` logs hide values unless you ask otherwise. `gen --from-history` never writes the text of a query from your history to the tests file or a report. It records only how many queries a test is based on.
 
 - [`TestOnlyAllowedFields` and `TestOff`](https://github.com/countermark-dev/countermark/blob/main/internal/telemetry/telemetry_test.go)
 - [`TestLogRedacts`](https://github.com/countermark-dev/countermark/blob/main/internal/httplog/httplog_test.go), [`TestDebugLogKeepsDataOut`](https://github.com/countermark-dev/countermark/blob/main/internal/cli/cli_test.go), and a `DebugLogRedacted` test for every agent platform in [internal/platform](https://github.com/countermark-dev/countermark/tree/main/internal/platform)
+- [`TestHistoryQueryTextIsNeverWritten`](https://github.com/countermark-dev/countermark/blob/main/internal/gen/history_trust_test.go): no history query text in the tests file, or in a report in any format
 
 ## 7. Every report can be checked again
 
