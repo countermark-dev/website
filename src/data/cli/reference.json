@@ -528,6 +528,13 @@
           "example": "countermark run --fail-on-ambiguous"
         },
         {
+          "name": "fail-on-phrasing",
+          "type": "bool",
+          "usage": "with --phrasings: fail (exit 1) when another phrasing of any question gets a different answer",
+          "when": "in CI with --phrasings, so an answer that changes with the wording fails the job",
+          "example": "countermark run --phrasings 2 --fail-on-phrasing"
+        },
+        {
           "name": "gate",
           "type": "int",
           "usage": "fail (exit 1) when the score is below this",
@@ -554,6 +561,13 @@
           "usage": "failed: ask only the tests that failed or were unclear last time",
           "when": "after a fix, to ask again only what went wrong",
           "example": "countermark run --only failed"
+        },
+        {
+          "name": "phrasings",
+          "type": "int",
+          "usage": "also ask up to N other phrasings of each question from the tests file, 0 to 10; each is one more question sent to the agent",
+          "when": "to find questions the agent answers differently when they're worded another way",
+          "example": "countermark run --phrasings 2"
         },
         {
           "name": "repeat",
@@ -1536,6 +1550,11 @@
             "type": "boolean",
             "default": false,
             "description": "run exits with 1 when an answer matches another definition of a measure rather than the one in countermark.yaml."
+          },
+          "fail_on_phrasing": {
+            "type": "boolean",
+            "default": false,
+            "description": "With run.phrasings above 0, run exits with 1 when any question is phrasing-sensitive: another phrasing of it got a different answer."
           }
         }
       },
@@ -1572,6 +1591,13 @@
             "maximum": 5,
             "default": 1,
             "description": "Times to ask each question. A question passes only when every run is right."
+          },
+          "phrasings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0,
+            "description": "Also ask up to this many other phrasings of each question, once each, and report questions whose phrasings got different answers. Each phrasing is one more question sent to the agent. 0 asks only the main question."
           }
         }
       },
@@ -2530,6 +2556,18 @@
       "area": "Commands",
       "file": "internal/cli/run.go",
       "kind": "problem",
+      "title": "--phrasings … isn't allowed",
+      "why": [
+        "Ask from 0 to … other phrasings of each question."
+      ],
+      "fix": [
+        "for example: countermark run --phrasings 2"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
       "title": "--repeat … isn't allowed",
       "why": [
         "Ask each question from 1 to … times."
@@ -2656,6 +2694,18 @@
       ],
       "fix": [
         "check every connection and permission: countermark doctor"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/run.go",
+      "kind": "problem",
+      "title": "--fail-on-phrasing needs --phrasings",
+      "why": [
+        "Phrasing-sensitive questions are found by asking each question in other words too."
+      ],
+      "fix": [
+        "also ask up to 2 other phrasings of each question: countermark run --phrasings 2 --fail-on-phrasing"
       ]
     },
     {
