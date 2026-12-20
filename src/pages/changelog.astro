@@ -15,7 +15,7 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
-<h2 id="v0.4.0">0.4.0, upcoming</h2>
+<h2 id="v0.4.0">0.4.0, December 20, 2026</h2>
 <p>Power BI report visuals and Databricks AI/BI dashboards as sources of truth, KQL in Public preview, questions from query history, phrasing checks and retail calendars.</p>
 <h3>Added</h3>
 <ul>
@@ -46,6 +46,8 @@ const ga = platforms.stages.ga.name;
 <li>The sample agent in <code>countermark demo</code> and <code>agent: {'{kind: demo}'}</code> writes a number another way when a question is asked in other words, and reads one casual phrasing with the wrong measure, so <code>run --phrasings</code> has something to find. Questions asked as written get the same answers as before.</li>
 <li>Edge cases 013 and 014, 4-4-5 calendars and 53-week years, now pass by using the calendar table, where they declined it before.</li>
 </ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.4.0`}>v0.4.0 on GitHub</a></p>
 
 <h2 id="v0.3.0">0.3.0, December 20, 2026</h2>
 <p>Discovery, in Public preview, the ambiguous outcome, <code>countermark verify</code> and the trust contract.</p>
@@ -81,6 +83,8 @@ const ga = platforms.stages.ga.name;
 <li>A long reply made of numbers and separators took time in the square of its length.</li>
 <li>With less than a full year of data, <code>gen</code> asked only about last month and last quarter. It now asks about each month the data covers from its first day to its last.</li>
 </ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.3.0`}>v0.3.0 on GitHub</a></p>
 
 <h2 id="v0.2.18">0.2.18, December 19, 2026</h2>
 <p>A fix for replies with digits from other scripts.</p>
