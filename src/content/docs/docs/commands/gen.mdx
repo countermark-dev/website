@@ -23,6 +23,14 @@ Test IDs stay the same between runs. `gen` rewrites only the tests whose source 
 
 With `--discover`, on SQL Server and Azure SQL, Postgres, BigQuery or files, `gen` also uses the measures [discovery](/docs/discover) finds, for this run only. `countermark.yaml` stays as it is, so you can see the questions before you keep the measures with `countermark discover`. Discovery is in Public preview.
 
+With `--from-history`, `gen` also asks the questions your team asks most. It reads the query history [discovery](/docs/discover) reads: pg_stat_statements on Postgres, Query Store on SQL Server and Azure SQL, JOBS_BY_USER on BigQuery, and `.show queries` on [KQL](/docs/kql) in Azure Data Explorer and Fabric Eventhouse, read as KQL. It picks the filter values, periods and groupings that ran most often, and maps each to a measure in `countermark.yaml`. Before a value goes into a question, one read-only query per dimension checks it's in your data. Values from columns that look private, and values that look like emails, phone numbers, account or card numbers, national IDs or UUIDs, are never used. The text of a history query is never written to the tests file or a report. A test records only how many queries it's based on. Queries with joins are left out.
+
+On Postgres, history gives groupings but no filter values. pg_stat_statements stores each query normalised, with every value replaced by a parameter like `$1`, so `WHERE region = 'North'` is kept as `WHERE region = $1`. History can show that people rank regions by revenue, but not which region they filter on. Dates are replaced too, so those questions use the latest full year. `gen` says this once per run on Postgres, and `--json` has it as `from_history.note`. Query Store on SQL Server and Azure SQL keeps the values in queries it doesn't parameterize, like queries with `GROUP BY`, and BigQuery keeps each query as it was sent, so there history also gives filter values.
+
+On KQL, `.show queries` lists the queries your own sign-in ran, unless it's a database admin or monitor, so history covers only those. `gen` says so once per run on KQL, in `from_history.note` too. Log Analytics keeps no history Countermark can read, so there `--from-history` gives no questions, and `gen` says why.
+
+At most 40 questions come from history, or the number in `--history-max` or `gen.history_max`. They're mixed with the usual questions. A question asked both ways is kept once and marked as from history. With `--discover`, history is read once for both. `--from-history` also works without it.
+
 `gen` doesn't ask your agent anything. It runs queries on your data platform, which can use warehouse or capacity time.
 
 ## Common examples
@@ -35,6 +43,21 @@ The first examples are the ones `countermark gen --help` shows.
 
 ```sh
 countermark gen --discover
+```
+
+### Ask the questions your team asks most, up to 20
+
+```sh
+countermark gen --from-history --history-max 20
+```
+
+In a test run on [edge case 049](/docs/edge-cases#049-history-most-asked-first), with four queries from history that ran 300, 120, 45 and 12 times, these were the questions from history, most asked first. The rest of the plan was the usual questions:
+
+```text
+What was revenue in North in 2025?                          based on 300 queries from history
+What were the top 3 channels by revenue in 2025?            based on 120 queries from history
+How many orders were there for the Online channel in 2024?  based on 45 queries from history
+What were the top 3 regions by revenue in 2025?             based on 12 queries from history
 ```
 
 ### Pick another set of questions from the same sources
