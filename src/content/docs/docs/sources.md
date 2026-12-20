@@ -36,7 +36,7 @@ With `sources: auto`, which `init` writes for you, Countermark reads what the ag
 | Snowflake Cortex Agents | The semantic views its Cortex Analyst tools use | |
 | Microsoft Foundry agent, HTTP agent or MCP agent | The data platform you name under `engine:` in `countermark.yaml`: a Power BI semantic model, Databricks metric views, Snowflake semantic views, dbt MetricFlow metrics, or measures you list on SQL Server, Postgres, BigQuery, KQL or files | Tables, on SQL Server, Postgres, BigQuery, KQL or files with no measures |
 
-A Fabric data agent, or any agent with `engine: powerbi`, can also use a Power BI report: `- report: Sales` with `path:` to the report's project folder turns each visual that shows a number into grade A tests, with the visual's filters. It needs only Build on the semantic model. Report visuals are in Public preview. See [Power BI report visuals](/docs/report-visuals).
+A Fabric data agent, or any agent with `engine: powerbi`, can also use a Power BI report: `- report: Sales` with `path:` to the report's project folder turns each visual that shows a number into grade A tests, with the visual's filters. It needs only Build on the semantic model. See [Power BI report visuals](/docs/report-visuals).
 
 Any agent can also use question files, grade B. A Genie space, or an agent you built with Databricks under `engine:`, can also use an AI/BI dashboard, grade B: add `- dashboard: <ID>` under `sources`. See [Databricks AI/BI dashboards](/docs/databricks-dashboards). An agent you built over HTTP or MCP can run on question files alone, with no data platform at all.
 

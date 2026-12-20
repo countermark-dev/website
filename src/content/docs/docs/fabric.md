@@ -92,7 +92,7 @@ Each source gives the right answers a grade:
 |---|---|---|
 | Example queries in the agent | A | Each example query is run as written: DAX on the semantic model, T-SQL on the lakehouse or warehouse |
 | Semantic model | A | Countermark writes the DAX from the model's measures, columns and date table, and runs it with the Power BI `executeQueries` API |
-| Power BI report | A | In Public preview. Read from the report's project folder. Each visual's measures with the visual's report, page and visual filters and saved slicers, in DAX on the report's semantic model. See [Power BI report visuals](/docs/report-visuals) |
+| Power BI report | A | Read from the report's project folder. Each visual's measures with the visual's report, page and visual filters and saved slicers, in DAX on the report's semantic model. See [Power BI report visuals](/docs/report-visuals) |
 | Lakehouse or warehouse tables | C | Row counts, sums and distinct counts in T-SQL on the SQL analytics endpoint. Shown, not scored |
 | Question files | B | Your own questions and answers |
 

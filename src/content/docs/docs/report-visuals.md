@@ -5,7 +5,7 @@ kind: explanation
 ---
 
 :::note
-Report visuals are in Public preview, from Countermark 0.4.0. They work with a Microsoft Fabric data agent, or any agent with `engine: powerbi`, on reports saved in the PBIR format.
+Report visuals are in Countermark 0.4.0 and later. They work with a Microsoft Fabric data agent, or any agent with `engine: powerbi`, on reports saved in the PBIR format.
 :::
 
 The numbers people trust are often the ones on a Power BI report. Point Countermark at the report, and it turns each visual that shows a number into questions, works out each right answer on the report's semantic model with the filters that visual has, and asks your agent the same questions. If the agent's answer doesn't match the report, you see which visual it disagrees with.
