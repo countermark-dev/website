@@ -65,6 +65,7 @@ export const sidebar = [
     items: [
       page('how-it-works', 'How Countermark works'),
       page('sources', 'Sources of truth'),
+      page('report-visuals', 'Power BI report visuals'),
       page('discover', 'Find measures with discovery'),
       page('tests-and-grades', 'Tests, grades and phrasings'),
       page('scoring', 'Scoring and tolerance'),
