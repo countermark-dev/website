@@ -15,8 +15,8 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
-<h2 id="v0.3.0">0.3.0, upcoming</h2>
-<p>Not released yet. Discovery, in Public preview, the ambiguous outcome, <code>countermark verify</code> and the trust contract. This entry will carry its date when it's released.</p>
+<h2 id="v0.3.0">0.3.0, December 20, 2026</h2>
+<p>Discovery, in Public preview, the ambiguous outcome, <code>countermark verify</code> and the trust contract.</p>
 <h3>Breaking</h3>
 <ul>
 <li>Exit codes are now fixed, and won't change without a major version: 0 passed, 1 a gate failed (the score, consistency, or an ambiguous answer with <code>--fail-on-ambiguous</code>) or <code>verify</code> found a change, 2 a problem in the config, the command or a permission, 3 can't reach or sign in to the platform or agent, 4 a bug in Countermark, 130 interrupted. Two of them moved: an interrupted run, or a no to "Go on?", now exits 130, the code shells expect after Ctrl+C. It was 4. Exit 4 now means a bug in Countermark. A failed sign-in now exits 3, with can't reach, instead of 2. If a script checks for 4 after Ctrl+C, change it to 130. See <a href="/docs/exit-codes">Exit codes</a>.</li>
