@@ -28,7 +28,7 @@ score:
 Secrets never go in this file. Write `${AGENT_TOKEN}` and set the variable. Any `${NAME}` is read from the environment when the file loads. If one isn't set, Countermark stops before asking anything, names it, and exits with 2.
 :::
 
-Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
+Every key below comes from the CLI's own schema. The examples show the key and a value: in the file, each part of the key is its own level, as in the example above. Each platform page lists the agent and auth settings it uses. A flag on the command line wins over the same setting here: `--gate` over `score.gate`, `--concurrency` over `run.concurrency`, `--repeat` over `run.repeat`, `--min-consistency` over `score.min_consistency`, `--fail-on-ambiguous` over `score.fail_on_ambiguous`, `run --phrasings` over `run.phrasings`, `--fail-on-phrasing` over `score.fail_on_phrasing`, and `gen --max`, `--phrasings` and `--seed` over the `gen` keys.
 
 <Config />
 
@@ -112,6 +112,21 @@ A measure with a filter, a join and one other definition, in the form [discovery
 ### Ambiguous answers in the score
 
 `score.fail_on_ambiguous: true` makes `run` exit with 1 when any answer matches one of a measure's `alternatives` instead of the measure itself. Without it, ambiguous answers are listed in the report and left out of the score. `run --fail-on-ambiguous` does the same for one run.
+
+### Phrasing checks
+
+`run.phrasings: 2` makes `run` also ask up to two other phrasings of each question, once each, and report the questions whose phrasings got different numbers. It takes 0 to 10, and 0, the default, asks only the main question. Each phrasing is one more question sent to the agent.
+
+`score.fail_on_phrasing: true` makes `run` exit with 1 when any question is phrasing-sensitive. It's off by default, and needs `run.phrasings` above 0 (or `run --phrasings`); without it, `run` stops with exit code 2. The verdict and the score stay the main question's either way. `run --fail-on-phrasing` does the same for one run.
+
+```yaml
+run:
+  phrasings: 2
+score:
+  fail_on_phrasing: true
+```
+
+See [Phrasing-sensitive questions](/docs/output#phrasing-sensitive-questions).
 
 ### BigQuery
 
