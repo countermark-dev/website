@@ -10,18 +10,18 @@ Countermark can work out right answers in KQL, on a Fabric Eventhouse or KQL dat
 ## Prerequisites
 
 - A KQL database (an Eventhouse's database in Fabric, or a database in Azure Data Explorer), or a Log Analytics workspace.
-- A Microsoft Entra sign-in with the viewer role on the database, or Log Analytics Reader on the workspace. See [Permissions](#permissions).
-- The Azure CLI, signed in with `az login`, unless you sign in as an app.
+- A Microsoft Entra work or school account with the viewer role on the database, or Log Analytics Reader on the workspace. See [Permissions](#permissions).
+- A browser on the machine you run Countermark on, or a device code from another one. The Azure CLI or an app sign-in work too.
 
 ## Set up
 
 `init` writes the settings for an agent you built and finds measures with discovery. Give `--data` the query URI with the database after it:
 
 ```sh
-countermark init --agent http --workspace http://localhost:8000/ask --engine kql --data https://mycluster.westeurope.kusto.windows.net/Sales --auth azure-cli
+countermark init --agent http --workspace http://localhost:8000/ask --engine kql --data https://mycluster.westeurope.kusto.windows.net/Sales
 ```
 
-For a Log Analytics workspace, use `--data loganalytics:<workspace-id>`. `--auth` takes `azure-cli`, `service-principal` or `env`.
+For a Log Analytics workspace, use `--data loganalytics:<workspace-id>`. With no `--auth`, Countermark signs you in in the browser. `--auth` also takes `azure-cli`, `service-principal` or `env`.
 
 Or write the settings yourself. For an Eventhouse, a KQL database or Azure Data Explorer, name the query URI and the database:
 
@@ -32,7 +32,7 @@ engine:
   kql:
     cluster: https://mycluster.westeurope.kusto.windows.net
     database: Sales
-    auth: { method: azure-cli }
+    auth: { method: user }
     measures:
       - name: revenue
         expr: sum(Amount)
@@ -51,7 +51,7 @@ engine:
   kql:
     kind: loganalytics
     workspace: <workspace-id>
-    auth: { method: azure-cli }
+    auth: { method: user }
 ```
 
 | Setting | What it is |
@@ -60,7 +60,7 @@ engine:
 | `cluster` | `kusto` only. The query URI, starting `https://`. |
 | `database` | `kusto` only. The database to read. |
 | `workspace` | `loganalytics` only. The workspace ID, a GUID on the workspace's Overview page in the Azure portal. |
-| `scope` | `kusto` only, rarely needed. The token scope, when it isn't `https://kusto.kusto.windows.net/.default`. |
+| `scope` | `kusto` only, rarely needed. The token scope, when it isn't the one in [Sign-in](#sign-in). |
 
 ## Measures
 
@@ -98,11 +98,29 @@ Countermark signs in with Microsoft Entra, with the same settings as [Fabric](/d
 
 | `auth.method` | Who signs in |
 |---|---|
-| `azure-cli` | You, through the Azure CLI. Run `az login` first. `user`, the default, means the same for KQL. |
+| `user` (the default) | You, in the browser, with Countermark's own app. On a machine with no browser, or with `--device-code`, you get a code to enter on another device. |
+| `azure-cli` | You, through the Azure CLI. Run `az login` first. |
 | `service-principal` | An app, with `tenant`, `client_id`, and a secret or certificate. |
 | `env` | An app, from `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`. |
 
-Countermark's own app isn't registered for Kusto or Log Analytics yet, so for KQL a person signs in through the Azure CLI rather than in the browser. The token is for `https://kusto.kusto.windows.net` on a Kusto database and `https://api.loganalytics.io` on a workspace.
+Browser sign-in works as it does for Fabric: the sign-in is saved, encrypted, for the next run, `auth.tenant` names your directory, and `countermark auth signout` forgets it. It asks only for a delegated read permission, never a write one:
+
+| Kind | Permission | Token scope |
+|---|---|---|
+| `kusto` | `user_impersonation` on Azure Data Explorer | `https://kusto.kusto.windows.net/user_impersonation`. It works on every cluster and Eventhouse on a `kusto.windows.net`, `kusto.fabric.microsoft.com` or `kusto.azuresynapse.net` address. For any other address, Countermark asks for the cluster's own, like `https://<cluster>/user_impersonation`. |
+| `loganalytics` | `Data.Read` on Log Analytics API | `https://api.loganalytics.io/Data.Read` |
+
+The Azure CLI and app sign-ins ask for `https://kusto.kusto.windows.net/.default` or `https://api.loganalytics.io/.default`. A CI job can't sign in as a person: use `azure-cli` with a federated credential, `service-principal` or `env` there. `countermark ci init` says so.
+
+### When your directory needs an admin
+
+Some directories don't let people consent to an app themselves. Then the sign-in stops, and `doctor` says what to ask an admin for: admin consent for the Countermark app, client ID `442b8782-aad0-464a-85e5-f3ec62769dd1`, for the permission above. The admin can grant it on this page, with your directory ID in place of `<directory ID>`:
+
+```text
+https://login.microsoftonline.com/<directory ID>/v2.0/adminconsent?client_id=442b8782-aad0-464a-85e5-f3ec62769dd1&scope=https://kusto.kusto.windows.net/user_impersonation&redirect_uri=http://localhost
+```
+
+For Log Analytics, the scope is `https://api.loganalytics.io/Data.Read`. Consent lets the app sign you in; it doesn't give access to data. You still need the role in [Permissions](#permissions). Until an admin consents, sign in with `azure-cli`.
 
 ## The read-only guard
 
@@ -151,7 +169,7 @@ Discovery also reads a retail calendar table, with 4-4-5, 4-5-4 or 5-4-4 periods
 countermark doctor
 ```
 
-`doctor` checks the sign-in, the connection, which of discovery's `.show` commands the sign-in may send, the read-only properties, and each measure.
+`doctor` checks the sign-in and, for browser sign-in, the app's read permission, then the connection, which of discovery's `.show` commands the sign-in may send, the read-only properties, and each measure.
 This is its output in a test run, from the integration test against the Kusto emulator in CI, which has no sign-in:
 
 ```text
@@ -183,10 +201,11 @@ Only aggregates come back: one number, or a short ranked list, per question, plu
 | Viewer (Database Viewer in Azure Data Explorer, Viewer on the KQL database in Fabric) | The database | To run queries and read the schema, functions and materialized views | Yes |
 | Log Analytics Reader | The workspace | To run queries and read the metadata | Yes |
 
+With browser sign-in, the Countermark app also needs the delegated permission in [Sign-in](#sign-in): `user_impersonation` on Azure Data Explorer, or `Data.Read` on Log Analytics API. You consent to it when you first sign in, or an admin does for the whole directory.
+
 ## Limitations
 
 - Public preview. Tested in CI against the Kusto emulator, and against a fake Log Analytics server built from the documented request and response shapes. Not yet run against a real cluster, Eventhouse or workspace.
-- A person signs in through the Azure CLI, not in the browser.
 - One table, materialized view or function per measure. A join comes from discovery, or write it in a function.
 - Discovery skips KQL it can't read with certainty, and says how many queries it skipped and why.
 - A fiscal year is named by the year it ends in.
