@@ -161,6 +161,8 @@ Discovery also reads a retail calendar table, with 4-4-5, 4-5-4 or 5-4-4 periods
 
 ## Questions from query history
 
+On Fabric Eventhouse, Countermark can't read query history yet, so it doesn't propose questions from it. Everything else works. See [#135](https://github.com/countermark-dev/countermark/issues/135).
+
 `gen --from-history` takes questions from `.show queries` on Azure Data Explorer and Fabric Eventhouse, read as KQL. That lists the queries your own sign-in ran, unless it's a database admin or monitor, so history covers only those. `gen` says so once per run. Log Analytics keeps no history Countermark can read, so there `--from-history` gives no questions. See [gen](/docs/commands/gen).
 
 ## Run your first test
@@ -331,7 +333,7 @@ With browser sign-in, the Countermark app also needs the delegated permission in
 ## Limitations
 
 - Generally available on Azure Data Explorer, Fabric Eventhouse and KQL databases, and Log Analytics workspaces: the [live runs](#a-live-run) passed on all three on December 21, 2026.
-- On a Fabric Eventhouse, discovery and `gen --from-history` read no query history: `.show queries` returned none of the earlier queries in the live run.
+- On Fabric Eventhouse, Countermark can't read query history yet, so it doesn't propose questions from it. Everything else works. See [#135](https://github.com/countermark-dev/countermark/issues/135).
 - Log Analytics keeps no query history Countermark can read. In a workspace with more than 50 tables, discovery counts rows only on tables a saved function names, so save a function on your table, or name the table in a measure.
 - One table, materialized view or function per measure. A join comes from discovery, or write it in a function.
 - Discovery skips KQL it can't read with certainty, and says how many queries it skipped and why.

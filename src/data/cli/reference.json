@@ -1310,7 +1310,7 @@
           },
           "kql": {
             "type": "object",
-            "description": "KQL, in public preview: a Fabric Eventhouse or KQL database, Azure Data Explorer (kind kusto: cluster, database), or an Azure Monitor Log Analytics workspace (kind loganalytics: workspace). Signs in with Microsoft Entra. Each query passes Countermark's KQL guard and is sent with Kusto's read-only request properties.",
+            "description": "KQL: a Fabric Eventhouse or KQL database, Azure Data Explorer (kind kusto: cluster, database), or an Azure Monitor Log Analytics workspace (kind loganalytics: workspace). Signs in with Microsoft Entra. Each query passes Countermark's KQL guard and is sent with Kusto's read-only request properties.",
             "properties": {
               "kind": {
                 "type": "string",
