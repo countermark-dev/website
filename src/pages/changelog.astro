@@ -15,6 +15,18 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.5.1">0.5.1, December 21, 2026</h2>
+<p>KQL on Fabric Eventhouse and on Log Analytics generally available after their live tests.</p>
+<h3>Fixed</h3>
+<ul>
+<li>The release stages said KQL on Fabric Eventhouse and KQL databases, and on Azure Monitor Log Analytics, was in Public preview with no live test yet. Both live tests passed on December 21, 2026 with Countermark 0.5.0 and browser sign-in, so all three KQL kinds are generally available. On an Eventhouse, with the full sample of 1,067,371 rows: <code>doctor</code> 17 ready, 157 tests, score 88, and <code>verify</code> found everything the same. On a Log Analytics workspace, with three months of the sample: <code>doctor</code> 14 ready, 175 tests, score 91, and <code>verify</code> the same. See <a href="/docs/kql#a-live-run">the live runs</a>.</li>
+<li>Discovery on Log Analytics proposed measures on, and grouped by, the columns Log Analytics adds to every table, such as <code>_BilledSize</code>. It now leaves out <code>TenantId</code>, <code>Type</code> and every column whose name starts with an underscore.</li>
+<li>A discovery message on large Log Analytics workspaces was missing a word.</li>
+<li>On Fabric Eventhouse, Countermark can't read query history yet, so it proposes no questions from it. Everything else works. The KQL docs now say so.</li>
+</ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.5.1`}>v0.5.1 on GitHub</a></p>
+
 <h2 id="v0.5.0">0.5.0, December 21, 2026</h2>
 <p>Browser sign-in for KQL, and KQL on Azure Data Explorer generally available after its live test.</p>
 <h3>Breaking</h3>

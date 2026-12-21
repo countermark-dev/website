@@ -161,6 +161,8 @@ Discovery also reads a retail calendar table, with 4-4-5, 4-5-4 or 5-4-4 periods
 
 ## Questions from query history
 
+On Fabric Eventhouse, Countermark can't read query history yet, so it doesn't propose questions from it. Everything else works. See [#135](https://github.com/countermark-dev/countermark/issues/135).
+
 `gen --from-history` takes questions from `.show queries` on Azure Data Explorer and Fabric Eventhouse, read as KQL. That lists the queries your own sign-in ran, unless it's a database admin or monitor, so history covers only those. `gen` says so once per run. Log Analytics keeps no history Countermark can read, so there `--from-history` gives no questions. See [gen](/docs/commands/gen).
 
 ## Run your first test
@@ -307,6 +309,14 @@ score=89 pass=124 fail=15 unclear=0 gate=0
   [ok] Score: same. 89, worked out again from the recorded answers; 175 verdicts checked against the right answers
 ```
 
+### On a Fabric Eventhouse
+
+The same test on an Eventhouse and its KQL database in a Fabric workspace on an F2 capacity, December 21, 2026, with the Countermark 0.5.0 release and browser sign-in. The database holds the same sample, loaded with `testdata/kql/create-eventhouse.sh`. `doctor` showed 17 checks ready, `gen` wrote 157 tests, and `run` scored 88: 22 pass and 3 fail among the scored tests, the answers the stand-in agent gets wrong on purpose. `verify` found the version, config, tests, data and score all the same. On an Eventhouse, `.show queries` returned none of the earlier queries, so no questions came from history. The outputs are in `testdata/kql/live-run-2026-12-21-eventhouse` in the CLI repo.
+
+### On a Log Analytics workspace
+
+The same test on a pay-as-you-go Log Analytics workspace with a daily cap of 0.1 GB, December 21, 2026, with the Countermark 0.5.0 release and browser sign-in. The workspace holds three months of the sample, 195,679 rows in `Sales_CL`, and the saved functions `NetSales` and `NetSalesBySegment`, made with `testdata/kql/create-loganalytics.sh`. Discovery proposed net sales from `NetSales`, grade B. `doctor` showed 14 checks ready, `gen` wrote 175 tests, and `run` scored 91: 32 pass and 3 fail among the scored tests. `verify` found the version, config, tests, data and score all the same. The outputs are in `testdata/kql/live-run-2026-12-21-loganalytics` in the CLI repo.
+
 ## What's read
 
 Only aggregates come back: one number, or a short ranked list, per question, plus the dates each measure covers. Rows stay in the database, and the right answers stay on your machine, in the tests file.
@@ -322,7 +332,9 @@ With browser sign-in, the Countermark app also needs the delegated permission in
 
 ## Limitations
 
-- Azure Data Explorer is generally available: the [live run](#a-live-run) passed on a free cluster on December 21, 2026. Fabric Eventhouse and KQL databases, and Log Analytics workspaces, are in Public preview: tested in CI against the Kusto emulator, and against a fake Log Analytics server built from the documented request and response shapes, with no live test yet.
+- Generally available on Azure Data Explorer, Fabric Eventhouse and KQL databases, and Log Analytics workspaces: the [live runs](#a-live-run) passed on all three on December 21, 2026.
+- On Fabric Eventhouse, Countermark can't read query history yet, so it doesn't propose questions from it. Everything else works. See [#135](https://github.com/countermark-dev/countermark/issues/135).
+- Log Analytics keeps no query history Countermark can read. In a workspace with more than 50 tables, discovery counts rows only on tables a saved function names, so save a function on your table, or name the table in a measure.
 - One table, materialized view or function per measure. A join comes from discovery, or write it in a function.
 - Discovery skips KQL it can't read with certainty, and says how many queries it skipped and why.
 - A fiscal year is named by the year it ends in.

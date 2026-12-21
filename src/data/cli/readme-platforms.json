@@ -69,7 +69,7 @@
     "id": "kql",
     "name": "KQL: Fabric Eventhouse and KQL databases, Azure Data Explorer, Azure Monitor Log Analytics",
     "stage": "Generally available",
-    "limitations": "Azure Data Explorer is generally available: the live test passed on a free cluster on December 21, 2026. Fabric Eventhouse and KQL databases, and Azure Monitor Log Analytics, are Public preview: no live test yet. Signs in with Microsoft Entra in the browser (the default), through the Azure CLI, a service principal or env. Every query passes a KQL read-only guard and is sent with Kusto's read-only request properties. Read-only."
+    "limitations": "Generally available on all three: the live tests passed on December 21, 2026, on a free Azure Data Explorer cluster, an Eventhouse in a Fabric workspace and a Log Analytics workspace. Signs in with Microsoft Entra in the browser (the default), through the Azure CLI, a service principal or env. Every query passes a KQL read-only guard and is sent with Kusto's read-only request properties. Read-only."
   },
   {
     "id": "files",
