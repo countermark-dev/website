@@ -69,7 +69,7 @@
     "id": "kql",
     "name": "KQL: Fabric Eventhouse and KQL databases, Azure Data Explorer, Azure Monitor Log Analytics",
     "stage": "Public preview",
-    "limitations": "Signs in with Microsoft Entra through the Azure CLI, a service principal or env. Every query passes a KQL read-only guard and is sent with Kusto's read-only request properties. Checked against the Kusto emulator and a fake Log Analytics server in CI, not yet against a real cluster or workspace. Read-only."
+    "limitations": "Signs in with Microsoft Entra in the browser (the default), through the Azure CLI, a service principal or env. Every query passes a KQL read-only guard and is sent with Kusto's read-only request properties. Checked against the Kusto emulator and a fake Log Analytics server in CI, not yet against a real cluster or workspace. Read-only."
   },
   {
     "id": "files",
