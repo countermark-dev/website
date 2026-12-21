@@ -15,6 +15,28 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.5.0">0.5.0, December 21, 2026</h2>
+<p>Browser sign-in for KQL, and KQL on Azure Data Explorer generally available after its live test.</p>
+<h3>Breaking</h3>
+<ul>
+<li>KQL with no <code>auth.method</code>, or <code>user</code>, used to sign in through the Azure CLI. It now signs in in the browser. To keep the Azure CLI, set <code>auth: {'{ method: azure-cli }'}</code> under <code>engine.kql</code>. <code>ci init</code> says so for KQL.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li>Browser sign-in for KQL. <code>auth: {'{ method: user }'}</code>, the default, now signs in to Azure Data Explorer, Fabric Eventhouses and KQL databases, and Log Analytics workspaces in the browser, as Fabric does: the same saved sign-in, <code>auth.tenant</code>, time limit, device code when there's no browser, and <code>countermark auth signout</code>. It asks only for read permission: <code>user_impersonation</code> on Azure Data Explorer, or <code>Data.Read</code> on the Log Analytics API. <code>doctor</code> names the permission, the role on the data that's also needed, and, when your directory needs an admin to consent, what to ask for and the admin consent link. <code>init --engine kql</code> uses it unless you pass <code>--auth</code>. <code>azure-cli</code>, <code>service-principal</code> and <code>env</code> still work. See <a href="/docs/kql#sign-in">Sign-in</a>.</li>
+<li>Scripts for the KQL live test in <code>testdata/kql</code>: load the Online Retail II sample into a free Azure Data Explorer cluster or a Fabric Eventhouse, or set up a Log Analytics workspace with a daily cap and load a three-month slice there, then run init with discovery, doctor, gen, run and verify against a stand-in agent. Two manual workflows make the sample (<code>kql-sample.yml</code>) and build countermark.exe and the stand-in agent for Windows (<code>kql-live-bin.yml</code>). Countermark itself still only reads.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>KQL on Azure Data Explorer is generally available. The live test passed on a free Azure Data Explorer cluster on December 21, 2026, signed in in the browser, on the Online Retail II sample of 1,067,371 rows: <code>doctor</code>, <code>init</code> with discovery, <code>gen</code>, <code>run</code> against a stand-in agent, and <code>verify</code>, which found the version, config, tests, data and score all the same. Fabric Eventhouse and KQL databases, and Azure Monitor Log Analytics, stay in Public preview: they have no live test yet. See <a href="/docs/kql#a-live-run">the live run</a>.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Discovery declined tables whose date column has capitals in its name, like <code>InvoiceDate</code>, saying the column had no values, on KQL and on SQL Server, Postgres, BigQuery and DuckDB. Column names now match without case there too. The KQL live test found it. Edge case 075 covers it. See <a href="/docs/edge-cases">Edge cases</a>.</li>
+</ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.5.0`}>v0.5.0 on GitHub</a></p>
+
 <h2 id="v0.4.0">0.4.0, December 20, 2026</h2>
 <p>Power BI report visuals and Databricks AI/BI dashboards as sources of truth, KQL in Public preview, questions from query history, phrasing checks and retail calendars.</p>
 <h3>Added</h3>

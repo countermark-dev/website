@@ -1010,5 +1010,21 @@
     "kind": "report",
     "dir": "testdata/edge-cases/074-report-top-n-filter",
     "test": "TestEdgeCases/074-report-top-n-filter"
+  },
+  {
+    "id": 75,
+    "slug": "mixed-case-names",
+    "title": "Column names with capitals",
+    "description": "A sales table names its columns InvoiceNo, InvoiceDate, Country and Amount, as exports from many tools do.",
+    "trap": "Names match without case in discovery, so a lookup that keeps the capitals reads InvoiceDate as having no values and declines the table.",
+    "must": "Read InvoiceDate's values, propose Amount with InvoiceDate as its date, and offer Country as a dimension.",
+    "kind": "discovery",
+    "dir": "testdata/edge-cases/075-mixed-case-names",
+    "test": "TestEdgeCases/075-mixed-case-names",
+    "databases": [
+      "Postgres 17",
+      "SQL Server",
+      "DuckDB"
+    ]
   }
 ]

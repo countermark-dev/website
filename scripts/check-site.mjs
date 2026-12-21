@@ -148,6 +148,7 @@ const allowedIds = new Set([
   '78c0d931-6437-407d-a8ee-f0aad7539e65',
   '00000000-0001-0000-0000-000000000000',
   '04b07795-8ddb-461a-bbee-02f9e1bf7b46', // the Azure CLI's public client ID, in the Fabric docs
+  '442b8782-aad0-464a-85e5-f3ec62769dd1', // Countermark's own public client ID, in the KQL docs' admin consent link
 ]);
 const secrets = [
   [/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, 'an ID that could be a tenant or subscription'],

@@ -1339,7 +1339,7 @@
               },
               "auth": {
                 "type": "object",
-                "description": "method azure-cli (after az login), service-principal or env: Microsoft Entra, as for Fabric. user, the default, signs in through the Azure CLI for KQL."
+                "description": "method user (the default): browser sign-in with Microsoft Entra, as for Fabric, asking only for read permission. Or azure-cli (after az login), service-principal or env."
               },
               "measures": {
                 "$ref": "#/properties/engine/$defs/measures"
@@ -2609,7 +2609,7 @@
         "KQL signs in with Microsoft Entra."
       ],
       "fix": [
-        "use --auth azure-cli (after az login), service-principal or env"
+        "leave out --auth for browser sign-in, or use --auth azure-cli (after az login), service-principal or env"
       ]
     },
     {
@@ -3815,7 +3815,7 @@
       "kind": "config",
       "title": "engine.kql.auth.method … doesn't work with KQL",
       "fix": [
-        "use azure-cli (after az login), service-principal or env: KQL signs in with Microsoft Entra"
+        "use user (browser sign-in, the default), azure-cli (after az login), service-principal or env: KQL signs in with Microsoft Entra"
       ]
     },
     {

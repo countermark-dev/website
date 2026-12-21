@@ -185,7 +185,7 @@ engine:
   kql:
     cluster: https://mycluster.westeurope.kusto.windows.net
     database: Sales
-    auth: { method: azure-cli }
+    auth: { method: user }
     measures:
       - name: revenue
         expr: sum(Amount)
@@ -196,7 +196,7 @@ engine:
         filter: Status != "Cancelled"
 ```
 
-For a Log Analytics workspace, write `kind: loganalytics` and `workspace: <workspace ID>` in place of `cluster` and `database`. It signs in with Microsoft Entra through the Azure CLI, a service principal or `env`. See [KQL](/docs/kql).
+For a Log Analytics workspace, write `kind: loganalytics` and `workspace: <workspace ID>` in place of `cluster` and `database`. It signs in with Microsoft Entra in the browser (the default), through the Azure CLI, a service principal or `env`. See [KQL](/docs/kql).
 
 ### Files
 
