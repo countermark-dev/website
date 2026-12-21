@@ -15,7 +15,7 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
-<h2 id="v0.5.0">0.5.0, upcoming</h2>
+<h2 id="v0.5.0">0.5.0, December 21, 2026</h2>
 <p>Browser sign-in for KQL, and KQL on Azure Data Explorer generally available after its live test.</p>
 <h3>Breaking</h3>
 <ul>
@@ -34,6 +34,8 @@ const ga = platforms.stages.ga.name;
 <ul>
 <li>Discovery declined tables whose date column has capitals in its name, like <code>InvoiceDate</code>, saying the column had no values, on KQL and on SQL Server, Postgres, BigQuery and DuckDB. Column names now match without case there too. The KQL live test found it. Edge case 075 covers it. See <a href="/docs/edge-cases">Edge cases</a>.</li>
 </ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.5.0`}>v0.5.0 on GitHub</a></p>
 
 <h2 id="v0.4.0">0.4.0, December 20, 2026</h2>
 <p>Power BI report visuals and Databricks AI/BI dashboards as sources of truth, KQL in Public preview, questions from query history, phrasing checks and retail calendars.</p>
