@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { email } from '../site.config';
+---
+<Base title="Licence · Countermark" description="Licences for Countermark: the open source CLI and Countermark for Fabric.">
+<PageHero eyebrow="Licence" title="Licences." lede="The Countermark CLI is open source under the Apache License 2.0. The licence for Countermark for Fabric will be published on this page." />
+<div class="wrap pbody prose">
+<h2>The Countermark CLI</h2>
+<p>The CLI, its GitHub Action and its packages are under the Apache License 2.0. See <a href="/open-source">open source</a>.</p>
+<h2>Countermark for Fabric</h2>
+<p>Countermark for Fabric is in development. Its licence terms will appear here, and with its Microsoft Marketplace listing, before anyone can install it.</p>
+<h2>Questions</h2>
+<p>Email <a href={`mailto:${email.hello}`}>{email.hello}</a>.</p>
+</div>
+</Base>
