@@ -8,7 +8,7 @@ export const tagline = 'Tests for data agents';
 export const person = 'Abdulrafiu Izuafa';
 // The owner, named only in the footer's legal line and on the contact and
 // privacy pages.
-export const company = 'Izusoft Technologies';
+export const company = 'Izusoft Technologies Limited';
 export const copyrightHolder: string = company;
 
 // Search engines. While false, every page has noindex, every response has
@@ -34,9 +34,11 @@ export const email = {
   security: 'security@countermark.sh',
   privacy: 'privacy@countermark.sh',
   conduct: 'hello@countermark.sh',
+  // Tickets from the Fabric item's Support dialog, and support by email.
+  support: 'support@countermark.sh',
 };
 
-/** The footer's legal line, for example "© 2026 Izusoft Technologies. Countermark is open source under the Apache 2.0 licence." */
+/** The footer's legal line, for example "© 2026 Izusoft Technologies Limited. Countermark is open source under the Apache 2.0 licence." */
 export function copyrightLine(on: Date = new Date()): string {
   return `© ${on.getUTCFullYear()} ${copyrightHolder}. Countermark is open source under the Apache 2.0 licence.`;
 }

@@ -1,0 +1,69 @@
+---
+// How to get support: a ticket from the Fabric item or by email, what to
+// include, and how fast each plan gets a reply (src/data/support.ts).
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { email } from '../site.config';
+import { supportTerms } from '../data/support';
+---
+<Base title="Support · Countermark" description="How to open a support ticket for Countermark, what to include, and how fast each plan gets a reply.">
+<PageHero eyebrow="Support" title="Get help with Countermark." lede="Open a ticket from Countermark for Fabric or by email. Say what happened and what you expected, and we reply at the address you give." />
+<div class="wrap pbody">
+<h2 class="sec" id="open">Open a ticket</h2>
+<div class="facts">
+<div><h3><Icon name="chat" size={18} /> From Countermark for Fabric</h3><p>In an Agent check, select <strong>Get help</strong> on the ribbon. The Contact support dialog shows every field before it goes: the subject, what happened, the address we reply to, and the diagnostic bundle. Change or remove anything, then send. You get a ticket number.</p></div>
+<div><h3><Icon name="user" size={18} /> By email</h3><p>Email <a href={`mailto:${email.support}`}>{email.support}</a>. Use it when you'd rather write to us, or when the dialog can't send.</p></div>
+<div><h3><Icon name="terminal" size={18} /> For the open source CLI</h3><p>Questions, bugs and platform requests for the CLI go on GitHub, so the answer helps the next person. See <a href="/community">Community</a>.</p></div>
+</div>
+
+<div class="prose">
+<h2 id="include">What to include</h2>
+<ul>
+<li>What you did, what you expected, and what you saw instead.</li>
+<li>The error code the item showed, if it showed one.</li>
+<li>For the CLI, the output of <code>countermark version</code> and <code>countermark doctor --json</code>, with company names and data removed.</li>
+</ul>
+<p>Leave out questions, answers, table names and data. We don't need them to find the problem.</p>
+<h3 id="bundle">The diagnostic bundle</h3>
+<p>The Contact support dialog adds a diagnostic bundle to the ticket. It holds versions and error codes only: the version of Countermark for Fabric, the engine version it expects and the one in cm_env, the runner build, your plan, and the codes of problems the item showed. It never contains customer data: no names, questions, answers, tables or data from your Fabric tenant. You can edit or remove any line before you send.</p>
+</div>
+
+<h2 class="sec" id="times">Response times</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-labelledby="times">
+<table>
+<caption class="sr">How fast each plan gets a reply</caption>
+<thead><tr><th scope="col">Plan</th><th scope="col">Support</th></tr></thead>
+<tbody>
+{supportTerms.map((t) => <tr><th scope="row">{t.plan}</th><td>{t.reply}</td></tr>)}
+</tbody>
+</table>
+</div>
+<p class="small">What each plan includes is on the <a href="/fabric#plans">Countermark for Fabric</a> page.</p>
+
+<div class="prose">
+<h2 id="docs">Find it in the docs</h2>
+<ul>
+<li><a href="/docs/troubleshooting">Troubleshooting</a>: every message the CLI prints, with its fix.</li>
+<li><a href="/docs/faq">FAQ</a>: answers to common questions.</li>
+<li><a href="/docs/get-help">Get help</a>: where to ask and what to include.</li>
+<li><a href="/docs/fabric">Microsoft Fabric and Power BI</a>: permissions and sign-in for Fabric data agents.</li>
+</ul>
+<p>Security problems go to <a href={`mailto:${email.security}`}>{email.security}</a>, not to support. See <a href="/security">Security</a>.</p>
+</div>
+</div>
+<style>
+  .sec { margin: 2.6rem 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
+  .sec:first-child { margin-top: 0; }
+  .facts h3 { display: flex; align-items: center; gap: .5rem; }
+  .prose { margin-top: 1rem; }
+  .tablewrap { max-width: 44rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  td { color: var(--ink2); }
+  .tablewrap + .small { margin-top: .8rem; }
+</style>
+</Base>

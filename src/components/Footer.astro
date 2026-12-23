@@ -1,10 +1,10 @@
 ---
 import Logo from './Logo.astro';
-import { copyrightLine, person, launched, repoUrl, youtubeUrl, email } from '../site.config';
+import { company, copyrightLine, person, launched, repoUrl, youtubeUrl, email } from '../site.config';
 const cols = [
-  { h: 'Product', links: [['/#try', 'Demo'], ['/platforms', 'Platforms'], ['/example-report', 'Example report'], ['/download', 'Download'], ['/changelog', 'Changelog'], ['/roadmap', 'Roadmap']] },
+  { h: 'Product', links: [['/#try', 'Demo'], ['/platforms', 'Platforms'], ['/fabric', 'Countermark for Fabric'], ['/example-report', 'Example report'], ['/download', 'Download'], ['/changelog', 'Changelog'], ['/roadmap', 'Roadmap']] },
   { h: 'Docs', links: [['/docs', 'Docs home'], ['/docs/quickstart', 'Quickstart'], ['/docs/commands', 'CLI reference'], ['/docs/github-actions', 'GitHub Actions'], ['/docs/troubleshooting', 'Troubleshooting'], ['/docs/get-help', 'Get help']] },
-  { h: 'Trust', links: [['/security', 'Security'], ['/privacy', 'Privacy'], ['/accessibility', 'Accessibility'], ['/contact', 'Contact']] },
+  { h: 'Trust', links: [['/security', 'Security'], ['/privacy', 'Privacy'], ['/accessibility', 'Accessibility'], ['/support', 'Support'], ['/contact', 'Contact']] },
   { h: 'Project', links: [['/open-source', 'Open source'], ['/community', 'Community'], ['/brand', 'Brand'], ['/cite', 'Cite'], ...(launched ? [[repoUrl, 'GitHub']] : []), [youtubeUrl, 'YouTube']] },
 ];
 ---
@@ -19,6 +19,6 @@ const cols = [
         <div><h2>{c.h.toUpperCase()}</h2><ul>{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></div>
       ))}
     </nav>
-    <p class="legal">{copyrightLine()} Countermark is a trademark of Izusoft Technologies.</p>
+    <p class="legal">{copyrightLine()} Countermark is a trademark of {company}.</p>
   </div>
 </footer>

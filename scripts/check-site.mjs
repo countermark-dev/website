@@ -25,10 +25,10 @@ const SITE = 'https://countermark.sh';
 const config = readFileSync('src/site.config.ts', 'utf8');
 const launched = /export const launched = true;/.test(config);
 // Set to true in site.config.ts once mail to countermark.sh is delivered.
-// Four entries (hello, security, privacy, conduct); conduct reports go to hello.
+// Five entries (hello, security, privacy, conduct, support); conduct reports go to hello.
 const addressList = [...config.matchAll(/'([a-z]+@countermark\.sh)'/g)].map((m) => m[1]);
 const mailboxes = new Set(addressList);
-if (addressList.length !== 4) { console.error(`src/site.config.ts should list 4 addresses; found ${addressList.length}.`); process.exit(2); }
+if (addressList.length !== 5) { console.error(`src/site.config.ts should list 5 addresses; found ${addressList.length}.`); process.exit(2); }
 
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);

@@ -135,6 +135,38 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
+  # Screenshots for review: the live site (before) and this build (after),
+  # light and dark, at 375, 768, 1280 and 1600 pixels, with axe on each.
+  screens:
+    name: screenshots
+    needs: site
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Before and after, light and dark, four widths
+        run: node scripts/screenshots.mjs screenshots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 14
+
   # main goes to the live site. A pull request from this repo goes to a
   # preview (the Free plan has 3; preview-close.yml frees one when the pull
   # request closes). Forks and Dependabot get no preview: no secrets.
