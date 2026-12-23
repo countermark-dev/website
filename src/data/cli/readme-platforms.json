@@ -3,7 +3,7 @@
     "id": "fabric",
     "name": "Microsoft Fabric and Power BI data agents",
     "stage": "Generally available",
-    "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse sources are untested."
+    "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse and KQL database sources are untested live."
   },
   {
     "id": "databricks",

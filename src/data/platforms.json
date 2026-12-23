@@ -27,7 +27,7 @@
       "tile": "teal",
       "vendor": "Microsoft",
       "stage": "ga",
-      "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse sources are untested.",
+      "limitations": "In CI with a service principal, data agents answer only on lakehouse sources, not semantic model sources. Warehouse and KQL database sources are untested live.",
       "benefit": "Check a Fabric data agent against its own semantic model, example queries and lakehouse tables.",
       "truth": "DAX on your semantic model",
       "asks": "Your Fabric data agent",

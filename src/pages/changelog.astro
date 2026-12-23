@@ -15,6 +15,24 @@ const ga = platforms.stages.ga.name;
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<h2 id="v0.6.1">0.6.1, December 23, 2026</h2>
+<p>KQL database sources of Fabric data agents, and a token for each source.</p>
+<h3>Breaking</h3>
+<ul>
+<li>With <code>auth.method: token</code>, a config from 0.6.0 that sets only <code>token_env</code> no longer works against a Fabric lakehouse SQL endpoint or warehouse, SQL Server or Azure SQL, or Kusto. Add <code>sql_token_env</code> for SQL or <code>kusto_token_env</code> for Kusto. See <a href="/docs/sign-in">Sign in</a>.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li>A Fabric data agent's KQL database sources are now read. Before, they were left out without a word. Countermark reads each one with the same KQL engine as <code>engine: kql</code>, in table mode (grade C), read-only. <code>doctor</code> lists each KQL database with its own sign-in line and its tables.</li>
+<li><code>auth.token_env_by_source</code>, for <code>auth.method: token</code>, names the variable that holds the token for one source's queries, like <code>token_env_by_source: &#123; Logs: CM_LOGS_TOKEN &#125;</code>.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>With <code>auth.method: token</code>, a request to SQL, Kusto or Log Analytics with no variable named for it is now an error that names the setting to add. Before, the token in <code>token_env</code> was sent instead, and the service turned it away with a 401 that didn't say why. <code>init --auth token</code> now names <code>CM_SQL_TOKEN</code> for <code>--engine sqlserver</code> and <code>CM_KUSTO_TOKEN</code> for <code>--engine kql</code>.</li>
+</ul>
+
+<p><a href={`${repoUrl}/releases/tag/v0.6.1`}>v0.6.1 on GitHub</a></p>
+
 <h2 id="v0.6.0">0.6.0, December 23, 2026</h2>
 <p>Trusted measure definitions for lakehouses, warehouses and KQL databases, token sign-in, and questions that read as English.</p>
 <h3>Added</h3>

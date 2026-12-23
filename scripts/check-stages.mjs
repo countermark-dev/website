@@ -71,7 +71,7 @@ for (const f of files) {
   }
   if (page.startsWith('/changelog')) continue; // history keeps the words of its day
   const text = visible(html);
-  if (/tested live/i.test(text)) fail(page, 'uses "Tested live"; use the release stages');
+  if (/\btested live/i.test(text)) fail(page, 'uses "Tested live"; use the release stages');
   if (/\(public preview\)|\(later\)/i.test(text)) fail(page, 'a name carries "(public preview)" or "(later)"; use the stage pill');
   if (/Not in v0\.1/.test(text)) fail(page, 'stale "Not in v0.1"');
   for (const p of data.platforms) {
