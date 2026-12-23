@@ -1297,7 +1297,7 @@
               },
               "auth": {
                 "type": "object",
-                "description": "method password (user and password: ${ENV}), azure-cli, user, service-principal, env or token (token_env names the variable)."
+                "description": "method password (user and password: ${ENV}), azure-cli, user, service-principal, env or token (sql_token_env names the variable)."
               },
               "measures": {
                 "$ref": "#/properties/engine/$defs/measures"
@@ -1414,7 +1414,7 @@
               },
               "auth": {
                 "type": "object",
-                "description": "method user (the default): browser sign-in with Microsoft Entra, as for Fabric, asking only for read permission. Or azure-cli (after az login), service-principal, env or token (token_env names the variable)."
+                "description": "method user (the default): browser sign-in with Microsoft Entra, as for Fabric, asking only for read permission. Or azure-cli (after az login), service-principal, env or token (kusto_token_env names the variable)."
               },
               "measures": {
                 "$ref": "#/properties/engine/$defs/measures"
@@ -1712,17 +1712,25 @@
           "token_env": {
             "type": "string",
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-            "description": "method token on Microsoft Entra (Fabric, Power BI, SQL Server, KQL): the name of the environment variable that holds an access token, never the token. Used for Fabric and Power BI, and for any resource the other two don't cover."
+            "description": "method token on Microsoft Entra (Fabric, Power BI, SQL Server, KQL): the name of the environment variable that holds an access token, never the token. Used for Fabric and Power BI, and for any resource other than SQL and Kusto."
           },
           "sql_token_env": {
             "type": "string",
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-            "description": "method token: the name of the environment variable that holds a token for https://database.windows.net. Optional: token_env is used when it isn't set."
+            "description": "method token: the name of the environment variable that holds a token for https://database.windows.net: SQL Server and Azure SQL with Microsoft Entra, and the Fabric SQL endpoints. Needed for those: the token in token_env is never sent there."
           },
           "kusto_token_env": {
             "type": "string",
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-            "description": "method token: the name of the environment variable that holds a token for Kusto, Fabric Eventhouses and Log Analytics. Optional: token_env is used when it isn't set."
+            "description": "method token: the name of the environment variable that holds a token for Kusto, Fabric Eventhouses and KQL databases, and Log Analytics. Needed for those: the token in token_env is never sent there."
+          },
+          "token_env_by_source": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "description": "method token: a source's name, as the data agent names it, to the environment variable that holds the token for that source's queries, like { Logs: CM_LOGS_TOKEN }. It wins over token_env, sql_token_env and kusto_token_env for that source. Finding items and reading definitions in Fabric still use token_env."
           },
           "password": {
             "type": "string",
@@ -3467,6 +3475,15 @@
       "area": "Fabric and Power BI",
       "file": "internal/platform/fabric.go",
       "kind": "config",
+      "title": "auth.token_env_by_source isn't a list of sources",
+      "fix": [
+        "write each source's name and the variable that holds its token, like token_env_by_source: { Logs: CM_LOGS_TOKEN }"
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "config",
       "title": "measures for model … isn't a list",
       "fix": [
         "write it like measures: [Revenue, Orders]"
@@ -3648,6 +3665,29 @@
       ],
       "fix": [
         "Check that port 1433 is open to *.datawarehouse.fabric.microsoft.com and that you can read …."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… found",
+      "what": "…",
+      "fix": [
+        "Check that the data agent's KQL database … still exists and that you can read it."
+      ]
+    },
+    {
+      "area": "Fabric and Power BI",
+      "file": "internal/platform/fabric.go",
+      "kind": "check",
+      "title": "… answers",
+      "what": "…",
+      "why": [
+        "Table mode reads the database schema with .show database schema, and sends read-only KQL to the query URI."
+      ],
+      "fix": [
+        "Give your account the Viewer role on … in Fabric."
       ]
     },
     {
