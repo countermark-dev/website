@@ -8,6 +8,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaOrigin } from '../data/media.ts';
+import { apiOrigin } from '../data/api.ts';
 
 function htmlFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -69,7 +70,8 @@ export function config({ indexing, scriptHashes }) {
     `media-src 'self' ${mediaOrigin}`,
     "font-src 'self' data:", // Vite inlines small font files as data: URLs
     // pv.js sends one page view to this site's own /api/pv (see /privacy).
-    "connect-src 'self'",
+    // /partners sends an application to Countermark's own service.
+    `connect-src 'self' ${apiOrigin}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

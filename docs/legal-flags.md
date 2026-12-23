@@ -19,13 +19,16 @@ the site.
 
 ## /partners
 
-**Current text:** none. There is no /partners page: no
-`src/pages/partners.astro`, no redirect, and countermark.sh/partners gives
-the 404 page.
+**Current text:** before this pull request there was no /partners page
+(countermark.sh/partners gave the 404 page). This pull request adds one:
+the Partner plan in brief, and an application form that sends the company
+name, Microsoft Partner ID, tenant ID, contact name and contact email to
+Countermark's service. The page makes no legal or privacy statement.
 
-**What seems missing:** a page for Microsoft partners on the Partner plan:
-what the plan is, who the customer is (the partner, or each client), what
-we hold about a partner and its clients, and who gets support.
+**What seems missing:** who the customer is (the partner, or each client),
+what we hold about a partner and its clients, what happens to an
+application's details (the service stores them, and emails us and the
+contact), how long they are kept, and who gets support.
 
 **Suggested wording, for the owner's review:**
 
@@ -35,8 +38,15 @@ we hold about a partner and its clients, and who gets support.
 > client's own Fabric tenant, and their Fabric data never leaves it. For
 > each client we hold the same business data as for any organization: the
 > tenant ID, the plan, check counts, versions, contact emails, support
-> tickets and an audit log. Support is for the partner, who supports their
-> clients.
+> tickets and an audit log. If a client's admin chooses to share scores
+> with the partner, we also hold each shared run's score, pass mark and
+> time, and the Agent check's name. Support is for the partner, who
+> supports their clients.
+>
+> When you apply, we keep the details you send: your company's name, its
+> Microsoft Partner ID and tenant ID, and the contact's name and email. We
+> use them to decide the application and to run the Partner plan.
+> [Retention period, for the owner to fill in.]
 
 ## /privacy
 
@@ -66,7 +76,28 @@ Countermark CLI":
 > support tickets, and an audit log of changes to your plan. [How long each
 > is kept, and where it is stored, for the owner to fill in.]
 
-### 2. Support tickets
+### 2. Partner applications and shared scores
+
+**Current text:** none about either.
+
+**What seems missing:** the /partners form sends a contact's name and
+email, and the company's Partner ID and tenant ID, to Countermark's
+service. And when a client turns on score sharing, the item sends each
+run's score, pass mark, time and the Agent check's name to our service for
+the partner (`shareScore` in the fabric-workload item).
+
+**Suggested wording, for the owner's review:**
+
+> **Partners**
+>
+> When a Microsoft partner applies at /partners, we keep the details on
+> the form: the company's name, Microsoft Partner ID and tenant ID, and the
+> contact's name and email. When a partner's client chooses to share
+> scores, we hold each shared run's score, pass mark and time, and the
+> Agent check's name, so the partner can see them. [Retention period, for
+> the owner to fill in.]
+
+### 3. Support tickets
 
 **Current text:** none about support.
 
@@ -81,7 +112,7 @@ and error codes only), and for how long.
 > versions and error codes only. [Retention period, for the owner to fill
 > in.]
 
-### 3. "We don't run ads or sell anything."
+### 4. "We don't run ads or sell anything."
 
 **Current text:** "countermark.sh sets no cookies and loads no third-party
 scripts, fonts or images. Every file comes from this site, except the demo
@@ -93,7 +124,7 @@ anything" may read as untrue. It may mean "we don't sell your data".
 **Suggested wording, for the owner's review:** "We don't run ads, and we
 don't sell data about you."
 
-### 4. "Who we are"
+### 5. "Who we are"
 
 **Current text:** "Countermark and countermark.sh are run by Izusoft
 Technologies Limited. For any question about privacy, email
@@ -150,3 +181,4 @@ yes or a change.
 | Enterprise response time | "As agreed in the contract" | `src/data/support.ts` | Proposal, not confirmed |
 | Support address | support@countermark.sh | `email.support` in `src/site.config.ts` | Check that ImprovMX forwards it |
 | Marketplace link | Not shown | `marketplaceUrl` in `src/data/fabric.ts` | Empty until the listing is live |
+| Partner price wording | "$99 per client tenant per month" | `src/data/fabric.ts` | The glossary and the Partner Center doc say per client tenant; the request for /partners said "$99 a month" |

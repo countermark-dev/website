@@ -6,7 +6,7 @@
 //
 //   node scripts/screenshots.mjs [out-folder]     (after npm run build)
 //
-// SHOT_PAGES=/support,/fabric picks the pages; a missing page is the 404.
+// SHOT_PAGES=/support,/fabric,/partners picks the pages; a missing page is the 404.
 // BEFORE_URL is the site to compare with (default https://countermark.sh).
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, appendFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const DIST = 'dist';
 const out = process.argv[2] ?? 'screenshots';
 const before = (process.env.BEFORE_URL ?? 'https://countermark.sh').replace(/\/$/, '');
-const pages = (process.env.SHOT_PAGES ?? '/support,/fabric,/no-such-page').split(',').map((p) => p.trim()).filter(Boolean);
+const pages = (process.env.SHOT_PAGES ?? '/support,/fabric,/partners,/no-such-page').split(',').map((p) => p.trim()).filter(Boolean);
 const nameOf = (p) => (p === '/no-such-page' ? '404' : p.replace(/^\//, '').replace(/\//g, '-') || 'home');
 const widths = [375, 768, 1280, 1600];
 const themes = ['light', 'dark'];

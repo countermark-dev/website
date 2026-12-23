@@ -1,0 +1,83 @@
+---
+// The partner application. The form is checked here first, then sent as
+// JSON to Countermark's service (src/scripts/partner-form.ts), which checks
+// it again with the same rules.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { email } from '../site.config';
+import { partnerApplyUrl } from '../data/api';
+import { plans } from '../data/fabric';
+
+const partner = plans.find((p) => p.id === 'partner')!;
+const fields = [
+  { id: 'company', label: 'Company name', type: 'text', auto: 'organization', hint: 'Your company, as it appears in Partner Center.' },
+  { id: 'mpnId', label: 'Microsoft Partner ID', type: 'text', auto: 'off', mode: 'numeric', hint: '6 to 10 digits, from Partner Center.' },
+  { id: 'tenantId', label: 'Microsoft Entra tenant ID', type: 'text', auto: 'off', hint: 'Your organization\'s tenant ID. In the Azure portal, open Microsoft Entra ID: it\'s on the Overview page.' },
+  { id: 'contactName', label: 'Your name', type: 'text', auto: 'name', hint: 'The person we write to about the application.' },
+  { id: 'contactEmail', label: 'Your work email', type: 'email', auto: 'email', hint: 'We email the decision to this address.' },
+];
+---
+<Base title="Partners · Countermark" description="Apply for the Countermark Partner plan: Countermark for Fabric for Microsoft partners who test data agents for their clients.">
+<PageHero eyebrow="Partners" title="Run Countermark for your clients." lede="The Partner plan is for Microsoft partners who test their clients' Fabric data agents with Countermark for Fabric. Apply below, and we'll email you when it's decided." />
+<div class="wrap pbody">
+<h2 class="sec" id="plan">The Partner plan</h2>
+<div class="facts">
+<div><h3>{partner.price}</h3><p>Each client gets its own subscription, with 5 checks.</p></div>
+<div><h3>A private plan</h3><p>Partner is a private plan on Microsoft Marketplace. Once we approve your application, your organization can buy it for each client.</p></div>
+<div><h3>Your clients' data stays with them</h3><p>Each client's Agent checks run in the client's own Fabric tenant. The client's admin approves the plan, and chooses whether to share check scores with you.</p></div>
+</div>
+<p class="intro">What Countermark for Fabric does, the permissions it needs and the other plans are on the <a href="/fabric">Countermark for Fabric</a> page.</p>
+
+<h2 class="sec" id="apply">Apply</h2>
+<div class="applybox">
+<noscript><p>The form needs JavaScript. Without it, email <a href={`mailto:${email.support}`}>{email.support}</a> with the details below.</p></noscript>
+<form class="apply js-only" novalidate data-api={partnerApplyUrl} aria-labelledby="apply">
+{fields.map((f) => (
+<div class="field">
+<label for={f.id}>{f.label}</label>
+<p class="hint" id={`${f.id}-hint`}>{f.hint}</p>
+<input id={f.id} name={f.id} type={f.type} autocomplete={f.auto} inputmode={f.mode} required aria-describedby={`${f.id}-hint ${f.id}-err`} spellcheck="false" />
+<p class="ferr" id={`${f.id}-err`} hidden></p>
+</div>
+))}
+<div class="sr hp" aria-hidden="true">
+<label for="website">Leave this empty</label>
+<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+</div>
+<button type="submit" class="btn primary">Send the application</button>
+</form>
+<div class="note err" id="apply-error" role="alert" tabindex="-1" hidden></div>
+<p class="note ok" id="apply-status" role="status" aria-live="polite" tabindex="-1"></p>
+</div>
+<p class="small">Questions about the Partner plan? See <a href="/support">Support</a>.</p>
+</div>
+<script>
+  import { partnerForm } from '../scripts/partner-form';
+  const form = document.querySelector<HTMLFormElement>('form.apply');
+  if (form) partnerForm(form);
+</script>
+<style>
+  .sec { margin: 2.6rem 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
+  .sec:first-child { margin-top: 0; }
+  .facts > div h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .intro { max-width: 44rem; margin: 1rem 0 0; color: var(--ink2); font-size: 1.05rem; }
+  .applybox { max-width: 36rem; border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.4rem; }
+  .applybox noscript p { margin: 0; }
+  .field + .field { margin-top: 1.1rem; }
+  .field label { display: block; font-weight: 600; }
+  .hint { margin: .15rem 0 .4rem; font-size: .9rem; color: var(--muted); }
+  .field input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .55rem .75rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 10px; }
+  .field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .field input[aria-invalid='true'] { border-color: var(--warn); border-width: 2px; }
+  .ferr { margin: .4rem 0 0; padding: .35rem .6rem; border-radius: 8px; font-size: .92rem; background: var(--warn-bg); color: var(--warn); }
+  .apply button { margin-top: 1.4rem; }
+  :global(.js) .apply[hidden] { display: none; }
+  .apply button[aria-disabled='true'] { opacity: .55; cursor: progress; }
+  .note { margin: 0; }
+  .note.err { margin-top: 1rem; padding: .8rem 1rem; border-radius: 12px; background: var(--warn-bg); color: var(--warn); }
+  .note.err a { color: inherit; }
+  .note.ok:not(:empty) { padding: .8rem 1rem; border-radius: 12px; background: var(--info-bg); color: var(--info); }
+  .apply:not([hidden]) ~ .note.ok:not(:empty) { margin-top: 1rem; }
+  .applybox + .small { margin-top: .8rem; }
+</style>
+</Base>

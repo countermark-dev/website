@@ -26,7 +26,8 @@ const sources = [
 ];
 
 // The delegated permissions the item asks Microsoft Entra for, in
-// Workload/app/items/AgentCheckItem/services/fabricServices.ts.
+// Workload/app/items/AgentCheckItem/services/fabricServices.ts, and the
+// licence scope in Workload/app/items/AgentCheckItem/licence/config.ts.
 const scopes = [
   { name: 'Workspace.Read.All', api: 'Fabric', why: 'Lists your workspaces and the agents, models and data in them.' },
   { name: 'Capacity.Read.All', api: 'Fabric', why: 'Reads whether the workspace\'s capacity is a Fabric capacity, and whether it\'s running.' },
@@ -34,6 +35,7 @@ const scopes = [
   { name: 'Item.Execute.All', api: 'Fabric', why: 'Starts cm_runner, the notebook that runs each check, and stops it when you cancel a run.' },
   { name: 'Dataset.Read.All', api: 'Power BI', why: 'Runs read-only DAX on semantic models.' },
   { name: 'user_impersonation', api: 'Azure Storage (OneLake)', why: 'Reads and writes the results in cm_lakehouse.' },
+  { name: 'License.ReadWrite', api: "Countermark for Fabric's own app", why: "Calls Countermark's licence service at api.countermark.sh, and nothing else: your plan, the trial and alert settings, a daily check-in with versions and counts, support tickets, and, only if you turn it on, scores shared with your partner. It gives no access to your data." },
 ];
 ---
 <Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. What it does, the permissions it needs, plans and the 7-day trial.">
@@ -55,7 +57,7 @@ const scopes = [
 
 <div class="prose">
 <h2 id="data">Your data stays in your tenant</h2>
-<p>Every run happens in your own Fabric capacity and workspace. Results are written only to cm_lakehouse, in the workspace you set Countermark up in. Your Fabric data never leaves your tenant: no questions, answers, tables or results come to us.</p>
+<p>Every run happens in your own Fabric capacity and workspace. Results are written only to cm_lakehouse, in the workspace you set Countermark up in. Your Fabric data never leaves your tenant: no questions, answers, tables or results come to us. The one exception is your choice: if a partner manages your plan and you turn on sharing scores with them, each run's score goes to the partner through our service, with the Agent check's name and the time of the run.</p>
 <p>The service that keeps track of your plan holds business data only: your tenant ID, your plan, check counts, versions, contact emails, support tickets and an audit log.</p>
 <h3 id="workspace">Use a workspace of its own</h3>
 <p>Set up Countermark in a workspace of its own, apart from the workspaces that hold your agents and data. Fabric can't turn on outbound access protection in a workspace that holds a partner workload's items, so keeping Countermark apart lets you keep that protection on your data's workspaces. A check reads agents, semantic models, lakehouses, warehouses and KQL databases in your other workspaces.</p>
@@ -102,7 +104,7 @@ const scopes = [
 </li>
 ))}
 </ul>
-<p class="intro">Extra checks, above the checks a plan includes: {extraCheck}.</p>
+<p class="intro">Extra checks, above the checks a plan includes: {extraCheck}. Microsoft partners can <a href="/partners">apply for the Partner plan</a>.</p>
 
 <div class="prose">
 <h2 id="trial">The {trialDays}-day trial</h2>
@@ -110,6 +112,7 @@ const scopes = [
 <h2 id="more">More</h2>
 <ul>
 <li><a href="/support">Support</a>: how to open a ticket, and how fast each plan gets a reply.</li>
+<li><a href="/partners">Partners</a>: apply for the Partner plan.</li>
 <li><a href="/docs/fabric">Microsoft Fabric and Power BI</a>: test a Fabric data agent with the open source CLI.</li>
 <li><a href="/privacy">Privacy</a> and <a href="/terms">terms</a>.</li>
 </ul>

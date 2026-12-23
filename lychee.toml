@@ -6,6 +6,8 @@ exclude = [
   '^https://github\.com/countermark-dev/',
   # The site itself: not deployed yet. Its pages are checked as files instead.
   '^https?://(www\.)?countermark\.sh',
+  # Countermark's own service: /partners posts to it, and it has no page.
+  '^https://api\.countermark\.sh',
   # The Fabric community site answers 403 to link checkers.
   '^https://community\.fabric\.microsoft\.com/',
   # Examples in the docs, not real addresses.
