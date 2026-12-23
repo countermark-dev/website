@@ -5,7 +5,7 @@ title: Microsoft Fabric and Power BI data agents
 description: Test a Fabric data agent against its own semantic model, example queries and lakehouse tables.
 ---
 
-Countermark asks a published Microsoft Fabric data agent your test questions and checks each answer against the agent's own sources of truth: its semantic model, its example queries and its lakehouse or warehouse tables. You see which answers were wrong, why, and where to put the fix.
+Countermark asks a published Microsoft Fabric data agent your test questions and checks each answer against the agent's own sources of truth: its semantic model, its example queries, its lakehouse or warehouse tables and its KQL database tables. You see which answers were wrong, why, and where to put the fix.
 
 <!-- demo -->
 <figure class="demo-video">
@@ -66,7 +66,7 @@ Over SSH, in a container or in CI, or with `--device-code`, Countermark shows a 
 countermark doctor
 ```
 
-`doctor` checks each step in order and says how to fix what fails: sign-in, the workspace, the agent, the agent's definition, each model's definition, `executeQueries` on each model, and the SQL endpoint of each lakehouse. It also shows who you're signed in as. In our live test (December 2026), `doctor` signed in with the Azure CLI showed 7 checks ready.
+`doctor` checks each step in order and says how to fix what fails: sign-in, the workspace, the agent, the agent's definition, each model's definition, `executeQueries` on each model, the SQL endpoint of each lakehouse, and each KQL database with its tables. It also shows who you're signed in as. In our live test (December 2026), `doctor` signed in with the Azure CLI showed 7 checks ready.
 
 The first time, `doctor` may ask for two more permissions to read the agent's and the model's setup. See [Permissions that Fabric asks for to read a setup](#permissions-that-fabric-asks-for-to-read-a-setup).
 
@@ -94,6 +94,7 @@ Each source gives the right answers a grade:
 | Semantic model | A | Countermark writes the DAX from the model's measures, columns and date table, and runs it with the Power BI `executeQueries` API |
 | Power BI report | A | Read from the report's project folder. Each visual's measures with the visual's report, page and visual filters and saved slicers, in DAX on the report's semantic model. See [Power BI report visuals](/docs/report-visuals) |
 | Lakehouse or warehouse tables | C | Row counts, sums and distinct counts in T-SQL on the SQL analytics endpoint. Shown, not scored |
+| KQL database tables | C | Row counts, sums and distinct counts in KQL on the database's query URI, read-only, as with [`engine: kql`](/docs/kql). Shown, not scored |
 | Question files | B | Your own questions and answers |
 
 **Date tables and fiscal years.** Countermark uses the table marked as a date table in the model (or the one most relationships point at). It reads the fiscal start month from the fiscal year column's DAX, in the two common forms `IF(MONTH([Date]) >= 4, YEAR([Date]) + 1, YEAR([Date]))` and `YEAR(EDATE([Date], 9))`. If the column comes from Power Query instead, set `fiscal_start_month`. It reads a few real values of the year, quarter and month columns, so questions use the model's own labels (`FY2026`, `FY26` or `2026`).

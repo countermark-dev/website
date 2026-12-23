@@ -56,7 +56,19 @@ auth:
   method: token
   token_env: CM_TOKEN           # Fabric and Power BI
   sql_token_env: CM_TOKEN_SQL   # https://database.windows.net
-  kusto_token_env: CM_TOKEN_KUSTO  # KQL databases and Eventhouses
+  kusto_token_env: CM_TOKEN_KUSTO  # KQL databases, Eventhouses and Log Analytics
+```
+
+`sql_token_env` is needed for SQL Server, Azure SQL and the Fabric SQL endpoints, and `kusto_token_env` for KQL. The token in `token_env` is never sent to them: without the variable, Countermark stops and names the setting to add.
+
+To give one of a data agent's sources its own token, name the source as the agent names it under `token_env_by_source`. It wins over the other three for that source's queries. Finding the agent and reading its definition still use `token_env`.
+
+```yaml
+auth:
+  method: token
+  token_env: CM_TOKEN
+  token_env_by_source:
+    Logs: CM_LOGS_TOKEN         # the agent's KQL database named Logs
 ```
 
 The variable is read each time a token is needed, so a caller can put a new one in it during a run. `countermark init --auth token` writes `token_env: CM_TOKEN`, and `doctor` says which variables it read and when each token expires. The token never goes into a file, a log or a report.
