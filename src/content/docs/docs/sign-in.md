@@ -22,11 +22,11 @@ At the end, you'll be signed in as the account you want, know where that sign-in
 
 | Platform | Methods | Default |
 |---|---|---|
-| Microsoft Fabric and Power BI | `user`, `service-principal`, `env`, `azure-cli` | `user` |
+| Microsoft Fabric and Power BI | `user`, `service-principal`, `token`, `env`, `azure-cli` | `user` |
 | Microsoft Foundry | `user`, `service-principal`, `env`, `azure-cli` | `user` |
 | Databricks Genie | `user`, `service-principal`, `token`, `env`, `azure-cli`, `databricks-cli` | `user` |
 | Snowflake Cortex Analyst and Cortex Agents | `keypair`, `token`, `oauth`, `env` | none: set one |
-| SQL Server and Azure SQL | `password`, `user`, `service-principal`, `env`, `azure-cli` | `user` |
+| SQL Server and Azure SQL | `password`, `user`, `service-principal`, `token`, `env`, `azure-cli` | `user` |
 | Postgres | `password`, `service-principal`, `env`, `azure-cli` | none: set one |
 | BigQuery | `google`: Google's Application Default Credentials | `google` |
 | HTTP agents | No sign-in. Countermark sends the `headers` you set, from environment variables | |
@@ -48,6 +48,18 @@ auth:
 ```
 
 Secrets never go in the file. Write `${VARIABLE}` and set the variable.
+
+On Microsoft Entra, `token` takes an access token the caller already has, from an environment variable, as in a Fabric notebook. The file names the variable, never the token:
+
+```yaml
+auth:
+  method: token
+  token_env: CM_TOKEN           # Fabric and Power BI
+  sql_token_env: CM_TOKEN_SQL   # https://database.windows.net
+  kusto_token_env: CM_TOKEN_KUSTO  # KQL databases and Eventhouses
+```
+
+The variable is read each time a token is needed, so a caller can put a new one in it during a run. `countermark init --auth token` writes `token_env: CM_TOKEN`, and `doctor` says which variables it read and when each token expires. The token never goes into a file, a log or a report.
 
 ### 2. Sign in
 

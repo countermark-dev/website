@@ -67,6 +67,7 @@ export const sidebar = [
       page('sources', 'Sources of truth'),
       page('report-visuals', 'Power BI report visuals'),
       page('discover', 'Find measures with discovery'),
+      page('definitions', 'Confirm measure definitions'),
       page('tests-and-grades', 'Tests, grades and phrasings'),
       page('scoring', 'Scoring and tolerance'),
       page('why-it-failed', 'Why it failed (causes)'),
@@ -84,7 +85,7 @@ export const sidebar = [
       {
         label: 'Commands',
         collapsed: true,
-        items: ['demo', 'init', 'doctor', 'discover', 'gen', 'run', 'report', 'diff', 'verify', 'auth-signout', 'ci-init', 'telemetry', 'self-update', 'version'].map((c) =>
+        items: ['demo', 'init', 'doctor', 'discover', 'definitions', 'gen', 'run', 'report', 'diff', 'verify', 'auth-signout', 'ci-init', 'telemetry', 'self-update', 'version'].map((c) =>
           page(`commands/${c}`, c === 'auth-signout' ? 'countermark auth signout' : c === 'ci-init' ? 'countermark ci init' : `countermark ${c}`),
         ),
       },
