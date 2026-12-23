@@ -24,7 +24,7 @@ const ga = platforms.stages.ga.name;
 <h3>Added</h3>
 <ul>
 <li>A Fabric data agent's KQL database sources are now read. Before, they were left out without a word. Countermark reads each one with the same KQL engine as <code>engine: kql</code>, in table mode (grade C), read-only. <code>doctor</code> lists each KQL database with its own sign-in line and its tables.</li>
-<li><code>auth.token_env_by_source</code>, for <code>auth.method: token</code>, names the variable that holds the token for one source's queries, like <code>token_env_by_source: { Logs: CM_LOGS_TOKEN }</code>.</li>
+<li><code>auth.token_env_by_source</code>, for <code>auth.method: token</code>, names the variable that holds the token for one source's queries, like <code>token_env_by_source: &#123; Logs: CM_LOGS_TOKEN &#125;</code>.</li>
 </ul>
 <h3>Changed</h3>
 <ul>
