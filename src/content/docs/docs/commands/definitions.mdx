@@ -1,0 +1,54 @@
+---
+title: "countermark definitions"
+description: "List, confirm, edit, remove and check the measure definitions your team trusts, kept in definitions.yaml: usage, examples, flags and exit codes."
+kind: reference
+---
+import CommandSummary from '../../../../components/ref/CommandSummary.astro';
+import CommandUsage from '../../../../components/ref/CommandUsage.astro';
+import CommandExamples from '../../../../components/ref/CommandExamples.astro';
+import CommandFlags from '../../../../components/ref/CommandFlags.astro';
+import ExitCodes from '../../../../components/ref/ExitCodes.astro';
+
+<CommandSummary name="definitions" />
+
+## Usage
+
+<CommandUsage name="definitions" />
+
+## Description
+
+On a database with no semantic model, like a lakehouse, a warehouse or a KQL database, a measure's definition is a suggestion until someone confirms it. `definitions` keeps `definitions.yaml`, next to `countermark.yaml`:
+
+- `list` shows every measure, how it's worked out, where its definition came from, and who confirmed it and when.
+- `confirm <measure>` confirms a definition, with your name and today's date. `--all-suggested` confirms every suggested one.
+- `edit <measure>` changes the expression, table, date column or filter, then confirms it.
+- `remove <measure>` takes it out of the file.
+- `check` runs every definition and stops at the first that no longer returns a number.
+
+`confirm`, `edit` and `check` run each definition once, read-only, and keep it only if it returns one number. Questions on a confirmed definition are graded High. [Confirm measure definitions](/docs/definitions) walks through it.
+
+## Common examples
+
+The first examples are the ones `countermark definitions --help` shows.
+
+<CommandExamples name="definitions" />
+
+## Flags
+
+<CommandFlags name="definitions" />
+
+## Inherited global flags
+
+Every command also takes `--config`, `--json`, `--no-color`, `--debug`, `--quiet` and `--device-code`. See [Global flags](/docs/global-flags).
+
+## Exit codes
+
+<ExitCodes only={[0, 2, 3, 130]} />
+
+What each code means for CI: [Exit codes](/docs/exit-codes).
+
+## Related pages
+
+- [Confirm measure definitions](/docs/definitions): the file, the sources and the grades.
+- [countermark discover](/docs/commands/discover): find measures, and read your agent's examples with `--examples`.
+- [countermark doctor](/docs/commands/doctor): counts confirmed and suggested definitions.

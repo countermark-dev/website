@@ -122,8 +122,11 @@ Every proposal has a grade that says how much evidence stands behind it:
 
 | Grade | Where the measure was found | In the score |
 |---|---|---|
+| A | In one of your agent's own example queries, with `--examples`. Labelled "From your agent's examples" | Yes |
 | B | In a view, a routine or a query from history that your team wrote. The evidence names it. | Yes |
 | C | From the table's columns only: no view or query uses it yet. | No, shown only |
+
+Discovery leaves out keys and IDs, codes and phone numbers as measures, averages unit prices instead of summing them, and picks the date each table is dated by. Each proposal says in plain words how it's worked out, like "Sales = sum of SalesAmount, dated by OrderDate". To trust a proposal, confirm it: [Confirm measure definitions](/docs/definitions).
 
 A measure you write yourself is grade A, because you chose it. Write `grade:` only on a discovered measure: `B` needs `evidence`, and a measure with no `grade` is yours. [Tests, grades and phrasings](/docs/tests-and-grades#grades) lists every grade.
 
@@ -265,6 +268,7 @@ Discovery reads only what your sign-in can already read. When something is out o
 | BigQuery | One dataset's tables, columns, keys, views and routines from `INFORMATION_SCHEMA`; row counts from `__TABLES__`; and your own SELECT queries from the last 30 days in `INFORMATION_SCHEMA.JOBS_BY_USER`. Every query goes through the dry run and `maximum_bytes_billed` |
 | KQL: Eventhouse and Azure Data Explorer | Tables, materialized views and columns from `.show database ['<database>'] schema as json`, a row count for each, stored functions with no parameters from `.show functions`, materialized view queries from `.show materialized-views`, and the completed queries `.show queries` shows your sign-in. Proposals are written in KQL |
 | KQL: Log Analytics | Tables, columns and saved functions from the workspace's metadata, and row counts. A workspace keeps no history Countermark can read |
+| Fabric lakehouse SQL endpoints and warehouses | The same as SQL Server, and `queryinsights.frequently_run_queries` for the queries people ran in the last 30 days, which needs Contributor on the workspace |
 | CSV, Parquet and Excel files | The tables listed under `tables:`, with the columns DuckDB describes and their row counts. Files have no keys, views or query history, so every proposal from files is grade C |
 
 Countermark leaves out every query it sent itself, so it never counts its own questions as evidence.

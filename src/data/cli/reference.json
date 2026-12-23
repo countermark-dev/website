@@ -72,6 +72,74 @@
       ]
     },
     {
+      "name": "definitions",
+      "usage": "countermark definitions <list|confirm|edit|remove|check> [measure] [flags]",
+      "short": "Lists and confirms trusted measure definitions",
+      "long": "On a database with no semantic model (a lakehouse, a warehouse, a KQL database), a\nmeasure's definition is a guess until someone confirms it, so its answers aren't\nscored. definitions lists every measure with where its definition came from,\nand confirm, edit and remove keep definitions.yaml next to countermark.yaml.\nConfirmed definitions give right answers at High confidence. confirm, edit and\ncheck run each definition read-only and make sure it returns a number.",
+      "examples": [
+        {
+          "title": "See every measure, how it's worked out and who confirmed it",
+          "command": "countermark definitions list"
+        },
+        {
+          "title": "Confirm a definition Countermark found",
+          "command": "countermark definitions confirm Sales"
+        },
+        {
+          "title": "Change a definition, then confirm it",
+          "command": "countermark definitions edit Sales --expr \"SUM(NetSalesAmount)\" --date-column OrderDate"
+        },
+        {
+          "title": "Check every definition still returns a number",
+          "command": "countermark definitions check"
+        }
+      ],
+      "flags": [
+        {
+          "name": "all-suggested",
+          "type": "bool",
+          "usage": "with confirm: confirm every suggested and unconfirmed measure",
+          "when": "you've read the list and every definition is right",
+          "example": "countermark definitions confirm --all-suggested"
+        },
+        {
+          "name": "by",
+          "type": "string",
+          "usage": "who confirms the definition, for the record",
+          "when": "your sign-in name isn't how your team knows you",
+          "example": "countermark definitions confirm Sales --by \"Ada Lovelace\""
+        },
+        {
+          "name": "date-column",
+          "type": "string",
+          "usage": "with edit: the date column periods count by",
+          "when": "periods count by another date, like the ship date",
+          "example": "countermark definitions edit Sales --date-column ShipDate"
+        },
+        {
+          "name": "expr",
+          "type": "string",
+          "usage": "with edit: the expression, in the database's own language, like SUM(SalesAmount)",
+          "when": "the definition Countermark found isn't how your team works the measure out",
+          "example": "countermark definitions edit Sales --expr \"SUM(NetSalesAmount)\""
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "usage": "with edit: rows every answer leaves out, like Status <> 'Cancelled'; - for none",
+          "when": "every answer must leave some rows out",
+          "example": "countermark definitions edit Sales --filter \"Status <> 'Cancelled'\""
+        },
+        {
+          "name": "table",
+          "type": "string",
+          "usage": "with edit: the table it reads",
+          "when": "the measure lives in another table or view",
+          "example": "countermark definitions edit Sales --table dbo.v_sales"
+        }
+      ]
+    },
+    {
       "name": "demo",
       "usage": "countermark demo [flags]",
       "short": "Full run on built-in sample data",
@@ -192,6 +260,13 @@
           "usage": "proposals to leave out, by number: 2,4",
           "when": "with --yes, to leave out proposals you've already looked at",
           "example": "countermark discover --yes --drop 2,4"
+        },
+        {
+          "name": "examples",
+          "type": "string",
+          "usage": "the agent's example queries, as a data agent's fewshots.json: where one computes a measure, it's the definition",
+          "when": "your agent has example queries its builders wrote, like a Fabric data agent's",
+          "example": "countermark discover --examples fewshots.json"
         },
         {
           "name": "yes",
@@ -1222,7 +1297,7 @@
               },
               "auth": {
                 "type": "object",
-                "description": "method password (user and password: ${ENV}), azure-cli, user, service-principal or env."
+                "description": "method password (user and password: ${ENV}), azure-cli, user, service-principal, env or token (token_env names the variable)."
               },
               "measures": {
                 "$ref": "#/properties/engine/$defs/measures"
@@ -1339,7 +1414,7 @@
               },
               "auth": {
                 "type": "object",
-                "description": "method user (the default): browser sign-in with Microsoft Entra, as for Fabric, asking only for read permission. Or azure-cli (after az login), service-principal or env."
+                "description": "method user (the default): browser sign-in with Microsoft Entra, as for Fabric, asking only for read permission. Or azure-cli (after az login), service-principal, env or token (token_env names the variable)."
               },
               "measures": {
                 "$ref": "#/properties/engine/$defs/measures"
@@ -1633,6 +1708,21 @@
           "profile": {
             "type": "string",
             "description": "databricks-cli: the profile to use."
+          },
+          "token_env": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "method token on Microsoft Entra (Fabric, Power BI, SQL Server, KQL): the name of the environment variable that holds an access token, never the token. Used for Fabric and Power BI, and for any resource the other two don't cover."
+          },
+          "sql_token_env": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "method token: the name of the environment variable that holds a token for https://database.windows.net. Optional: token_env is used when it isn't set."
+          },
+          "kusto_token_env": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "method token: the name of the environment variable that holds a token for Kusto, Fabric Eventhouses and Log Analytics. Optional: token_env is used when it isn't set."
           },
           "password": {
             "type": "string",
@@ -2364,6 +2454,75 @@
     },
     {
       "area": "Commands",
+      "file": "internal/cli/definitions.go",
+      "kind": "problem",
+      "title": "Definitions need a database Countermark reads directly",
+      "why": [
+        "They work with engine: sqlserver (including Fabric SQL endpoints), postgres, bigquery, files and kql in …. A semantic model has its own definitions."
+      ],
+      "fix": [
+        "for example: countermark init --agent http --workspace http://localhost:8000/ask --engine sqlserver"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/definitions.go",
+      "kind": "problem",
+      "title": "The definition of … doesn't return a number",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "change it, then try again: countermark definitions edit … --expr \"SUM(Amount)\""
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/definitions.go",
+      "kind": "problem",
+      "title": "There's no measure named …",
+      "why": [
+        "Measures come from countermark.yaml and definitions.yaml."
+      ],
+      "fix": [
+        "see the names with: countermark definitions list"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/definitions.go",
+      "kind": "problem",
+      "title": "Problem in definitions.yaml",
+      "why": [
+        "…"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/definitions.go",
+      "kind": "problem",
+      "title": "Can't write …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "make sure the file can be written to, then try again"
+      ]
+    },
+    {
+      "area": "Commands",
+      "file": "internal/cli/discover.go",
+      "kind": "problem",
+      "title": "Can't read the agent's examples in …",
+      "why": [
+        "…"
+      ],
+      "fix": [
+        "write them as a data agent's fewshots.json, or a list of {question, query}"
+      ]
+    },
+    {
+      "area": "Commands",
       "file": "internal/cli/discover.go",
       "kind": "problem",
       "title": "discover needs a database Countermark reads directly",
@@ -2609,7 +2768,7 @@
         "KQL signs in with Microsoft Entra."
       ],
       "fix": [
-        "leave out --auth for browser sign-in, or use --auth azure-cli (after az login), service-principal or env"
+        "leave out --auth for browser sign-in, or use --auth azure-cli (after az login), service-principal, env or token"
       ]
     },
     {
@@ -3431,6 +3590,7 @@
         "Check auth.tenant, auth.client_id and the secret or certificate.",
         "Set AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET.",
         "Sign in first: az login",
+        "Put a current access token in the environment variable auth.token_env names, then run the command again.",
         "Run the command again and finish signing in. On a machine with no browser, add --device-code. To sign in as someone else, run: countermark auth signout"
       ]
     },
@@ -3815,7 +3975,7 @@
       "kind": "config",
       "title": "engine.kql.auth.method … doesn't work with KQL",
       "fix": [
-        "use user (browser sign-in, the default), azure-cli (after az login), service-principal or env: KQL signs in with Microsoft Entra"
+        "use user (browser sign-in, the default), azure-cli (after az login), service-principal, env or token: KQL signs in with Microsoft Entra"
       ]
     },
     {
@@ -4452,6 +4612,15 @@
       "area": "Other",
       "file": "internal/platform/data.go",
       "kind": "config",
+      "title": "…: …",
+      "fix": [
+        "…"
+      ]
+    },
+    {
+      "area": "Other",
+      "file": "internal/platform/data.go",
+      "kind": "config",
       "title": "auto needs a data platform, and … has none of its own",
       "fix": [
         "list a question file (- file: tests/questions.csv), or name the platform under engine:, like engine: { powerbi: { workspace: Sales } }"
@@ -4770,7 +4939,7 @@
       "kind": "config",
       "title": "engine.sqlserver.auth.method … doesn't work with SQL Server",
       "fix": [
-        "use password (a SQL login), azure-cli, user, service-principal or env"
+        "use password (a SQL login), azure-cli, user, service-principal, env or token"
       ]
     },
     {

@@ -54,6 +54,13 @@ jobs:
             echo "::error::src/data/cli doesn't match the CLI release in src/data/release.json. In the CLI repo, check out that tag and run: go run ./tools/siteref -out ../website/src/data/cli"
             exit 1
           fi
+      # The copy that matches, so it can be downloaded and committed.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-reference
+          path: src/data/cli
+          retention-days: 3
 
   site:
     name: build and check
