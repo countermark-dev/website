@@ -14,7 +14,7 @@ const replyPoint = (r: string) => (/business day/.test(r) ? `Support replies wit
 export type Plan = { id: string; name: string; price: string; points: string[]; popular?: boolean };
 export const plans: Plan[] = (['team', 'business', 'partner', 'enterprise'] as const).map((id) => {
   const p = facts.plans[id];
-  return { id, name: p.name, price: p.price, points: [...p.points, replyPoint(p.reply)], popular: id === 'business' || undefined };
+  return { id, name: p.name, price: p.price, points: [...p.points, replyPoint(p.supportReply)], popular: id === 'business' || undefined };
 });
 // Extra checks are metered on Team and Business only.
 export const extraCheck = facts.extraCheck;

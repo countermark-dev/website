@@ -37,13 +37,15 @@ function walk(dir, keep, out = []) {
 const slash = (p) => p.split(sep).join('/');
 
 // 1. The sources.
-const skip = new Set(['src/data/facts.ts', 'src/data/example-report.html', 'src/pages/changelog.astro']);
+const skip = new Set(['src/data/facts.ts', 'src/data/facts.json', 'src/data/example-report.html', 'src/pages/changelog.astro']);
 const handWritten = [
   { what: 'a plan or extra-check price', re: /\$(?:299|2,990|1,490|14,900|99|49|25,000)\b/ },
   { what: 'a reply time in business days', re: /\b\d+ business days?\b/i },
   { what: 'an Azure region', re: /\b(?:West Europe|Sweden Central|UK South)\b/ },
   { what: 'the 7-day wording', re: /signed copy of (?:your|the) plan|without reaching|cached plan|hand runs|started by hand|paid features (?:are )?paused?/i },
-  { what: 'the fingerprint wording', re: /fingerprint[^.]{0,30}\(a salted hash/i },
+  { what: 'the fingerprint wording', re: /fingerprint[^.]{0,40}\((?:a salted hash|a hash|an? SHA-256)/i },
+  { what: 'a previous score in an alert (alerts carry none)', re: /(?:alert|email|Teams card)[^.]{0,100}(?:score before|previous score)|\bBefore \(\d+\)/i },
+  { what: 'the alert address cap', re: /up to \d+ (?:alert )?addresses/i },
   { what: 'what an alert email carries', re: /alert emails? carr(?:y|ies) (?!\{|\$\{)/i },
   { what: 'an availability percentage', re: /\b\d{2}(?:\.\d+)? ?%(?= (?:a|per|each) month| monthly| availability| uptime)/i },
   { what: 'the status page address', re: /status\.countermark\.sh/i },
@@ -60,6 +62,30 @@ for (const f of sources) {
   });
 }
 
+// 1b. facts.json agrees with itself, so both readers in the other repos
+// (console web/scripts/facts-check.mjs, fabric-workload tools/check_facts.py)
+// get one story.
+const usd = (n) => '$' + n.toLocaleString('en-US');
+for (const [id, p] of Object.entries(facts.plans)) {
+  if (p.monthUsd != null && !p.price.includes(usd(p.monthUsd))) fail('facts.json', `plans.${id}: price "${p.price}" doesn't include monthUsd ${usd(p.monthUsd)}`);
+  if (p.yearUsd != null && !p.price.includes(usd(p.yearUsd))) fail('facts.json', `plans.${id}: price "${p.price}" doesn't include yearUsd ${usd(p.yearUsd)}`);
+  if (p.checks != null && !p.points.some((x) => x.startsWith(`${p.checks} checks`))) fail('facts.json', `plans.${id}: checks ${p.checks} isn't in its points`);
+  const r = facts.support.replies.find((x) => x.plan === p.name);
+  if (!r || r.reply !== p.supportReply) fail('facts.json', `plans.${id}: supportReply "${p.supportReply}" differs from support.replies`);
+}
+if (!facts.extraCheck.includes(usd(facts.extraCheckUsd))) fail('facts.json', 'extraCheck and extraCheckUsd differ');
+if (!(facts.licenceDays === facts.offlineDays && facts.offlineDays === facts.offline.days)) fail('facts.json', 'licenceDays, offlineDays and offline.days differ');
+if (!facts.offline.cache.includes(`${facts.offline.days} days`) || !facts.offline.after.includes(`${facts.offline.days} days`)) fail('facts.json', 'the offline wording names a different number of days');
+if (facts.afterOfflineEveryRunStops !== true || !/every run stops/.test(facts.offline.after)) fail('facts.json', 'the offline wording must say every run stops');
+if (facts.schedulesKeptWhenOffline !== true || !/paused, not deleted/.test(facts.offline.after)) fail('facts.json', 'the offline wording must say schedules are paused, not deleted');
+if (facts.fabric?.alerts?.maxEmails !== facts.alerts.maxEmails) fail('facts.json', 'fabric.alerts.maxEmails and alerts.maxEmails differ');
+if (facts.checkFingerprint.salted !== false || facts.checkFingerprint.text !== facts.fingerprint || /salted/.test(facts.fingerprint)) fail('facts.json', 'checkFingerprint and fingerprint differ (the check fingerprint is not salted)');
+for (const k of ['email', 'teams']) {
+  const fields = facts.fabric.alerts[k];
+  if (fields.includes('previousScore') || /score before|previous/i.test(facts.alerts[k])) fail('facts.json', `alerts.${k}: alerts carry no previous score`);
+  for (const [field, word] of [['checkName', "check's name"], ['score', 'score'], ['passMark', 'pass mark']]) if (fields.includes(field) !== facts.alerts[k].includes(word)) fail('facts.json', `alerts.${k} and fabric.alerts.${k} differ on ${field}`);
+}
+
 // 2. The built site.
 if (!sourceOnly) {
   const DIST = 'dist';
@@ -69,7 +95,7 @@ if (!sourceOnly) {
   const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   const textOf = (s) => decode(s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
   const replies = new Set([...facts.support.replies.map((r) => r.reply), facts.support.partnerReview.replace(/^usually within /, '')].filter((r) => /business day/.test(r)));
-  const old = /hand runs still work|runs started by hand still work|scheduled runs keep going|paid features (?:are )?paused? until/i;
+  const old = /hand runs still work|runs started by hand still work|scheduled runs keep going|paid features (?:are )?paused? until|(?:alert|email|Teams card)[^.]{0,100}(?:score before|previous score)|fingerprint[^.]{0,40}\(a salted hash/i;
   const byPage = new Map();
   for (const f of files) {
     const page = pageOf(f);

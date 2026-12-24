@@ -89,3 +89,10 @@ Not placeholders, but the same fact written differently on different pages. They
 | `/sla`, `/fabric/continuity`, `/docs/fabric-workload/troubleshooting`, the attestation | Four wordings of the 7 days | `facts.offline` |
 | `/fabric/continuity` | "An availability test calls the licence API from 3 locations every 15 minutes" | `facts.sla.measured` |
 | `/docs/fabric-workload/faq` | "the service's keys and secrets, logs and monitoring, and container images are in UK South" | `facts.regions.sentence` |
+| `src/pages/privacy.astro`, `src/data/attestation.ts` (One Lake), `/fabric` (What reaches us), `/docs/fabric-workload/faq` | "a fingerprint ... (a salted hash, not its content)" | The check fingerprint isn't salted: "a SHA-256 hash of the tenant ID and the item's ID" (`facts.fingerprint`). The salted hash of each alert email address stays, since that one is salted |
+| `/fabric`, `/docs/fabric-workload/schedules-and-alerts`, the attestation (Data Residency) and `/privacy` | "the score before" in what an alert email carries | Alerts carry no previous score: the check's name, its score, the pass mark and a link to the run (`facts.alerts`) |
+| `/fabric` (alert screenshots) | Email and Teams renders showing "Before 91"; alt text "the score before (91)" | The email is now the item's alert email board (S38, fabric-workload screens, labelled Example data), and the Teams card is described in words (`facts.alerts.teams`) instead of a picture that showed a previous score |
+
+## The status page
+
+`facts.statusPageLive` is true in this change, so `/sla`, `/support`, the attestation (Service Health, BCDR and References) and `/fabric/continuity` link to https://status.countermark.sh. Setting it to false removes every mention, and no page says there is no status page.

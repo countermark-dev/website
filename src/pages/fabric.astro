@@ -22,10 +22,9 @@ import runsD from '../assets/screens/item-S33-dark.png';
 import signoffL from '../assets/screens/item-S44-light.png';
 import signoffD from '../assets/screens/item-S44-dark.png';
 import signoffReal from '../assets/screens/fabric-signoff-light.png';
-import mailL from '../assets/screens/email-score-dropped-light.png';
-import mailD from '../assets/screens/email-score-dropped-dark.png';
-import teamsL from '../assets/screens/teams-score-dropped-light.png';
-import teamsD from '../assets/screens/teams-score-dropped-dark.png';
+// The alert email as the item shows it (board S38, fabric-workload screens).
+import mailL from '../assets/screens/item-S38-light.png';
+import mailD from '../assets/screens/item-S38-dark.png';
 
 const previewList = `mailto:${email.support}?subject=${encodeURIComponent(previewListSubject)}`;
 const enterpriseMail = `mailto:${email.hello}?subject=${encodeURIComponent('Countermark for Fabric Enterprise')}`;
@@ -195,11 +194,11 @@ const faq = [
       <p class="eyebrow">Schedules and alerts</p>
       <h3>Know when a score drops</h3>
       <p>A schedule runs a check every day or every week. When a scheduled run fails or its score falls below your pass mark, an alert goes by email to confirmed addresses, or to a Teams channel.</p>
-      <p>{facts.alerts.email} Questions and answers stay in your workspace. Teams cards go from your workspace straight to your channel.</p>
+      <p>{facts.alerts.email} {facts.alerts.failed} {facts.alerts.not}</p>
+      <p>{facts.alerts.teams} Teams cards go from your workspace straight to your channel.</p>
     </div>
-    <div class="pp-media pp-pair">
-      <Shot caption="Example data." light={mailL} dark={mailD} widths={[680]} sizes="(min-width: 900px) 20rem, 100vw" alt="An alert email: Sales agent scored 82, below your pass mark of 90. It shows the score, the score before (91), the pass mark and an Open the run button." />
-      <Shot caption="Example data." light={teamsL} dark={teamsD} widths={[600]} sizes="(min-width: 900px) 20rem, 100vw" alt="The same alert as a Teams card: Sales agent scored 82, below your pass mark of 90, with the score, the score before, the pass mark and an Open the run button." />
+    <div class="pp-media">
+      <Shot caption="Example data." light={mailL} dark={mailD} widths={[600]} sizes="(min-width: 900px) 40rem, 100vw" alt="An alert email: Sales agent check scored 89, below your pass mark of 90. It shows the score, the pass mark and an Open the run button, and says questions and answers stay in your workspace." />
     </div>
   </div>
 
@@ -271,7 +270,7 @@ const faq = [
       <text class="dg-s" x="691" y="148">Versions and error codes</text>
       <text class="dg-s" x="691" y="174">Tickets you send</text>
       <text class="dg-s" x="691" y="200">Alert emails: the check's</text>
-      <text class="dg-s" x="691" y="220">name and scores</text>
+      <text class="dg-s" x="691" y="220">name, score, pass mark</text>
 
       <line class="dg-ln" x1="553" y1="120" x2="663" y2="120" marker-start="url(#tr-ar)" marker-end="url(#tr-ar)" />
       <text class="dg-s" x="608" y="100" text-anchor="middle">plan, counts</text>
@@ -331,7 +330,7 @@ const faq = [
 <section class="pp-sec" aria-labelledby="plans">
   <p class="eyebrow">Plans</p>
   <h2 id="plans">Pick a plan when the trial ends.</h2>
-  {!marketplaceUrl && <p class="soon"><span class="badge warn" id="plans-status">Preview: plans go on sale in Microsoft Marketplace when the offer is published</span></p>}
+  {!marketplaceUrl && <p class="soon" id="plans-status"><span class="badge warn">Preview</span> Plans go on sale in Microsoft Marketplace when the offer is published.</p>}
   <ul class="pp-plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
     {plans.map((p) => (
       <li id={`plan-${p.id}`} class={p.popular ? 'popular' : undefined}>

@@ -10,9 +10,9 @@ Countermark for Fabric is in Preview. Plans are bought through Microsoft Marketp
 
 | Plan | Price | Includes |
 |---|---|---|
-| Team | {{facts.plans.team.price}} | 5 checks, 12 months of history, schedules, alerts and sign-off reports. Support replies within {{facts.plans.team.reply}}. |
-| Business | {{facts.plans.business.price}} | 25 checks, everything in Team, unlimited history and audit export. Support replies within {{facts.plans.business.reply}}. |
-| Partner | {{facts.plans.partner.price}} | For Microsoft partners, 5 checks per client. Support replies within {{facts.plans.partner.reply}}. See [Partners](/docs/fabric-workload/partners/). |
+| Team | {{facts.plans.team.price}} | 5 checks, 12 months of history, schedules, alerts and sign-off reports. Support replies within {{facts.plans.team.supportReply}}. |
+| Business | {{facts.plans.business.price}} | 25 checks, everything in Team, unlimited history and audit export. Support replies within {{facts.plans.business.supportReply}}. |
+| Partner | {{facts.plans.partner.price}} | For Microsoft partners, 5 checks per client. Support replies within {{facts.plans.partner.supportReply}}. See [Partners](/docs/fabric-workload/partners/). |
 | Enterprise | {{facts.plans.enterprise.price}} | Private offers only. Support reply time as agreed per deal. Email [hello@countermark.sh](mailto:hello@countermark.sh?subject=Countermark%20for%20Fabric%20Enterprise). |
 
 ## Buy a plan
