@@ -52,7 +52,6 @@ export const redirects = {
   '/about': '/open-source/',
   '/github': '/open-source/',
   '/source': '/open-source/',
-  '/support': '/community/',
   '/help': '/docs/troubleshooting/',
 };
 

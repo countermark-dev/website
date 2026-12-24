@@ -1,0 +1,45 @@
+---
+// The Partner plan, and how to apply. Applying needs a work account sign-in,
+// so the application itself is on the account site.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { plans } from '../data/fabric';
+
+const partner = plans.find((p) => p.id === 'partner')!;
+const applyUrl = 'https://account.countermark.sh/partner';
+---
+<Base title="Partners · Countermark" description="The Countermark Partner plan: Countermark for Fabric for Microsoft partners who test data agents for their clients, and how to apply.">
+<PageHero eyebrow="Partners" title="Run Countermark for your clients." lede="The Partner plan is for Microsoft partners who test their clients' Fabric data agents with Countermark for Fabric." />
+<div class="wrap pbody">
+<h2 class="sec" id="plan">The Partner plan</h2>
+<div class="facts">
+<div><h3>{partner.price}</h3><p>Each client gets its own subscription, with 5 checks per client.</p></div>
+<div><h3>A private plan</h3><p>Partner is a private plan on Microsoft Marketplace. Once we approve your application, your organization can buy it for each client.</p></div>
+<div><h3>Your clients decide</h3><p>Each client's Agent checks run in the client's own Fabric tenant. The client's admin approves the plan, and chooses whether to share check scores with you.</p></div>
+</div>
+<p class="intro">What Countermark for Fabric does, the permissions it needs and the other plans are on the <a href="/fabric">Countermark for Fabric</a> page.</p>
+
+<div class="prose">
+<h2 id="apply">How applying works</h2>
+<ol>
+<li>Select <strong>Apply with your work account</strong>. It opens the Countermark account site.</li>
+<li>If you're signed out, select <strong>Sign in with Microsoft</strong> there, with your work account. Your organization comes from that sign-in.</li>
+<li>Send the application there.</li>
+<li>We decide, usually within 2 business days, and email the contact.</li>
+</ol>
+</div>
+<p class="row go"><a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a></p>
+<p class="small">Questions about the Partner plan? See <a href="/support">Support</a>. What we keep from an application is in the <a href="/privacy#partners">privacy policy</a>.</p>
+</div>
+<style>
+  .sec { margin: 2.6rem 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
+  .sec:first-child { margin-top: 0; }
+  .facts > div h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .intro { max-width: 44rem; margin: 1rem 0 0; color: var(--ink2); font-size: 1.05rem; }
+  .prose { margin-top: 1rem; }
+  .prose ol li + li { margin-top: .3rem; }
+  .go { margin: 1.4rem 0 0; }
+  .go + .small { margin-top: 1rem; }
+</style>
+</Base>
