@@ -18,7 +18,6 @@ const where = [
   ['Licence signing key and the service\'s secrets', 'Azure Key Vault', 'UK South'],
   ['Logs and monitoring', 'Log Analytics and Application Insights', 'UK South'],
   ['Container images', 'Azure Container Registry', 'UK South'],
-  ['Table storage', 'Azure Storage', 'UK South'],
 ];
 ---
 <Base title="Continuity and recovery · Countermark" description="How Countermark's own service for Countermark for Fabric is backed up and restored, its recovery targets, and what keeps working while it can't be reached.">
@@ -68,7 +67,8 @@ const where = [
   <h2 id="meanwhile">While our service can't be reached</h2>
   <ul>
     <li>The item keeps a signed copy of your plan for 7 days, so it keeps working and says that it can't reach us. Scheduled runs keep going.</li>
-    <li>After 7 days without reaching us, schedules are paused, not deleted, until we can be reached again. Runs you start by hand still work.</li>
+    <li>After 7 days without reaching us, runs stop, both scheduled runs and runs started by hand. Schedules are paused, not deleted, and start again when we can be reached.</li>
+    <li>All your results and run history stay readable in your OneLake the whole time.</li>
     <li>Alert emails and shared scores aren't sent, and you can't start a trial, change a plan or send a ticket from the item. Teams alerts still go, straight from your workspace to your channel.</li>
   </ul>
 

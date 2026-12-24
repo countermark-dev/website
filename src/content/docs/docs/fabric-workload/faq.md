@@ -10,11 +10,11 @@ No. Every run happens on your capacity, in your workspace, as you. Questions, an
 
 ## Where does Countermark's service run?
 
-On Azure. The licence service and the websites run in West Europe, the licence database is in Sweden Central, and the service's keys and secrets, logs and monitoring, container images and a Table storage account are in UK South. Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
+On Azure. The licence service and the websites run in West Europe, the licence database is in Sweden Central, and the service's keys and secrets, logs and monitoring, and container images are in UK South. Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
 
 ## What if Countermark's service is down?
 
-The item keeps a signed copy of your plan for 7 days, so scheduled runs keep going. After 7 days, schedules pause until the service is back, and runs you start by hand still work. Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
+The item keeps a signed copy of your plan for 7 days, so scheduled runs keep going. After 7 days, runs stop, scheduled and started by hand. Schedules are paused, not deleted, and start again when the service is back. Your results and run history stay readable in your OneLake. Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
 
 ## What if a partner manages our plan?
 

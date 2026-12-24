@@ -17,7 +17,7 @@
 // Azure regions of Countermark's own service, in one place for the
 // Presence and Data Residency answers. Keep them the same as /privacy and
 // /fabric/continuity.
-const regions = "the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in West Europe; the licence database (Azure SQL) in Sweden Central; and the Key Vault that holds the licence signing key and the service's secrets, the logs and monitoring (Log Analytics and Application Insights), the container registry and a Table storage account in UK South";
+const regions = "the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in West Europe; the licence database (Azure SQL) in Sweden Central; and the Key Vault that holds the licence signing key and the service's secrets, the logs and monitoring (Log Analytics and Application Insights) and the container registry in UK South";
 
 export type Item =
   | { kind: 'h'; level: 3 | 4 | 5; text: string }
@@ -82,7 +82,7 @@ export const items: Item[] = [
   answer("No option is selected until the test below has run. The plan is checked against the tenant ID in the signed-in user's token. For a guest, that is the host tenant: a guest working in another organization's Fabric gets tokens from that organization's tenant, and uses its plan. A test with a guest user from another tenant is planned before submission, following the same test plan."),
   h(4, 'Business Continuity and disaster recovery'),
   p('The vendor has Business Continuity and Disaster Recovery (BCDR) plans designed to tackle unplanned disasters and recovery steps.'),
-  answer(`Customer data lives in the customer's own OneLake and follows Fabric's own continuity. If Countermark's licence service can't be reached, the item keeps working from its cached plan for 7 days and says so. After 7 days without reaching it, paid features pause until it can be reached again: schedules are paused, not deleted, and runs started by hand still work. Countermark's BCDR plan for its own service (backups, restore tests, recovery targets and monitoring): https://countermark.sh/fabric/continuity. Terms of Service, being written and published before the workload can be installed: https://countermark.sh/terms.`),
+  answer(`Customer data lives in the customer's own OneLake and follows Fabric's own continuity. If Countermark's licence service can't be reached, the item keeps working from its cached plan for 7 days and says so. After 7 days without reaching it, runs stop, scheduled and started by hand: schedules are paused, not deleted, and start again when the service can be reached, and all results and run history stay readable in the customer's OneLake. Countermark's BCDR plan for its own service (backups, restore tests, recovery targets and monitoring): https://countermark.sh/fabric/continuity. Terms of Service, being written and published before the workload can be installed: https://countermark.sh/terms.`),
   h(4, 'Performance'),
   p('The Workload implementation takes measures to test and track performance of their Items'),
   opts([true, 'Performance Metrics on workload performance are available via the monitoring hub'], [false, 'Workload includes a separate monitoring UI to test and track performance'], [false, "Performance tracking isn't currently available to the end user however vendor support personnel can monitor, test, track performance via their internal instrumentation and monitoring systems"]),
