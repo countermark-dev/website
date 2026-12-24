@@ -88,6 +88,8 @@ const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/pu
   .note-asof { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
   .pp-doc blockquote .small { margin: 0 0 .2rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
   .pp-doc blockquote p { margin: .4rem 0 0; }
+  /* Long addresses wrap on narrow screens instead of running off the side. */
+  .pp-doc blockquote p, .pp-doc blockquote li { overflow-wrap: anywhere; }
   .pp-doc h3 { font-size: 1.35rem; margin-top: 2.8rem; }
   .pp-doc h4 { font-size: 1.1rem; margin: 2rem 0 .4rem; }
 </style>
