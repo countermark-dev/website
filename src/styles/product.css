@@ -1,0 +1,130 @@
+/* Product pages (/fabric, /partners): hero, steps, feature rows, trust band,
+   plan cards, FAQ and the closing call to action. Colours come from
+   tokens.css, so light, dark and high contrast all work. See
+   docs/site-redesign.md. */
+
+.pp-hero { padding-top: 3rem; }
+.pp-hero .lede { font-size: 1.15rem; }
+.pp-hero .row { margin-top: 1.6rem; }
+.pp-hero .shot { margin-top: 2.6rem; }
+.pp-hero .soon { margin: 1rem 0 0; }
+
+.pp-sec { margin-top: 6rem; }
+.pp-sec > .eyebrow { margin-bottom: .6rem; }
+.pp-sec > h2, .pp-h2 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.12; letter-spacing: -.03em; max-width: 20em; }
+.pp-sec > .lede { margin-top: .8rem; }
+.pp-sec .after { margin-top: 1.4rem; }
+
+/* How it works: the diagram on wide screens, the numbered steps always. */
+.pp-diagram { display: none; margin: 2rem 0 0; }
+.pp-diagram svg { display: block; width: 100%; height: auto; }
+@media (min-width: 860px) { .pp-diagram { display: block; } }
+.dg-box { fill: var(--card); stroke: var(--line2); stroke-width: 1.5; }
+.dg-soft { fill: var(--soft); stroke: var(--line2); stroke-width: 1.5; }
+.dg-dash { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.dg-num { fill: var(--ink); }
+.dg-numt { fill: var(--bg); font: 700 15px var(--sans); }
+.dg-t { fill: var(--ink); font: 600 16px var(--sans); }
+.dg-s { fill: var(--muted); font: 400 14px var(--sans); }
+.dg-k { fill: var(--muted); font: 600 12px var(--mono); letter-spacing: .06em; }
+.dg-ln { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.dg-ln.dash { stroke-dasharray: 6 5; }
+.dg-head { fill: var(--muted); }
+
+.pp-steps { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); counter-reset: step; }
+.pp-steps > li { counter-increment: step; border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.2rem 1.3rem; }
+.pp-steps > li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 700; font-size: .9rem; }
+.pp-steps h3 { margin: .8rem 0 .35rem; font-size: 1.05rem; letter-spacing: -.01em; }
+.pp-steps p { margin: 0; color: var(--muted); }
+
+/* Feature rows: screen and text side by side, alternating on wide screens. */
+.pp-row { display: grid; gap: 2rem; align-items: center; margin-top: 4.5rem; }
+.pp-row:first-of-type { margin-top: 2.5rem; }
+.pp-row h3 { margin: 0; font-size: clamp(1.3rem, 2.6vw, 1.7rem); letter-spacing: -.02em; line-height: 1.15; }
+.pp-row .eyebrow { margin-bottom: .6rem; }
+.pp-row p { color: var(--ink2); font-size: 1.05rem; margin: .8rem 0 0; }
+.pp-row ul { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--ink2); }
+.pp-row ul li + li { margin-top: .3rem; }
+.pp-pair { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: start; }
+@media (min-width: 900px) {
+  .pp-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; }
+  .pp-row.flip > .pp-text { order: 2; }
+  .pp-row.flip > .pp-media { order: 1; }
+  .pp-row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
+/* Trust band. */
+.pp-band { margin-top: 6rem; padding: 2.4rem clamp(1.2rem, 3vw, 2.4rem); border-radius: 24px; background: var(--soft); }
+.pp-band .facts > div { background: var(--card); }
+.pp-band .facts { margin-top: 1.6rem; }
+.pp-band .pp-diagram { margin-top: 1.8rem; }
+.pp-band .row { margin-top: 1.6rem; }
+.pp-band p { color: var(--ink2); }
+.pp-band .facts p { color: var(--muted); }
+
+/* Expandable sections and the FAQ: native <details>, keyboard and no-JS friendly. */
+.pp-more, .pp-faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.pp-more { margin-top: 1.4rem; }
+.pp-more > summary, .pp-faq summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 48px; padding: .9rem 1.2rem; font-weight: 600; border-radius: 16px;
+}
+.pp-more > summary::-webkit-details-marker, .pp-faq summary::-webkit-details-marker { display: none; }
+.pp-more > summary::after, .pp-faq summary::after {
+  content: ''; flex: 0 0 auto; width: .6rem; height: .6rem; margin-right: .2rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s;
+}
+.pp-more[open] > summary::after, .pp-faq details[open] summary::after { transform: rotate(-135deg); }
+.pp-more > summary:hover, .pp-faq summary:hover { background: var(--soft); }
+.pp-more .inner { padding: 0 1.2rem 1.2rem; }
+.pp-faq { margin-top: 1.6rem; display: grid; gap: .7rem; max-width: 52rem; }
+.pp-faq .a { padding: 0 1.2rem 1.1rem; }
+.pp-faq .a p { margin: 0; color: var(--ink2); }
+.pp-faq .a p + p { margin-top: .6rem; }
+
+/* Tables inside the expandable section. */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.tablewrap + .small, .tablewrap + p { margin-top: .8rem; }
+.pp-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.pp-table th, .pp-table td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.pp-table tbody tr:last-child th, .pp-table tbody tr:last-child td { border-bottom: 0; }
+.pp-table thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+.pp-table tbody th { font-weight: 600; }
+.pp-table td { color: var(--ink2); min-width: 9rem; }
+.pp-table td:last-child { min-width: 16rem; }
+.pp-sub { margin: 1.8rem 0 .8rem; font-size: 1.1rem; }
+.pp-sub:first-child { margin-top: .4rem; }
+
+/* Plan cards. */
+.pp-plans { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
+.pp-plans > li { position: relative; display: flex; flex-direction: column; border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.4rem; }
+.pp-plans > li.popular { border: 2px solid var(--ink); }
+.pp-plans h3 { margin: 0; font-size: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pp-plans .price { margin: .5rem 0 0; font-weight: 600; color: var(--ink); font-size: 1.05rem; }
+.pp-plans ul { margin: 1rem 0 0; padding-left: 1.1rem; color: var(--ink2); }
+.pp-plans ul li + li { margin-top: .3rem; }
+.pp-plans .badge.pop { background: var(--ink); color: var(--bg); }
+.pp-fine { margin-top: 1.4rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.pp-fine > div { border-radius: 18px; border: 1px solid var(--line); padding: 1.2rem 1.4rem; }
+.pp-fine h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.pp-fine ul { margin: 0; padding-left: 1.1rem; color: var(--ink2); }
+.pp-fine li + li { margin-top: .3rem; }
+.pp-fine p { margin: 0; color: var(--ink2); }
+
+/* Closing call to action. */
+.pp-cta { margin-top: 6rem; padding: 3rem clamp(1.2rem, 4vw, 3rem); border-radius: 24px; border: 1px solid var(--line); background: var(--card); text-align: center; }
+.pp-cta h2 { margin: 0 auto; font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -.03em; line-height: 1.12; max-width: 18em; }
+.pp-cta p { margin: .8rem auto 0; max-width: 34rem; color: var(--muted); font-size: 1.05rem; }
+.pp-cta .row { justify-content: center; margin-top: 1.6rem; }
+
+/* Long legal-style pages (/sla, /fabric/attestation). */
+.pp-doc { max-width: 52rem; }
+.pp-doc h2 { font-size: 1.45rem; letter-spacing: -.02em; margin: 2.6rem 0 .6rem; }
+.pp-doc h3 { font-size: 1.15rem; margin: 1.8rem 0 .4rem; }
+.pp-doc p, .pp-doc li { color: var(--ink2); font-size: 1.02rem; }
+.pp-doc blockquote { margin: .8rem 0; padding: .2rem 0 .2rem 1rem; border-left: 3px solid var(--line2); }
+.pp-doc .checks { list-style: none; padding: 0; margin: .6rem 0; }
+.pp-doc .checks li { display: flex; gap: .6rem; align-items: baseline; }
+.pp-doc .checks li + li { margin-top: .35rem; }
+.pp-doc .box { flex: 0 0 auto; font-family: var(--mono); font-size: .9rem; }
+.pp-doc .todo { display: inline-block; font-weight: 600; color: var(--warn); background: var(--warn-bg); padding: .05em .45em; border-radius: 6px; }

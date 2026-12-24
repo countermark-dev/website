@@ -1,45 +1,127 @@
 ---
 // The Partner plan, and how to apply. Applying needs a work account sign-in,
-// so the application itself is on the account site.
+// so the application itself is on the account site. Structure:
+// docs/site-redesign.md. Facts: console-api docs/architecture.md (Partners)
+// and docs/glossary.md. The screens are the account site's test screens
+// (console web-screens-account artifact), which say "Example data".
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import Shot from '../components/site/Shot.astro';
+import '../styles/product.css';
 import { plans } from '../data/fabric';
+import portalL from '../assets/screens/partner-portal-light.png';
+import portalD from '../assets/screens/partner-portal-dark.png';
+import approveL from '../assets/screens/client-approve-light.png';
+import approveD from '../assets/screens/client-approve-dark.png';
 
 const partner = plans.find((p) => p.id === 'partner')!;
 const applyUrl = 'https://account.countermark.sh/partner';
----
-<Base title="Partners · Countermark" description="The Countermark Partner plan: Countermark for Fabric for Microsoft partners who test data agents for their clients, and how to apply.">
-<PageHero eyebrow="Partners" title="Run Countermark for your clients." lede="The Partner plan is for Microsoft partners who test their clients' Fabric data agents with Countermark for Fabric." />
-<div class="wrap pbody">
-<h2 class="sec" id="plan">The Partner plan</h2>
-<div class="facts">
-<div><h3>{partner.price}</h3><p>Each client gets its own subscription, with 5 checks per client.</p></div>
-<div><h3>A private plan</h3><p>Partner is a private plan on Microsoft Marketplace. Once we approve your application, your organization can buy it for each client.</p></div>
-<div><h3>Your clients decide</h3><p>Each client's Agent checks run in the client's own Fabric tenant. The client's admin approves the plan, and chooses whether to share check scores with you.</p></div>
-</div>
-<p class="intro">What Countermark for Fabric does, the permissions it needs and the other plans are on the <a href="/fabric">Countermark for Fabric</a> page.</p>
 
-<div class="prose">
-<h2 id="apply">How applying works</h2>
-<ol>
-<li>Select <strong>Apply with your work account</strong>. It opens the Countermark account site.</li>
-<li>If you're signed out, select <strong>Sign in with Microsoft</strong> there, with your work account. Your organization comes from that sign-in.</li>
-<li>Send the application there.</li>
-<li>We decide, usually within 2 business days, and email the contact.</li>
-</ol>
+const steps = [
+  { h: 'Apply with your work account', p: 'Sign in on the account site with your Microsoft work account and send the application. Your organization comes from that sign-in.' },
+  { h: 'We approve', p: 'We look at each application and email you, usually within 2 business days.' },
+  { h: 'Add a client', p: 'Buy a Partner plan for the client in Microsoft Marketplace, then enter their Fabric tenant ID and their admin\'s email.' },
+  { h: 'The client\'s admin approves', p: 'We email the admin a link that works for 7 days. They approve, and choose whether to share scores with you.' },
+  { h: 'See their scores', p: 'Run Agent checks in the client\'s tenant. Scores they share show in your partner portal.' },
+];
+
+const faq = [
+  {
+    q: 'Who can apply?',
+    a: ['Microsoft partners who test data agents for their clients. Apply with a Microsoft work account; personal accounts can\'t apply.'],
+  },
+  {
+    q: 'Who has to approve a client?',
+    a: ['An admin in the client\'s organization: a Global Administrator, Fabric Administrator or Privileged Role Administrator. Nothing changes in their tenant until they approve.'],
+  },
+  {
+    q: 'What do I see for each client?',
+    a: ['The plan\'s status and how many Agent checks are active. If the client shares scores: each check\'s label, score, pass mark and the time of the run. Never their questions, answers or data.'],
+  },
+  {
+    q: 'How is it billed?',
+    a: [`${partner.price}, through Microsoft Marketplace, with ${partner.points.find((x) => /checks per client/.test(x))?.toLowerCase()}. Billing for a client starts when their admin approves. The Partner plan is coming to Microsoft Marketplace; the listing isn't live yet.`],
+  },
+  {
+    q: 'How many clients can I add?',
+    a: ['As many as you buy plans for. You can send up to 10 approval requests a day.'],
+  },
+];
+---
+<Base title="Partners · Countermark" description="The Countermark Partner plan: Countermark for Fabric for Microsoft partners who test data agents for their clients. How it works, what clients allow, and how to apply.">
+<header class="wrap pp-hero">
+  <p class="eyebrow">Partners</p>
+  <h1 class="h1">Run Countermark for your clients.</h1>
+  <p class="lede">The Partner plan is for Microsoft partners who test their clients' Fabric data agents with Countermark for Fabric.</p>
+  <div class="row">
+    <a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a>
+    <a class="btn ghost" href="/docs/fabric-workload/partners/">Read the partner guide</a>
+  </div>
+  <p class="small soon">Coming to Microsoft Marketplace. {partner.price}.</p>
+  <Shot
+    light={portalL}
+    dark={portalD}
+    eager
+    widths={[640, 1280]}
+    sizes="(min-width: 72rem) 69rem, calc(100vw - 3rem)"
+    alt="The partner portal with example data: 4 clients, 2 approved, 1 waiting for the client and 1 sharing scores, the four steps to set up a client, and a table of client tenants with approval, plan, active checks, whether they share scores and the next step."
+  />
+</header>
+
+<div class="wrap">
+<section class="pp-sec" aria-labelledby="how">
+  <p class="eyebrow">How it works</p>
+  <h2 id="how">From application to your clients' scores.</h2>
+  <ol class="pp-steps">
+    {steps.map((s) => <li><h3>{s.h}</h3><p>{s.p}</p></li>)}
+  </ol>
+</section>
+
+<section class="pp-sec" aria-labelledby="why">
+  <p class="eyebrow">What you get</p>
+  <h2 id="why">One place for every client.</h2>
+  <div class="facts after">
+    <div><h3>A plan per client</h3><p>{partner.price}, with 5 checks per client. Each client has its own subscription, so you buy only for the clients you work with.</p></div>
+    <div><h3>Your partner portal</h3><p>Every client, whether their admin has approved, how many checks are active, and the scores they share, on the account site.</p></div>
+    <div><h3>Your logo on sign-off reports</h3><p>Add a PNG logo once. It goes on the sign-off reports your clients' checks produce.</p></div>
+  </div>
+</section>
+
+<section class="pp-sec" aria-labelledby="allow">
+  <div class="pp-row">
+    <div class="pp-text">
+      <p class="eyebrow">Your clients decide</p>
+      <h2 id="allow" class="pp-h2">What a client allows, and how they stop.</h2>
+      <p>Approving lets you run Agent checks in the client's tenant on your plan, and see the plan's status and how many checks are active. You see each check's score only if they tick the box to share it.</p>
+      <p>It never lets you see their questions, answers or data, which stay in their tenant, or sign in to their tenant.</p>
+      <p>To stop, the client selects <strong>Stop sharing scores</strong> on account.countermark.sh. Shared scores are deleted 90 days later.</p>
+    </div>
+    <div class="pp-media">
+      <Shot light={approveL} dark={approveD} widths={[640, 1280]} sizes="(min-width: 900px) 40rem, 100vw" alt="The approval page a client's admin sees, with example data: what approving does, what it doesn't let the partner do, a box to share check scores with the partner that's off unless ticked, and an Approve button." />
+    </div>
+  </div>
+</section>
+
+<section class="pp-sec" aria-labelledby="faq">
+  <p class="eyebrow">Questions</p>
+  <h2 id="faq">Frequently asked questions</h2>
+  <div class="pp-faq">
+    {faq.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <div class="a">{f.a.map((x) => <p>{x}</p>)}</div>
+      </details>
+    ))}
+  </div>
+  <p class="small after">What we keep from an application is in the <a href="/privacy#partners">privacy policy</a>. What Countermark for Fabric does and the other plans are on <a href="/fabric">Countermark for Fabric</a>. Questions: <a href="/support">Support</a>.</p>
+</section>
+
+<section class="pp-cta" aria-labelledby="cta">
+  <h2 id="cta">Apply for the Partner plan.</h2>
+  <p>Sign in with your Microsoft work account. We reply by email, usually within 2 business days.</p>
+  <div class="row">
+    <a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a>
+  </div>
+</section>
 </div>
-<p class="row go"><a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a></p>
-<p class="small">Questions about the Partner plan? See <a href="/support">Support</a>. What we keep from an application is in the <a href="/privacy#partners">privacy policy</a>.</p>
-</div>
-<style>
-  .sec { margin: 2.6rem 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
-  .sec:first-child { margin-top: 0; }
-  .facts > div h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
-  .intro { max-width: 44rem; margin: 1rem 0 0; color: var(--ink2); font-size: 1.05rem; }
-  .prose { margin-top: 1rem; }
-  .prose ol li + li { margin-top: .3rem; }
-  .go { margin: 1.4rem 0 0; }
-  .go + .small { margin-top: 1rem; }
-</style>
 </Base>

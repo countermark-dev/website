@@ -1,12 +1,34 @@
 ---
-// Countermark for Fabric, the Microsoft Fabric workload. Plans, the trial and
-// the Marketplace listing come from src/data/fabric.ts. The permissions are
-// the fabric-workload repo's docs/customer/permissions-and-setup.md and the
-// item's Connect screen.
+// Countermark for Fabric, the Microsoft Fabric workload. Structure and
+// reasons: docs/site-redesign.md. Plans, the trial and the Marketplace
+// listing come from src/data/fabric.ts. The permissions are the
+// fabric-workload repo's docs/customer/permissions-and-setup.md and the
+// item's Connect screen. Every screen is real: the item's layout test
+// screens (example data), the email and Teams renders from console-api
+// docs/emails/screens, and one screen from a real Fabric tenant.
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { marketplaceUrl, plans, extraCheck, trialDays } from '../data/fabric';
+import Shot from '../components/site/Shot.astro';
+import '../styles/product.css';
+import { marketplaceUrl, previewListSubject, plans, extraCheck, trialDays } from '../data/fabric';
+import { email } from '../site.config';
+import overviewL from '../assets/screens/item-S28-light.png';
+import overviewD from '../assets/screens/item-S28-dark.png';
+import measuresL from '../assets/screens/item-S16-light.png';
+import measuresD from '../assets/screens/item-S16-dark.png';
+import runsL from '../assets/screens/item-S33-light.png';
+import runsD from '../assets/screens/item-S33-dark.png';
+import signoffL from '../assets/screens/item-S44-light.png';
+import signoffD from '../assets/screens/item-S44-dark.png';
+import signoffReal from '../assets/screens/fabric-signoff-light.png';
+import mailL from '../assets/screens/email-score-dropped-light.png';
+import mailD from '../assets/screens/email-score-dropped-dark.png';
+import teamsL from '../assets/screens/teams-score-dropped-light.png';
+import teamsD from '../assets/screens/teams-score-dropped-dark.png';
+
+const previewList = `mailto:${email.support}?subject=${encodeURIComponent(previewListSubject)}`;
+const enterpriseMail = `mailto:${email.hello}?subject=${encodeURIComponent('Countermark for Fabric Enterprise')}`;
+const wide = '(min-width: 900px) 40rem, 100vw';
 
 const sources = [
   {
@@ -37,111 +59,328 @@ const scopes = [
   { name: 'user_impersonation', api: 'Azure Storage (OneLake)', why: 'Reads and writes the results in cm_lakehouse.' },
   { name: 'License.ReadWrite', api: "Countermark for Fabric's own app", why: "Calls Countermark's licence service at api.countermark.sh, and nothing else: your plan, the trial and alert settings, a daily check-in with versions and counts, support tickets, and, only if you turn it on, scores shared with your partner. It gives no access to your data." },
 ];
+
+const steps = [
+  { h: 'Add the workload', p: 'An admin adds Countermark for Fabric to your organization from the Workload Hub.' },
+  { h: 'Set up a workspace', p: 'Set up adds cm_lakehouse, cm_runner and cm_env to a workspace of its own. It takes about a minute.' },
+  { h: 'Confirm definitions', p: 'Pick the data agent. Countermark finds the measures it answers about, and your team confirms each trusted definition.' },
+  { h: 'Run and score', p: 'A run asks every question and scores every answer from 0 to 100, on your capacity, as you.' },
+];
+
+const faq = [
+  {
+    q: `How does the ${trialDays}-day trial work?`,
+    a: [
+      `Start it from any Agent check with Start ${trialDays}-day Team trial. You get the Team plan for ${trialDays} days, once per organization, with no payment details. An organization that has had a paid plan can't start one.`,
+      `The item reminds you on day 5 and day 7.`,
+    ],
+  },
+  {
+    q: `What happens on day ${trialDays + 1}?`,
+    a: [`With no plan, your organization is read-only: past runs, scores and reports stay, but new runs and schedules stop. Nothing is deleted. Pick a plan and runs start again.`],
+  },
+  {
+    q: 'What counts as a check?',
+    a: [`Each Agent check that isn't archived and has been used in the last 30 days. Team includes 5 checks and Business 25. Archive a check you no longer need and it stops counting.`],
+  },
+  {
+    q: 'Why does Countermark need a workspace of its own?',
+    a: [`Fabric can't turn on outbound access protection in a workspace that holds a partner workload's items. Keeping Countermark in its own workspace lets you keep that protection on the workspaces that hold your agents and data. A check still reads agents and data in your other workspaces.`],
+  },
+  {
+    q: 'Which sources does it support?',
+    a: [`Fabric data agents over semantic models, lakehouses, warehouses and KQL databases. A trusted definition can be a measure in a semantic model, a SQL or KQL query, or a value you enter.`],
+  },
+  {
+    q: 'How is it billed?',
+    a: [
+      `Through Microsoft Marketplace, on your organization's Microsoft bill, monthly or yearly. The listing isn't live yet.`,
+      `On Team and Business, extra checks are billed after each month, for the most checks you had active at once above your plan's. If that number jumps, by more than 5 or to double the month before, we hold it and review it before anything is billed.`,
+    ],
+  },
+  {
+    q: 'Can a Microsoft partner run it for clients?',
+    a: [`Yes. A partner buys a Partner plan for each client. The client's admin approves it and chooses whether to share scores with the partner.`],
+  },
+];
 ---
-<Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. What it does, the permissions it needs, plans and the 7-day trial.">
-<PageHero eyebrow="Countermark for Fabric" title="Test your Fabric data agents inside Fabric." lede="Countermark for Fabric is a Microsoft Fabric workload. An Agent check asks a data agent your questions, scores every answer against your trusted definitions, and keeps the history. It's in development, and coming to Microsoft Marketplace." />
-<div class="wrap pbody">
-{marketplaceUrl && (
-<p class="row get"><a class="btn primary" href={marketplaceUrl}>Get it on Microsoft Marketplace<Icon name="external" size={16} width={2.2} /></a></p>
-)}
+<Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. How it works, what stays in your organization, plans and the 7-day trial.">
+<header class="wrap pp-hero">
+  <p class="eyebrow">Countermark for Fabric · Preview</p>
+  <h1 class="h1">Test your Fabric data agents inside Fabric.</h1>
+  <p class="lede">An Agent check asks your data agent real questions and scores every answer against your trusted definitions.</p>
+  <div class="row">
+    {marketplaceUrl
+      ? <a class="btn primary" href={marketplaceUrl}>Get it on Microsoft Marketplace<Icon name="external" size={16} width={2.2} /></a>
+      : <a class="btn primary" href={previewList}>Join the Preview list<Icon name="arrow" size={16} width={2.2} /></a>}
+    <a class="btn ghost" href="/docs/fabric-workload/">Read the docs</a>
+  </div>
+  {!marketplaceUrl && <p class="small soon">Coming to Microsoft Marketplace. The Preview list is an email to {email.support}; we write when you can add it.</p>}
+  <Shot
+    light={overviewL}
+    dark={overviewD}
+    eager
+    widths={[600, 1200]}
+    sizes="(min-width: 72rem) 69rem, calc(100vw - 3rem)"
+    alt="The Overview of an Agent check: a score of 91, above the pass mark of 90, with 74 answers passed and 7 failed, the share passed for each measure, and each failed answer with what the agent said, the right answer and why."
+  />
+</header>
 
-<h2 class="sec" id="what">What it does</h2>
-<div class="facts">
-<div><h3>An Agent check for each data agent</h3><p>An Agent check is a Fabric item that tests one data agent. It holds the questions, the trusted definitions, the schedule and the history.</p></div>
-<div><h3>Runs and scores</h3><p>A run asks the agent every question and scores every answer. The score is the share of answers that match your trusted definitions, from 0 to 100.</p></div>
-<div><h3>Trusted definitions</h3><p>A trusted definition is what an answer is scored against: a measure in a semantic model, a SQL or KQL query, or a value you enter. The Measures page shows where each one comes from, and your team confirms them.</p></div>
-<div><h3>Schedules and alerts</h3><p>A schedule runs a check by itself. An alert is an email or Teams message about a run that failed or a score that dropped.</p></div>
-<div><h3>Sign-off report</h3><p>After a run, a reviewer signs the sign-off report. It says which definitions your team confirmed, and who confirmed them and when.</p></div>
-<div><h3>Read only</h3><p>Countermark never changes your data or your agents. Each run reads them as the person who starts the run, or who saved the schedule.</p></div>
-</div>
+<div class="wrap">
+<section class="pp-sec" aria-labelledby="how">
+  <p class="eyebrow">How it works</p>
+  <h2 id="how">Four steps from a data agent to a score.</h2>
+  <figure class="pp-diagram">
+    <svg viewBox="0 0 960 150" role="img" aria-labelledby="how-svg-t how-svg-d">
+      <title id="how-svg-t">How Countermark for Fabric works</title>
+      <desc id="how-svg-d">Four steps in a row: add the workload from the Workload Hub, set up a workspace, confirm definitions for the agent's measures, then run and score every answer from 0 to 100.</desc>
+      <defs>
+        <marker id="how-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-head" d="M0 0 L10 5 L0 10 z" /></marker>
+      </defs>
+      {[
+        ['1', 'Add the workload', 'from the Workload Hub'],
+        ['2', 'Set up a workspace', 'adds three items'],
+        ['3', 'Confirm definitions', 'for its measures'],
+        ['4', 'Run and score', 'every answer, 0 to 100'],
+      ].map(([n, t, s], i) => {
+        const x = 1 + i * 250;
+        return (
+          <g>
+            <rect class="dg-box" x={x} y="15" width="208" height="120" rx="16" />
+            <circle class="dg-num" cx={x + 32} cy="47" r="15" />
+            <text class="dg-numt" x={x + 32} y="52" text-anchor="middle">{n}</text>
+            <text class="dg-t" x={x + 20} y="92">{t}</text>
+            <text class="dg-s" x={x + 20} y="116">{s}</text>
+            {i < 3 && <line class="dg-ln" x1={x + 214} y1="75" x2={x + 244} y2="75" marker-end="url(#how-ar)" />}
+          </g>
+        );
+      })}
+    </svg>
+  </figure>
+  <ol class="pp-steps">
+    {steps.map((s) => <li><h3>{s.h}</h3><p>{s.p}</p></li>)}
+  </ol>
+</section>
 
-<div class="prose">
-<h2 id="data">Your data stays in your tenant</h2>
-<p>Every run happens in your own Fabric capacity and workspace. Results are written only to cm_lakehouse, in the workspace you set Countermark up in. Your Fabric data never leaves your tenant: no questions, answers, tables or results come to us. The one exception is your choice: if a partner manages your plan and you turn on sharing scores with them, each run's score goes to the partner through our service, with the Agent check's name and the time of the run.</p>
-<p>The service that keeps track of your plan holds business data only: your tenant ID, your plan, check counts, versions, contact emails, support tickets and an audit log.</p>
-<h3 id="workspace">Use a workspace of its own</h3>
-<p>Set up Countermark in a workspace of its own, apart from the workspaces that hold your agents and data. Fabric can't turn on outbound access protection in a workspace that holds a partner workload's items, so keeping Countermark apart lets you keep that protection on your data's workspaces. A check reads agents, semantic models, lakehouses, warehouses and KQL databases in your other workspaces.</p>
-</div>
+<section class="pp-sec" aria-labelledby="features">
+  <p class="eyebrow">What you get</p>
+  <h2 id="features">Every answer checked, and the reasons kept.</h2>
 
-<h2 class="sec" id="permissions">What you need on each source</h2>
-<p class="intro">Countermark runs every check as you. To test an agent, you need what the agent needs, and on a semantic model, Build as well.</p>
-<div class="tablewrap" tabindex="0" role="region" aria-labelledby="permissions">
-<table>
-<caption class="sr">The permission you need on each source to ask the agent and to test it</caption>
-<thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col">To test it</th><th scope="col">Why</th></tr></thead>
-<tbody>
-{sources.map((s) => <tr><th scope="row">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
-</tbody>
-</table>
-</div>
-<div class="prose">
-<p>When you can ask the agent but not test it, the item says so and names what to ask the owner for. Optional, for better suggestions:</p>
-<ul>
-<li><strong>Contributor on a lakehouse or warehouse's workspace</strong> lets Countermark read query insights, the queries people ran in the last 30 days, as evidence for the measures it suggests.</li>
-<li><strong>Write access to the data agent</strong> lets Countermark read the agent's own example queries. An example that works out a measure becomes that measure's definition, labelled "From your agent's examples".</li>
-</ul>
-</div>
+  <div class="pp-row">
+    <div class="pp-text">
+      <p class="eyebrow">Measures</p>
+      <h3>Trusted definitions you can see</h3>
+      <p>The Measures page lists the measures your agent answers about, where each definition comes from and how sure Countermark is. Your team confirms a definition once, and the sign-off report says who confirmed it and when.</p>
+    </div>
+    <div class="pp-media">
+      <Shot light={measuresL} dark={measuresD} sizes={wide} alt="The Measures page: 5 of 8 measures will be tested. Each row shows where the definition comes from, such as your semantic model or past queries, a confidence of High, Medium or Low, and Choose reading or Write formula where a measure needs a decision." />
+    </div>
+  </div>
 
-<h3 class="sub" id="sign-in">What the item asks Microsoft Entra for</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-labelledby="sign-in">
-<table>
-<caption class="sr">The delegated permissions Countermark for Fabric asks for, and why</caption>
-<thead><tr><th scope="col">Permission</th><th scope="col">API</th><th scope="col">Why</th></tr></thead>
-<tbody>
-{scopes.map((s) => <tr><th scope="row"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
-</tbody>
-</table>
-</div>
-<p class="small">All are delegated: the item acts as the person signed in, never as itself.</p>
+  <div class="pp-row flip">
+    <div class="pp-text">
+      <p class="eyebrow">Runs and scores</p>
+      <h3>A score you can follow over time</h3>
+      <p>A run asks every question, more than once if you like, and scores the answers against your pass mark. Every run is kept, so you can see when a score moved and compare two runs answer by answer.</p>
+    </div>
+    <div class="pp-media">
+      <Shot light={runsL} dark={runsD} sizes={wide} alt="The Runs page: a line of the score over six runs against a pass mark of 90, and a table of runs with the start time, who started it, the score, passed and failed counts, the engine version and whether it was above or below the pass mark." />
+    </div>
+  </div>
 
-<h2 class="sec" id="plans">Plans</h2>
-{!marketplaceUrl && <p class="soon"><span class="badge" id="plans-status">Coming to Microsoft Marketplace</span></p>}
-<ul class="plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
-{plans.map((p) => (
-<li class="card" id={`plan-${p.id}`}>
-<h3>{p.name}</h3>
-<p class="price">{p.price}</p>
-<ul>{p.points.map((x) => <li>{x}</li>)}</ul>
-</li>
-))}
-</ul>
-<p class="intro">Extra checks, above the checks a plan includes: {extraCheck}. Microsoft partners can <a href="/partners">apply for the Partner plan</a>.</p>
+  <div class="pp-row">
+    <div class="pp-text">
+      <p class="eyebrow">Schedules and alerts</p>
+      <h3>Know when a score drops</h3>
+      <p>A schedule runs a check every day or every week. When a scheduled run fails or its score falls below your pass mark, an alert goes by email to confirmed addresses, or to a Teams channel.</p>
+      <p>An alert carries the check's name and the score. Questions and answers stay in your workspace. Teams cards go from your workspace straight to your channel.</p>
+    </div>
+    <div class="pp-media pp-pair">
+      <Shot light={mailL} dark={mailD} widths={[680]} sizes="(min-width: 900px) 20rem, 100vw" alt="An alert email: Sales agent scored 82, below your pass mark of 90. It shows the score, the score before (91), the pass mark and an Open the run button." />
+      <Shot light={teamsL} dark={teamsD} widths={[600]} sizes="(min-width: 900px) 20rem, 100vw" alt="The same alert as a Teams card: Sales agent scored 82, below your pass mark of 90, with the score, the score before, the pass mark and an Open the run button." />
+    </div>
+  </div>
 
-<div class="prose">
-<h2 id="trial">The {trialDays}-day trial</h2>
-<p>Each organization can try Team for {trialDays} days, once. From day {trialDays + 1}, with no plan, Countermark is read-only: you still see past runs and reports, but you can't start new runs. Pick a plan to run again.</p>
-<h2 id="more">More</h2>
-<ul>
-<li><a href="/support">Support</a>: how to open a ticket, and how fast each plan gets a reply.</li>
-<li><a href="/partners">Partners</a>: apply for the Partner plan.</li>
-<li><a href="/docs/fabric">Microsoft Fabric and Power BI</a>: test a Fabric data agent with the open source CLI.</li>
-<li><a href="/privacy">Privacy</a> and <a href="/terms">terms</a>.</li>
-</ul>
+  <div class="pp-row flip">
+    <div class="pp-text">
+      <p class="eyebrow">Sign-off and Power BI</p>
+      <h3>A report a reviewer can sign</h3>
+      <p>After a run, create a sign-off report with the score, the exceptions and their reasons. It carries a fingerprint of the run's results, so anyone can check it with <code>countermark verify</code>.</p>
+      <p>Your run history also goes into a Power BI report in your workspace, built from the results in cm_lakehouse.</p>
+    </div>
+    <div class="pp-media">
+      <Shot light={signoffL} dark={signoffD} sizes={wide} alt="The Create a sign-off report dialog for a run with a score of 91: choices to include exceptions and their reasons, how each right answer is worked out, the question wording, and to mark it confidential, and a Signed off by name." />
+    </div>
+  </div>
+  <div class="pp-row">
+    <div class="pp-text">
+      <h3>The same dialog in a real workspace</h3>
+      <p>From a Fabric tenant we test in. The banner above it links to the Power BI report of your scores over time.</p>
+    </div>
+    <div class="pp-media">
+      <Shot light={signoffReal} widths={[600, 1200]} sizes={wide} alt="Countermark in a real Fabric workspace: a banner reads Power BI report, your scores over time, in the Countermark report in this workspace, with Open in Power BI. Over it, the Create a sign-off report dialog for a run with a score of 88, below the pass mark." />
+    </div>
+  </div>
+</section>
+
+<section class="pp-band" aria-labelledby="trust">
+  <p class="eyebrow">Your data</p>
+  <h2 id="trust" class="pp-h2">Your data stays in your organization.</h2>
+  <p class="lede">Every run happens on your capacity, in your workspace, as the person who starts it or saved the schedule. Results go only to cm_lakehouse. Countermark never changes your data or your agents.</p>
+  <figure class="pp-diagram">
+    <svg viewBox="0 0 960 400" role="img" aria-labelledby="trust-svg-t trust-svg-d">
+      <title id="trust-svg-t">What stays in your organization, and what reaches Countermark</title>
+      <desc id="trust-svg-d">On the left, your organization: your data agent and its data, the Agent check and cm_runner, which reads them as you, and cm_lakehouse, where questions, answers and results are written. Teams alerts go from there straight to your Teams channel. On the right, Countermark's service on Microsoft Azure holds your plan, check counts and fingerprints, versions and error codes, tickets you send, and alert emails. The two exchange the plan and counts. Below the service, your partner gets scores only if you turn on sharing.</desc>
+      <defs>
+        <marker id="tr-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-head" d="M0 0 L10 5 L0 10 z" /></marker>
+      </defs>
+      <rect class="dg-soft" x="1" y="1" width="548" height="398" rx="20" />
+      <text class="dg-k" x="28" y="34">YOUR ORGANIZATION</text>
+      <text class="dg-s" x="28" y="56">Your Fabric tenant and capacity</text>
+
+      <rect class="dg-box" x="28" y="80" width="250" height="68" rx="14" />
+      <text class="dg-t" x="46" y="108">Your data agent</text>
+      <text class="dg-s" x="46" y="131">and the data it reads</text>
+
+      <rect class="dg-box" x="28" y="186" width="250" height="68" rx="14" />
+      <text class="dg-t" x="46" y="214">Agent check</text>
+      <text class="dg-s" x="46" y="237">and cm_runner</text>
+
+      <rect class="dg-box" x="28" y="292" width="250" height="84" rx="14" />
+      <text class="dg-t" x="46" y="320">cm_lakehouse</text>
+      <text class="dg-s" x="46" y="343">questions, answers,</text>
+      <text class="dg-s" x="46" y="363">results and history</text>
+
+      <line class="dg-ln" x1="120" y1="184" x2="120" y2="152" marker-end="url(#tr-ar)" />
+      <text class="dg-s" x="132" y="173">reads, as you</text>
+      <line class="dg-ln" x1="120" y1="256" x2="120" y2="288" marker-end="url(#tr-ar)" />
+      <text class="dg-s" x="132" y="277">writes results</text>
+
+      <rect class="dg-box" x="314" y="186" width="212" height="68" rx="14" />
+      <text class="dg-t" x="332" y="214">Your Teams channel</text>
+      <text class="dg-s" x="332" y="237">alerts, sent directly</text>
+      <line class="dg-ln" x1="280" y1="220" x2="310" y2="220" marker-end="url(#tr-ar)" />
+
+      <rect class="dg-box" x="667" y="1" width="292" height="262" rx="20" />
+      <text class="dg-k" x="691" y="34">COUNTERMARK'S SERVICE</text>
+      <text class="dg-s" x="691" y="56">On Microsoft Azure</text>
+      <text class="dg-t" x="691" y="94">Your plan</text>
+      <text class="dg-s" x="691" y="122">Check counts and fingerprints</text>
+      <text class="dg-s" x="691" y="148">Versions and error codes</text>
+      <text class="dg-s" x="691" y="174">Tickets you send</text>
+      <text class="dg-s" x="691" y="200">Alert emails: the check's</text>
+      <text class="dg-s" x="691" y="220">name and score</text>
+
+      <line class="dg-ln" x1="553" y1="120" x2="663" y2="120" marker-start="url(#tr-ar)" marker-end="url(#tr-ar)" />
+      <text class="dg-s" x="608" y="100" text-anchor="middle">plan, counts</text>
+
+      <rect class="dg-dash" x="667" y="300" width="292" height="98" rx="20" />
+      <text class="dg-t" x="691" y="334">Your partner</text>
+      <text class="dg-s" x="691" y="358">only if you turn on sharing:</text>
+      <text class="dg-s" x="691" y="380">each run's score</text>
+      <line class="dg-ln dash" x1="813" y1="266" x2="813" y2="296" marker-end="url(#tr-ar)" />
+    </svg>
+  </figure>
+  <div class="facts">
+    <div><h3>What reaches us</h3><p>Your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, and support tickets you write.</p></div>
+    <div><h3>The one exception, your choice</h3><p>If a partner manages your plan and you turn on sharing, each run's score, pass mark, time and the check's name go to that partner. Stop sharing any time; shared scores are deleted 90 days later.</p></div>
+    <div><h3>Read only, delegated</h3><p>Every permission is delegated: the item acts as the person signed in, never as itself. It reads your data and agents, and writes only to its own workspace.</p></div>
+  </div>
+  <div class="row">
+    <a class="btn ghost" href="/security">Security</a>
+    <a class="btn ghost" href="/privacy">Privacy</a>
+  </div>
+
+  <details class="pp-more" id="permissions">
+    <summary>Permissions in detail</summary>
+    <div class="inner">
+      <h4 class="pp-sub" id="sources-h">What you need on each source</h4>
+      <p>Countermark runs every check as you. To test an agent, you need what the agent needs, and on a semantic model, Build as well.</p>
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="sources-h">
+        <table class="pp-table">
+          <caption class="sr">The permission you need on each source to ask the agent and to test it</caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col">To test it</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            {sources.map((s) => <tr><th scope="row">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p>When you can ask the agent but not test it, the item says so and names what to ask the owner for. Optional, for better suggestions:</p>
+      <ul>
+        <li><strong>Contributor on a lakehouse or warehouse's workspace</strong> lets Countermark read query insights, the queries people ran in the last 30 days, as evidence for the measures it suggests.</li>
+        <li><strong>Write access to the data agent</strong> lets Countermark read the agent's own example queries. An example that works out a measure becomes that measure's definition, labelled "From your agent's examples".</li>
+      </ul>
+      <h4 class="pp-sub" id="sign-in">What the item asks Microsoft Entra for</h4>
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="sign-in">
+        <table class="pp-table">
+          <caption class="sr">The delegated permissions Countermark for Fabric asks for, and why</caption>
+          <thead><tr><th scope="col">Permission</th><th scope="col">API</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            {scopes.map((s) => <tr><th scope="row"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="small">All are delegated: the item acts as the person signed in, never as itself. The same tables are in the docs: <a href="/docs/fabric-workload/permissions/">Permissions per source</a>.</p>
+    </div>
+  </details>
+</section>
+
+<section class="pp-sec" aria-labelledby="plans">
+  <p class="eyebrow">Plans</p>
+  <h2 id="plans">Pick a plan when the trial ends.</h2>
+  {!marketplaceUrl && <p class="soon"><span class="badge warn" id="plans-status">Coming to Microsoft Marketplace</span></p>}
+  <ul class="pp-plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
+    {plans.map((p) => (
+      <li id={`plan-${p.id}`} class={p.popular ? 'popular' : undefined}>
+        <h3>{p.name}{p.popular && <span class="badge pop">Most popular</span>}</h3>
+        <p class="price">{p.price}</p>
+        <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
+        {p.id === 'enterprise' && <p class="small"><a href={enterpriseMail}>Contact us</a></p>}
+        {p.id === 'partner' && <p class="small"><a href="/partners">About the Partner plan</a></p>}
+      </li>
+    ))}
+  </ul>
+  <div class="pp-fine">
+    <div>
+      <h3 id="trial">The {trialDays}-day free trial</h3>
+      <ul>
+        <li>The Team plan for {trialDays} days, once per organization.</li>
+        <li>Start it from an Agent check. No payment details.</li>
+        <li>Not for an organization that has had a paid plan.</li>
+        <li>Reminders in the item on day 5 and day 7.</li>
+        <li>From day {trialDays + 1} with no plan: read-only. Past runs and reports stay; new runs stop. Nothing is deleted.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Extra checks</h3>
+      <p>{extraCheck} above the checks your plan includes, on Team and Business. Billed through Microsoft Marketplace after each month.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pp-sec" aria-labelledby="faq">
+  <p class="eyebrow">Questions</p>
+  <h2 id="faq">Frequently asked questions</h2>
+  <div class="pp-faq">
+    {faq.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <div class="a">{f.a.map((x) => <p>{x}</p>)}</div>
+      </details>
+    ))}
+  </div>
+  <p class="small after">More in the docs: <a href="/docs/fabric-workload/faq/">Countermark for Fabric FAQ</a>, and <a href="/support">Support</a> for how fast each plan gets a reply.</p>
+</section>
+
+<section class="pp-cta" aria-labelledby="cta">
+  <h2 id="cta">Know your data agent's score before your users ask.</h2>
+  <p>Countermark for Fabric is in Preview and coming to Microsoft Marketplace.</p>
+  <div class="row">
+    {marketplaceUrl
+      ? <a class="btn primary" href={marketplaceUrl}>Get it on Microsoft Marketplace<Icon name="external" size={16} width={2.2} /></a>
+      : <a class="btn primary" href={previewList}>Join the Preview list<Icon name="arrow" size={16} width={2.2} /></a>}
+    <a class="btn ghost" href="/docs/fabric-workload/">Read the docs</a>
+  </div>
+</section>
 </div>
-</div>
-<style>
-  .sec { margin: 2.8rem 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
-  .get { margin: 0 0 1rem; }
-  .facts > div h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
-  .prose { margin-top: 1rem; }
-  .intro { max-width: 44rem; margin: 0 0 1rem; color: var(--ink2); font-size: 1.05rem; }
-  .plans + .intro { margin-top: 1rem; }
-  .soon { margin: 0 0 1rem; }
-  .soon .badge { font-size: .85rem; }
-  .sub { margin: 2rem 0 .8rem; font-size: 1.15rem; }
-  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-  .tablewrap + .small { margin-top: .8rem; }
-  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
-  tbody th { font-weight: 600; }
-  td { color: var(--ink2); min-width: 9rem; }
-  td:last-child { min-width: 16rem; }
-  .plans { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  .plans h3 { margin: 0; font-size: 1.15rem; }
-  .plans .price { margin: .4rem 0 0; font-weight: 600; color: var(--ink); }
-  .plans ul { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--ink2); }
-  .plans ul li + li { margin-top: .3rem; }
-</style>
 </Base>

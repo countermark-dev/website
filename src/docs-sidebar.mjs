@@ -26,6 +26,22 @@ export const sidebar = [
     ],
   },
   {
+    label: 'Countermark for Fabric',
+    items: [
+      page('fabric-workload', 'Overview'),
+      page('fabric-workload/install', 'Add it to your organization'),
+      page('fabric-workload/permissions', 'Permissions per source'),
+      page('fabric-workload/first-check', 'Run your first check'),
+      page('fabric-workload/trusted-definitions', 'Trusted definitions'),
+      page('fabric-workload/schedules-and-alerts', 'Schedules and alerts'),
+      page('fabric-workload/trial', 'The 7-day trial'),
+      page('fabric-workload/buying', 'Buying and billing'),
+      page('fabric-workload/partners', 'Partners'),
+      page('fabric-workload/troubleshooting', 'Troubleshooting'),
+      page('fabric-workload/faq', 'FAQ'),
+    ],
+  },
+  {
     label: 'How-to guides',
     items: [
       page('test-fabric', 'Test a Microsoft Fabric data agent'),

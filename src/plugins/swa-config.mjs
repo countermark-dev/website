@@ -120,6 +120,9 @@ export function config({ indexing, scriptHashes }) {
       '.wasm': 'application/wasm',
       '.gz': 'application/gzip',
       '.vtt': 'text/vtt; charset=utf-8',
+      // Product screens from astro:assets (src/components/site/Shot.astro).
+      '.avif': 'image/avif',
+      '.webp': 'image/webp',
     },
     globalHeaders: headers,
   };
