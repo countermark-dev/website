@@ -1,7 +1,7 @@
 // The facts about Countermark for Fabric and its service that more than one
 // page states, in one place. Every page and doc reads them from here:
 // .astro pages import them, and Markdown docs write {{facts.some.key}},
-// which src/plugins/remark-facts.mjs fills in when the site is built (and
+// which src/plugins/fill-facts.mjs fills in when the site is built (and
 // fillFacts below for the .md copies and the search index). /facts.json
 // publishes the same values, so the other repos can compare with them.
 //
