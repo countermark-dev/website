@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import { sidebar } from './src/docs-sidebar.mjs';
 import scrollFocus from './src/plugins/scroll-focus.mjs';
 import swaConfig from './src/plugins/swa-config.mjs';
+import remarkFacts from './src/plugins/remark-facts.mjs';
 import { indexing } from './src/site.config.ts';
 
 // Static output only: no server, no cookies, no third-party scripts.
@@ -13,6 +14,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: {
+    // {{facts.key}} in the docs, from src/data/facts.ts.
+    remarkPlugins: [remarkFacts],
     // A dark theme whose comments are readable on the site's dark code blocks.
     shikiConfig: { theme: 'github-dark-default' },
   },

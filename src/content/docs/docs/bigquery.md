@@ -139,7 +139,7 @@ Countermark adds no charge of its own. BigQuery bills queries by the bytes they 
 - One table or view per measure. Join tables in a view.
 - A fiscal year is named by the year it ends in.
 - It signs in only with Application Default Credentials.
-- Tested in CI against a BigQuery emulator. Not yet checked live.
+- Tested in CI against a BigQuery emulator. Not checked live.
 
 ## Troubleshooting
 

@@ -15,7 +15,7 @@ function parts(s: string): Part[] {
     if (i % 2 === 1) { out.push({ t: chunk, k: 'code' }); continue; }
     for (const piece of chunk.split(/(https:\/\/[^\s,;)]+[^\s,;).])/)) {
       if (!piece) continue;
-      out.push({ t: piece, k: /^https:\/\/(countermark\.sh|learn\.microsoft\.com)/.test(piece) ? 'link' : 'text' });
+      out.push({ t: piece, k: /^https:\/\/((status\.)?countermark\.sh|learn\.microsoft\.com)/.test(piece) ? 'link' : 'text' });
     }
   }
   return out;

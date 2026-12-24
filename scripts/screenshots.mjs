@@ -22,7 +22,9 @@ const before = (process.env.BEFORE_URL ?? 'https://countermark.sh').replace(/\/$
 // The pages this change touches: the product pages, the new pages and the
 // Countermark for Fabric docs.
 const docs = ['install', 'permissions', 'first-check', 'trusted-definitions', 'schedules-and-alerts', 'trial', 'buying', 'partners', 'troubleshooting', 'faq'].map((p) => `/docs/fabric-workload/${p}`);
-const defaultPages = ['/fabric', '/partners', '/sla', '/fabric/attestation', '/fabric/continuity', '/privacy', '/security', '/terms', '/support', '/docs/fabric-workload', ...docs].join(',');
+// And every other page the placeholder and facts work changed.
+const other = ['/', '/platforms', '/roadmap', '/download', '/license', '/changelog', '/docs/release-stages', '/docs/glossary', '/docs/install', '/docs/bigquery', '/docs/test-snowflake'];
+const defaultPages = ['/fabric', '/partners', '/sla', '/fabric/attestation', '/fabric/continuity', '/privacy', '/security', '/terms', '/support', '/docs/fabric-workload', ...docs, ...other].join(',');
 const pages = (process.env.SHOT_PAGES ?? defaultPages).split(',').map((p) => p.trim()).filter(Boolean);
 const nameOf = (p) => (p === '/no-such-page' ? '404' : p.replace(/^\//, '').replace(/\//g, '-') || 'home');
 const widths = [375, 1280];

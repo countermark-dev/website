@@ -19,7 +19,7 @@ The docs and the CLI use these words, each with one meaning.
 | Cause | Countermark's reason a test failed: a fiscal calendar, a wrong measure, units | [Why it failed](/docs/why-it-failed) |
 | Gate | A minimum score, or a maximum flip rate, that fails CI | [Block a pull request when the score drops](/docs/gates) |
 | Report | The HTML, JSON or Markdown output of a run | [Output formats](/docs/output) |
-| Release stage | How far a platform's support has come: Generally available, Public preview or Planned | [Release stages](/docs/release-stages) |
+| Release stage | How far a platform's support has come: Generally available or Public preview | [Release stages](/docs/release-stages) |
 
 ## Words we use, and words we don't
 

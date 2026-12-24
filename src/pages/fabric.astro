@@ -4,7 +4,7 @@
 // listing come from src/data/fabric.ts. The permissions are the
 // fabric-workload repo's docs/customer/permissions-and-setup.md and the
 // item's Connect screen. Every screen is real: the item's layout test
-// screens (example data), the email and Teams renders from console-api
+// screens (example data, and captioned so), the email and Teams renders from console-api
 // docs/emails/screens, and one screen from a real Fabric tenant.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -12,6 +12,7 @@ import Shot from '../components/site/Shot.astro';
 import '../styles/product.css';
 import { marketplaceUrl, previewListSubject, plans, extraCheck, trialDays } from '../data/fabric';
 import { email } from '../site.config';
+import { facts } from '../data/facts';
 import overviewL from '../assets/screens/item-S28-light.png';
 import overviewD from '../assets/screens/item-S28-dark.png';
 import measuresL from '../assets/screens/item-S16-light.png';
@@ -94,7 +95,7 @@ const faq = [
   {
     q: 'How is it billed?',
     a: [
-      `Through Microsoft Marketplace, on your organization's Microsoft bill, monthly or yearly. The listing isn't live yet.`,
+      `Through Microsoft Marketplace, on your organization's Microsoft bill, monthly or yearly, once the Marketplace offer is published. During the Preview, join the Preview list.`,
       `On Team and Business, extra checks are billed after each month, for the most checks you had active at once above your plan's. If that number jumps, by more than 5 or to double the month before, we hold it and review it before anything is billed.`,
     ],
   },
@@ -115,13 +116,14 @@ const faq = [
       : <a class="btn primary" href={previewList}>Join the Preview list<Icon name="arrow" size={16} width={2.2} /></a>}
     <a class="btn ghost" href="/docs/fabric-workload/">Read the docs</a>
   </div>
-  {!marketplaceUrl && <p class="small soon">Coming to Microsoft Marketplace. The Preview list is an email to {email.support}; we write when you can add it.</p>}
+  {!marketplaceUrl && <p class="small soon">Countermark for Fabric is in Preview. The Preview list is an email to {email.support}; we write when you can add it.</p>}
   <Shot
     light={overviewL}
     dark={overviewD}
     eager
     widths={[600, 1200]}
     sizes="(min-width: 72rem) 69rem, calc(100vw - 3rem)"
+    caption="Example data."
     alt="The Overview of an Agent check: a score of 91, above the pass mark of 90, with 74 answers passed and 7 failed, the share passed for each measure, and each failed answer with what the agent said, the right answer and why."
   />
 </header>
@@ -173,7 +175,7 @@ const faq = [
       <p>The Measures page lists the measures your agent answers about, where each definition comes from and how sure Countermark is. Your team confirms a definition once, and the sign-off report says who confirmed it and when.</p>
     </div>
     <div class="pp-media">
-      <Shot light={measuresL} dark={measuresD} sizes={wide} alt="The Measures page: 5 of 8 measures will be tested. Each row shows where the definition comes from, such as your semantic model or past queries, a confidence of High, Medium or Low, and Choose reading or Write formula where a measure needs a decision." />
+      <Shot caption="Example data." light={measuresL} dark={measuresD} sizes={wide} alt="The Measures page: 5 of 8 measures will be tested. Each row shows where the definition comes from, such as your semantic model or past queries, a confidence of High, Medium or Low, and Choose reading or Write formula where a measure needs a decision." />
     </div>
   </div>
 
@@ -184,7 +186,7 @@ const faq = [
       <p>A run asks every question, more than once if you like, and scores the answers against your pass mark. Every run is kept, so you can see when a score moved and compare two runs answer by answer.</p>
     </div>
     <div class="pp-media">
-      <Shot light={runsL} dark={runsD} sizes={wide} alt="The Runs page: a line of the score over six runs against a pass mark of 90, and a table of runs with the start time, who started it, the score, passed and failed counts, the engine version and whether it was above or below the pass mark." />
+      <Shot caption="Example data." light={runsL} dark={runsD} sizes={wide} alt="The Runs page: a line of the score over six runs against a pass mark of 90, and a table of runs with the start time, who started it, the score, passed and failed counts, the engine version and whether it was above or below the pass mark." />
     </div>
   </div>
 
@@ -193,11 +195,11 @@ const faq = [
       <p class="eyebrow">Schedules and alerts</p>
       <h3>Know when a score drops</h3>
       <p>A schedule runs a check every day or every week. When a scheduled run fails or its score falls below your pass mark, an alert goes by email to confirmed addresses, or to a Teams channel.</p>
-      <p>An alert carries the check's name and the score. Questions and answers stay in your workspace. Teams cards go from your workspace straight to your channel.</p>
+      <p>{facts.alerts.email} Questions and answers stay in your workspace. Teams cards go from your workspace straight to your channel.</p>
     </div>
     <div class="pp-media pp-pair">
-      <Shot light={mailL} dark={mailD} widths={[680]} sizes="(min-width: 900px) 20rem, 100vw" alt="An alert email: Sales agent scored 82, below your pass mark of 90. It shows the score, the score before (91), the pass mark and an Open the run button." />
-      <Shot light={teamsL} dark={teamsD} widths={[600]} sizes="(min-width: 900px) 20rem, 100vw" alt="The same alert as a Teams card: Sales agent scored 82, below your pass mark of 90, with the score, the score before, the pass mark and an Open the run button." />
+      <Shot caption="Example data." light={mailL} dark={mailD} widths={[680]} sizes="(min-width: 900px) 20rem, 100vw" alt="An alert email: Sales agent scored 82, below your pass mark of 90. It shows the score, the score before (91), the pass mark and an Open the run button." />
+      <Shot caption="Example data." light={teamsL} dark={teamsD} widths={[600]} sizes="(min-width: 900px) 20rem, 100vw" alt="The same alert as a Teams card: Sales agent scored 82, below your pass mark of 90, with the score, the score before, the pass mark and an Open the run button." />
     </div>
   </div>
 
@@ -209,7 +211,7 @@ const faq = [
       <p>Your run history also goes into a Power BI report in your workspace, built from the results in cm_lakehouse.</p>
     </div>
     <div class="pp-media">
-      <Shot light={signoffL} dark={signoffD} sizes={wide} alt="The Create a sign-off report dialog for a run with a score of 91: choices to include exceptions and their reasons, how each right answer is worked out, the question wording, and to mark it confidential, and a Signed off by name." />
+      <Shot caption="Example data." light={signoffL} dark={signoffD} sizes={wide} alt="The Create a sign-off report dialog for a run with a score of 91: choices to include exceptions and their reasons, how each right answer is worked out, the question wording, and to mark it confidential, and a Signed off by name." />
     </div>
   </div>
   <div class="pp-row">
@@ -218,7 +220,7 @@ const faq = [
       <p>From a Fabric tenant we test in. The banner above it links to the Power BI report of your scores over time.</p>
     </div>
     <div class="pp-media">
-      <Shot light={signoffReal} widths={[600, 1200]} sizes={wide} alt="Countermark in a real Fabric workspace: a banner reads Power BI report, your scores over time, in the Countermark report in this workspace, with Open in Power BI. Over it, the Create a sign-off report dialog for a run with a score of 88, below the pass mark." />
+      <Shot caption="A Fabric tenant we test in, not a customer's." light={signoffReal} widths={[600, 1200]} sizes={wide} alt="Countermark in a real Fabric workspace: a banner reads Power BI report, your scores over time, in the Countermark report in this workspace, with Open in Power BI. Over it, the Create a sign-off report dialog for a run with a score of 88, below the pass mark." />
     </div>
   </div>
 </section>
@@ -269,7 +271,7 @@ const faq = [
       <text class="dg-s" x="691" y="148">Versions and error codes</text>
       <text class="dg-s" x="691" y="174">Tickets you send</text>
       <text class="dg-s" x="691" y="200">Alert emails: the check's</text>
-      <text class="dg-s" x="691" y="220">name and score</text>
+      <text class="dg-s" x="691" y="220">name and scores</text>
 
       <line class="dg-ln" x1="553" y1="120" x2="663" y2="120" marker-start="url(#tr-ar)" marker-end="url(#tr-ar)" />
       <text class="dg-s" x="608" y="100" text-anchor="middle">plan, counts</text>
@@ -282,7 +284,7 @@ const faq = [
     </svg>
   </figure>
   <div class="facts">
-    <div><h3>What reaches us</h3><p>Your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, and support tickets you write. If you turn on alert emails, each one carries the check's name, its score, the score before and the pass mark.</p></div>
+    <div><h3>What reaches us</h3><p>{facts.reachesUs} If you turn on alert emails, each one carries {facts.alerts.short}.</p></div>
     <div><h3>Sharing with a partner, your choice</h3><p>If a partner manages your plan and you turn on sharing, each run's score, pass mark, time and the check's name go to that partner. Stop sharing any time; shared scores are deleted 90 days later.</p></div>
     <div><h3>Read only, delegated</h3><p>Every permission is delegated: the item acts as the person signed in, never as itself. It reads your data and agents, and writes only to its own workspace.</p></div>
   </div>
@@ -329,7 +331,7 @@ const faq = [
 <section class="pp-sec" aria-labelledby="plans">
   <p class="eyebrow">Plans</p>
   <h2 id="plans">Pick a plan when the trial ends.</h2>
-  {!marketplaceUrl && <p class="soon"><span class="badge warn" id="plans-status">Coming to Microsoft Marketplace</span></p>}
+  {!marketplaceUrl && <p class="soon"><span class="badge warn" id="plans-status">Preview: plans go on sale in Microsoft Marketplace when the offer is published</span></p>}
   <ul class="pp-plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
     {plans.map((p) => (
       <li id={`plan-${p.id}`} class={p.popular ? 'popular' : undefined}>
@@ -375,7 +377,7 @@ const faq = [
 
 <section class="pp-cta" aria-labelledby="cta">
   <h2 id="cta">Know your data agent's score before your users ask.</h2>
-  <p>Countermark for Fabric is in Preview and coming to Microsoft Marketplace.</p>
+  <p>Countermark for Fabric is in Preview. Join the Preview list and we write when you can add it.</p>
   <div class="row">
     {marketplaceUrl
       ? <a class="btn primary" href={marketplaceUrl}>Get it on Microsoft Marketplace<Icon name="external" size={16} width={2.2} /></a>

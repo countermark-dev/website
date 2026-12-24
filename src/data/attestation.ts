@@ -14,10 +14,11 @@
 // (fabric-workload docs/launch/conditional-access-and-guests-test-plan.md)
 // has run.
 
-// Azure regions of Countermark's own service, in one place for the
-// Presence and Data Residency answers. Keep them the same as /privacy and
-// /fabric/continuity.
-const regions = "the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in West Europe; the licence database (Azure SQL) in Sweden Central; and the Key Vault that holds the licence signing key and the service's secrets, the logs and monitoring (Log Analytics and Application Insights) and the container registry in UK South";
+// The regions, the 7 days without the service, alert emails, the
+// availability target and the status page come from src/data/facts.ts.
+import { facts } from './facts';
+const r = facts.regions;
+const regions = `the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in ${r.licenceService}; the licence database (Azure SQL) in ${r.licenceDatabase}; and the Key Vault that holds the licence signing key and the service's secrets (${r.keyVault}), the logs and monitoring (Log Analytics and Application Insights, ${r.monitoring}) and the container registry (${r.registry})`;
 
 export type Item =
   | { kind: 'h'; level: 3 | 4 | 5; text: string }
@@ -54,21 +55,21 @@ export const items: Item[] = [
   h(3, 'Monetization'),
   p('The workload is available on the marketplace for the customer to procure with or without a trial in accordance with the monetization guidelines'),
   opts([false, 'Yes'], [true, 'No']),
-  answer("Not yet. The Marketplace SaaS offer is being prepared in Partner Center and is not published. The item's Buy Team button and the workload's licence link will point to the offer once it is live. Plans: Team, Business, Partner and Enterprise (private offers)."),
+  answer("No. The Marketplace SaaS offer is being prepared in Partner Center and is not published. The item's Buy Team button and the workload's licence link go to the offer when it is published. Plans: Team, Business, Partner and Enterprise (private offers)."),
 
   h(3, 'Technical Requirements'),
   h(4, 'Microsoft Entra Access'),
   p('The workloads use Microsoft Entra authentication and authorization.'),
   opts([true, 'No other authentication and authorization mechanisms are used'], [false, 'Different authentication and authorization mechanisms are used for stored data In Fabric']),
-  answer(`Every token comes from the Fabric host through the Workload Client SDK (\`acquireFrontendAccessToken\`). Fabric and OneLake calls use Fabric's own tokens. Countermark's licence service (https://api.countermark.sh) accepts only Microsoft Entra access tokens for the workload app with the delegated scope \`License.ReadWrite\`, and checks the signature (RS256), expiry, audience, issuer (the token's own tenant) and tenant ID. The signed plan record the service returns is not a sign-in: it only says which plan the organization has. The workload app is a multitenant Microsoft Entra app in the publisher's tenant (tenant ID 86ac46a1-56ad-4c37-945a-ff6cb2d2a780), with the delegated scope \`License.ReadWrite\`. Frontend endpoint: https://fabric.workload.countermark.sh. The production Entra app is registered before the workload is uploaded; its application ID is added to this attestation then.`),
+  answer(`Every token comes from the Fabric host through the Workload Client SDK (\`acquireFrontendAccessToken\`). Fabric and OneLake calls use Fabric's own tokens. Countermark's licence service (https://api.countermark.sh) accepts only Microsoft Entra access tokens for the workload app with the delegated scope \`License.ReadWrite\`, and checks the signature (RS256), expiry, audience, issuer (the token's own tenant) and tenant ID. The signed plan record the service returns is not a sign-in: it only says which plan the organization has. The workload app is a multitenant Microsoft Entra app in the publisher's tenant (tenant ID 86ac46a1-56ad-4c37-945a-ff6cb2d2a780), with the delegated scope \`License.ReadWrite\`. Frontend endpoint: https://fabric.workload.countermark.sh.`),
   h(4, 'One Lake'),
   p('Workloads integrate with One Lake to store data in the standard formats supported by the Fabric platform so that other services can take advantage of it.'),
   opts([false, 'All data and metadata is stored in One Lake or Fabric Data Stores'], [true, 'Not all data and metadata is stored in One Lake or Fabric Data Stores']),
-  answer("All customer data stays in Fabric: the item's definition is a Fabric item; questions, answers, results and run history are Delta tables and files in the `cm_lakehouse` lakehouse in the customer's workspace. Outside Fabric, Countermark's licence service keeps the organization's tenant ID and plan, a fingerprint for each check (a salted hash, not its content), run counts, support tickets the person writes and sends, a salted hash of each alert email address with the time it was confirmed (not the address itself), and, only when the customer turns on sharing with their partner, each check's label (its name), score and pass mark. Alert emails carry the check's name, its score and the pass mark: they pass through Countermark's service and its email provider (Resend) to reach the addresses the customer chose. The browser keeps a copy of the signed plan record for 7 days so the item works when the service can't be reached."),
+  answer(`All customer data stays in Fabric: the item's definition is a Fabric item; questions, answers, results and run history are Delta tables and files in the \`cm_lakehouse\` lakehouse in the customer's workspace. Outside Fabric, Countermark's licence service keeps the organization's tenant ID and plan, a fingerprint for each check (${facts.fingerprint}, not its content), run counts, support tickets the person writes and sends, a salted hash of each alert email address with the time it was confirmed (not the address itself), and, only when the customer turns on sharing with their partner, each check's label (its name), score and pass mark. Alert emails carry ${facts.alerts.short}: they pass through Countermark's service and its email provider (Resend) to reach the addresses the customer chose. The browser keeps a copy of the signed plan record for ${facts.offline.days} days so the item works when the service can't be reached.`),
   h(4, 'Microsoft Entra Conditional Access'),
   p('Enterprise customers require centralized control and management of the identities and credentials used to access their resources and data and via Microsoft Entra to further secure their environment via conditional access.'),
   opts([false, 'The service works in its entirety with even if customers enable this functionality'], [false, 'The service works in with limitations if customers enable this functionality'], [false, "The service doesn't work Microsoft Entra Conditional Access"]),
-  answer("No option is selected until the test below has run. Tokens are issued by Microsoft Entra through Fabric, so Conditional Access policies apply when Fabric acquires them. Countermark's licence service never sees the policy result: it gets a token that Entra issued after the policy passed, or no token. A test in a tenant with a Conditional Access policy is planned before submission, following `docs/launch/conditional-access-and-guests-test-plan.md` in the fabric-workload repository."),
+  answer("No option is selected until the test below has run. Tokens are issued by Microsoft Entra through Fabric, so Conditional Access policies apply when Fabric acquires them. Countermark's licence service never sees the policy result: it gets a token that Entra issued after the policy passed, or no token. A test in a tenant with a Conditional Access policy runs before submission, following `docs/launch/conditional-access-and-guests-test-plan.md` in the fabric-workload repository."),
   h(4, 'Admin REST API'),
   p("Admin REST APIs are an integral part of Fabric admin and governance process. These APIs help Fabric admins in discovering workspaces and items, and enforcing governance such as performing access reviews, etc. Basic functionality is supported as part of the Workload Development Kit and doesn't need any work from Partners."),
   opts([false, 'Microsoft Fabric Admin APIs are being used (/admin/*)'], [true, 'No Microsoft Fabric Admin APIs are being used']),
@@ -79,10 +80,10 @@ export const items: Item[] = [
   h(4, 'B2B'),
   p("The implementation of the workload is in line with Microsoft Fabric's sharing strategy focused on allowing customers to collaborate with their business partners, customers, vendors, subsidiaries, etc. It also means users from other tenants can potentially be granted access to items partners are creating."),
   opts([false, 'Cross tenant B2B collaboration supported'], [false, 'Workload Item Access only within the tenant']),
-  answer("No option is selected until the test below has run. The plan is checked against the tenant ID in the signed-in user's token. For a guest, that is the host tenant: a guest working in another organization's Fabric gets tokens from that organization's tenant, and uses its plan. A test with a guest user from another tenant is planned before submission, following the same test plan."),
+  answer("No option is selected until the test below has run. The plan is checked against the tenant ID in the signed-in user's token. For a guest, that is the host tenant: a guest working in another organization's Fabric gets tokens from that organization's tenant, and uses its plan. A test with a guest user from another tenant runs before submission, following the same test plan."),
   h(4, 'Business Continuity and disaster recovery'),
   p('The vendor has Business Continuity and Disaster Recovery (BCDR) plans designed to tackle unplanned disasters and recovery steps.'),
-  answer(`Customer data lives in the customer's own OneLake and follows Fabric's own continuity. If Countermark's licence service can't be reached, the item keeps working from its cached plan for 7 days and says so. After 7 days without reaching it, runs stop, scheduled and started by hand: schedules are paused, not deleted, and start again when the service can be reached, and all results and run history stay readable in the customer's OneLake. Countermark's BCDR plan for its own service (backups, restore tests, recovery targets and monitoring): https://countermark.sh/fabric/continuity. Terms of Service, being written and published before the workload can be installed: https://countermark.sh/terms.`),
+  answer(`Customer data lives in the customer's own OneLake and follows Fabric's own continuity. ${facts.offline.cache} ${facts.offline.after} Countermark's BCDR plan for its own service (backups, restore tests, recovery targets and monitoring): https://countermark.sh/fabric/continuity.`),
   h(4, 'Performance'),
   p('The Workload implementation takes measures to test and track performance of their Items'),
   opts([true, 'Performance Metrics on workload performance are available via the monitoring hub'], [false, 'Workload includes a separate monitoring UI to test and track performance'], [false, "Performance tracking isn't currently available to the end user however vendor support personnel can monitor, test, track performance via their internal instrumentation and monitoring systems"]),
@@ -114,11 +115,11 @@ export const items: Item[] = [
   h(4, 'Monetization Experience'),
   p('The monetization experience is in line with the design guidelines provided'),
   opts([false, 'The monetization experience is integrated with the market place and compliant with the guidelines'], [false, 'Bring Your Own License (BYOL)'], [false, 'Free / Freemium'], [true, 'Other']),
-  answer('The Marketplace SaaS offer is not published yet (see Monetization above). Until it is, an organization can use the 7-day trial and then has read-only access. Terms, being written: https://countermark.sh/terms.'),
+  answer('The Marketplace SaaS offer is not published (see Monetization above). While it is not, an organization can use the 7-day trial and then has read-only access.'),
   h(4, 'Accessibility'),
   p('The user experience is in compliance with the Fabric UX design guidelines for Accessibility'),
   opts([true, 'The user experience is compliant with the guidelines'], [true, 'The following limitations exist']),
-  answer('Every screen is checked with axe in CI (WCAG 2.2 AA rules) in light, dark and high contrast, with zero serious or critical issues allowed, and by keyboard (focus reaches the ribbon with a visible focus ring, arrow keys move along it, the "More actions" menu opens and closes from the keyboard). Limitation: no manual pass with a screen reader yet.'),
+  answer('Every screen is checked with axe in CI (WCAG 2.2 AA rules) in light, dark and high contrast, with zero serious or critical issues allowed, and by keyboard (focus reaches the ribbon with a visible focus ring, arrow keys move along it, the "More actions" menu opens and closes from the keyboard). Limitation: there has been no manual pass with a screen reader.'),
   h(4, 'World Readiness / Internationalization'),
   p('English is supported as the default language. Localization through optional, should be considered.'),
   opts([true, 'English is the only supported language'], [false, 'The following languages are supported']),
@@ -142,7 +143,7 @@ export const items: Item[] = [
   h(3, 'Security / Compliance Requirements'),
   h(4, 'Security general'),
   p('Protection of customer data and metadata is of paramount importance. Workloads must go through a security review and assessment. Vendor attests that the security review and assessment was completed and will be periodically performed as enhancements and changes are made. Security issues discovered which could have a detrimental impact on the customer should be addressed promptly and customers notified where applicable.'),
-  answer("Internal review, run on every change in CI: secret scanning (gitleaks over the full history), every dependency pinned to one exact version, GitHub Actions pinned to commit SHAs, a Content-Security-Policy with frame-ancestors limited to Fabric's domains and scripts limited to the workload's own origin, HTTPS everywhere, and a check that production builds carry no development-only code. The licence service validates every token's signature, expiry, audience, issuer, tenant and scope before it answers, and keeps no customer data from the workspace. No third-party assessment report yet. Security contact: security@countermark.sh; policy: https://countermark.sh/security."),
+  answer("Internal review, run on every change in CI: secret scanning (gitleaks over the full history), every dependency pinned to one exact version, GitHub Actions pinned to commit SHAs, a Content-Security-Policy with frame-ancestors limited to Fabric's domains and scripts limited to the workload's own origin, HTTPS everywhere, and a check that production builds carry no development-only code. The licence service validates every token's signature, expiry, audience, issuer, tenant and scope before it answers, and keeps no customer data from the workspace. There is no third-party assessment report. Security contact: security@countermark.sh; policy: https://countermark.sh/security."),
   h(4, 'Privacy'),
   p('Partners that build workloads also have a responsibility to protect that data when they access it. Every workload goes through a privacy assessment and a privacy review. Vendor attests that privacy review was completed and is periodically performed as enhancements and changes are made.'),
   p('Extra Requirements:'),
@@ -150,10 +151,10 @@ export const items: Item[] = [
   answer('The workload sets no cookies at all. What leaves the customer\'s tenant is listed under "One Lake" above and in the privacy policy: https://countermark.sh/privacy.'),
   h(4, 'Data Residency'),
   p('Microsoft Fabric is making an Enterprise Promise around data not leaving the geography of the tenant for stored data and data in transit. As a workload in Fabric directly and users need to be aware what your commitments to Data Residency are. Define what your commitments are to the Data Residency of customer data.'),
-  answer(`Customer data (definitions, questions, answers, results, run history and the data the answers are worked out from) stays in the customer's tenant: the work runs on the customer's capacity and writes to the customer's own OneLake. The exceptions are the customer's choice and are listed under "One Lake" above: an alert email carries the check's name, its score, the score before and the pass mark, and with sharing turned on, a partner gets each check's label, score and pass mark. Countermark's service holds only the account records listed under "One Lake", on Azure: ${regions}. Details: https://countermark.sh/privacy.`),
+  answer(`Customer data (definitions, questions, answers, results, run history and the data the answers are worked out from) stays in the customer's tenant: the work runs on the customer's capacity and writes to the customer's own OneLake. The exceptions are the customer's choice and are listed under "One Lake" above: an alert email carries ${facts.alerts.short}, and with sharing turned on, a partner gets each check's label, score and pass mark. Countermark's service holds only the account records listed under "One Lake", on Azure: ${regions}. Details: https://countermark.sh/privacy.`),
   h(4, 'Compliance'),
   p('The publisher attests to the following security, data, and compliance regulations and standards'),
-  answer('No ISO, SOC 2 or HIPAA certification yet. Security and data handling: https://countermark.sh/security and https://countermark.sh/privacy.'),
+  answer('No ISO, SOC 2 or HIPAA certification. Security and data handling: https://countermark.sh/security and https://countermark.sh/privacy.'),
 
   h(3, 'Support'),
   h(4, 'Live site'),
@@ -172,11 +173,11 @@ export const items: Item[] = [
   h(4, 'Supportability'),
   p('Vendors are responsible for defining and documenting their support parameters (Service level agreement, contact methods, ...). This information needs to be linked from the Workload page and should always be accessible to customers. In addition, the Marketplace criteria, need to be taken into account for the listing of the SaaS offer.'),
   opts([false, 'Vendor attests that support information is published to the marketplace offering and available to user/customers directly via the workload']),
-  answer("Available directly in the workload (the item's Support button and the workload page's help link, https://countermark.sh/support). Not yet on a Marketplace offering, which is not published."),
+  answer("Available directly in the workload (the item's Support button and the workload page's help link, https://countermark.sh/support). It is not on a Marketplace offering, because the offer is not published."),
   h(4, 'Service Health and Availability'),
   p('Vendors need to host a service health dashboard that shows their service health and availability to customers. This information can be included on the Supportability page.'),
   p('Service heath dashboard can be found here:'),
-  answer("There is no public service health dashboard. There have been no service incidents. Planned notices (for example maintenance) show inside the item, and the item says when it can't reach Countermark's service. How the service is monitored and recovered: https://countermark.sh/fabric/continuity."),
+  answer(...(facts.statusPageLive ? [`Service health and availability: ${facts.statusUrl}`] : []), `Availability target: ${facts.sla.target} ${facts.sla.period} for ${facts.sla.covers}. ${facts.sla.measured} Targets and support reply times: https://countermark.sh/sla.`, "There have been no service incidents. Notices of scheduled work (for example maintenance) show inside the item, and the item says when it can't reach Countermark's service. How the service is monitored and recovered: https://countermark.sh/fabric/continuity."),
 
   h(3, 'Fabric Features'),
   h(4, 'Application Life Cycle Management (ALM)'),
@@ -189,7 +190,7 @@ export const items: Item[] = [
   h(4, 'Item Definition Portability'),
   p('Items can be exported with their full definition and restored in other workspaces, enabling lifecycle management and cross-workspace deployment.'),
   opts([false, 'Items can be restored with their definition in other workspaces'], [true, 'Items cannot be restored in other workspaces']),
-  answer("An item's definition names the data agent, sources and lakehouse of its own workspace. Restoring it elsewhere is not supported yet."),
+  answer("An item's definition names the data agent, sources and lakehouse of its own workspace. Restoring it elsewhere is not supported."),
   h(4, 'Private Links'),
   p('In Fabric, you can configure and use an endpoint that allows your organization to access Fabric privately.'),
   opts([false, 'Supported'], [true, 'Not Supported']),

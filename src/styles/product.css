@@ -127,4 +127,3 @@
 .pp-doc .checks li { display: flex; gap: .6rem; align-items: baseline; }
 .pp-doc .checks li + li { margin-top: .35rem; }
 .pp-doc .box { flex: 0 0 auto; font-family: var(--mono); font-size: .9rem; }
-.pp-doc .todo { display: inline-block; font-weight: 600; color: var(--warn); background: var(--warn-bg); padding: .05em .45em; border-radius: 6px; }

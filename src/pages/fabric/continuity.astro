@@ -3,21 +3,23 @@
 // the part of Countermark for Fabric that runs outside the customer's
 // tenant. Linked from the attestation's BCDR answer, /sla and the Fabric
 // docs. Facts as the owner checked them on 2026-12-24: the Azure SQL
-// backup settings, the restore test of that day, the regions, and the
-// availability test. The 7-day licence cache is the same as on /sla and in
-// the attestation. Targets are targets, not promises: no credits go with
-// them (see /sla).
+// backup settings, the restore test of that day and the availability test.
+// Regions, the 7 days without the service and the target are in
+// src/data/facts.ts. Recovery targets are targets, not promises.
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import '../../styles/product.css';
+import { facts } from '../../data/facts';
+const r = facts.regions;
+const statusHost = facts.statusUrl.replace('https://', '');
 
 const where = [
-  ['Licence service', 'Azure Container Apps', 'West Europe'],
-  ['The three websites', 'Azure Static Web Apps', 'West Europe'],
-  ['Licence database', 'Azure SQL Database', 'Sweden Central'],
-  ['Licence signing key and the service\'s secrets', 'Azure Key Vault', 'UK South'],
-  ['Logs and monitoring', 'Log Analytics and Application Insights', 'UK South'],
-  ['Container images', 'Azure Container Registry', 'UK South'],
+  ['Licence service', 'Azure Container Apps', r.licenceService],
+  ['The three websites', 'Azure Static Web Apps', r.websites],
+  ['Licence database', 'Azure SQL Database', r.licenceDatabase],
+  ['Licence signing key and the service\'s secrets', 'Azure Key Vault', r.keyVault],
+  ['Logs and monitoring', 'Log Analytics and Application Insights', r.monitoring],
+  ['Container images', 'Azure Container Registry', r.registry],
 ];
 ---
 <Base title="Continuity and recovery · Countermark" description="How Countermark's own service for Countermark for Fabric is backed up and restored, its recovery targets, and what keeps working while it can't be reached.">
@@ -46,7 +48,7 @@ const where = [
   <ul>
     <li>Azure SQL backs it up by itself: a full backup every week, a differential backup every 24 hours and a transaction log backup about every 10 minutes.</li>
     <li>It can be restored to any point in the last 7 days.</li>
-    <li>Backups are stored locally redundant, in the same region (Sweden Central). They can't be restored to another region, and long-term retention is off.</li>
+    <li>Backups are stored locally redundant, in the same region ({r.licenceDatabase}). They can't be restored to another region, and long-term retention is off.</li>
   </ul>
 
   <h2 id="rest">Everything else</h2>
@@ -61,13 +63,13 @@ const where = [
   <ul>
     <li><strong>Recovery point objective: 10 minutes</strong> for the licence database: at most the last 10 minutes of changes could be lost.</li>
     <li><strong>Recovery time objective: 4 hours</strong> for a failure within the region, from the failure to the service working again.</li>
-    <li><strong>A full outage of the Sweden Central region:</strong> recovery waits until Azure restores the region. Until then, the item's copy of your plan keeps it working, as below.</li>
+    <li><strong>A full outage of the {r.licenceDatabase} region:</strong> recovery waits until Azure restores the region. Until then, the item's copy of your plan keeps it working, as below.</li>
   </ul>
 
   <h2 id="meanwhile">While our service can't be reached</h2>
   <ul>
-    <li>The item keeps a signed copy of your plan for 7 days, so it keeps working and says that it can't reach us. Scheduled runs keep going.</li>
-    <li>After 7 days without reaching us, runs stop, both scheduled runs and runs started by hand. Schedules are paused, not deleted, and start again when we can be reached.</li>
+    <li>{facts.offline.cache}</li>
+    <li>{facts.offline.after}</li>
     <li>All your results and run history stay readable in your OneLake the whole time.</li>
     <li>Alert emails and shared scores aren't sent, and you can't start a trial, change a plan or send a ticket from the item. Teams alerts still go, straight from your workspace to your channel.</li>
   </ul>
@@ -76,7 +78,8 @@ const where = [
   <p>Everything the item produces, its definitions, questions, answers, scores and run history, is in cm_lakehouse in your own OneLake, in your tenant. Our backups don't hold it, apart from scores you share with a partner, and you can read it without our service.</p>
 
   <h2 id="monitoring">Monitoring</h2>
-  <p>An availability test calls the licence API from 3 locations every 15 minutes, and alerts go to the operator when it fails.</p>
+  <p>{facts.sla.measured} Alerts go to the operator when it fails. The availability target, {facts.sla.target} {facts.sla.period}, is on <a href="/sla">Service levels</a>.</p>
+  {facts.statusPageLive && <p>The current state of the service is on <a href={facts.statusUrl}>{statusHost}</a>.</p>}
 
   <h2 id="tests">How we test it</h2>
   <p>We test restores of the licence database. The first restore test, on 24 December 2026, restored the database to a new copy in 2 minutes 6 seconds. A larger database takes longer.</p>

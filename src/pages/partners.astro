@@ -9,6 +9,7 @@ import Icon from '../components/Icon.astro';
 import Shot from '../components/site/Shot.astro';
 import '../styles/product.css';
 import { plans } from '../data/fabric';
+import { facts } from '../data/facts';
 import portalL from '../assets/screens/partner-portal-light.png';
 import portalD from '../assets/screens/partner-portal-dark.png';
 import approveL from '../assets/screens/client-approve-light.png';
@@ -19,7 +20,7 @@ const applyUrl = 'https://account.countermark.sh/partner';
 
 const steps = [
   { h: 'Apply with your work account', p: 'Sign in on the account site with your Microsoft work account and send the application. Your organization comes from that sign-in.' },
-  { h: 'We approve', p: 'We look at each application and email you, usually within 2 business days.' },
+  { h: 'We approve', p: `We look at each application and email you, ${facts.support.partnerReview}.` },
   { h: 'Add a client', p: 'Buy a Partner plan for the client in Microsoft Marketplace, then enter their Fabric tenant ID and their admin\'s email.' },
   { h: 'The client\'s admin approves', p: 'We email the admin a link that works for 7 days. They approve, and choose whether to share scores with you.' },
   { h: 'See their scores', p: 'Run Agent checks in the client\'s tenant. Scores they share show in your partner portal.' },
@@ -40,7 +41,7 @@ const faq = [
   },
   {
     q: 'How is it billed?',
-    a: [`${partner.price}, through Microsoft Marketplace, with ${partner.points.find((x) => /checks per client/.test(x))?.toLowerCase()}. Billing for a client starts when their admin approves. The Partner plan is coming to Microsoft Marketplace; the listing isn't live yet.`],
+    a: [`${partner.price}, through Microsoft Marketplace, with ${partner.points.find((x) => /checks per client/.test(x))?.toLowerCase()}. Billing for a client starts when their admin approves. You can buy it once the Marketplace offer is published.`],
   },
   {
     q: 'How many clients can I add?',
@@ -57,13 +58,14 @@ const faq = [
     <a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a>
     <a class="btn ghost" href="/docs/fabric-workload/partners/">Read the partner guide</a>
   </div>
-  <p class="small soon">Coming to Microsoft Marketplace. {partner.price}.</p>
+  <p class="small soon">In Preview. {partner.price}, through Microsoft Marketplace once the offer is published.</p>
   <Shot
     light={portalL}
     dark={portalD}
     eager
     widths={[640, 1280]}
     sizes="(min-width: 72rem) 69rem, calc(100vw - 3rem)"
+    caption="Example data."
     alt="The partner portal with example data: 4 clients, 2 approved, 1 waiting for the client and 1 sharing scores, the four steps to set up a client, and a table of client tenants with approval, plan, active checks, whether they share scores and the next step."
   />
 </header>
@@ -97,7 +99,7 @@ const faq = [
       <p>To stop, the client selects <strong>Stop sharing scores</strong> on account.countermark.sh. Shared scores are deleted 90 days later.</p>
     </div>
     <div class="pp-media">
-      <Shot light={approveL} dark={approveD} widths={[640, 1280]} sizes="(min-width: 900px) 40rem, 100vw" alt="The approval page a client's admin sees, with example data: what approving does, what it doesn't let the partner do, a box to share check scores with the partner that's off unless ticked, and an Approve button." />
+      <Shot caption="Example data." light={approveL} dark={approveD} widths={[640, 1280]} sizes="(min-width: 900px) 40rem, 100vw" alt="The approval page a client's admin sees, with example data: what approving does, what it doesn't let the partner do, a box to share check scores with the partner that's off unless ticked, and an Approve button." />
     </div>
   </div>
 </section>
@@ -118,7 +120,7 @@ const faq = [
 
 <section class="pp-cta" aria-labelledby="cta">
   <h2 id="cta">Apply for the Partner plan.</h2>
-  <p>Sign in with your Microsoft work account. We reply by email, usually within 2 business days.</p>
+  <p>Sign in with your Microsoft work account. We reply by email, {facts.support.partnerReview}.</p>
   <div class="row">
     <a class="btn primary" href={applyUrl}>Apply with your work account<Icon name="arrow" size={16} width={2.2} /></a>
   </div>
