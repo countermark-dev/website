@@ -8,27 +8,30 @@ them) against what Countermark for Fabric needs them to cover:
   check counts, versions, contact emails, tickets and audit log;
 - that we hold no customer Fabric data.
 
-No legal wording was changed. The only change on these pages is a glossary
-term: the company name is now "Izusoft Technologies Limited" (in
-`src/site.config.ts`), so /privacy reads "run by Izusoft Technologies
+No legal wording was changed except where the owner approved it: the
+"Partners" section on /privacy (section 2 below). The other change on
+these pages is a glossary term: the company name is now "Izusoft
+Technologies Limited" (in `src/site.config.ts`), so /privacy reads "run by Izusoft Technologies
 Limited", and the footer reads "© 2026 Izusoft Technologies Limited" and
 "Countermark is a trademark of Izusoft Technologies Limited".
 
-Every suggested wording below is for the owner's review. None of it is on
-the site.
+Every suggested wording below is for the owner's review, and none of it is
+on the site, except section 2 of /privacy, which the owner approved.
 
 ## /partners
 
 **Current text:** before this pull request there was no /partners page
-(countermark.sh/partners gave the 404 page). This pull request adds one:
-the Partner plan in brief, and an application form that sends the company
-name, Microsoft Partner ID, tenant ID, contact name and contact email to
-Countermark's service. The page makes no legal or privacy statement.
+(countermark.sh/partners gave the 404 page). This pull request adds one as
+information only: the Partner plan in brief, how applying works, and an
+"Apply with your work account" button to https://account.countermark.sh/partner,
+where a signed-out visitor selects "Sign in with Microsoft". The
+application itself is on the account site, which takes the organization
+from the sign-in. The page links to the "Partners" section of /privacy and
+makes no legal statement of its own.
 
 **What seems missing:** who the customer is (the partner, or each client),
-what we hold about a partner and its clients, what happens to an
-application's details (the service stores them, and emails us and the
-contact), how long they are kept, and who gets support.
+and who gets support. What we keep from an application and from shared
+scores, and for how long, is now on /privacy (section 2 below).
 
 **Suggested wording, for the owner's review:**
 
@@ -42,11 +45,6 @@ contact), how long they are kept, and who gets support.
 > with the partner, we also hold each shared run's score, pass mark and
 > time, and the Agent check's name. Support is for the partner, who
 > supports their clients.
->
-> When you apply, we keep the details you send: your company's name, its
-> Microsoft Partner ID and tenant ID, and the contact's name and email. We
-> use them to decide the application and to run the Partner plan.
-> [Retention period, for the owner to fill in.]
 
 ## /privacy
 
@@ -76,26 +74,19 @@ Countermark CLI":
 > support tickets, and an audit log of changes to your plan. [How long each
 > is kept, and where it is stored, for the owner to fill in.]
 
-### 2. Partner applications and shared scores
+### 2. Partner applications and shared scores: done
 
-**Current text:** none about either.
+The owner approved this section, with retention periods. It is on /privacy
+as the "Partners" section, word for word:
 
-**What seems missing:** the /partners form sends a contact's name and
-email, and the company's Partner ID and tenant ID, to Countermark's
-service. And when a client turns on score sharing, the item sends each
-run's score, pass mark, time and the Agent check's name to our service for
-the partner (`shareScore` in the fabric-workload item).
-
-**Suggested wording, for the owner's review:**
-
-> **Partners**
->
-> When a Microsoft partner applies at /partners, we keep the details on
-> the form: the company's name, Microsoft Partner ID and tenant ID, and the
-> contact's name and email. When a partner's client chooses to share
+> When a Microsoft partner applies, we keep the details from the
+> application: the company's name, Microsoft Partner ID and tenant ID, and
+> the contact's name and email. When a partner's client chooses to share
 > scores, we hold each shared run's score, pass mark and time, and the
-> Agent check's name, so the partner can see them. [Retention period, for
-> the owner to fill in.]
+> Agent check's name, so the partner can see them. We keep partner
+> application details for 2 years after our last contact, or delete them
+> sooner if you ask. We keep shared scores while sharing is on, and delete
+> them 90 days after sharing is turned off or the subscription ends.
 
 ### 3. Support tickets
 
