@@ -39,7 +39,7 @@ const scopes = [
 ];
 ---
 <Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. What it does, the permissions it needs, plans and the 7-day trial.">
-<PageHero eyebrow="Countermark for Fabric" title="Test your Fabric data agents inside Fabric." lede="Countermark for Fabric is a Microsoft Fabric workload. An Agent check asks a data agent your questions, scores every answer against your trusted definitions, and keeps the history. It's in development." />
+<PageHero eyebrow="Countermark for Fabric" title="Test your Fabric data agents inside Fabric." lede="Countermark for Fabric is a Microsoft Fabric workload. An Agent check asks a data agent your questions, scores every answer against your trusted definitions, and keeps the history. It's in development, and coming to Microsoft Marketplace." />
 <div class="wrap pbody">
 {marketplaceUrl && (
 <p class="row get"><a class="btn primary" href={marketplaceUrl}>Get it on Microsoft Marketplace<Icon name="external" size={16} width={2.2} /></a></p>
@@ -95,7 +95,8 @@ const scopes = [
 <p class="small">All are delegated: the item acts as the person signed in, never as itself.</p>
 
 <h2 class="sec" id="plans">Plans</h2>
-<ul class="plans">
+{!marketplaceUrl && <p class="soon"><span class="badge" id="plans-status">Coming to Microsoft Marketplace</span></p>}
+<ul class="plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
 {plans.map((p) => (
 <li class="card" id={`plan-${p.id}`}>
 <h3>{p.name}</h3>
@@ -125,6 +126,8 @@ const scopes = [
   .prose { margin-top: 1rem; }
   .intro { max-width: 44rem; margin: 0 0 1rem; color: var(--ink2); font-size: 1.05rem; }
   .plans + .intro { margin-top: 1rem; }
+  .soon { margin: 0 0 1rem; }
+  .soon .badge { font-size: .85rem; }
   .sub { margin: 2rem 0 .8rem; font-size: 1.15rem; }
   .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
   .tablewrap + .small { margin-top: .8rem; }

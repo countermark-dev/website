@@ -175,10 +175,5 @@ yes or a change.
 
 | Value | On the site | Where it's set | Status |
 |---|---|---|---|
-| Team response time | "Email support, with a reply within 2 business days" | `src/data/support.ts` | Proposal, not confirmed |
-| Business response time | "A reply within one business day" | `src/data/support.ts` | Set by the owner (glossary) |
-| Partner response time | "A reply within one business day, for the partner" | `src/data/support.ts` | Proposal, not confirmed |
-| Enterprise response time | "As agreed in the contract" | `src/data/support.ts` | Proposal, not confirmed |
 | Support address | support@countermark.sh | `email.support` in `src/site.config.ts` | Check that ImprovMX forwards it |
 | Marketplace link | Not shown | `marketplaceUrl` in `src/data/fabric.ts` | Empty until the listing is live |
-| Partner price wording | "$99 per client tenant per month" | `src/data/fabric.ts` | The glossary and the Partner Center doc say per client tenant; the request for /partners said "$99 a month" |

@@ -8,7 +8,7 @@ export const marketplaceUrl: string = '';
 export type Plan = { id: string; name: string; price: string; points: string[] };
 export const plans: Plan[] = [
   { id: 'team', name: 'Team', price: '$299 a month or $2,990 a year', points: ['5 checks'] },
-  { id: 'business', name: 'Business', price: '$1,490 a month or $14,900 a year', points: ['25 checks', 'Unlimited history', 'Audit export', 'Support within one business day'] },
+  { id: 'business', name: 'Business', price: '$1,490 a month or $14,900 a year', points: ['25 checks', 'Unlimited history', 'Audit export', 'Support within 1 business day'] },
   { id: 'partner', name: 'Partner', price: '$99 per client tenant per month', points: ['For Microsoft partners', '5 checks per client'] },
   { id: 'enterprise', name: 'Enterprise', price: 'From $25,000 a year', points: ['Private offers only'] },
 ];
