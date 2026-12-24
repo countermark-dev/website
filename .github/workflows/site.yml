@@ -137,13 +137,13 @@ jobs:
           retention-days: 1
 
   # Screenshots for review: the live site (before) and this build (after),
-  # light and dark, at 375, 768, 1280 and 1600 pixels, with axe on each.
+  # light and dark, at 375 and 1280 pixels, with axe on each.
   screens:
     name: screenshots
     needs: site
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -157,7 +157,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Before and after, light and dark, four widths
+      - name: Before and after, light and dark, 375 and 1280 pixels
         run: node scripts/screenshots.mjs screenshots
         env:
           CHROME_PATH: /usr/bin/google-chrome

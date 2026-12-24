@@ -168,3 +168,134 @@ yes or a change.
 |---|---|---|---|
 | Support address | support@countermark.sh | `email.support` in `src/site.config.ts` | Check that ImprovMX forwards it |
 | Marketplace link | Not shown | `marketplaceUrl` in `src/data/fabric.ts` | Empty until the listing is live |
+
+## Preview site: claims checked against the product
+
+Every claim on /fabric, /partners, /sla, /fabric/attestation and the
+Countermark for Fabric docs was checked against fabric-workload `main`
+(d8bbc04) and console-api `license-service` (716ad0b; its `main` is
+behind). These are the ones that aren't exactly true, or that we couldn't
+confirm. Where the site's wording was changed to stay true, it says so.
+
+### Not exactly true
+
+1. **"Most popular" on the Business plan.** The owner asked for it, and
+   it's on /fabric. No plan has sold yet, so nothing backs it. Consider
+   "Recommended" or "Best for most teams" until there are sales.
+2. **"A paid tenant is never locked out by our outage"** (console-api
+   docs/architecture.md). The item says, after 7 days without reaching our
+   service: "Paid features are paused until we can reach Countermark
+   again: schedules are paused, not deleted. Hand runs still work." /sla
+   and the docs say exactly that. **The attestation's Business Continuity
+   answer** ("after that the notice stays and runs still work") is shown
+   word for word on /fabric/attestation and needs the same fix in
+   fabric-workload docs/fabric/attestation.md.
+3. **"Our service never holds item names"** (console-api
+   docs/architecture.md). Alert emails carry the check's name
+   (`checkLabel`, the item's display name) through our service and Resend,
+   and shared scores carry its label. /fabric and the docs now say alert
+   emails carry the check's name and score. **The attestation's One Lake
+   answer** doesn't mention the check name in alert emails; neither does
+   /privacy.
+4. **"Questions, answers and data never come to us."** True for what the
+   item and runner send. A support ticket is free text the person writes,
+   so it can hold anything they paste. The site says "support tickets you
+   write"; the earlier suggestion for /privacy (section 3 above) says the
+   diagnostic bundle is "versions and error codes only", but the bundle
+   also holds the plan: workload version, engine expected, engine in
+   cm_env, runner build, plan and error codes.
+5. **Alerts after any run.** The item has no call to send alerts; the
+   runner sends them after scheduled runs only (runner/README.md). The
+   alert setting "Sent after a run scores under your pass mark" reads as
+   any run. /fabric and the docs now say "scheduled run".
+6. **"We hold it and check with you"** for extra checks that jump. The
+   glossary says held until we approve them in the console, with no
+   contact promised. The site now says "we hold it and review it before
+   anything is billed".
+7. **Alert email addresses.** The attestation says the service keeps the
+   addresses a customer enters. The code keeps alert and unsubscribe
+   records by hash (`putAlertAddress({ hash, ... })`); architecture.md
+   says a confirmed address is added to the tenant's confirmed list. One
+   of the two is out of date.
+
+### Couldn't confirm
+
+8. **Installing from the Workload Hub.** Countermark for Fabric isn't
+   listed yet, so the install page says so and describes the steps once it
+   is. The tenant setting it names ("Users can see and work with
+   additional workloads not validated by Microsoft") is from Microsoft's
+   publishing overview; whether it still applies once the workload is
+   listed as Preview isn't clear from Microsoft's docs.
+9. **What counts as a check: "used in the last 30 days".** The code counts
+   fingerprints seen in the item's daily check-in over the past 30 days.
+   "Used" is our plain reading of "seen".
+10. **Activation after buying.** The buying page says Marketplace sends the
+    buyer to account.countermark.sh to sign in and activate. That's from
+    the account site's test screens (account-activate-*); the Marketplace
+    offer isn't live, so the real flow hasn't run end to end.
+11. **The partner's logo on sign-off reports.** The partner portal says
+    so, and the item's licence type has `partner.logoUrl`; we didn't find
+    the sign-off report code that draws it.
+12. **Teams alerts while our service is down.** The runner posts Teams
+    cards straight to the webhook, but reads the licence first and skips
+    calls it knows can't work (an expired licence). /sla says Teams alerts
+    still go while we're unreachable, which holds within the 7 days.
+
+### Screens
+
+13. **Item screens** are the fabric-workload layout test screens (artifact
+    layout-screens 17757434328, run 51560247478), with example data, in a
+    stand-in Fabric frame. The site crops them to the item editor, so the
+    frame and the board label don't show.
+14. **Partner portal and the client's approval page** are console test
+    screens (artifact web-screens-account 17742231796, run 51521501175),
+    and say "Example data" on screen.
+15. **One real Fabric screen**: the sign-off dialog in a real tenant, with
+    the Power BI report banner (fabric-workload brand/source/screens/
+    signoff.png). Light only, so it shows in light in both themes.
+16. **No real screen of the Power BI report itself, or of a finished
+    sign-off report**, exists in either repo (S45 and S56 are design boards
+    or not in the screens artifact). None is shown, and nothing is drawn in
+    their place.
+17. **Board S36 (Schedule and alerts) isn't used**: in every width the
+    "Runs as" note overlaps the "Tell me when" heading. That's a layout
+    bug in the item, for fabric-workload.
+
+### /fabric/attestation: what differs from Microsoft's words
+
+Section III is shown as in fabric-workload docs/fabric/attestation.md,
+with these changes:
+
+- Microsoft's Public APIs statement uses "seamless", which our copy never
+  uses. It's summarised, with a link to Microsoft's page.
+- Microsoft's Business Continuity statement says "comprehensive". The
+  word is left out.
+- "Only essential HTTP-only cookies are used by the Workload" trips the
+  site's check for claims ("used by"). It reads "the Workload uses only
+  essential HTTP-only cookies".
+- The live site table's "Microsoft placeholder" column is left out, and
+  the empty phone number reads "None".
+- "Owner to fill" reads "To be completed": release date, the production
+  app's endpoint and tenant ID, the Azure region (twice; console-api says
+  UK South), and a written BCDR plan.
+- The answers name files in our private repositories
+  (requirements-matrix.md, drift-fixes.md, Workload/e2e/layout.spec.ts),
+  which customers can't open.
+
+### Legal set
+
+Drafts for review are in docs/legal/: Countermark for Fabric terms written
+as an amendment to Microsoft's Standard Contract, a data processing
+agreement, a subprocessor list and a note on cookies. None is on the site.
+
+- **Hosting today:** the site is on Azure Static Web Apps (West Europe),
+  DNS on Vercel, page views through PostHog (US). The licence service and
+  the account and console sites are on Azure, UK South. Email goes out
+  through Resend and comes in through ImprovMX.
+- **Subprocessors:** the brief listed Microsoft Azure, Resend, Vercel (DNS)
+  and GitHub. The list adds PostHog and ImprovMX, which handle personal
+  data, and the mailbox ImprovMX forwards to (to be completed).
+- **Cookies:** nothing we run sets a cookie, so there's no cookie notice.
+  docs/legal/cookies.md says what was checked.
+- **/sla** is a draft: no availability target and no credits until the
+  infrastructure proposal is agreed. None was found in either repo.

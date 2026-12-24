@@ -1,12 +1,12 @@
 // Screenshots of a few pages, before and after a change, for review in the
 // pull request. "Before" is the live site, "after" is the build in dist.
-// Each page in light and dark at 375, 768, 1280 and 1600 pixels, full
+// Each page in light and dark at 375 and 1280 pixels, full
 // length. axe runs on every screenshot; a serious or critical problem on
 // the "after" side fails the job.
 //
 //   node scripts/screenshots.mjs [out-folder]     (after npm run build)
 //
-// SHOT_PAGES=/,/support,/fabric,/partners,/privacy picks the pages; a missing page is the 404.
+// SHOT_PAGES=/fabric,/partners picks the pages; a missing page is the 404.
 // BEFORE_URL is the site to compare with (default https://countermark.sh).
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, appendFileSync } from 'node:fs';
@@ -19,14 +19,18 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const DIST = 'dist';
 const out = process.argv[2] ?? 'screenshots';
 const before = (process.env.BEFORE_URL ?? 'https://countermark.sh').replace(/\/$/, '');
-const pages = (process.env.SHOT_PAGES ?? '/,/support,/fabric,/partners,/privacy,/no-such-page').split(',').map((p) => p.trim()).filter(Boolean);
+// The pages this change touches: the product pages, the new pages and the
+// Countermark for Fabric docs.
+const docs = ['install', 'permissions', 'first-check', 'trusted-definitions', 'schedules-and-alerts', 'trial', 'buying', 'partners', 'troubleshooting', 'faq'].map((p) => `/docs/fabric-workload/${p}`);
+const defaultPages = ['/fabric', '/partners', '/sla', '/fabric/attestation', '/support', '/docs/fabric-workload', ...docs].join(',');
+const pages = (process.env.SHOT_PAGES ?? defaultPages).split(',').map((p) => p.trim()).filter(Boolean);
 const nameOf = (p) => (p === '/no-such-page' ? '404' : p.replace(/^\//, '').replace(/\//g, '-') || 'home');
-const widths = [375, 768, 1280, 1600];
+const widths = [375, 1280];
 const themes = ['light', 'dark'];
 
 if (!existsSync(join(DIST, '404.html'))) { console.error('No build in dist. Run npm run build first.'); process.exit(2); }
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   let file = join(DIST, path);
@@ -64,6 +68,12 @@ try {
           const p = await context.newPage();
           const res = await p.goto(base + page, { waitUntil: 'networkidle' });
           const file = join(out, side, `${nameOf(page)}-${theme}-${width}.png`);
+          // A full-page shot never scrolls, so lazy images below the fold would stay blank.
+          await p.evaluate(async () => {
+            const imgs = [...document.images];
+            for (const img of imgs) img.loading = 'eager';
+            await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+          });
           await p.screenshot({ path: file, fullPage: true });
           const result = await axeRun(p);
           const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

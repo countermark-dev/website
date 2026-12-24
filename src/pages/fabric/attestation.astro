@@ -1,0 +1,98 @@
+---
+// Section III of Microsoft's vendor attestation for Countermark for Fabric:
+// the part a publisher hosts for customers (Microsoft's publishing
+// requirement 1.4.1). The words are in src/data/attestation.ts.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import '../../styles/product.css';
+import { items, workloadInfo, TODO_FIELD } from '../../data/attestation';
+
+// Text with `code`, links and fields still to be completed.
+type Part = { t: string; k: 'text' | 'code' | 'link' | 'todo' };
+function parts(s: string): Part[] {
+  const out: Part[] = [];
+  for (const [i, chunk] of s.split('`').entries()) {
+    if (i % 2 === 1) { out.push({ t: chunk, k: 'code' }); continue; }
+    for (const [j, bit] of chunk.split(TODO_FIELD).entries()) {
+      if (j > 0) out.push({ t: 'To be completed', k: 'todo' });
+      for (const piece of bit.split(/(https:\/\/[^\s,;)]+[^\s,;).])/)) {
+        if (!piece) continue;
+        out.push({ t: piece, k: /^https:\/\/(countermark\.sh|learn\.microsoft\.com)/.test(piece) ? 'link' : 'text' });
+      }
+    }
+  }
+  return out;
+}
+const todos = items.filter((x) => 'lines' in x && x.lines.some((l) => l.includes(TODO_FIELD))).length + workloadInfo.filter((r) => r[2] === TODO_FIELD).length;
+const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/publishing-requirements-workload';
+---
+<Base title="Fabric publishing attestation · Countermark" description="Section III of Microsoft's vendor attestation for Countermark for Fabric: how the workload meets Microsoft's Fabric publishing requirements.">
+<PageHero eyebrow="Countermark for Fabric" title="Publishing attestation" lede="Section III of Microsoft's vendor attestation for Countermark for Fabric: how the workload meets Microsoft's requirements for publishing a Fabric workload." />
+<div class="wrap pbody">
+<div class="pp-doc">
+  <p class="note-todo"><span class="todo">To be completed</span> marks {todos} fields we're still filling in. Everything else is our answer as of the Preview.</p>
+
+  <h2 id="checklist">Publish Workload Requirements Attestation Checklist</h2>
+  <p>We, the vendor, Izusoft Technologies Limited, confirm and attest to reviewing, meeting, and complying with the requirements outlined in the Microsoft Fabric Extensibility Toolkit specifically the <a href={msUrl}>Publish Workload Requirements</a>.</p>
+  <p>The following sections documents details, exceptions, or variances regarding the attestation of adherence to the Publish Workload Requirements.</p>
+
+  <h2 id="workload">Workload Information</h2>
+  <div class="tablewrap" tabindex="0" role="region" aria-labelledby="workload">
+    <table class="pp-table">
+      <caption class="sr">Workload information</caption>
+      <thead><tr><th scope="col">Description</th><th scope="col">Required or Optional</th><th scope="col">Our answer</th></tr></thead>
+      <tbody>
+        {workloadInfo.map(([d, r, a]) => <tr><th scope="row">{d}</th><td>{r}</td><td>{a === TODO_FIELD ? <span class="todo">To be completed</span> : a}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  {items.map((it) => {
+    if (it.kind === 'h') {
+      const Tag = (`h${it.level}`) as 'h3' | 'h4' | 'h5';
+      return <Tag>{it.text}</Tag>;
+    }
+    if (it.kind === 'p') return <p>{parts(it.text).map((x) => x.k === 'link' ? <a href={x.t}>{x.t}</a> : x.k === 'code' ? <code>{x.t}</code> : x.t)}</p>;
+    if (it.kind === 'options') return (
+      <ul class="checks">
+        {it.items.map(([on, label]) => <li><span class="box" aria-hidden="true">{on ? '[x]' : '[ ]'}</span><span><span class="sr">{on ? 'Selected: ' : 'Not selected: '}</span>{label}</span></li>)}
+      </ul>
+    );
+    if (it.kind === 'answer') {
+      const list = it.lines.filter((l) => l.startsWith('- '));
+      const paras = it.lines.filter((l) => !l.startsWith('- '));
+      const render = (s: string) => parts(s).map((x) => x.k === 'link' ? <a href={x.t}>{x.t}</a> : x.k === 'code' ? <code>{x.t}</code> : x.k === 'todo' ? <span class="todo">{x.t}</span> : x.t);
+      return (
+        <blockquote>
+          <p class="small">Our answer</p>
+          {paras.map((l) => <p>{render(l)}</p>)}
+          {list.length > 0 && <ul>{list.map((l) => <li>{render(l.slice(2))}</li>)}</ul>}
+        </blockquote>
+      );
+    }
+    if (it.kind === 'table') return (
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Microsoft direct vendor outreach">
+        <table class="pp-table">
+          <thead><tr>{it.head.map((x) => <th scope="col">{x}</th>)}</tr></thead>
+          <tbody>{it.rows.map(([a, b]) => <tr><th scope="row">{a}</th><td>{parts(b).map((x) => x.k === 'link' ? <a href={x.t}>{x.t}</a> : x.t)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    );
+    return null;
+  })}
+
+  <h2 id="more">More</h2>
+  <ul>
+    <li><a href="/fabric">Countermark for Fabric</a>, <a href="/security">Security</a>, <a href="/privacy">Privacy</a> and <a href="/support">Support</a>.</li>
+    <li>Microsoft's requirements: <a href={msUrl}>Publish Workload Requirements</a>.</li>
+  </ul>
+</div>
+</div>
+<style>
+  .note-todo { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
+  .pp-doc blockquote .small { margin: 0 0 .2rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .pp-doc blockquote p { margin: .4rem 0 0; }
+  .pp-doc h3 { font-size: 1.35rem; margin-top: 2.8rem; }
+  .pp-doc h4 { font-size: 1.1rem; margin: 2rem 0 .4rem; }
+</style>
+</Base>
