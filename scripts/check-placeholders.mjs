@@ -25,6 +25,7 @@
 // so the list stays short.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { decodeEntities, stripTags } from './lib/html-text.mjs';
 
 const DIST = 'dist';
 export const terms = [
@@ -65,13 +66,13 @@ const pagesHtml = all.filter((f) => f.endsWith('.html'));
 if (pagesHtml.length < 30) { console.error(`Only ${pagesHtml.length} pages. Run npm run build first.`); process.exit(2); }
 const pageOf = (f) => '/' + relative(DIST, f).split(sep).join('/').replace(/index\.html$/, '');
 
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+
 const norm = (s) => s.replace(/[‘’ʼ]/g, "'").replace(/\s+/g, ' ');
 function visible(src) {
   const attrs = [...src.matchAll(/\s(?:alt|title|aria-label)="([^"]*)"/g)].map((m) => m[1]);
   const meta = [...src.matchAll(/<meta (?:name|property)="(?:description|og:description|twitter:description|og:title|twitter:title)" content="([^"]*)"/g)].map((m) => m[1]);
-  const text = src.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
-  return norm(decode([text, ...attrs, ...meta].join(' \n ')));
+  const text = stripTags(src);
+  return norm(decodeEntities([text, ...attrs, ...meta].join(' | ')));
 }
 
 const used = new Set();

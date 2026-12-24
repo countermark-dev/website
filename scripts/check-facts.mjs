@@ -20,6 +20,7 @@
 //    /facts.json matches facts.ts.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { textOf } from './lib/html-text.mjs';
 import { facts } from '../src/data/facts.ts';
 
 const sourceOnly = process.argv.includes('--source-only');
@@ -92,8 +93,6 @@ if (!sourceOnly) {
   if (!existsSync(join(DIST, 'index.html'))) { console.error('No build in dist. Run npm run build first, or pass --source-only.'); process.exit(2); }
   const files = walk(DIST, (p) => p.endsWith('.html') || p.endsWith('.md'));
   const pageOf = (f) => '/' + slash(relative(DIST, f)).replace(/index\.html$/, '');
-  const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-  const textOf = (s) => decode(s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
   const replies = new Set([...facts.support.replies.map((r) => r.reply), facts.support.partnerReview.replace(/^usually within /, '')].filter((r) => /business day/.test(r)));
   const old = /hand runs still work|runs started by hand still work|scheduled runs keep going|paid features (?:are )?paused? until|(?:alert|email|Teams card)[^.]{0,100}(?:score before|previous score)|fingerprint[^.]{0,40}\(a salted hash/i;
   const byPage = new Map();
