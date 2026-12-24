@@ -102,6 +102,8 @@ jobs:
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
         run: node scripts/check-site.mjs
+      - name: No unfinished copy (To be completed, TBD, TODO, coming soon, None yet, lorem, placeholder)
+        run: node scripts/check-placeholders.mjs
       - name: Release stages match src/data/platforms.json on every page and in the CLI README
         run: node scripts/check-stages.mjs
       - name: Every command, flag, config key and output on the site, against the CLI

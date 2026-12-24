@@ -8,6 +8,14 @@ kind: reference
 
 No. Every run happens on your capacity, in your workspace, as you. Questions, answers and results are written only to cm_lakehouse. Countermark's service gets your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, support tickets you write, and, for alert emails, the check's name and score. See [Privacy](/privacy).
 
+## Where does Countermark's service run?
+
+On Azure. The licence service and the websites run in West Europe, the licence database is in Sweden Central, and the service's keys and secrets, logs and monitoring, container images and a Table storage account are in UK South. Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
+
+## What if Countermark's service is down?
+
+The item keeps a signed copy of your plan for 7 days, so scheduled runs keep going. After 7 days, schedules pause until the service is back, and runs you start by hand still work. Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
+
 ## What if a partner manages our plan?
 
 If you turn on sharing, each run's score, pass mark, time and the check's name go to that partner. Stop sharing on account.countermark.sh at any time; shared scores are deleted 90 days later.

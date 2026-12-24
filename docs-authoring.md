@@ -7,7 +7,7 @@ For everyone working on the docs rework (branch `docs-rework`). The plan is inte
 - Pages: `src/content/docs/docs/<slug>.md` (or `.mdx` when you import a component). The menu is `src/docs-sidebar.mjs`, and it already lists every page of the brief's sitemap with its slug. Placeholder pages ("Placeholder.") exist for every new slug: replace them, keep the slug.
 - Release stages and limitations: only `src/data/platforms.json`. Never type a stage or a limitation into a page. A platform page sets `platform: <id>` in its frontmatter and the stage pill, the limitations line and "Written for Countermark 0.2.x" appear under the title by themselves. To show stages elsewhere, use `src/components/stage/Stage.astro` or `StageTable.astro`.
 - Current version: `src/data/release.json`. Install commands: `src/data/install.ts`. CLI facts (commands, flags, config keys, exit codes, causes, messages): `src/data/cli/reference.json`, written by the CLI's `tools/siteref`.
-- `scripts/check-copy.mjs` (banned words, em dashes), `scripts/check-site.mjs`, `scripts/check-stages.mjs` and `scripts/check-snippets.mjs <countermark binary>` (every command and flag on the site exists in the CLI) must pass.
+- `scripts/check-copy.mjs` (banned words, em dashes), `scripts/check-site.mjs`, `scripts/check-placeholders.mjs`, `scripts/check-stages.mjs` and `scripts/check-snippets.mjs <countermark binary>` (every command and flag on the site exists in the CLI) must pass.
 
 ## Frontmatter
 

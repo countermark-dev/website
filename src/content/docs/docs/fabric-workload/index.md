@@ -32,3 +32,4 @@ Countermark for Fabric is in Preview and coming to Microsoft Marketplace. It's s
 - [Troubleshooting](/docs/fabric-workload/troubleshooting/)
 - [FAQ](/docs/fabric-workload/faq/)
 - [Support](/support): how to open a ticket, and how fast each plan gets a reply.
+- [Continuity and recovery](/fabric/continuity): how Countermark's service is backed up and restored, and what keeps working while it's down.

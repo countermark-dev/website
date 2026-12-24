@@ -1,0 +1,96 @@
+---
+// Business continuity and disaster recovery for Countermark's own service,
+// the part of Countermark for Fabric that runs outside the customer's
+// tenant. Linked from the attestation's BCDR answer, /sla and the Fabric
+// docs. Facts as the owner checked them on 2026-12-24: the Azure SQL
+// backup settings, the restore test of that day, the regions, and the
+// availability test. The 7-day licence cache is the same as on /sla and in
+// the attestation. Targets are targets, not promises: no credits go with
+// them (see /sla).
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import '../../styles/product.css';
+
+const where = [
+  ['Licence service', 'Azure Container Apps', 'West Europe'],
+  ['The three websites', 'Azure Static Web Apps', 'West Europe'],
+  ['Licence database', 'Azure SQL Database', 'Sweden Central'],
+  ['Licence signing key and the service\'s secrets', 'Azure Key Vault', 'UK South'],
+  ['Logs and monitoring', 'Log Analytics and Application Insights', 'UK South'],
+  ['Container images', 'Azure Container Registry', 'UK South'],
+  ['Table storage', 'Azure Storage', 'UK South'],
+];
+---
+<Base title="Continuity and recovery · Countermark" description="How Countermark's own service for Countermark for Fabric is backed up and restored, its recovery targets, and what keeps working while it can't be reached.">
+<PageHero eyebrow="Countermark for Fabric" title="Continuity and recovery" lede="How Countermark's own service is backed up and restored, how fast we aim to recover it, and what keeps working for you while it's down." />
+<div class="wrap pbody">
+<div class="pp-doc">
+  <p class="note-asof">Checked on 24 December 2026.</p>
+
+  <h2 id="covers">What this covers</h2>
+  <p>Countermark's own service: the licence service at api.countermark.sh, its database, and the three websites. It keeps track of your plan, the trial, alert settings, support tickets and shared scores.</p>
+  <p>Your checks don't run on it. Every run happens on your Fabric capacity, in your workspace, and writes to your own OneLake. Fabric's own continuity covers that part.</p>
+
+  <h2 id="where">Where it runs</h2>
+  <div class="tablewrap" tabindex="0" role="region" aria-labelledby="where">
+    <table class="pp-table">
+      <caption class="sr">Countermark's service: each part, its Azure service and region</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">Azure service</th><th scope="col">Region</th></tr></thead>
+      <tbody>
+        {where.map(([part, svc, region]) => <tr><th scope="row">{part}</th><td>{svc}</td><td>{region}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Your definitions, questions, answers, results and run history aren't in any of these: they're in your own OneLake, in your tenant. The only scores our service keeps are the ones you choose to share with a partner.</p>
+
+  <h2 id="backups">Backups of the licence database</h2>
+  <ul>
+    <li>Azure SQL backs it up by itself: a full backup every week, a differential backup every 24 hours and a transaction log backup about every 10 minutes.</li>
+    <li>It can be restored to any point in the last 7 days.</li>
+    <li>Backups are stored locally redundant, in the same region (Sweden Central). They can't be restored to another region, and long-term retention is off.</li>
+  </ul>
+
+  <h2 id="rest">Everything else</h2>
+  <ul>
+    <li>The licence service, its jobs and the websites are deployed from code on GitHub, so they can be deployed again from there.</li>
+    <li>The licence service's container images are kept in Azure Container Registry.</li>
+    <li>Keys and secrets are in Azure Key Vault, with soft delete for 7 days: a deleted key or secret can be recovered within 7 days.</li>
+  </ul>
+
+  <h2 id="targets">Recovery targets</h2>
+  <p>These are targets we work to, not guarantees.</p>
+  <ul>
+    <li><strong>Recovery point objective: 10 minutes</strong> for the licence database: at most the last 10 minutes of changes could be lost.</li>
+    <li><strong>Recovery time objective: 4 hours</strong> for a failure within the region, from the failure to the service working again.</li>
+    <li><strong>A full outage of the Sweden Central region:</strong> recovery waits until Azure restores the region. Until then, the item's copy of your plan keeps it working, as below.</li>
+  </ul>
+
+  <h2 id="meanwhile">While our service can't be reached</h2>
+  <ul>
+    <li>The item keeps a signed copy of your plan for 7 days, so it keeps working and says that it can't reach us. Scheduled runs keep going.</li>
+    <li>After 7 days without reaching us, schedules are paused, not deleted, until we can be reached again. Runs you start by hand still work.</li>
+    <li>Alert emails and shared scores aren't sent, and you can't start a trial, change a plan or send a ticket from the item. Teams alerts still go, straight from your workspace to your channel.</li>
+  </ul>
+
+  <h2 id="yours">What you keep</h2>
+  <p>Everything the item produces, its definitions, questions, answers, scores and run history, is in cm_lakehouse in your own OneLake, in your tenant. Our backups don't hold it, apart from scores you share with a partner, and you can read it without our service.</p>
+
+  <h2 id="monitoring">Monitoring</h2>
+  <p>An availability test calls the licence API from 3 locations every 15 minutes, and alerts go to the operator when it fails.</p>
+
+  <h2 id="tests">How we test it</h2>
+  <p>We test restores of the licence database. The first restore test, on 24 December 2026, restored the database to a new copy in 2 minutes 6 seconds. A larger database takes longer.</p>
+
+  <h2 id="more">More</h2>
+  <ul>
+    <li><a href="/sla">Service levels</a>: what our service does and support reply times.</li>
+    <li><a href="/privacy">Privacy</a>: what our service keeps.</li>
+    <li><a href="/fabric/attestation">Publishing attestation</a>: our answers to Microsoft's publishing requirements.</li>
+    <li><a href="/fabric">Countermark for Fabric</a> and <a href="/support">Support</a>.</li>
+  </ul>
+</div>
+</div>
+<style>
+  .note-asof { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
+</style>
+</Base>

@@ -282,13 +282,14 @@ const faq = [
     </svg>
   </figure>
   <div class="facts">
-    <div><h3>What reaches us</h3><p>Your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, and support tickets you write.</p></div>
-    <div><h3>The one exception, your choice</h3><p>If a partner manages your plan and you turn on sharing, each run's score, pass mark, time and the check's name go to that partner. Stop sharing any time; shared scores are deleted 90 days later.</p></div>
+    <div><h3>What reaches us</h3><p>Your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, and support tickets you write. If you turn on alert emails, each one carries the check's name, its score and the pass mark.</p></div>
+    <div><h3>Sharing with a partner, your choice</h3><p>If a partner manages your plan and you turn on sharing, each run's score, pass mark, time and the check's name go to that partner. Stop sharing any time; shared scores are deleted 90 days later.</p></div>
     <div><h3>Read only, delegated</h3><p>Every permission is delegated: the item acts as the person signed in, never as itself. It reads your data and agents, and writes only to its own workspace.</p></div>
   </div>
   <div class="row">
     <a class="btn ghost" href="/security">Security</a>
     <a class="btn ghost" href="/privacy">Privacy</a>
+    <a class="btn ghost" href="/fabric/continuity">Continuity and recovery</a>
   </div>
 
   <details class="pp-more" id="permissions">
@@ -332,7 +333,7 @@ const faq = [
   <ul class="pp-plans" aria-describedby={marketplaceUrl ? undefined : 'plans-status'}>
     {plans.map((p) => (
       <li id={`plan-${p.id}`} class={p.popular ? 'popular' : undefined}>
-        <h3>{p.name}{p.popular && <span class="badge pop">Most popular</span>}</h3>
+        <h3>{p.name}{p.popular && <span class="badge pop">Recommended</span>}</h3>
         <p class="price">{p.price}</p>
         <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
         {p.id === 'enterprise' && <p class="small"><a href={enterpriseMail}>Contact us</a></p>}
