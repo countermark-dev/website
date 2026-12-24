@@ -1,6 +1,6 @@
 // Screenshots of a few pages, before and after a change, for review in the
 // pull request. "Before" is the live site, "after" is the build in dist.
-// Each page in light and dark at 375 and 1440 pixels, full
+// Each page in light and dark at 375 and 1280 pixels, full
 // length. axe runs on every screenshot; a serious or critical problem on
 // the "after" side fails the job.
 //
@@ -25,7 +25,7 @@ const docs = ['install', 'permissions', 'first-check', 'trusted-definitions', 's
 const defaultPages = ['/fabric', '/partners', '/sla', '/fabric/attestation', '/support', '/docs/fabric-workload', ...docs].join(',');
 const pages = (process.env.SHOT_PAGES ?? defaultPages).split(',').map((p) => p.trim()).filter(Boolean);
 const nameOf = (p) => (p === '/no-such-page' ? '404' : p.replace(/^\//, '').replace(/\//g, '-') || 'home');
-const widths = [375, 1440];
+const widths = [375, 1280];
 const themes = ['light', 'dark'];
 
 if (!existsSync(join(DIST, '404.html'))) { console.error('No build in dist. Run npm run build first.'); process.exit(2); }

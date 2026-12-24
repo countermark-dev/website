@@ -137,7 +137,7 @@ jobs:
           retention-days: 1
 
   # Screenshots for review: the live site (before) and this build (after),
-  # light and dark, at 375 and 1440 pixels, with axe on each.
+  # light and dark, at 375 and 1280 pixels, with axe on each.
   screens:
     name: screenshots
     needs: site
@@ -157,7 +157,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Before and after, light and dark, 375 and 1440 pixels
+      - name: Before and after, light and dark, 375 and 1280 pixels
         run: node scripts/screenshots.mjs screenshots
         env:
           CHROME_PATH: /usr/bin/google-chrome
