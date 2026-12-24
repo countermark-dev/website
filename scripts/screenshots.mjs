@@ -68,6 +68,12 @@ try {
           const p = await context.newPage();
           const res = await p.goto(base + page, { waitUntil: 'networkidle' });
           const file = join(out, side, `${nameOf(page)}-${theme}-${width}.png`);
+          // A full-page shot never scrolls, so lazy images below the fold would stay blank.
+          await p.evaluate(async () => {
+            const imgs = [...document.images];
+            for (const img of imgs) img.loading = 'eager';
+            await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+          });
           await p.screenshot({ path: file, fullPage: true });
           const result = await axeRun(p);
           const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
