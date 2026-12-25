@@ -1,0 +1,101 @@
+---
+// Data processing terms for Countermark for Fabric: how Izusoft processes
+// Personal Data in Customer Data as processor, adding detail to section 2
+// of Microsoft's Standard Contract for Microsoft Marketplace. Part of the
+// Product Terms on /terms#fabric. Retention periods are the console's
+// api/src/lib/retention.ts (shared scores 90 days, unconfirmed alert
+// addresses 7 days, partner applications 2 years); the email caps are its
+// docs/architecture.md. Regions come from src/data/facts.ts.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import '../styles/product.css';
+import { company, email } from '../site.config';
+import { facts } from '../data/facts';
+const L = facts.legal;
+const sccUrl = 'https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/standard-contractual-clauses-scc_en';
+const rows = [
+  ['Your tenant ID, plan, subscription state, active check count, run counts, versions and error codes', 'Run your plan and the licence'],
+  [`A fingerprint of each check (${facts.fingerprint}, not its content)`, 'Count active checks for the plan'],
+  ['Support tickets: the text a person writes and the reply address of the signed-in person who sends it', 'Answer the ticket'],
+  ['Alert email addresses, and what each alert email carries: ' + facts.alerts.short, 'Confirm addresses and send alerts'],
+  ['On the Partner plan, if the client turns sharing on: each shared run\'s score, pass mark and time, and the check\'s name', 'Show them to the client\'s partner'],
+];
+---
+<Base title="Data processing terms · Countermark" description="How Izusoft Technologies Limited processes personal data as processor for Countermark for Fabric, under section 2 of Microsoft's Standard Contract for Microsoft Marketplace.">
+<PageHero eyebrow="Countermark for Fabric" title="Data processing terms" lede="How we process the personal data in what our licence service receives, as your processor. Your Fabric data never reaches us." />
+<div class="wrap pbody">
+<div class="pp-doc legal">
+  <p class="small">Version of {L.versionText}. Published by {L.publisher}, {L.registration}.</p>
+
+  <h2 id="scope">1. What these terms are</h2>
+  <p>1.1 These data processing terms add detail to section 2 (Privacy) of Microsoft's <a href={L.standardContract}>Standard Contract for Microsoft Marketplace</a> (the "Standard Contract") for Countermark for Fabric. They form part of the <a href="/terms#fabric">Countermark for Fabric Product Terms</a>, and so of the Standard Contract through its universal amendment. Words with capital letters have the meanings the Standard Contract gives them.</p>
+  <p>1.2 If these terms conflict with the Standard Contract, the Standard Contract controls.</p>
+  <p>1.3 They cover the Personal Data in Customer Data that our licence service and account site receive. They don't cover the data the Agent check item and its runner work with in your own Fabric tenant: that stays in your tenant, and we never receive it.</p>
+
+  <h2 id="roles">2. Roles</h2>
+  <p>2.1 You are the controller of that Personal Data and we are the processor, as section 2.3(a) says. If you process it for another controller, we are your subprocessor.</p>
+  <p>2.2 We are the controller, not your processor, for our own account and billing records: the Marketplace purchase details Microsoft sends us (the subscription, plan and term, and the purchaser's and beneficiary's tenant IDs and email addresses), partner applications, and the record of what our own staff do. The <a href="/privacy">privacy policy</a> covers those.</p>
+
+  <h2 id="data">3. What we process, and why</h2>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="What we process, and why">
+    <table class="pp-table">
+      <caption class="sr">The data our licence service receives as processor, and why</caption>
+      <thead><tr><th scope="col">Data</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        {rows.map(([d, why]) => <tr><td>{d}</td><td>{why}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>3.1 The people this data is about are your representatives and End Users: the people who use the item, send tickets or get alerts. The processing lasts while you can use the Offering, and until the data is deleted or returned as section 7 says (section 2.3(b)).</p>
+  <p>3.2 We never receive questions, answers, query results, agent output, or the names of items, models or people from your workspace, with two exceptions you control: the check's name in alerts, and the check's name in shared scores.</p>
+
+  <h2 id="obligations">4. What we do</h2>
+  <ul>
+    <li>We process the data only on your documented instructions: the Standard Contract, these terms and the settings you choose in the item.</li>
+    <li>Everyone who can reach the data is bound to keep it confidential.</li>
+    <li>We keep the security measures in section 5.</li>
+    <li>We keep the records Article 30(2) of the GDPR requires, and give them to you on request (section 2.3(e)).</li>
+    <li>We help you answer requests from people about their data, as section 2.3(c) says. If a person asks us directly, we send them to you. Most requests you can meet yourself in the item: remove an alert address, or turn off score sharing on account.countermark.sh.</li>
+    <li>We give you the information you need to check we keep to these terms, through a security questionnaire or a self-attestation, as section 5.2 says.</li>
+  </ul>
+
+  <h2 id="security">5. Security measures</h2>
+  <ul>
+    <li>Every call from the item signs in with Microsoft Entra ID. The service checks the token's signature, expiry, audience, issuer, tenant and scope.</li>
+    <li>Licences are signed with ES256. The private key stays in Azure Key Vault.</li>
+    <li>Data is encrypted in transit (HTTPS everywhere) and at rest (Azure SQL).</li>
+    <li>Secret scanning, pinned dependencies and pinned CI actions on every change.</li>
+    <li>Limits per organization per day: at most 50 alert emails and 20 confirmation emails.</li>
+    <li>Check fingerprints are hashes of IDs, not content. Confirmed alert addresses are kept as salted hashes, not as addresses.</li>
+    <li>How the service is backed up and restored is on <a href="/fabric/continuity">Continuity and recovery</a>.</li>
+  </ul>
+  <p>If we become aware of a breach of security that affects your Personal Data, we tell the plan's contacts by email without undue delay, with what we know.</p>
+
+  <h2 id="subprocessors">6. Subprocessors</h2>
+  <p>6.1 You consent to the subprocessors on <a href="/subprocessors">Subprocessors</a>, as section 2.3(d) says. We remain responsible for them.</p>
+  <p>6.2 We give at least {L.subprocessorNoticeDays} days' notice before a new subprocessor gets access to Personal Data, on that page and by email to the plan's contacts: the purchaser and beneficiary email addresses Microsoft gives us for the subscription. If you don't approve, you may terminate the affected subscription without penalty by written notice before the notice period ends, with your reasons, as section 2.3(d) says.</p>
+
+  <h2 id="end">7. How long we keep it, and the end of a subscription</h2>
+  <ul>
+    <li>Shared scores: kept while sharing is on, and deleted 90 days after sharing is turned off or the subscription ends.</li>
+    <li>Alert addresses: an address nobody confirms is deleted after 7 days. For a confirmed address we keep a salted hash and the time it was confirmed.</li>
+    <li>Everything else in section 3 is kept while you have a plan or a trial.</li>
+  </ul>
+  <p>After a subscription ends, we delete or return the Personal Data in section 3 when you ask, unless the law requires us to keep it. Ask at <a href={`mailto:${email.privacy}`}>{email.privacy}</a>.</p>
+
+  <h2 id="where">8. Where the data is</h2>
+  <p>{facts.regions.sentence} Each subprocessor and its location is on <a href="/subprocessors">Subprocessors</a>.</p>
+
+  <h2 id="transfers">9. Transfers and the Standard Contractual Clauses</h2>
+  <p>9.1 All transfers of Customer Data out of the European Union, the European Economic Area and Switzerland are governed by the Standard Contractual Clauses designated by the European Commission, as section 2.1 says. The Commission publishes them on its <a href={sccUrl}>Standard contractual clauses page</a>.</p>
+  <p>9.2 Where you are the controller, the controller to processor module applies. Where you are a processor, the processor to processor module applies.</p>
+  <p>9.3 The details the clauses ask for are on these pages: the parties in section 1 of the <a href="/terms#fabric-product-terms">Product Terms</a>, the processing in section 3 here, the security measures in section 5 here, and the subprocessors on <a href="/subprocessors">Subprocessors</a>.</p>
+
+  <h2 id="contact">10. Contact</h2>
+  <p>{company}. Privacy questions: <a href={`mailto:${email.privacy}`}>{email.privacy}</a>. Notices under the Standard Contract: email <a href={`mailto:${email.support}`}>{email.support}</a> with "{L.noticeSubject}" in the subject, as section 21 of the Product Terms says.</p>
+</div>
+</div>
+<style>
+  .legal { overflow-wrap: anywhere; }
+</style>
+</Base>

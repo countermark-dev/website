@@ -1,0 +1,68 @@
+---
+// Subprocessors for Countermark for Fabric, the list section 2.3(d) of
+// Microsoft's Standard Contract for Microsoft Marketplace points to, and
+// the providers behind countermark.sh. The rows are in src/data/legal.ts;
+// Azure regions come from src/data/facts.ts.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import '../styles/product.css';
+import { email } from '../site.config';
+import { facts } from '../data/facts';
+import { subprocessors, azureParts, websiteProviders } from '../data/legal';
+const L = facts.legal;
+---
+<Base title="Subprocessors · Countermark" description="Who processes personal data for Countermark for Fabric and countermark.sh, what for and where, and how we give notice of a new subprocessor.">
+<PageHero eyebrow="Countermark for Fabric" title="Subprocessors" lede="Who processes personal data for us, what for and where." />
+<div class="wrap pbody">
+<div class="pp-doc legal">
+  <p class="small">Version of {L.versionText}. Published by {L.publisher}.</p>
+  <p>This is the list of subprocessors for section 2.3(d) of Microsoft's <a href={L.standardContract}>Standard Contract for Microsoft Marketplace</a>. What each one gets is part of what our licence service receives, listed in the <a href="/dpa#data">data processing terms</a>. Your Fabric data never reaches us, so it never reaches them either.</p>
+
+  <h2 id="fabric">Countermark for Fabric</h2>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Subprocessors for Countermark for Fabric">
+    <table class="pp-table">
+      <caption class="sr">Subprocessors for Countermark for Fabric: what for, what data and where</caption>
+      <thead><tr><th scope="col">Subprocessor</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        {subprocessors.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="azure">Where our service runs on Microsoft Azure</h3>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Where our service runs on Microsoft Azure">
+    <table class="pp-table">
+      <caption class="sr">Each part of our service, its Azure service and its region</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">Azure service</th><th scope="col">Region</th></tr></thead>
+      <tbody>
+        {azureParts.map(([part, svc, region]) => <tr><th scope="row">{part}</th><td>{svc}</td><td>{region}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="not">Not our subprocessors</h3>
+  <p>Microsoft Fabric and Microsoft Marketplace are not our subprocessors. You use them directly, under your own agreements with Microsoft. When you buy, Microsoft sends us the purchase details under its publisher terms.</p>
+
+  <h2 id="changes">New subprocessors</h2>
+  <p>We give at least {L.subprocessorNoticeDays} days' notice before a new subprocessor gets access to Personal Data: on this page, and by email to each plan's contacts (the purchaser and beneficiary email addresses Microsoft gives us for the subscription). If you don't approve, you may terminate the affected subscription without penalty, as section 2.3(d) says.</p>
+
+  <h2 id="website">countermark.sh, the website</h2>
+  <p>These providers run our website. They are not subprocessors of Countermark for Fabric. What the site collects is on <a href="/privacy">Privacy</a>.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Providers for countermark.sh">
+    <table class="pp-table">
+      <caption class="sr">Providers for countermark.sh: what for, what data and where</caption>
+      <thead><tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        {websiteProviders.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="contact">Questions</h2>
+  <p>Email <a href={`mailto:${email.privacy}`}>{email.privacy}</a>.</p>
+</div>
+</div>
+<style>
+  .legal { overflow-wrap: anywhere; }
+</style>
+</Base>

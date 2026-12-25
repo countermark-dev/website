@@ -114,6 +114,7 @@
     "keyVault": "UK South",
     "monitoring": "UK South",
     "registry": "UK South",
+    "media": "West Europe",
     "sentence": "The licence service and the websites run in West Europe, the licence database is in Sweden Central, and the Key Vault with the service's keys and secrets, the logs and monitoring, and the container registry are in UK South."
   },
   "sla": {
@@ -141,5 +142,22 @@
         "score"
       ]
     }
+  },
+  "legal": {
+    "version": "2026-12-25",
+    "versionText": "25 December 2026",
+    "publisher": "Izusoft Technologies Limited",
+    "registration": "a company registered in Nigeria with registration number RC 7998588",
+    "terms": "https://countermark.sh/terms",
+    "fabricTerms": "https://countermark.sh/terms#fabric",
+    "dpa": "https://countermark.sh/dpa",
+    "subprocessors": "https://countermark.sh/subprocessors",
+    "standardContract": "https://learn.microsoft.com/en-us/legal/marketplace/standard-contract",
+    "refundPolicy": "https://learn.microsoft.com/en-us/marketplace/refund-policies",
+    "noticeEmail": "support@countermark.sh",
+    "noticeSubject": "Legal notice",
+    "subprocessorNoticeDays": 14,
+    "featureNoticeDays": 30,
+    "amendmentMaxChars": 4000
   }
 }
