@@ -1,0 +1,18 @@
+---
+// The Partner plan, from the partners page.
+import Flow from '../Flow.astro';
+const steps = [
+  { head: 'The partner applies', text: 'With a Microsoft work account, on the Partners page.', tone: 'start' as const },
+  { head: 'Countermark approves', text: 'And emails the partner.' },
+  { head: 'The partner adds a client', text: "Buys a Partner plan in Microsoft Marketplace, then enters the client's Fabric tenant ID and their admin's email." },
+  { head: "The client's admin approves", text: 'The plan starts and billing begins. Sharing scores is their choice.' },
+  { head: "Checks run in the client's tenant", text: "Scores the client shares show in the partner portal. Questions, answers and data stay in the client's tenant.", tone: 'ok' as const },
+];
+---
+<Flow
+  id="partner-flow"
+  title="How the Partner plan works"
+  desc="The partner applies and is approved, buys a plan for a client, the client's admin approves, and checks run in the client's tenant."
+  steps={steps}
+  alt="In words: the partner applies, Countermark approves, the partner buys a plan for a client, the client's admin approves, and checks run in the client's tenant."
+/>

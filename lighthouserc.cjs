@@ -1,8 +1,8 @@
 // Lighthouse CI, on a phone with throttling, median of 3 runs: accessibility
 // 100, performance 90 or more, best practices and SEO 95 or more. On the
 // landing page, /download, /platforms, one docs page, the example report,
-// /fabric, /support, /partners, /sla, /fabric/attestation, /fabric/continuity and the Countermark
-// for Fabric docs home.
+// /fabric, /support, /partners, /sla, /fabric/attestation, /fabric/continuity and every Countermark
+// for Fabric docs page.
 // Without LIVE_URL it checks the built site in dist; with LIVE_URL (like
 // https://countermark.sh) it checks the deployed site.
 const { readFileSync } = require('node:fs');
@@ -12,7 +12,9 @@ const { readFileSync } = require('node:fs');
 // again as soon as indexing is turned on.
 const indexing = /export const indexing = true;/.test(readFileSync('src/site.config.ts', 'utf8'));
 
-const pages = ['/', '/download/', '/platforms/', '/docs/quickstart/', '/example-report/', '/fabric/', '/support/', '/partners/', '/sla/', '/fabric/attestation/', '/fabric/continuity/', '/docs/fabric-workload/'];
+// Every Countermark for Fabric docs page, for the screens and diagrams on them.
+const fabricDocs = ['install', 'permissions', 'first-check', 'trusted-definitions', 'schedules-and-alerts', 'trial', 'buying', 'partners', 'troubleshooting', 'faq'].map((p) => `/docs/fabric-workload/${p}/`);
+const pages = ['/', '/download/', '/platforms/', '/docs/quickstart/', '/example-report/', '/fabric/', '/support/', '/partners/', '/sla/', '/fabric/attestation/', '/fabric/continuity/', '/docs/fabric-workload/', ...fabricDocs];
 const live = (process.env.LIVE_URL || '').replace(/\/$/, '');
 const min = (s) => ['error', { minScore: s, aggregationMethod: 'median-run' }];
 

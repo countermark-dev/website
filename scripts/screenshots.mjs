@@ -8,6 +8,8 @@
 //
 // SHOT_PAGES=/fabric,/partners picks the pages; a missing page is the 404.
 // BEFORE_URL is the site to compare with (default https://countermark.sh).
+// AFTER_URL compares with a deployed site, such as the pull request's
+// preview, instead of dist. SHOT_WIDTHS=1440 picks the widths.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, appendFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -27,10 +29,11 @@ const other = ['/', '/platforms', '/roadmap', '/download', '/license', '/changel
 const defaultPages = ['/fabric', '/partners', '/sla', '/fabric/attestation', '/fabric/continuity', '/privacy', '/security', '/terms', '/support', '/docs/fabric-workload', ...docs, ...other].join(',');
 const pages = (process.env.SHOT_PAGES ?? defaultPages).split(',').map((p) => p.trim()).filter(Boolean);
 const nameOf = (p) => (p === '/no-such-page' ? '404' : p.replace(/^\//, '').replace(/\//g, '-') || 'home');
-const widths = [375, 1280];
+const widths = (process.env.SHOT_WIDTHS ?? '375,1280').split(',').map(Number);
 const themes = ['light', 'dark'];
 
-if (!existsSync(join(DIST, '404.html'))) { console.error('No build in dist. Run npm run build first.'); process.exit(2); }
+const afterUrl = (process.env.AFTER_URL ?? '').replace(/\/$/, '');
+if (!afterUrl && !existsSync(join(DIST, '404.html'))) { console.error('No build in dist. Run npm run build first, or set AFTER_URL.'); process.exit(2); }
 
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const server = createServer((req, res) => {
@@ -41,8 +44,8 @@ const server = createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
   res.end(readFileSync(file));
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const after = `http://127.0.0.1:${server.address().port}`;
+if (!afterUrl) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const after = afterUrl || `http://127.0.0.1:${server.address().port}`;
 
 const chromePath = process.env.CHROME_PATH ?? '/usr/bin/google-chrome';
 const browser = await chromium.launch({ executablePath: chromePath });
@@ -89,10 +92,10 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  if (!afterUrl) server.close();
 }
 
-const table = `### Screenshots\n\nBefore: ${before}. After: this build.\n\n| Side | Page | Shown | Status | Theme | Width | axe serious or critical | axe, all |\n|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
+const table = `### Screenshots\n\nBefore: ${before}. After: ${afterUrl || 'this build'}.\n\n| Side | Page | Shown | Status | Theme | Width | axe serious or critical | axe, all |\n|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
 console.log(table);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table + '\n');
 if (failed) { console.log(`${failed} serious or critical axe problems after the change.`); process.exit(1); }

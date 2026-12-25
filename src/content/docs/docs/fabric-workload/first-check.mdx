@@ -1,0 +1,56 @@
+---
+title: Run your first check
+description: Set up an Agent check in Fabric, pick the data agent, confirm the trusted definitions, choose the questions and pass mark, run it and read the score.
+kind: tutorial
+---
+import ProductScreen from '../../../../components/docs/ProductScreen.astro';
+
+This takes about 15 minutes, most of it waiting for the first run. You need [the workload added](/docs/fabric-workload/install/) and an Agent check item open in a workspace of its own.
+
+## 1. Set up the workspace
+
+The first time you open an Agent check in a workspace, it shows **Set up Countermark in** and the workspace name. Choose **Set up**. It adds three items to the workspace and changes nothing else: **cm_lakehouse** keeps the questions, answers, results and history, **cm_runner** is the notebook that runs each check, and **cm_env** holds the Countermark engine, so runs need no downloads.
+
+<ProductScreen id="first-check-setup" />
+
+Setup takes about a minute. You can leave the page; it carries on where it left off.
+
+## 2. Pick the agent
+
+Choose the data agent to test. Countermark reads which sources it uses. If you can ask the agent but can't test it, the item says what to ask for. See [Permissions per source](/docs/fabric-workload/permissions/).
+
+<ProductScreen id="first-check-agent" />
+
+## 3. Find and confirm measures
+
+Countermark lists the measures your agent answers about on the **Measures** page. Confirm the ones you agree with, and choose a reading or write a formula where a row asks for it. See [Trusted definitions](/docs/fabric-workload/trusted-definitions/).
+
+<ProductScreen id="first-check-measures" />
+
+## 4. Choose the questions and pass mark
+
+On the **Questions** page, pick the kinds of question, how many times to ask each, and the pass mark. The page shows example questions and roughly how long a run takes.
+
+<ProductScreen id="first-check-questions" />
+
+## 5. Run it
+
+Choose **Run** in the ribbon. A run uses your capacity, as you, and is also in the Fabric Monitoring hub.
+
+<ProductScreen id="first-check-run" />
+
+## 6. Read the score
+
+The **Overview** shows the score from 0 to 100. The score is passed ÷ (passed + failed). Answers with no clear number, and questions that got two different readings, are shown but not counted.
+
+<ProductScreen id="first-check-score" />
+
+Open an answer to see why it failed.
+
+<ProductScreen id="first-check-failure" />
+
+**Runs** keeps every run, so you can follow the score over time and compare two runs.
+
+<ProductScreen id="first-check-runs" />
+
+Next: [schedule it and turn on alerts](/docs/fabric-workload/schedules-and-alerts/).

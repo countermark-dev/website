@@ -3,10 +3,14 @@ title: Troubleshooting Countermark for Fabric
 description: What the messages in a Countermark for Fabric Agent check mean and what to do about each, from a paused capacity to a missing runner notebook.
 kind: reference
 ---
+import ProductScreen from '../../../../components/docs/ProductScreen.astro';
+import { facts } from '../../../../data/facts';
 
 Each message in the item names the problem and the next step. These are the common ones.
 
 ## Your Fabric capacity is paused, so checks can't run
+
+<ProductScreen id="trouble-paused" />
 
 Ask your capacity admin to resume the capacity, then choose **Check again**.
 
@@ -27,6 +31,8 @@ Testing an agent over a semantic model needs Build on the model. Ask the model's
 Ask the agent's owner to share it with you, or pick another agent.
 
 ## The runner notebook is missing, or the engine is missing
+
+<ProductScreen id="trouble-runner" />
 
 Someone deleted cm_runner or cm_env. Choose **Recreate it**. Your results and settings are safe in cm_lakehouse.
 
@@ -52,7 +58,7 @@ Fabric runs a scheduled check as the person who saved the schedule. If that pers
 
 ## We couldn't check your plan
 
-{{facts.offline.cache}} {{facts.offline.after}} Choose **Try again**. How Countermark's service is backed up and recovered: [Continuity and recovery](/fabric/continuity).
+{facts.offline.cache} {facts.offline.after} Choose **Try again**. How Countermark's service is backed up and recovered: [Continuity and recovery](/fabric/continuity).
 
 ## Fabric is busy, or took too long to answer
 
@@ -61,3 +67,5 @@ Wait a minute and try again. If it keeps happening, the capacity may be overload
 ## Still stuck
 
 Open the item's **Support** button to send a ticket. It adds the versions and error codes you saw, which you can read and change before sending. Or email [support@countermark.sh](mailto:support@countermark.sh).
+
+<ProductScreen id="trouble-support" />

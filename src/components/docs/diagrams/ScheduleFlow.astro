@@ -1,0 +1,26 @@
+---
+// How a schedule runs and when an alert is sent, from the schedules and
+// alerts page.
+import Flow from '../Flow.astro';
+const steps = [
+  { head: 'At the time you set', text: 'Fabric starts the check as the person who saved the schedule.', tone: 'start' as const },
+  { head: 'Did the run finish?', side: { head: 'No: alert', text: "A scheduled run doesn't finish." }, next: 'Yes' },
+  { head: 'Is the score below the pass mark?', side: { head: 'Yes: alert', text: 'The score falls below the pass mark.' }, next: 'No' },
+  { head: 'Did anything new fail?', side: { head: 'Yes: alert', text: 'Anything new fails, even above the pass mark.' }, next: 'No' },
+  { head: 'No alert', text: 'The run is kept in Runs.', tone: 'ok' as const },
+  { head: 'Where alerts go', text: 'Each kind you ticked goes by email to confirmed addresses, and to Teams straight from your workspace.', tone: 'info' as const, loose: true },
+];
+---
+<Flow
+  id="schedule-flow"
+  title="How a schedule runs and when an alert is sent"
+  desc="At the time you set, Fabric starts the check as the person who saved the schedule. An alert is sent if the run doesn't finish, if the score is below the pass mark, or if anything new fails, for each kind you ticked."
+  steps={steps}
+  alt={[
+    'At the time you set, Fabric starts the check as the person who saved the schedule.',
+    "If the run doesn't finish: an alert.",
+    'If it finishes and the score is below the pass mark: an alert.',
+    'If anything new fails, even above the pass mark: an alert.',
+    'Otherwise no alert. Alerts go by email and to Teams, for the kinds you ticked.',
+  ]}
+/>

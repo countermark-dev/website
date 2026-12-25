@@ -39,3 +39,8 @@ export function fillFacts(text: string, where = 'a page'): string {
     return String(v);
   });
 }
+
+/** MDX docs write a fact as {facts.a.b}, an expression; this turns those into {{facts.a.b}} for fillFacts. */
+export function mdxFacts(text: string): string {
+  return text.replace(/(?<!\{)\{\s*(facts\.[A-Za-z0-9.]+)\s*\}(?!\})/g, '{{$1}}');
+}
