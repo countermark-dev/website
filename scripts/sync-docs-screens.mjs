@@ -9,8 +9,8 @@
 // changed images before you commit.
 //
 // Needs the GitHub CLI signed in with read access to the two private
-// repositories (a maintainer, or DOCS_SCREENS_TOKEN in
-// .github/workflows/docs-screens.yml).
+// repositories. A maintainer runs it by hand at each release: see
+// docs-authoring.md, "Docs screenshots".
 //
 //   node scripts/sync-docs-screens.mjs                   the latest successful main run of each
 //   node scripts/sync-docs-screens.mjs --fabric 51793369673 --console 51769265579

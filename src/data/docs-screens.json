@@ -369,6 +369,76 @@
       "alt": "The Runs page: a line of the score over six runs against a pass mark of 90, and a table of runs from 17 to 21 December with who started each, the score, passed and failed counts, the engine version and whether it was above or below the pass mark."
     },
     {
+      "id": "first-check-signoff",
+      "page": "first-check",
+      "section": "Sign-off report",
+      "source": "fabric",
+      "artifact": "screens",
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "screen": "S44",
+      "files": {
+        "light": "S44.png",
+        "dark": "S44-dark.png"
+      },
+      "crop": {
+        "x": 420,
+        "y": 216,
+        "w": 600,
+        "h": 468
+      },
+      "callouts": [
+        {
+          "x": 530,
+          "y": 329,
+          "text": "Include: what goes in the report. Question wording is off by default."
+        },
+        {
+          "x": 560,
+          "y": 515,
+          "text": "Signed off by: leave it empty to print a line to sign by hand."
+        },
+        {
+          "x": 980,
+          "y": 620,
+          "text": "Create report."
+        }
+      ],
+      "example": true,
+      "alt": "The Create a sign-off report dialog over the Overview: the run and its score, Include options (exceptions and their reasons, how each right answer is worked out, question wording, mark as confidential), a Signed off by box, and Cancel and Create report buttons."
+    },
+    {
+      "id": "first-check-signoff-pdf",
+      "page": "first-check",
+      "section": "Sign-off report",
+      "source": "fabric",
+      "artifact": "screens",
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "screen": "S45-pdf",
+      "files": {
+        "light": "S45-pdf.png",
+        "dark": "S45-pdf.png"
+      },
+      "crop": {
+        "x": 60,
+        "y": 60,
+        "w": 707,
+        "h": 1025
+      },
+      "callouts": [
+        {
+          "x": 530,
+          "y": 1024,
+          "text": "The sha256 of the run's results.json in cm_lakehouse."
+        }
+      ],
+      "example": true,
+      "alt": "Page 1 of a sign-off report PDF: the score against the pass mark, questions, passed, failed and same answer, how right answers were worked out, each measure's confidence and share passed, definitions, failures, exceptions, the sha256 of the run's results file, and who signed off and when."
+    },
+    {
       "id": "permissions-no-access",
       "page": "permissions",
       "section": "What you need on each source",

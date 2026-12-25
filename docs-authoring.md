@@ -54,6 +54,15 @@ Put a Warning before every step that costs money or needs admin rights.
 - Shell blocks: ` ```sh ` with the command alone (no `$`). Show expected output in a separate ` ```text ` block right after, introduced by "You'll see something like:" when it's trimmed. Real output only: run `countermark demo` and the real commands with a CLI binary, or copy from `src/data/cli/demo-full.json`, `src/data/cli/screens/`, the existing pages, or the live-test records in the internal repo (`testing/fabric-live-test`, `testing/databricks-live-test/README.md`, `reports/`). Never invent output, numbers, IDs or hosts. Placeholder hosts use the existing patterns, like `https://adb-1234567890123456.7.azuredatabricks.net`.
 - Copy buttons are added to code blocks by the site.
 
+## Docs screenshots
+
+- Every product screen in the docs is a `<ProductScreen id>` from `src/data/docs-screens.json`, cut from a CI screen harness run in fabric-workload or console. The manifest has each image's run, commit, crop box and callouts. `scripts/check-docs-screens.mjs` fails the build for any other image.
+- They're refreshed by hand at each release. There's no scheduled job. With the GitHub CLI signed in to read both private repositories:
+  1. Run `node scripts/sync-docs-screens.mjs`. It takes the latest successful main run of each harness.
+  2. Run `node scripts/check-docs-screens.mjs`.
+  3. Look at every changed image in `src/assets/docs`, light and dark. Check each callout still sits on its control and the screen shows only example data.
+  4. Open a pull request with the images and the manifest.
+
 ## Words (brief sections 3.2 and 9)
 
 - "you", active voice, present tense, sentence-case headings, one idea per sentence, short paragraphs, lists only for steps and options. Lead with what the reader wants to do.

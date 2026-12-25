@@ -53,4 +53,22 @@ Open an answer to see why it failed.
 
 <ProductScreen id="first-check-runs" />
 
+## Sign-off report
+
+A sign-off report puts one run's results on a page to sign and share. It comes with the Team plan. After a run has finished, choose **Sign-off report** in the ribbon.
+
+<ProductScreen id="first-check-signoff" />
+
+Question wording is left out unless you tick it, so the report can go outside the team. Choose **Create report** to see it, then **Download PDF** or **Print**.
+
+<ProductScreen id="first-check-signoff-pdf" />
+
+A PDF can't carry a sensitivity label, so the report prints the source's label at the top. It ends with a fingerprint of the run's results: the sha256 of the run's results.json in cm_lakehouse.
+
+## Power BI report
+
+After your first run, Countermark adds two items to the workspace. **Countermark model** is a Direct Lake semantic model over the cm_runs and cm_results tables in cm_lakehouse. **Countermark report** is a one-page Power BI report on it: the latest score, the pass mark, the 30-day average, runs below the pass mark, the flip rate, the score by day and failures by measure. They're plain items in your workspace, so you can edit or delete them.
+
+cm_runner refreshes the model after each run. The **Overview** links to the report with **Open in Power BI**, and **Runs** lists refresh-only runs under **Report refreshes**.
+
 Next: [schedule it and turn on alerts](/docs/fabric-workload/schedules-and-alerts/).
