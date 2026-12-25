@@ -18,7 +18,7 @@
 // availability target and the status page come from src/data/facts.ts.
 import { facts } from './facts';
 const r = facts.regions;
-const regions = `the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in ${r.licenceService}; the licence database (Azure SQL) in ${r.licenceDatabase}; and the Key Vault that holds the licence signing key and the service's secrets (${r.keyVault}), the logs and monitoring (Log Analytics and Application Insights, ${r.monitoring}) and the container registry (${r.registry})`;
+const regions = `the licence service (Azure Container Apps) and the websites (Azure Static Web Apps) in ${r.licenceService}; and the Key Vault that holds the licence signing key and the service's secrets (${r.keyVault}), the logs and monitoring (Log Analytics and Application Insights, ${r.monitoring}) and the container registry (${r.registry})`;
 
 export type Item =
   | { kind: 'h'; level: 3 | 4 | 5; text: string }
@@ -91,7 +91,7 @@ export const items: Item[] = [
   h(4, 'Presence'),
   p('To ensure that customer expectations independent of their home or capacity region are met, vendors need to align with fabric regions and clouds. Availability in certain restrictions also impacts your Data Residency commitments.'),
   opts([true, 'Service availability and colocation/alignment in the following fabric regions']),
-  answer(`The work runs on the customer's own Fabric capacity, in the customer's region. Only the item's web pages and Countermark's licence service run outside it, on Azure: ${regions}. Public cloud only.`),
+  answer(`The work runs on the customer's own Fabric capacity, in the customer's region. Only the item's web pages and Countermark's licence service run outside it, on Azure: ${regions}. ${r.database} Public cloud only.`),
   opts([false, "All or part of the service doesn't reside in Azure"]),
   answer('Alert emails are sent through Resend (a third-party email service) when a customer turns alerts on.'),
   h(4, 'Public APIs'),
@@ -151,7 +151,7 @@ export const items: Item[] = [
   answer('The workload sets no cookies at all. What leaves the customer\'s tenant is listed under "One Lake" above and in the privacy policy: https://countermark.sh/privacy.'),
   h(4, 'Data Residency'),
   p('Microsoft Fabric is making an Enterprise Promise around data not leaving the geography of the tenant for stored data and data in transit. As a workload in Fabric directly and users need to be aware what your commitments to Data Residency are. Define what your commitments are to the Data Residency of customer data.'),
-  answer(`Customer data (definitions, questions, answers, results, run history and the data the answers are worked out from) stays in the customer's tenant: the work runs on the customer's capacity and writes to the customer's own OneLake. The exceptions are the customer's choice and are listed under "One Lake" above: an alert email carries ${facts.alerts.short}, and with sharing turned on, a partner gets each check's label, score and pass mark. Countermark's service holds only the account records listed under "One Lake", on Azure: ${regions}. Details: https://countermark.sh/privacy.`),
+  answer(`Customer data (definitions, questions, answers, results, run history and the data the answers are worked out from) stays in the customer's tenant: the work runs on the customer's capacity and writes to the customer's own OneLake. The exceptions are the customer's choice and are listed under "One Lake" above: an alert email carries ${facts.alerts.short}, and with sharing turned on, a partner gets each check's label, score and pass mark. Countermark's service holds only the account records listed under "One Lake", on Azure: ${regions}. ${r.database} Details: https://countermark.sh/privacy.`),
   h(4, 'Compliance'),
   p('The publisher attests to the following security, data, and compliance regulations and standards'),
   answer('No ISO, SOC 2 or HIPAA certification. Security and data handling: https://countermark.sh/security and https://countermark.sh/privacy.'),

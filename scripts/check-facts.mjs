@@ -49,7 +49,7 @@ const skip = new Set(['src/data/facts.ts', 'src/data/facts.json', 'src/data/exam
 const handWritten = [
   { what: 'a plan or extra-check price', re: /\$(?:299|2,990|1,490|14,900|99|49|25,000)\b/ },
   { what: 'a reply time in business days', re: /\b\d+ business days?\b/i },
-  { what: 'an Azure region', re: /\b(?:West Europe|Sweden Central|UK South)\b/ },
+  { what: 'an Azure region', re: /\b(?:West Europe|Sweden Central|Sweden South|UK South)\b/ },
   { what: 'the 7-day wording', re: /signed copy of (?:your|the) plan|without reaching|cached plan|hand runs|started by hand|paid features (?:are )?paused?/i },
   { what: 'the fingerprint wording', re: /fingerprint[^.]{0,40}\((?:a salted hash|a hash|an? SHA-256)/i },
   { what: 'a previous score in an alert (alerts carry none)', re: /(?:alert|email|Teams card)[^.]{0,100}(?:score before|previous score)|\bBefore \(\d+\)/i },
@@ -68,6 +68,14 @@ for (const f of sources) {
       if (m) fail(`${f}:${i + 1}`, `writes ${h.what} by hand ("${m[0]}"). Use src/data/facts.ts (in Markdown: {{facts.key}})`);
     }
   });
+}
+
+// 1a. The database sentence names both regions, and the regions sentence
+// carries it word for word.
+{
+  const R = facts.regions;
+  if (!R.database?.includes(R.licenceDatabase) || !R.database?.includes(R.licenceDatabaseBackups)) fail('facts.json', 'regions.database must name regions.licenceDatabase and regions.licenceDatabaseBackups');
+  if (!R.sentence?.includes(R.database)) fail('facts.json', 'regions.sentence must include regions.database word for word');
 }
 
 // 1b. facts.json agrees with itself, so both readers in the other repos
