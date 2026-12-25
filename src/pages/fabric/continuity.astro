@@ -16,7 +16,7 @@ const statusHost = facts.statusUrl.replace('https://', '');
 const where = [
   ['Licence service', 'Azure Container Apps', r.licenceService],
   ['The three websites', 'Azure Static Web Apps', r.websites],
-  ['Licence database', 'Azure SQL Database', r.licenceDatabase],
+  ['Licence database', 'Azure SQL Database', `${r.licenceDatabase}, with geo-redundant backup copies in ${r.licenceDatabaseBackups}`],
   ['Licence signing key and the service\'s secrets', 'Azure Key Vault', r.keyVault],
   ['Logs and monitoring', 'Log Analytics and Application Insights', r.monitoring],
   ['Container images', 'Azure Container Registry', r.registry],
@@ -48,7 +48,7 @@ const where = [
   <ul>
     <li>Azure SQL backs it up by itself: a full backup every week, a differential backup every 24 hours and a transaction log backup about every 10 minutes.</li>
     <li>It can be restored to any point in the last 7 days.</li>
-    <li>Since 25 December 2026, backups are stored geo-redundant: Azure copies them to the paired region, Sweden South, so the database can be restored to another region if {r.licenceDatabase} is down. Backups taken before that date stay in {r.licenceDatabase}. Long-term retention is off.</li>
+    <li>{r.database} Since 25 December 2026, Azure copies each backup to {r.licenceDatabaseBackups}, the paired region, so the database can be restored to another region if {r.licenceDatabase} is down. Backups taken before that date stay in {r.licenceDatabase}. Long-term retention is off.</li>
   </ul>
 
   <h2 id="rest">Everything else</h2>
