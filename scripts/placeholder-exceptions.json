@@ -1,0 +1,12 @@
+[
+  {
+    "page": "/changelog/",
+    "phrase": "dbt (MetricFlow) is now Public preview, from Planned.",
+    "reason": "Release history for 0.2.7: Planned was the name of the release stage dbt was in before that release. The changelog keeps the words of its day, as scripts/check-stages.mjs does. Owner to approve."
+  },
+  {
+    "page": "/changelog/",
+    "phrase": "release stage (Generally available, Public preview or Planned) and its limitations, the same as the website, and lists dbt as Planned.",
+    "reason": "Release history for 0.2.3: what the README's platform table showed in that release, when Planned was one of the release stages. Rewording it would change what the release said. Owner to approve."
+  }
+]

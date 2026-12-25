@@ -4,6 +4,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import platformsData from '../data/platforms.json';
 import release from '../data/release.json';
+import { fillFacts } from '../data/facts';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const docs = await getCollection('docs');
@@ -22,7 +23,7 @@ export const GET: APIRoute = ({ props }) => {
   }
   head.push(`Written for Countermark ${release.version}. Source: https://countermark.sh/${entry.id}`, '');
   // MDX imports and component tags aren't useful in plain Markdown.
-  const body = String(entry.body ?? '')
+  const body = fillFacts(String(entry.body ?? ''), entry.id)
     .replace(/^import .*$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

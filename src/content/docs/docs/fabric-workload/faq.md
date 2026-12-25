@@ -6,7 +6,15 @@ kind: reference
 
 ## Does my data leave my organization?
 
-No. Every run happens on your capacity, in your workspace, as you. Questions, answers and results are written only to cm_lakehouse. Countermark's service gets your tenant ID and plan, a count of active checks with a fingerprint of each (a salted hash, not its content), versions and error codes, support tickets you write, and, for alert emails, the check's name and score. See [Privacy](/privacy).
+No. Every run happens on your capacity, in your workspace, as you. Questions, answers and results are written only to cm_lakehouse. What reaches Countermark's service: {{facts.reachesUs}} Alert emails carry {{facts.alerts.short}}. See [Privacy](/privacy).
+
+## Where does Countermark's service run?
+
+On Azure. {{facts.regions.sentence}} Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
+
+## What if Countermark's service is down?
+
+{{facts.offline.cache}} {{facts.offline.after}} Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
 
 ## What if a partner manages our plan?
 
@@ -38,7 +46,7 @@ Yes. Each run is a Fabric notebook job on the workspace's capacity, listed in th
 
 ## How is it billed?
 
-Through Microsoft Marketplace, once the listing is live. See [Buying and billing](/docs/fabric-workload/buying/).
+Through Microsoft Marketplace, once the Marketplace offer is published. See [Buying and billing](/docs/fabric-workload/buying/).
 
 ## Can a partner run it for clients?
 

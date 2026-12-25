@@ -5,32 +5,28 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import '../../styles/product.css';
-import { items, workloadInfo, TODO_FIELD } from '../../data/attestation';
+import { items, workloadInfo } from '../../data/attestation';
 
-// Text with `code`, links and fields still to be completed.
-type Part = { t: string; k: 'text' | 'code' | 'link' | 'todo' };
+// Text with `code` and links.
+type Part = { t: string; k: 'text' | 'code' | 'link' };
 function parts(s: string): Part[] {
   const out: Part[] = [];
   for (const [i, chunk] of s.split('`').entries()) {
     if (i % 2 === 1) { out.push({ t: chunk, k: 'code' }); continue; }
-    for (const [j, bit] of chunk.split(TODO_FIELD).entries()) {
-      if (j > 0) out.push({ t: 'To be completed', k: 'todo' });
-      for (const piece of bit.split(/(https:\/\/[^\s,;)]+[^\s,;).])/)) {
-        if (!piece) continue;
-        out.push({ t: piece, k: /^https:\/\/(countermark\.sh|learn\.microsoft\.com)/.test(piece) ? 'link' : 'text' });
-      }
+    for (const piece of chunk.split(/(https:\/\/[^\s,;)]+[^\s,;).])/)) {
+      if (!piece) continue;
+      out.push({ t: piece, k: /^https:\/\/((status\.)?countermark\.sh|learn\.microsoft\.com)/.test(piece) ? 'link' : 'text' });
     }
   }
   return out;
 }
-const todos = items.filter((x) => 'lines' in x && x.lines.some((l) => l.includes(TODO_FIELD))).length + workloadInfo.filter((r) => r[2] === TODO_FIELD).length;
 const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/publishing-requirements-workload';
 ---
 <Base title="Fabric publishing attestation · Countermark" description="Section III of Microsoft's vendor attestation for Countermark for Fabric: how the workload meets Microsoft's Fabric publishing requirements.">
 <PageHero eyebrow="Countermark for Fabric" title="Publishing attestation" lede="Section III of Microsoft's vendor attestation for Countermark for Fabric: how the workload meets Microsoft's requirements for publishing a Fabric workload." />
 <div class="wrap pbody">
 <div class="pp-doc">
-  <p class="note-todo"><span class="todo">To be completed</span> marks {todos} fields we're still filling in. Everything else is our answer as of the Preview.</p>
+  <p class="note-asof">Our answers as of the Preview, updated 24 December 2026. How we back up and recover our own service is on <a href="/fabric/continuity">Continuity and recovery</a>.</p>
 
   <h2 id="checklist">Publish Workload Requirements Attestation Checklist</h2>
   <p>We, the vendor, Izusoft Technologies Limited, confirm and attest to reviewing, meeting, and complying with the requirements outlined in the Microsoft Fabric Extensibility Toolkit specifically the <a href={msUrl}>Publish Workload Requirements</a>.</p>
@@ -42,7 +38,7 @@ const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/pu
       <caption class="sr">Workload information</caption>
       <thead><tr><th scope="col">Description</th><th scope="col">Required or Optional</th><th scope="col">Our answer</th></tr></thead>
       <tbody>
-        {workloadInfo.map(([d, r, a]) => <tr><th scope="row">{d}</th><td>{r}</td><td>{a === TODO_FIELD ? <span class="todo">To be completed</span> : a}</td></tr>)}
+        {workloadInfo.map(([d, r, a]) => <tr><th scope="row">{d}</th><td>{r}</td><td>{a}</td></tr>)}
       </tbody>
     </table>
   </div>
@@ -61,7 +57,7 @@ const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/pu
     if (it.kind === 'answer') {
       const list = it.lines.filter((l) => l.startsWith('- '));
       const paras = it.lines.filter((l) => !l.startsWith('- '));
-      const render = (s: string) => parts(s).map((x) => x.k === 'link' ? <a href={x.t}>{x.t}</a> : x.k === 'code' ? <code>{x.t}</code> : x.k === 'todo' ? <span class="todo">{x.t}</span> : x.t);
+      const render = (s: string) => parts(s).map((x) => x.k === 'link' ? <a href={x.t}>{x.t}</a> : x.k === 'code' ? <code>{x.t}</code> : x.t);
       return (
         <blockquote>
           <p class="small">Our answer</p>
@@ -83,15 +79,17 @@ const msUrl = 'https://learn.microsoft.com/en-us/fabric/extensibility-toolkit/pu
 
   <h2 id="more">More</h2>
   <ul>
-    <li><a href="/fabric">Countermark for Fabric</a>, <a href="/security">Security</a>, <a href="/privacy">Privacy</a> and <a href="/support">Support</a>.</li>
+    <li><a href="/fabric">Countermark for Fabric</a>, <a href="/security">Security</a>, <a href="/privacy">Privacy</a>, <a href="/support">Support</a>, <a href="/sla">Service levels</a> and <a href="/fabric/continuity">Continuity and recovery</a>.</li>
     <li>Microsoft's requirements: <a href={msUrl}>Publish Workload Requirements</a>.</li>
   </ul>
 </div>
 </div>
 <style>
-  .note-todo { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
+  .note-asof { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
   .pp-doc blockquote .small { margin: 0 0 .2rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
   .pp-doc blockquote p { margin: .4rem 0 0; }
+  /* Long addresses wrap on narrow screens instead of running off the side. */
+  .pp-doc blockquote p, .pp-doc blockquote li { overflow-wrap: anywhere; }
   .pp-doc h3 { font-size: 1.35rem; margin-top: 2.8rem; }
   .pp-doc h4 { font-size: 1.1rem; margin: 2rem 0 .4rem; }
 </style>

@@ -4,7 +4,7 @@ description: Add the Countermark for Fabric workload from the Fabric Workload Hu
 kind: how-to
 ---
 
-Countermark for Fabric is in Preview and isn't listed in the Workload Hub yet. These are the steps once it is. To hear when it's listed, email [support@countermark.sh](mailto:support@countermark.sh?subject=Countermark%20for%20Fabric%20Preview%20list).
+Countermark for Fabric is in Preview. These are the steps to add it from the Workload Hub when it's listed there. To hear when it's listed, email [support@countermark.sh](mailto:support@countermark.sh?subject=Countermark%20for%20Fabric%20Preview%20list).
 
 ## What you need
 

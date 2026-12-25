@@ -25,12 +25,12 @@ Alerts are sent after scheduled runs.
 
 ## Email
 
-Add up to 10 addresses, separated by commas. The first alert to a new address sends a confirmation email instead; alerts start once that address is confirmed. The link works for 7 days.
+Add up to {{facts.alerts.maxEmails}} addresses, separated by commas. The first alert to a new address sends a confirmation email instead; alerts start once that address is confirmed. The link works for 7 days.
 
 Each alert email says why it was sent and has a link to stop alert emails for that address. Someone who stops stays off until a person adds them back in the check's settings. An organization gets at most 50 alert emails a day.
 
-An alert email carries the check's name, the score, the score before, the pass mark and a link to the run. Questions and answers stay in your workspace.
+{{facts.alerts.email}} {{facts.alerts.failed}} {{facts.alerts.not}}
 
 ## Teams
 
-Turn on Teams and paste the channel's incoming webhook URL. The Teams card goes from your workspace straight to that channel, never through Countermark's service.
+Turn on Teams and paste the channel's incoming webhook URL. {{facts.alerts.teams}} The Teams card goes from your workspace straight to that channel, never through Countermark's service.

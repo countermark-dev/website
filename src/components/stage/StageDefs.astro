@@ -1,12 +1,15 @@
 ---
-// The three release stages and what each means, from src/data/platforms.json.
+// The release stages and what each means, from src/data/platforms.json.
+// A stage shows only when a platform has it, apart from GA and Public
+// preview, which always show.
 import Stage from './Stage.astro';
-import { stages, type Stage as S } from '../../data/platforms';
-const rows: { id: S; prod: string; tested: string }[] = [
+import { stages, platforms, type Stage as S } from '../../data/platforms';
+const all: { id: S; prod: string; tested: string }[] = [
   { id: 'ga', prod: 'Yes', tested: 'Against the real service, with the run on record' },
   { id: 'preview', prod: 'Try it first on a test agent', tested: "Against fakes built from the vendor's documented APIs, and example agents" },
-  { id: 'planned', prod: 'No: not built yet', tested: 'Not yet' },
+  { id: 'planned', prod: 'No: it is on the roadmap', tested: 'No' },
 ];
+const rows = all.filter((r) => r.id !== 'planned' || platforms.some((p) => p.stage === 'planned'));
 ---
 <div class="table-wrap">
 <table class="stages-table">

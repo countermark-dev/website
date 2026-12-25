@@ -12,7 +12,8 @@ import { platformClip } from '../data/media';
 // A card's clip: its own, or Fabric's older video until that's redone.
 const cardClip = (id: string) => platformClip(id);
 
-const order: S[] = ['ga', 'preview', 'planned'];
+// Planned shows only when a platform has it.
+const order: S[] = (['ga', 'preview', 'planned'] as S[]).filter((s) => s !== 'planned' || platforms.some((p) => p.stage === 'planned'));
 ---
 <Base title="Platforms · Countermark" description="The agents Countermark tests, from Microsoft Fabric and Databricks Genie to your own HTTP or MCP agent: what you can check on each, its release stage and its limitations.">
 <PageHero eyebrow="Platforms" title="Works where your agent lives." lede="What you can test on each platform, how far each one has been tested, and what it can't do yet." />

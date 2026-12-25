@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { company, email } from '../site.config';
+import { facts } from '../data/facts';
+const r = facts.regions;
 ---
-<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and counts page views with no IP address or ID. What the Countermark CLI sends, and who to ask.">
-<PageHero eyebrow="Privacy" title="Privacy policy." lede="What countermark.sh and the Countermark CLI collect, and who to ask. It's short, because the site collects very little." />
+<Base title="Privacy · Countermark" description="countermark.sh sets no cookies and counts page views with no IP address or ID. What the Countermark CLI and Countermark for Fabric send, where it's kept, and who to ask.">
+<PageHero eyebrow="Privacy" title="Privacy policy." lede="What countermark.sh, the Countermark CLI and Countermark for Fabric collect, and who to ask. It's short, because the site collects very little." />
 <div class="wrap pbody prose">
 <h2>This website</h2>
 <p>countermark.sh sets no cookies and loads no third-party scripts, fonts or images. Every file comes from this site, except the demo videos. We don't run ads or sell anything.</p>
@@ -15,17 +17,21 @@ import { company, email } from '../site.config';
 <li>the website that linked to it, as a domain name only, like <code>github.com</code>;</li>
 <li>the time.</li>
 </ul>
-<p>It holds no cookie and no ID, so a visitor can't be followed from page to page or visit to visit. Your browser never talks to PostHog: the event comes from our site's own server on Azure, so PostHog doesn't get your IP address, and location lookup is off. Your browser's details, like its name or screen size, aren't sent. Our server checks the browser's name only to leave out visits that aren't people, like Lighthouse, headless browsers and search crawlers: for those it sends nothing.</p>
+<p>It holds no cookie and no ID, so a visitor can't be followed from page to page or visit to visit. Your browser never talks to PostHog: the event comes from our site's own server on Azure (Azure Static Web Apps, {r.websites}), so PostHog doesn't get your IP address, and location lookup is off. Your browser's details, like its name or screen size, aren't sent. Our server checks the browser's name only to leave out visits that aren't people, like Lighthouse, headless browsers and search crawlers: for those it sends nothing.</p>
 <p>Nothing is sent when your browser asks sites not to track you (Do Not Track or Global Privacy Control). The script is <a href="/pv.js"><code>/pv.js</code></a>, short enough to read.</p>
 <p>To leave our own visits out of the counts, we open a page with <code>#cm-me-on</code> at the end of its address in our own browsers. That saves <code>cm-me</code> in that browser's storage, and the browser then sends no page views (<code>#cm-me-off</code> removes it). It never leaves the browser.</p>
 <p>When we send test page views ourselves, to check the counting works, they carry one more field, <code>internal</code>, so we can leave them out too. Visits from your browser never carry it.</p>
 <p>The accessibility panel saves your choices in your own browser's storage. They never leave your device.</p>
-<p>The site is static files on Azure Static Web Apps. Like any web server, Azure handles your IP address to send you the page. We don't collect or look at those logs.</p>
+<p>The site is static files on Azure Static Web Apps, in the {r.websites} region. Like any web server, Azure handles your IP address to send you the page. We don't collect or look at those logs.</p>
 <p>The demo videos stream from our own Azure storage account at <code>stcountermarkmedia.blob.core.windows.net</code>. The home page video starts loading only when it scrolls into view, or when you press play if your device asks for reduced motion. Azure handles your IP address to send the video, the same as for the pages.</p>
 <p>The browser demo runs on your device and sends nothing.</p>
 <h2>The Countermark CLI</h2>
 <p>The CLI is separate from this website. It talks to your data platform and your agent, and your data never leaves your machine. When it reads your query history, it never writes the text of a query to a file or a report.</p>
 <p>From a terminal, after showing a notice once, it sends anonymous usage data with none of your data in it: a random install ID, the CLI version, the OS and CPU type, the command name, the agent kind, the number of tests, a score band (never the score), the run time, a short error code, and whether it was our own run. Never names, questions, answers, queries, numbers from your data, file paths or credentials. In CI, from a pipe or a script, and with <code>--yes</code>, it sends nothing. Turn it off everywhere with <code>countermark telemetry off</code> or <code>DO_NOT_TRACK=1</code>. <a href="/docs/usage-data">Usage data</a> shows the exact event, field by field, and <a href="/docs/privacy">Privacy and what leaves your machine</a> covers the rest.</p>
+<h2 id="fabric">Countermark for Fabric</h2>
+<p>Countermark for Fabric runs in your Fabric tenant, on your capacity. Its definitions, questions, answers, scores and run history are written to cm_lakehouse in your own OneLake, and never reach us.</p>
+<p>Our licence service keeps your organization's tenant ID and plan, a fingerprint of each check ({facts.fingerprint}, not its content), run counts, the support tickets you write and send, and a salted hash of each alert email address with the time it was confirmed, not the address itself. Alert emails carry {facts.alerts.short}: they pass through our service and our email provider, Resend, to reach the addresses you chose. Scores shared with a partner are covered under <a href="#partners">Partners</a>.</p>
+<p>Where it's kept, all on Azure: the licence database (Azure SQL) is in {r.licenceDatabase}. The licence service (Azure Container Apps) and the websites (Azure Static Web Apps) run in {r.licenceService}. The Key Vault that holds the licence signing key and the service's secrets, the logs and monitoring (Log Analytics and Application Insights) and the container registry are in {r.keyVault}. How it's backed up: <a href="/fabric/continuity">Continuity and recovery</a>.</p>
 <h2 id="partners">Partners</h2>
 <p>When a Microsoft partner applies, we keep the details from the application: the company's name, Microsoft Partner ID and tenant ID, and the contact's name and email. When a partner's client chooses to share scores, we hold each shared run's score, pass mark and time, and the Agent check's name, so the partner can see them. We keep partner application details for 2 years after our last contact, or delete them sooner if you ask. We keep shared scores while sharing is on, and delete them 90 days after sharing is turned off or the subscription ends.</p>
 <h2>Who we are</h2>

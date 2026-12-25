@@ -102,6 +102,10 @@ jobs:
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
         run: node scripts/check-site.mjs
+      - name: No unfinished copy (To be set, TBD, TODO, coming soon, not yet, planned, placeholder and the rest), no todo class
+        run: node scripts/check-placeholders.mjs
+      - name: Shared facts (prices, reply times, regions, the 7 days, alerts, availability, status page) come from src/data/facts.ts
+        run: node scripts/check-facts.mjs
       - name: Release stages match src/data/platforms.json on every page and in the CLI README
         run: node scripts/check-stages.mjs
       - name: Every command, flag, config key and output on the site, against the CLI
@@ -143,7 +147,7 @@ jobs:
     needs: site
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

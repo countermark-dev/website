@@ -52,7 +52,7 @@ Fabric runs a scheduled check as the person who saved the schedule. If that pers
 
 ## We couldn't check your plan
 
-The item keeps a signed copy of your plan for 7 days, so it keeps working when it can't reach Countermark. After 7 days, schedules are paused, not deleted, until it can reach us again. Runs you start by hand still work. Choose **Try again**.
+{{facts.offline.cache}} {{facts.offline.after}} Choose **Try again**. How Countermark's service is backed up and recovered: [Continuity and recovery](/fabric/continuity).
 
 ## Fabric is busy, or took too long to answer
 

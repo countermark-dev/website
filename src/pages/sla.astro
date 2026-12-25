@@ -1,56 +1,56 @@
 ---
-// Service levels for Countermark for Fabric. A draft: the availability
-// target and any credits wait for the infrastructure proposal, so this page
-// promises only what is true today. Facts: console-api docs/architecture.md
-// (Entitlements) and the fabric-workload runner README (the licence check).
+// Service levels for Countermark for Fabric: the availability target, how
+// it's measured, credits, what happens if the service can't be reached, and
+// support reply times. Every value is in src/data/facts.ts. The status page
+// link shows only while facts.statusPageLive is true.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import '../styles/product.css';
 import { supportTerms } from '../data/support';
+import { facts } from '../data/facts';
 import { email } from '../site.config';
+const statusHost = facts.statusUrl.replace(/^https:\/\//, '');
 ---
-<Base title="Service levels · Countermark" description="Service levels for Countermark for Fabric: what our service does, what happens if it can't be reached, and support reply times. A draft until the targets are set.">
-<PageHero eyebrow="Countermark for Fabric" title="Service levels" lede="What Countermark's own service does for Countermark for Fabric, what happens if it can't be reached, and how fast we reply." />
+<Base title="Service levels · Countermark" description={`Service levels for Countermark for Fabric: a ${facts.sla.target} monthly availability target for our service, how we measure it, what happens if it can't be reached, and support reply times.`}>
+<PageHero eyebrow="Countermark for Fabric" title="Service levels" lede="What Countermark's own service does for Countermark for Fabric, how available we aim to keep it, what happens if it can't be reached, and how fast we reply." />
 <div class="wrap pbody">
 <div class="pp-doc">
-  <p class="note-draft"><span class="todo">Draft.</span> We haven't set an availability target or service credits yet. Until this page shows them, we make no uptime promise beyond what's written here.</p>
-
   <h2 id="covers">What this covers</h2>
   <p>Countermark's own service: the licence service at api.countermark.sh and the account site at account.countermark.sh. It keeps track of your plan, the trial, alert emails, support tickets and shared scores.</p>
   <p>It doesn't cover Microsoft Fabric, your capacity or Microsoft Marketplace. Microsoft's own terms cover those. Your runs happen on your capacity, so Fabric's availability decides whether a run can happen.</p>
 
   <h2 id="target">Availability target</h2>
-  <p><span class="todo">To be set.</span> We'll publish a monthly availability target here, with how we measure it, before the Marketplace listing goes live.</p>
+  <p><strong>{facts.sla.target} {facts.sla.period}</strong> for {facts.sla.covers}.</p>
+  <p>{facts.sla.measured}</p>
+  {facts.statusPageLive && <p>The current state of the service is on <a href={facts.statusUrl}>{statusHost}</a>.</p>}
+
+  <h2 id="credits">Service credits</h2>
+  <p>{facts.sla.credits}</p>
 
   <h2 id="outage">If our service can't be reached</h2>
   <ul>
-    <li>The item keeps a signed copy of your plan for 7 days, so it keeps working and says that it can't reach us.</li>
-    <li>After 7 days without reaching us, schedules are paused, not deleted, until we can be reached again. Runs you start by hand still work.</li>
+    <li>{facts.offline.cache}</li>
+    <li>{facts.offline.after}</li>
     <li>Your questions, answers and results are in your own OneLake, so nothing is lost.</li>
     <li>While we're unreachable, alert emails and shared scores aren't sent, and you can't start a trial, change a plan or send a ticket from the item. Teams alerts still go, straight from your workspace to your channel.</li>
   </ul>
+  <p>How we back up and restore the service, and our recovery targets, are on <a href="/fabric/continuity">Continuity and recovery</a>.</p>
 
   <h2 id="support">Support replies</h2>
-  <p>We reply to tickets and to <a href={`mailto:${email.support}`}>{email.support}</a> within these times, counted in business days:</p>
+  <p>We reply to tickets and to <a href={`mailto:${email.support}`}>{email.support}</a> within these times:</p>
   <ul>
     {supportTerms.map((t) => <li><strong>{t.plan}:</strong> {t.reply}</li>)}
   </ul>
-  <p>How to open a ticket is on <a href="/support">Support</a>.</p>
+  <p>{facts.support.businessDays} How to open a ticket is on <a href="/support">Support</a>.</p>
 
-  <h2 id="maintenance">Planned maintenance</h2>
-  <p>When we plan work that could interrupt the service, the item shows a notice about it. There's no status page yet.</p>
-
-  <h2 id="credits">Service credits</h2>
-  <p><span class="todo">To be set.</span> There are no service credits yet. If we add them, they'll be set here together with the availability target.</p>
+  <h2 id="maintenance">Scheduled maintenance</h2>
+  <p>When we schedule work that could interrupt the service, the item shows a notice about it.{facts.statusPageLive && <> It is also on <a href={facts.statusUrl}>{statusHost}</a>.</>}</p>
 
   <h2 id="more">More</h2>
   <ul>
     <li><a href="/fabric">Countermark for Fabric</a>, <a href="/security">Security</a> and <a href="/privacy">Privacy</a>.</li>
-    <li><a href="/terms">Terms</a>.</li>
+    <li><a href="/fabric/continuity">Continuity and recovery</a> and <a href="/terms">Terms</a>.</li>
   </ul>
 </div>
 </div>
-<style>
-  .note-draft { padding: .8rem 1rem; border-radius: 12px; background: var(--soft); }
-</style>
 </Base>

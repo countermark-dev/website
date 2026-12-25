@@ -4,12 +4,12 @@ description: How the Countermark Partner plan works for Microsoft partners and t
 kind: how-to
 ---
 
-The Partner plan is for Microsoft partners who test their clients' Fabric data agents. It's $99 per client tenant per month, with 5 checks per client.
+The Partner plan is for Microsoft partners who test their clients' Fabric data agents. It's {{facts.plans.partner.price}}, with 5 checks per client.
 
 ## For partners
 
 1. **Apply.** On [Partners](/partners), select **Apply with your work account**, sign in with your Microsoft work account and send the application. Personal accounts can't apply.
-2. **We approve.** We email you, usually within 2 business days.
+2. **We approve.** We email you, {{facts.support.partnerReview}}.
 3. **Add a client.** Buy a Partner plan for the client in Microsoft Marketplace. On the page Marketplace opens, enter the client's Fabric tenant ID and their admin's email. We email the admin a link that works for 7 days.
 4. **The client's admin approves.** The plan starts and billing begins.
 5. **See scores.** Run Agent checks in the client's tenant. Scores the client shares show in your partner portal on account.countermark.sh.

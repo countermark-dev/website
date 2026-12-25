@@ -4,6 +4,7 @@
 // strict Content-Security-Policy.
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { fillFacts } from '../data/facts';
 
 const plain = (s: string) =>
   s
@@ -19,7 +20,7 @@ const plain = (s: string) =>
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs');
   const pages = docs.map((e) => {
-    const body = String(e.body ?? '');
+    const body = fillFacts(String(e.body ?? ''), e.id);
     const headings = [...body.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1].replace(/[`*]/g, ''));
     return { url: `/${e.id}`.replace(/\/index$/, ''), title: e.data.title, description: e.data.description ?? '', headings, text: plain(body).slice(0, 4000) };
   });

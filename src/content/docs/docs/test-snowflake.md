@@ -6,7 +6,7 @@ kind: how-to
 
 At the end, you'll have a score for Snowflake Cortex Analyst or a Snowflake Cortex Agent, checked against your semantic views and verified queries, and a test file you can run again after every change.
 
-Both are in public preview: built from Snowflake's documented APIs and tested against fakes, not yet run against a real Snowflake account. See [Release stages](/docs/release-stages).
+Both are in public preview: built from Snowflake's documented APIs and tested against fakes, and not run against a real Snowflake account. See [Release stages](/docs/release-stages).
 
 ## Before you start
 

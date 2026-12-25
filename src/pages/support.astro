@@ -6,6 +6,8 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { email } from '../site.config';
 import { supportTerms } from '../data/support';
+import { facts } from '../data/facts';
+const statusHost = facts.statusUrl.replace('https://', '');
 ---
 <Base title="Support · Countermark" description="How to open a support ticket for Countermark, what to include, and how fast each plan gets a reply.">
 <PageHero eyebrow="Support" title="Get help with Countermark." lede="Open a ticket from Countermark for Fabric or by email. Say what happened and what you expected, and we reply at the address you give." />
@@ -39,7 +41,8 @@ import { supportTerms } from '../data/support';
 </tbody>
 </table>
 </div>
-<p class="small">What each plan includes is on the <a href="/fabric#plans">Countermark for Fabric</a> page.</p>
+<p class="small">{facts.support.businessDays} What each plan includes is on the <a href="/fabric#plans">Countermark for Fabric</a> page. Availability and service credits are on <a href="/sla">Service levels</a>.</p>
+{facts.statusPageLive && <p class="small">Is the service up? See <a href={facts.statusUrl}>{statusHost}</a>.</p>}
 
 <div class="prose">
 <h2 id="docs">Find it in the docs</h2>

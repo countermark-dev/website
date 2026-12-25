@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import { sidebar } from './src/docs-sidebar.mjs';
 import scrollFocus from './src/plugins/scroll-focus.mjs';
 import swaConfig from './src/plugins/swa-config.mjs';
+import fillFacts from './src/plugins/fill-facts.mjs';
 import { indexing } from './src/site.config.ts';
 
 // Static output only: no server, no cookies, no third-party scripts.
@@ -20,6 +21,9 @@ export default defineConfig({
     // Starlight adds a sitemap by itself, but it leaves out pages that aren't
     // .astro files, like the full example report.
     sitemap({ customPages: ['https://countermark.sh/example-report/full/'] }),
+    // {{facts.key}} in the docs, from src/data/facts.ts. Before scrollFocus
+    // and swaConfig, which work on the final HTML.
+    fillFacts(),
     scrollFocus(),
     // After scrollFocus, so the script hashes are of the final HTML.
     swaConfig({ indexing }),

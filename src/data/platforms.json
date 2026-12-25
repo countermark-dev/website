@@ -8,7 +8,7 @@
     "preview": {
       "name": "Public preview",
       "short": "Public preview",
-      "text": "Built from the vendor's documented APIs and tested against fakes and example agents. Not yet run against a real workspace. Works, but expect rough edges."
+      "text": "Built from the vendor's documented APIs and tested against fakes and example agents. Not run against a real workspace. Works, but expect rough edges."
     },
     "planned": {
       "name": "Planned",

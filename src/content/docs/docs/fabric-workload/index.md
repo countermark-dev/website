@@ -8,7 +8,7 @@ Countermark for Fabric is a Microsoft Fabric workload. You add an **Agent check*
 
 Everything runs on your own capacity, in your own workspace, as the person who starts the run or saved the schedule. Questions, answers and results stay in your organization.
 
-Countermark for Fabric is in Preview and coming to Microsoft Marketplace. It's separate from the open source [Countermark CLI](/docs/fabric/), which tests the same agents from your own machine or CI.
+Countermark for Fabric is in Preview. It's separate from the open source [Countermark CLI](/docs/fabric/), which tests the same agents from your own machine or CI.
 
 ## Get started
 
@@ -32,3 +32,4 @@ Countermark for Fabric is in Preview and coming to Microsoft Marketplace. It's s
 - [Troubleshooting](/docs/fabric-workload/troubleshooting/)
 - [FAQ](/docs/fabric-workload/faq/)
 - [Support](/support): how to open a ticket, and how fast each plan gets a reply.
+- [Continuity and recovery](/fabric/continuity): how Countermark's service is backed up and restored, and what keeps working while it's down.
