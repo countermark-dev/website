@@ -26,7 +26,7 @@ const where = [
 <PageHero eyebrow="Countermark for Fabric" title="Continuity and recovery" lede="How Countermark's own service is backed up and restored, how fast we aim to recover it, and what keeps working for you while it's down." />
 <div class="wrap pbody">
 <div class="pp-doc">
-  <p class="note-asof">Checked on 24 December 2026.</p>
+  <p class="note-asof">Checked on 24 December 2026. Backup storage updated on 25 December 2026.</p>
 
   <h2 id="covers">What this covers</h2>
   <p>Countermark's own service: the licence service at api.countermark.sh, its database, and the three websites. It keeps track of your plan, the trial, alert settings, support tickets and shared scores.</p>
@@ -48,7 +48,7 @@ const where = [
   <ul>
     <li>Azure SQL backs it up by itself: a full backup every week, a differential backup every 24 hours and a transaction log backup about every 10 minutes.</li>
     <li>It can be restored to any point in the last 7 days.</li>
-    <li>Backups are stored locally redundant, in the same region ({r.licenceDatabase}). They can't be restored to another region, and long-term retention is off.</li>
+    <li>Since 25 December 2026, backups are stored geo-redundant: Azure copies them to the paired region, Sweden South, so the database can be restored to another region if {r.licenceDatabase} is down. Backups taken before that date stay in {r.licenceDatabase}. Long-term retention is off.</li>
   </ul>
 
   <h2 id="rest">Everything else</h2>
@@ -63,7 +63,7 @@ const where = [
   <ul>
     <li><strong>Recovery point objective: 10 minutes</strong> for the licence database: at most the last 10 minutes of changes could be lost.</li>
     <li><strong>Recovery time objective: 4 hours</strong> for a failure within the region, from the failure to the service working again.</li>
-    <li><strong>A full outage of the {r.licenceDatabase} region:</strong> recovery waits until Azure restores the region. Until then, the item's copy of your plan keeps it working, as below.</li>
+    <li><strong>A full outage of the {r.licenceDatabase} region:</strong> we restore the database from its geo-redundant backup in another region. We haven't tested this yet, so there's no recovery time target for it. Meanwhile, the item's copy of your plan keeps it working, as below.</li>
   </ul>
 
   <h2 id="meanwhile">While our service can't be reached</h2>
