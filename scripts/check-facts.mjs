@@ -16,12 +16,19 @@
 //    percentage is one that facts.ts has; none of the old 7-day wording;
 //    the status page is linked from /sla, /support, the attestation and the
 //    continuity page exactly when facts.statusPageLive is true; /sla shows
-//    the target and the credits; /support shows each reply time; and
-//    /facts.json matches facts.ts.
+//    the target and the credits; /support shows each reply time;
+//    /facts.json matches facts.ts; and the legal pages (facts.legal): /terms,
+//    /dpa and /subprocessors show the version date, /terms has the Fabric
+//    anchors and the universal amendment word for word, /subprocessors names
+//    every Azure region in facts.regions, and the footer and /privacy link
+//    to them.
+// 3. The universal amendment (src/data/legal.ts) stays under Partner
+//    Center's limit, facts.legal.amendmentMaxChars characters with spaces.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { textOf } from './lib/html-text.mjs';
 import { facts } from '../src/data/facts.ts';
+import { amendmentText } from '../src/data/legal.ts';
 
 const sourceOnly = process.argv.includes('--source-only');
 const problems = [];
@@ -87,6 +94,21 @@ for (const k of ['email', 'teams']) {
   for (const [field, word] of [['checkName', "check's name"], ['score', 'score'], ['passMark', 'pass mark']]) if (fields.includes(field) !== facts.alerts[k].includes(word)) fail('facts.json', `alerts.${k} and fabric.alerts.${k} differ on ${field}`);
 }
 
+// 1c. The legal block: the pages are on countermark.sh, the Fabric terms are
+// an anchor on /terms, and the amendment fits in Partner Center.
+const L = facts.legal;
+for (const k of ['terms', 'fabricTerms', 'dpa', 'subprocessors']) if (!String(L?.[k] ?? '').startsWith('https://countermark.sh/')) fail('facts.json', `legal.${k} isn't a countermark.sh address`);
+if (L && L.fabricTerms !== `${L.terms}#fabric`) fail('facts.json', 'legal.fabricTerms must be legal.terms with #fabric');
+if (L && !/^\d{4}-\d{2}-\d{2}$/.test(L.version)) fail('facts.json', 'legal.version must be a date, YYYY-MM-DD');
+if (L) {
+  const d = new Date(`${L.version}T00:00:00Z`);
+  const text = `${d.getUTCDate()} ${d.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })} ${d.getUTCFullYear()}`;
+  if (text !== L.versionText) fail('facts.json', `legal.versionText "${L.versionText}" isn't legal.version (${text})`);
+}
+const amendment = amendmentText();
+if (amendment.length >= L.amendmentMaxChars) fail('src/data/legal.ts', `the universal amendment is ${amendment.length} characters; Partner Center takes fewer than ${L.amendmentMaxChars}`);
+if (/\[|\bdraft\b|not in force|legal review/i.test(amendment)) fail('src/data/legal.ts', 'the universal amendment still has a bracket or draft wording');
+
 // 2. The built site.
 if (!sourceOnly) {
   const DIST = 'dist';
@@ -120,6 +142,23 @@ if (!sourceOnly) {
     const linked = get(p).raw.includes(`href="${facts.statusUrl}`);
     if (facts.statusPageLive && !linked) fail(p, `facts.statusPageLive is true but the page doesn't link to ${facts.statusUrl}`);
   }
+  // The legal pages.
+  const norm = (t) => t.replace(/\s+/g, ' ').trim();
+  for (const pg of ['/terms', '/dpa', '/subprocessors']) {
+    const g = get(pg);
+    need(pg, 'missing from the build', g.raw.length > 0);
+    need(pg, `doesn't show the version date ${L.versionText}`, g.text.includes(`Version of ${L.versionText}`));
+    need(pg, 'still reads like a draft', !/\bdraft\b|not in force|for legal review|do not publish|\[Lawyer|\(R\d\)|\[Standard Contract/i.test(g.text));
+  }
+  const terms = get('/terms');
+  for (const id of ['cli', 'fabric', 'fabric-amendment', 'fabric-product-terms']) need('/terms', `has no id="${id}"`, terms.raw.includes(`id="${id}"`));
+  for (const para of amendment.split('\n\n')) need('/terms', `doesn't show this part of the universal amendment word for word: "${para.slice(0, 60)}..."`, norm(terms.text).includes(norm(para.replace(/^\d+\. /, ''))));
+  need('/terms', `doesn't link to the Standard Contract (${L.standardContract})`, terms.raw.includes(`href="${L.standardContract}"`));
+  const subs = get('/subprocessors');
+  for (const [k, v] of Object.entries(facts.regions)) if (k !== 'sentence' && k !== 'media') need('/subprocessors', `doesn't name ${v} (regions.${k})`, subs.text.includes(v));
+  need('/dpa', 'has no id="transfers" (the universal amendment points to it)', get('/dpa').raw.includes('id="transfers"'));
+  for (const href of ['/terms', '/dpa', '/subprocessors']) need('/ (footer)', `doesn't link to ${href}`, get('/').raw.includes(`href="${href}"`));
+  for (const href of ['/dpa', '/subprocessors', '/terms#fabric']) need('/privacy', `doesn't link to ${href}`, get('/privacy').raw.includes(`href="${href}"`));
   const fj = join(DIST, 'facts.json');
   if (!existsSync(fj)) fail('/facts.json', 'missing');
   else if (JSON.stringify(JSON.parse(readFileSync(fj, 'utf8'))) !== JSON.stringify(facts)) fail('/facts.json', "doesn't match src/data/facts.ts");

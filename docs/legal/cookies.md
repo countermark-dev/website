@@ -1,6 +1,6 @@
-# Cookies (draft for review)
+# Cookies
 
-**Status: draft for the owner's review.**
+Checked on 25 December 2026.
 
 **Result: no cookie notice is needed today, because nothing we run sets a
 cookie.**

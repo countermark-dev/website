@@ -1,16 +1,231 @@
 ---
+// Terms of use, in two parts: the Countermark CLI (its licence) and
+// Countermark for Fabric (Microsoft's Standard Contract for Microsoft
+// Marketplace, our universal amendment and our Product Terms). The
+// amendment's text is in src/data/legal.ts, the same words that go in
+// Partner Center. Plans, prices, reply times, the 7 days without the
+// service, alerts and the availability target come from src/data/facts.ts.
+// Section numbers of the Standard Contract are from its text "Updated
+// February 2023", read on 25 December 2026.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import '../styles/product.css';
 import { email } from '../site.config';
+import { facts } from '../data/facts';
+import { amendment, amendmentTitle } from '../data/legal';
+const L = facts.legal;
+const p = facts.plans;
+const statusHost = facts.statusUrl.replace(/^https:\/\//, '');
+const history = (m: number | null) => (m == null ? 'Unlimited' : `${m} months`);
+const planRows = [
+  [p.team.name, p.team.price, String(p.team.checks), history(p.team.historyMonths), p.team.supportReply],
+  [p.business.name, p.business.price, String(p.business.checks), 'Unlimited, with audit export', p.business.supportReply],
+  [p.partner.name, p.partner.price, `${p.partner.checks} per client`, history(p.partner.historyMonths), p.partner.supportReply],
+  [p.enterprise.name, `${p.enterprise.price}, private offers only`, 'As agreed', 'As agreed', p.enterprise.supportReply],
+];
+const readOnlyDay = facts.trialDays + 1;
 ---
-<Base title="Terms · Countermark" description="Terms of use for Countermark: the open source CLI is under the Apache License 2.0. Countermark for Fabric is in Preview.">
-<PageHero eyebrow="Terms" title="Terms of use." lede="What covers your use of Countermark's software." />
-<div class="wrap pbody prose">
-<h2>The Countermark CLI</h2>
+<Base title="Terms · Countermark" description="Terms of use for Countermark: the open source CLI is under the Apache License 2.0, and Countermark for Fabric is sold under Microsoft's Standard Contract with our Product Terms.">
+<PageHero eyebrow="Terms" title="Terms of use." lede="What covers your use of Countermark's software: the CLI's open source licence, and the terms for Countermark for Fabric." />
+<div class="wrap pbody">
+<div class="pp-doc legal">
+<ul>
+  <li><a href="#cli">The Countermark CLI</a></li>
+  <li><a href="#fabric">Countermark for Fabric</a>: the <a href="#fabric-amendment">universal amendment</a> and the <a href="#fabric-product-terms">Product Terms</a></li>
+</ul>
+
+<h2 id="cli">The Countermark CLI</h2>
 <p>The Countermark CLI is open source. Its use is covered by its licence, the Apache License 2.0. See <a href="/open-source">open source</a>.</p>
-<h2>Countermark for Fabric</h2>
-<p>Countermark for Fabric is in Preview and can't be added from the Fabric Workload Hub.</p>
-<h2>Questions</h2>
-<p>Email <a href={`mailto:${email.hello}`}>{email.hello}</a>.</p>
+
+<section id="fabric" aria-labelledby="fabric-h">
+<h2 id="fabric-h">Countermark for Fabric</h2>
+<p class="small">Version of {L.versionText}. Published by {L.publisher}, {L.registration}.</p>
+<p>When you buy Countermark for Fabric on Microsoft Marketplace, you buy it under Microsoft's <a href={L.standardContract}>Standard Contract for Microsoft Marketplace</a> (the "Standard Contract") and our universal amendment to it, below. The amendment makes the Countermark for Fabric Product Terms, further down this page, part of that contract. If you start the free trial from the item, the Product Terms cover the trial too (section 1.3).</p>
+<p>Microsoft is not a party to the Standard Contract or to these terms. Section numbers on this page are the Standard Contract's.</p>
+
+<h3 id="fabric-amendment">Universal amendment</h3>
+<p>This is the text of the universal amendment in the Marketplace offer, word for word.</p>
+<blockquote>
+  <p><strong>{amendmentTitle}</strong></p>
+  <ol>
+    {amendment.map(([h, t]) => <li><strong>{h}</strong> {t}</li>)}
+  </ol>
+</blockquote>
+
+<h3 id="fabric-product-terms">Countermark for Fabric Product Terms</h3>
+<p class="small">Version of {L.versionText}.</p>
+
+<h4>1. Parties and acceptance</h4>
+<p>1.1 These Product Terms are between {L.publisher}, {L.registration} ("Izusoft", "we", "us"), and the organization that buys Countermark for Fabric on Microsoft Marketplace or starts its trial ("Customer", "you").</p>
+<p>1.2 You accept these Product Terms when you accept the Standard Contract and its universal amendment in the Marketplace purchase flow for Countermark for Fabric. The person who accepts confirms they have authority to bind the Customer.</p>
+<p>1.3 If you start the free trial from the Agent check item without buying on Marketplace, there is no Marketplace Order. Starting the trial accepts these Product Terms, and the item says so, with a link to them, before the trial starts. For the trial, these Product Terms apply, and so do the general terms of the Standard Contract, read as if an Order existed. Section 5.6 covers the trial.</p>
+
+<h4>2. How these terms relate to the Standard Contract</h4>
+<p>2.1 The Standard Contract governs your purchase and use of Countermark for Fabric. These Product Terms form part of it through the universal amendment.</p>
+<p>2.2 Words with capital letters that the Standard Contract defines (for example Customer Data, Offering, Order, Documentation, End User, Personal Data and Support Data) have the same meaning here.</p>
+<p>2.3 If these Product Terms conflict with the Standard Contract, the Standard Contract controls, except on the points the universal amendment lists, where these Product Terms control (sections 11.1 and 11.11).</p>
+<p>2.4 Your use of Microsoft Fabric, your Fabric capacity and Microsoft Marketplace is governed by your own agreements with Microsoft.</p>
+
+<h4>3. The service</h4>
+<p>3.1 Countermark for Fabric is a Microsoft Fabric workload. Its Agent check item tests a Fabric data agent: it asks the agent business questions, works out the right answer to each from definitions you approve (a measure in a semantic model, a SQL or KQL query, or a value you enter), and gives a score from 0 to 100 with every wrong answer listed. It keeps run history, compares runs, runs checks on a schedule, sends alerts when a score is below your pass mark, and makes a sign-off report.</p>
+<p>3.2 Each check runs in your Fabric workspace, on your Fabric capacity, as a Fabric notebook job, as the person who starts the run or saved the schedule. Results are written to the <code>cm_lakehouse</code> lakehouse in your own OneLake.</p>
+<p>3.3 We run a licence service (api.countermark.sh) and an account site (account.countermark.sh). They keep track of your plan, the trial, alert emails, support tickets and, on the Partner plan, scores the client chooses to share with its partner.</p>
+<p>3.4 <strong>Preview.</strong> Countermark for Fabric is in Preview. Until general availability:</p>
+<ul>
+  <li>features may change, and may be withdrawn, with notice as section 19.1 says;</li>
+  <li>plans and limits may change for new Orders and renewals;</li>
+  <li>no service credits apply (section 9.3).</li>
+</ul>
+<p>The warranty in section 6.1(c) applies to the Offering as its Documentation describes it at the time.</p>
+
+<h4>4. Licence and restrictions</h4>
+<p>4.1 The licence in section 1.1 covers the Agent check item, the notebook runner it installs in your workspace, the account site and the licence service, for the plan you have and for your own business purposes.</p>
+<p>4.2 Each plan includes a number of active checks (section 5). An active check is an Agent check that isn't archived and has been used in the last 30 days.</p>
+<p>4.3 As well as the restrictions in section 1.6, you must not:</p>
+<ul>
+  <li>(a) remove, bypass or tamper with the licence check, or change the licence the item stores in your lakehouse;</li>
+  <li>(b) use the service to test a data agent, or read a data source, that you are not allowed to access;</li>
+  <li>(c) use the service to get around limits set by Microsoft Fabric or by Microsoft;</li>
+  <li>(d) share one plan across more than one Microsoft Entra tenant, except as the Partner plan allows;</li>
+  <li>(e) put more load on the licence service or the account site than normal use of the item needs.</li>
+</ul>
+<p>4.4 The Agent check item, the runner, the licence service and the account site are ours and are not open source. The runner uses the Countermark engine, which is open source under the Apache License 2.0, and the item includes parts of Microsoft's Fabric Extensibility Toolkit under the MIT License. As section 1.1 says, open source components are covered by their own licences.</p>
+
+<h4>5. Plans, trial and billing through Marketplace</h4>
+<p>5.1 <strong>Plans.</strong> The plans, prices and limits are those shown in the Marketplace offer when you buy. On the version date they are:</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Countermark for Fabric plans">
+  <table class="pp-table">
+    <caption class="sr">Countermark for Fabric plans: price, checks, history and support reply time</caption>
+    <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Checks</th><th scope="col">History</th><th scope="col">Support reply</th></tr></thead>
+    <tbody>
+      {planRows.map(([name, price, checks, hist, reply]) => <tr><th scope="row">{name}</th><td>{price}</td><td>{checks}</td><td>{hist}</td><td>{reply}</td></tr>)}
+    </tbody>
+  </table>
 </div>
+<p>5.2 <strong>Extra checks.</strong> On Team and Business, active checks above the plan's number are billed through Marketplace at {facts.extraCheck}, for the most checks active at once in the month above the plan's number. If that number rises by more than 5 above the last month billed, or to double it, we may hold it and confirm with you before it is billed.</p>
+<p>5.3 <strong>Billing.</strong> Microsoft invoices and charges you for the Offering under the Microsoft Commercial Marketplace Terms of Use and the Order (section 9). We don't invoice you directly for Marketplace purchases.</p>
+<p>5.4 <strong>Taxes.</strong> Microsoft handles taxes on Marketplace purchases under its own terms.</p>
+<p>5.5 <strong>Activation.</strong> After you buy, Microsoft sends you to account.countermark.sh/activate. A person with a work account in the organization the plan is for signs in, checks the plan and activates it. Billing starts when you activate.</p>
+<p>5.6 <strong>Trial.</strong> Each organization (Microsoft Entra tenant) may use one {facts.trialDays}-day trial of the Team plan, started from the Agent check item. An organization that has had a paid plan can't start one. The trial needs no payment details and is not a Marketplace trial. From day {readOnlyDay} of a trial without a plan, past runs and reports stay readable and new runs stop. The trial is free, so for the trial section 8(b) sets our liability.</p>
+<p>5.7 <strong>Cancellation and refunds.</strong> Cancellation and refunds follow <a href={L.refundPolicy}>Microsoft Marketplace's refund policy</a> and sections 10.2, 10.3(c) and 10.5. We make no other refund promise. You can cancel a subscription, or turn its recurring billing off, in the Azure portal or the Microsoft 365 admin center, under Marketplace's rules.</p>
+
+<h4>6. Partner plan</h4>
+<p>6.1 A Microsoft partner we approve may buy a Partner plan for each client tenant. The partner buys, so the partner is the Customer under the Standard Contract and these Product Terms.</p>
+<p>6.2 The plan for a client starts only when an admin of the client's organization (Global Administrator, Fabric Administrator or Privileged Role Administrator) approves it on account.countermark.sh. The client also decides there whether to share scores with the partner, and can stop sharing at any time.</p>
+<p>6.3 When sharing is on, we hold each shared run's score, pass mark and time, and the check's name, so the partner can see them. We delete shared scores 90 days after sharing is turned off or the subscription ends.</p>
+<p>6.4 The partner is responsible for having its client's agreement to use Countermark for Fabric in the client's tenant. Support on the Partner plan is for the partner, who supports its clients.</p>
+
+<h4>7. Customer Data and privacy</h4>
+<p>7.1 <strong>Your data stays in your tenant.</strong> Countermark for Fabric runs in your Fabric tenant, on your capacity. Its definitions, questions, answers, scores and run history are written to <code>cm_lakehouse</code> in your own OneLake. Our service never reads your tables, questions, answers or agent output, and they never reach us.</p>
+<p>7.2 <strong>What reaches our service.</strong> The item and the runner send our licence service only:</p>
+<ul>
+  <li>plan checks: your tenant ID and plan;</li>
+  <li>versions and error codes;</li>
+  <li>counts: a count of active checks, with a fingerprint of each ({facts.fingerprint}, not its content), and run counts;</li>
+  <li>support tickets you write and choose to send;</li>
+  <li>alerts: for each alert email, {facts.alerts.short} (for a failed run, the check's name and that the run did not finish). For each alert address we keep a salted hash with the time it was confirmed, not the address itself. You can add up to {facts.alerts.maxEmails} alert addresses;</li>
+  <li>on the Partner plan, if the client turns sharing on, the shared scores in section 6.3.</li>
+</ul>
+<p>7.3 <strong>Alert emails</strong> pass through our service and our email provider to reach the addresses you choose. They carry no counts, questions, answers, or workspace or tenant names. Teams alerts go straight from your workspace to your Teams channel and do not pass through our service.</p>
+<p>7.4 <strong>Support tickets are free text.</strong> A ticket is processed as you send it. Please don't put personal data, confidential data, questions, answers or data from your tables in a ticket unless we need it to answer. The item shows the versions and error codes it will attach, and you can read and edit them before sending.</p>
+<p>7.5 <strong>Roles.</strong> For Customer Data our licence service receives, you are the controller and we are the processor, as section 2.3(a) says. Our <a href="/dpa">data processing terms</a> give the details. For our own account and billing records, including the Marketplace purchase details Microsoft sends us, partner applications and our own staff's records, we are the controller, as our <a href="/privacy">privacy policy</a> says.</p>
+<p>7.6 <strong>Transfers.</strong> Transfers of Customer Data out of the European Union, the European Economic Area and Switzerland are governed by the Standard Contractual Clauses, as section 2.1 says. They are made available in our <a href="/dpa#transfers">data processing terms</a>.</p>
+<p>7.7 <strong>Security.</strong> We take the security measures section 2.4 requires. The data processing terms list them. Report security problems to <a href={`mailto:${email.security}`}>{email.security}</a> (see <a href="/security">Security</a>). On the version date we hold no ISO, SOC 2 or HIPAA certification.</p>
+<p>7.8 <strong>Privacy policy.</strong> The <a href="/privacy">privacy policy</a> describes what we keep, where and for how long.</p>
+
+<h4>8. Subprocessors</h4>
+<p>8.1 The subprocessors for our licence service and account site, what each does and where, are on <a href="/subprocessors">Subprocessors</a>.</p>
+<p>8.2 Microsoft Fabric and Microsoft Marketplace are not our subprocessors: you use them under your own agreements with Microsoft.</p>
+<p>8.3 We give at least {L.subprocessorNoticeDays} days' notice before a new subprocessor gets access to Personal Data, on the Subprocessors page and by email to the plan's contacts. If you don't approve, you may terminate the affected subscription without penalty as section 2.3(d) says.</p>
+<p>8.4 The plan's contacts are the purchaser and beneficiary email addresses Microsoft gives us for the subscription.</p>
+
+<h4>9. Service levels</h4>
+<p>9.1 Our service levels are on <a href="/sla">Service levels</a>, which is the SLA for section 4.</p>
+<p>9.2 <strong>Target.</strong> {facts.sla.target} availability {facts.sla.period} for {facts.sla.covers}. {facts.sla.measured}</p>
+<p>9.3 <strong>Service credits.</strong> {facts.sla.credits}</p>
+<p>9.4 <strong>What is not covered.</strong> The service levels don't cover Microsoft Fabric, your capacity or Microsoft Marketplace. Your runs happen on your capacity, so Fabric's availability decides whether a run can happen.</p>
+<p>9.5 <strong>If our service can't be reached.</strong> {facts.offline.cache} {facts.offline.after} While we are unreachable, alert emails and shared scores aren't sent, and you can't start a trial, change a plan or send a ticket from the item.</p>
+<p>9.6 <strong>Status.</strong> The current state of the service is on <a href={facts.statusUrl}>{statusHost}</a>. When we schedule work that could interrupt the service, the item shows a notice about it, and it is also on the status page.</p>
+
+<h4>10. Support</h4>
+<p>10.1 You can open a ticket from the item's Support dialog or by email to <a href={`mailto:${email.support}`}>{email.support}</a>. How to open a ticket is on <a href="/support">Support</a>.</p>
+<p>10.2 We aim to reply within these times:</p>
+<ul>
+  {facts.support.replies.map((r) => <li><strong>{r.plan}:</strong> {r.reply}</li>)}
+</ul>
+<p>{facts.support.businessDays}</p>
+<p>10.3 Reply times are targets for a first reply, not for a fix. Missing one gives no remedy beyond what the Service levels page says.</p>
+<p>10.4 Support is in English.</p>
+<p>10.5 We use Support Data only to provide support, as section 2.5 says.</p>
+
+<h4>11. Acceptable use</h4>
+<p>You must not use Countermark for Fabric:</p>
+<ul>
+  <li>(a) for anything unlawful, or to process data you have no right to process;</li>
+  <li>(b) to try to break into, probe or overload our licence service, our account site or any other customer's tenant, except under our security reporting process on <a href="/security">Security</a>;</li>
+  <li>(c) to send alert emails to people who have not agreed to get them, or to send anything other than Countermark alerts through our email sending;</li>
+  <li>(d) to share a plan, licence or trial with another organization, or to start more than one trial for the same organization;</li>
+  <li>(e) to build a competing product from our licence service or account site.</li>
+</ul>
+
+<h4>12. Suspension</h4>
+<p>12.1 We may suspend your use of Countermark for Fabric only as section 10.4 allows: during a material breach, after reasonable notice, and only as far as reasonably necessary.</p>
+<p>12.2 While a plan is cancelled, suspended or unpaid, the service is read-only: past runs and reports stay available, and new runs and schedules stop. We don't delete your data because a plan ends: it is in your own OneLake.</p>
+
+<h4>13. Intellectual property</h4>
+<p>13.1 We and our licensors keep all rights in Countermark for Fabric, the licence service, the account site and their Documentation, except the rights granted to you (section 1.5).</p>
+<p>13.2 You keep all rights in your data, your definitions, questions and answers, and the results and reports the item writes to your OneLake. We claim no rights in them.</p>
+<p>13.3 Countermark is a trademark of {L.publisher}.</p>
+
+<h4>14. Feedback</h4>
+<p>Feedback is covered by section 1.8. You don't have to give feedback.</p>
+
+<h4>15. Warranties and disclaimer</h4>
+<p>15.1 We give the warranties in section 6.1. Apart from those, Countermark for Fabric is provided as is, as section 6.2 says.</p>
+<p>15.2 A score measures how a data agent's answers compare with the definitions you approve. We don't warrant that your definitions are correct, that a data agent's answers are correct, or that a score is fit for any decision you make. You decide what to do with a score and a sign-off report.</p>
+<p>15.3 We don't control Microsoft Fabric, your capacity, your data agents or Microsoft Marketplace, and we give no warranty about them.</p>
+
+<h4>16. Limits of liability</h4>
+<p>Section 8 sets each party's liability, and these Product Terms don't change it. For the free trial, section 8(b) applies.</p>
+
+<h4>17. Defence of third-party claims</h4>
+<p>Section 7 sets each party's duty to defend the other against third-party claims, and these Product Terms don't change it.</p>
+
+<h4>18. Term and termination</h4>
+<p>18.1 These Product Terms apply for as long as you have a Countermark for Fabric subscription bought on Marketplace, or a trial. Each subscription's term is set in its Order (section 10.1).</p>
+<p>18.2 Termination without cause, termination for cause and survival work as sections 10.2, 10.3 and 10.6 say.</p>
+<p>18.3 You can also end a subscription by cancelling it, or by turning its recurring billing off, under Marketplace's rules.</p>
+<p>18.4 <strong>After a subscription ends.</strong> Your data is in your own OneLake and stays there. Your past runs and reports stay readable in the item, and new runs stop. We delete shared scores 90 days after the subscription ends. What we do with the rest of what our service holds is in section 7 of the <a href="/dpa#end">data processing terms</a>.</p>
+
+<h4>19. Changes</h4>
+<p>19.1 We may improve and change Countermark for Fabric. If a change removes a feature that your plan's listing names, we tell the plan's contacts by email at least {L.featureNoticeDays} days before.</p>
+<p>19.2 Changes to these Product Terms apply to your subscription only from its next renewal or a new Order, unless we both sign a change in writing (section 11.4). Each version has its date at the top of these Product Terms.</p>
+
+<h4>20. Governing law</h4>
+<p>Section 11.10 sets the law that applies, and these Product Terms don't change it: if you bought in the United States or Canada, the law of the state or province of your principal place of business; anywhere else, the law of the country where you bought.</p>
+
+<h4>21. Notices and contact</h4>
+<p>21.1 Send notices to us under section 11.9 by email to <a href={`mailto:${email.support}`}>{email.support}</a> with "{L.noticeSubject}" in the subject. For notices to us, email is expressly authorized and counts as written notice (section 11.14(e)). We send notices to you as section 11.9 says.</p>
+<p>21.2 Contact:</p>
+<ul>
+  <li>Support: <a href={`mailto:${email.support}`}>{email.support}</a>, or <a href="/support">Support</a></li>
+  <li>Privacy: <a href={`mailto:${email.privacy}`}>{email.privacy}</a></li>
+  <li>Security reports: <a href={`mailto:${email.security}`}>{email.security}</a></li>
+  <li>Everything else: <a href={`mailto:${email.hello}`}>{email.hello}</a></li>
+</ul>
+
+<h4>22. General</h4>
+<p>The general terms in section 11 of the Standard Contract apply to these Product Terms.</p>
+</section>
+
+<h2 id="questions">Questions</h2>
+<p>Email <a href={`mailto:${email.hello}`}>{email.hello}</a>. Related pages: <a href="/privacy">Privacy</a>, <a href="/dpa">Data processing terms</a>, <a href="/subprocessors">Subprocessors</a> and <a href="/sla">Service levels</a>.</p>
+</div>
+</div>
+<style>
+  .legal { overflow-wrap: anywhere; }
+  .legal h4 { font-size: 1.02rem; margin: 1.6rem 0 .4rem; }
+  .legal blockquote ol { padding-left: 1.2rem; }
+  .legal blockquote li + li { margin-top: .5rem; }
+</style>
 </Base>
