@@ -206,7 +206,7 @@ const faq = [
     <div class="pp-text">
       <p class="eyebrow">Sign-off and Power BI</p>
       <h3>A report a reviewer can sign</h3>
-      <p>After a run, create a sign-off report with the score, the exceptions and their reasons. It carries a fingerprint of the run's results, so anyone can check it with <code>countermark verify</code>.</p>
+      <p>After a run, create a sign-off report with the score, the exceptions and their reasons. It ends with a fingerprint of the run's results: the sha256 of the run's <code>results.json</code>, so anyone with that file can check the report matches it.</p>
       <p>Your run history also goes into a Power BI report in your workspace, built from the results in cm_lakehouse.</p>
     </div>
     <div class="pp-media">
