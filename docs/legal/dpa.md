@@ -24,7 +24,7 @@ and billing contacts.
 
 | Data | Whose | Why | Kept for |
 |---|---|---|---|
-| Tenant ID, plan, subscription state, active check count, check fingerprints (salted hashes), versions, error codes | The organization (not personal on its own) | Run the plan and the licence | While the subscription is active. **To be completed:** after it ends |
+| Tenant ID, plan, subscription state, active check count, check fingerprints (SHA-256 hashes of the tenant ID and the item's ID), versions, error codes | The organization (not personal on its own) | Run the plan and the licence | While the subscription is active. **To be completed:** after it ends |
 | Marketplace buyer contact (name, email) | The buyer | Run the subscription, send plan emails | **To be completed** |
 | Support tickets: the text a person writes, and the reply address of the signed-in person | People who send tickets | Answer them | **To be completed** |
 | Alert email addresses, and the check name and score in each alert | People the customer adds | Send alerts | Unconfirmed addresses: deleted after 7 days. Confirmed: **To be completed** |
@@ -91,8 +91,9 @@ requirements.
 - Rate limits: at most 50 alert emails and 20 confirmation emails per
   organization per day; at most 10 client approval requests per partner
   per day.
-- Check fingerprints are salted hashes, not content. Unsubscribe and
-  alert address records are kept as hashes.
+- Check fingerprints are SHA-256 hashes of the tenant ID and the item's
+  ID, not content. Unsubscribe and alert address records are kept as
+  salted hashes.
 
 **To be completed:** access control for staff, backup and restore,
 logging retention, and incident response, from the infrastructure owner.
