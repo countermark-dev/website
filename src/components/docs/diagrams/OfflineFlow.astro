@@ -1,0 +1,26 @@
+---
+// What happens when the item can't reach Countermark's licence service.
+// The days come from src/data/facts.ts; the behaviour is fabric-workload's
+// runner (GRACE_DAYS, renew_licence and licence_gate in runner_core.py).
+import Flow from '../Flow.astro';
+import { facts } from '../../../data/facts';
+const n = facts.offlineDays;
+const steps = [
+  { head: 'Last check-in', text: "The item, or a scheduled run, reached Countermark's licence service.", tone: 'start' as const },
+  { head: `Days 1 to ${n}: the service can't be reached`, text: 'Runs keep working, and the item says so.', tone: 'ok' as const },
+  { head: `After day ${n}`, text: 'Every run stops. Schedules are paused, not deleted. Results and run history stay readable.', tone: 'stop' as const },
+  { head: 'The service is back', text: 'The next check-in renews the plan, and schedules start again.', tone: 'ok' as const },
+];
+---
+<Flow
+  id="offline-flow"
+  title={`${n} days without Countermark's service`}
+  desc={`After the last check-in, runs keep working for ${n} days while the service can't be reached. Then every run stops and schedules pause, until the service is back.`}
+  steps={steps}
+  alt={[
+    "Last check-in: the item, or a scheduled run, reached Countermark's licence service.",
+    `Days 1 to ${n}: runs keep working.`,
+    `After day ${n}: every run stops and schedules pause. Results stay readable.`,
+    'When the service is back, schedules start again.',
+  ]}
+/>

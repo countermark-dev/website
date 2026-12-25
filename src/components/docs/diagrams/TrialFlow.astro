@@ -1,0 +1,26 @@
+---
+// The trial, from the trial page and src/data/facts.ts (trialDays).
+import Flow from '../Flow.astro';
+import { facts } from '../../../data/facts';
+const n = facts.trialDays;
+const steps = [
+  { head: 'Day 1', text: `Someone chooses Start ${n}-day Team trial. Everything in Team starts at once.`, tone: 'start' as const },
+  { head: 'Day 5', text: 'The item reminds you, with how to pick a plan.' },
+  { head: `Day ${n}`, text: 'The last day. The item reminds you again.' },
+  { head: `Day ${n + 1}: read-only`, text: 'New runs and schedules stop. Past runs, scores and reports stay. Nothing is deleted.', tone: 'stop' as const, next: 'Any time' },
+  { head: 'Pick a plan', text: 'Runs start again.', tone: 'ok' as const },
+];
+---
+<Flow
+  id="trial-flow"
+  title={`The ${n}-day trial`}
+  desc={`Day 1 the trial starts, day 5 and day ${n} the item reminds you, and from day ${n + 1} with no plan your organization is read-only until you pick one.`}
+  steps={steps}
+  alt={[
+    'Day 1: the trial starts.',
+    'Day 5: a reminder.',
+    `Day ${n}: the last day, and a reminder.`,
+    `Day ${n + 1}: read-only. Nothing is deleted.`,
+    'Pick a plan and runs start again.',
+  ]}
+/>

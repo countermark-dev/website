@@ -66,6 +66,8 @@ function skip(n) {
   if (n.text !== undefined) return false;
   if (['script', 'style', 'svg', 'button', 'template', 'noscript', 'input', 'select', 'textarea', 'form'].includes(n.tag)) return true;
   if (n.attrs['aria-hidden'] === 'true' || 'data-pagefind-ignore' in n.attrs || 'hidden' in n.attrs && n.attrs.role !== 'tabpanel') return true;
+  // A product screen's dark copy: the light one already carries the alt text.
+  if (has(n, 'screen-d')) return true;
   if (has(n, 'sl-anchor-link') || has(n, 'sr-only') || has(n, 'js-only') || n.attrs.role === 'tablist' || has(n, 'tablist-wrapper')) return true;
   return false;
 }

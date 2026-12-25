@@ -1,0 +1,93 @@
+---
+// A product screen in the docs, from src/data/docs-screens.json: the light
+// and dark crops in src/assets/docs, the one matching the reader's theme
+// shown (data-theme on <html>, as tokens.css), numbered callouts drawn over
+// it in HTML at percent positions, and the same numbers as a list the
+// reader can see, translate and hear. The hidden theme is display:none and
+// lazy, so it never downloads. AVIF with a WebP fallback from astro:assets,
+// with width and height set.
+//
+// Every docs screen comes through here, and scripts/check-docs-screens.mjs
+// fails the build for one that isn't in the manifest.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import manifest from '../../data/docs-screens.json';
+
+interface Props {
+  id: string;
+  /** Extra words under the screen, after the example data label. */
+  caption?: string;
+}
+const { id, caption } = Astro.props;
+const entry = manifest.images.find((i) => i.id === id);
+if (!entry) throw new Error(`<ProductScreen id="${id}">: no such image in src/data/docs-screens.json`);
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/docs/*.png', { eager: true });
+const image = (theme: string) => {
+  const f = files[`../../assets/docs/${id}-${theme}.png`];
+  if (!f) throw new Error(`<ProductScreen id="${id}">: src/assets/docs/${id}-${theme}.png is missing. Run scripts/sync-docs-screens.mjs.`);
+  return f.default;
+};
+const light = image('light');
+const dark = image('dark');
+
+const { x, y, w, h } = entry.crop;
+const pct = (v: number) => `${Math.round(v * 10000) / 100}%`;
+const marks = entry.callouts.map((c, i) => ({ n: i + 1, left: pct((c.x - x) / w), top: pct((c.y - y) / h), text: c.text }));
+
+// At most the screen's own width, so a narrow crop isn't blown up.
+const widths = [480, 720, 1080, 1440].filter((v) => v < light.width).concat([light.width]);
+const sizes = `(min-width: 72rem) min(46rem, ${light.width}px), min(calc(100vw - 3rem), ${light.width}px)`;
+---
+<figure class="screen not-content" style={`--screen-w: ${light.width}px`}>
+  <div class="screen-frame">
+    <Picture src={light} alt={entry.alt} widths={widths} sizes={sizes} formats={['avif']} fallbackFormat="webp" loading="lazy" decoding="async" class="screen-l" />
+    <Picture src={dark} alt={entry.alt} widths={widths} sizes={sizes} formats={['avif']} fallbackFormat="webp" loading="lazy" decoding="async" class="screen-d" />
+    {marks.length > 0 && (
+      <div class="screen-marks" aria-hidden="true">
+        {marks.map((m) => <span class="screen-mark" style={`left: ${m.left}; top: ${m.top}`}>{m.n}</span>)}
+      </div>
+    )}
+  </div>
+  <figcaption class="screen-cap">
+    {entry.example && <span class="screen-example">Example data</span>}
+    {caption && <span class="screen-note">{caption}</span>}
+    {marks.length > 0 && <ol class="screen-callouts">{marks.map((m) => <li>{m.text}</li>)}</ol>}
+  </figcaption>
+</figure>
+<style is:global>
+  :root { --mark-bg: #0B6E4F; --mark-ink: #FFFFFF; --mark-ring: #FFFFFF; }
+  :root[data-theme='dark'] { --mark-bg: #2FA37A; --mark-ink: #0B0B10; --mark-ring: #0B0B10; }
+  @media (prefers-color-scheme: dark) { :root[data-theme='system'] { --mark-bg: #2FA37A; --mark-ink: #0B0B10; --mark-ring: #0B0B10; } }
+  :root[data-contrast='high'] { --mark-bg: var(--ink); --mark-ink: var(--bg); --mark-ring: var(--bg); }
+
+  .screen { margin: 1.4rem 0 1.6rem; max-width: var(--screen-w); }
+  .screen-frame { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); background: var(--card); }
+  .screen-frame img { display: block; width: 100%; height: auto; }
+  .screen .screen-d { display: none; }
+  :root[data-theme='dark'] .screen .screen-l { display: none; }
+  :root[data-theme='dark'] .screen .screen-d { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme='system'] .screen .screen-l { display: none; }
+    :root[data-theme='system'] .screen .screen-d { display: block; }
+  }
+  .screen-marks { position: absolute; inset: 0; pointer-events: none; }
+  .screen-mark {
+    position: absolute; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+    background: var(--mark-bg); color: var(--mark-ink); box-shadow: 0 0 0 2px var(--mark-ring), 0 2px 6px rgba(0, 0, 0, .35);
+    font: 700 .78rem/1 var(--sans); font-variant-numeric: tabular-nums;
+  }
+  .screen-cap { margin-top: .6rem; font-size: .92rem; color: var(--muted); }
+  .screen-example {
+    display: inline-block; margin-right: .5rem; padding: .05rem .5rem; border-radius: 999px;
+    border: 1px solid var(--warn); background: var(--warn-bg); color: var(--warn); font-size: .78rem; font-weight: 600;
+  }
+  .screen-callouts { list-style: none; counter-reset: mark; margin: .55rem 0 0; padding: 0; color: var(--ink2); }
+  .screen-callouts li { counter-increment: mark; display: flex; gap: .55rem; align-items: baseline; }
+  .screen-callouts li + li { margin-top: .3rem; }
+  .screen-callouts li::before {
+    content: counter(mark); flex: none; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+    background: var(--mark-bg); color: var(--mark-ink); font: 700 .72rem/1 var(--sans); transform: translateY(-.1rem);
+  }
+</style>

@@ -77,6 +77,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Every docs screenshot comes from a CI screen harness (src/data/docs-screens.json)
+        run: node scripts/check-docs-screens.mjs
       # The CLI at the released version: the binary, to run the commands the
       # pages show, and the browser demo the home page runs when asked.
       # The CLI at the release the site documents (src/data/release.json),
@@ -212,6 +214,38 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.static_web_app_url }}
         run: echo "Deployed to $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The Countermark for Fabric docs, before and after: each page on the live
+  # site and on this pull request's preview, light and dark, at desktop
+  # width, in one artifact.
+  fabric-docs:
+    name: Fabric docs before and after
+    needs: deploy
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Live site and preview, light and dark, 1440 pixels
+        run: node scripts/screenshots.mjs fabric-docs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          AFTER_URL: ${{ needs.deploy.outputs.url }}
+          SHOT_WIDTHS: '1440'
+          SHOT_PAGES: /docs/fabric-workload,/docs/fabric-workload/install,/docs/fabric-workload/permissions,/docs/fabric-workload/first-check,/docs/fabric-workload/trusted-definitions,/docs/fabric-workload/schedules-and-alerts,/docs/fabric-workload/trial,/docs/fabric-workload/buying,/docs/fabric-workload/partners,/docs/fabric-workload/troubleshooting,/docs/fabric-workload/faq
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fabric-docs-before-after
+          path: fabric-docs
+          retention-days: 14
 
   # The deployed site: headers, install scripts, noindex, 404, HTTPS. On main
   # also Lighthouse against the live address.

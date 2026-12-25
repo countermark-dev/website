@@ -1,0 +1,27 @@
+---
+// How a run works, from the Countermark for Fabric docs (index, first-check,
+// permissions and FAQ pages). Nothing here that those pages don't say.
+import Flow from '../Flow.astro';
+const steps = [
+  { head: 'You choose Run', text: 'Or the schedule starts it.', tone: 'start' as const },
+  { head: 'cm_runner starts', text: "A notebook job on your workspace's capacity, as you. The Monitoring hub lists it." },
+  { head: 'It asks your data agent', text: 'Each question, as many times as you chose.' },
+  { head: 'It works out the right answer', text: 'From your trusted definition, with read-only queries on your semantic model, lakehouse, warehouse or KQL database.' },
+  { head: 'It scores each answer', text: 'Passed or failed. Answers with no clear number are shown, not counted.' },
+  { head: 'Results go to cm_lakehouse', text: 'The Overview shows the score and the answers that need a look.', tone: 'ok' as const },
+];
+---
+<Flow
+  id="run-flow"
+  title="How a run works"
+  desc="Six steps from Run to the score. Every step happens in your Fabric tenant, on your capacity, as you."
+  steps={steps}
+  alt={[
+    'You choose Run, or the schedule starts it.',
+    "cm_runner starts as a notebook job on your workspace's capacity, as you.",
+    'It asks your data agent each question.',
+    'It works out the right answer from your trusted definition, read-only.',
+    'It scores each answer.',
+    'It writes the results to cm_lakehouse, and the Overview shows the score.',
+  ]}
+/>

@@ -1,0 +1,946 @@
+{
+  "about": "Every screenshot in the docs, where it came from and how it's cut. scripts/sync-docs-screens.mjs refreshes the images from the CI runs named here; scripts/check-docs-screens.mjs fails the build when a docs image isn't listed or a listed one is missing. Crop boxes and callout points are in the source screen's pixels.",
+  "sources": {
+    "fabric": {
+      "repo": "countermark-dev/fabric-workload",
+      "workflow": "ci.yml",
+      "branch": "main",
+      "harness": "Workload/e2e/boards.spec.ts, against the mock scenarios in Workload/app/items/AgentCheckItem/mock/scenarios.ts",
+      "artifacts": {
+        "screens": "shots"
+      },
+      "ciShots": "ci-shots"
+    },
+    "console": {
+      "repo": "countermark-dev/console",
+      "workflow": "web.yml",
+      "branch": "main",
+      "harness": "web/e2e, the email and Teams renders and the account site's screens",
+      "artifacts": {
+        "web-screens-emails": "shots",
+        "web-screens-account": "shots"
+      }
+    }
+  },
+  "images": [
+    {
+      "id": "install-open",
+      "page": "install",
+      "section": "Create an Agent check",
+      "source": "fabric",
+      "screen": "S06",
+      "artifact": "screens",
+      "files": {
+        "light": "S06.png",
+        "dark": "S06-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 340,
+        "y": 440,
+        "w": 810,
+        "h": 380
+      },
+      "callouts": [
+        {
+          "x": 570,
+          "y": 783,
+          "text": "Get started begins the setup."
+        }
+      ],
+      "example": false,
+      "alt": "A new Agent check the first time it opens: Test a data agent against your own data, three steps (pick a data agent, we find your trusted definitions, run and get a score) and a Get started button."
+    },
+    {
+      "id": "first-check-setup",
+      "page": "first-check",
+      "section": "1. Set up the workspace",
+      "source": "fabric",
+      "screen": "S07",
+      "artifact": "screens",
+      "files": {
+        "light": "S07.png",
+        "dark": "S07-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 340,
+        "y": 155,
+        "w": 810,
+        "h": 510
+      },
+      "callouts": [
+        {
+          "x": 605,
+          "y": 618,
+          "text": "Set up adds the three items."
+        }
+      ],
+      "example": true,
+      "alt": "Set up Countermark in Finance analytics. It lists what gets added: a results store named cm_lakehouse, a runner notebook named cm_runner and the Countermark engine in an environment named cm_env. It says it takes about 1 minute and you can leave the page, with Cancel and Set up buttons."
+    },
+    {
+      "id": "first-check-agent",
+      "page": "first-check",
+      "section": "2. Pick the agent",
+      "source": "fabric",
+      "screen": "S12",
+      "artifact": "screens",
+      "files": {
+        "light": "S12.png",
+        "dark": "S12-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 350,
+        "y": 200,
+        "w": 790,
+        "h": 590
+      },
+      "callouts": [
+        {
+          "x": 882,
+          "y": 318,
+          "text": "Data agent: the agent to test."
+        },
+        {
+          "x": 882,
+          "y": 502,
+          "text": "Check answers against: the source the right answers come from."
+        },
+        {
+          "x": 452,
+          "y": 577,
+          "text": "Access: what you can do on that source."
+        }
+      ],
+      "example": true,
+      "alt": "Which agent do you want to test? The Data agent list shows Sales Copilot in Finance analytics, which uses Sales model and Sales lakehouse. Source type is Semantic model, Check answers against is Sales model, and under Access two green ticks say you can read Sales model and ask Sales Copilot questions. Back and Find measures buttons."
+    },
+    {
+      "id": "first-check-measures",
+      "page": "first-check",
+      "section": "3. Find and confirm measures",
+      "source": "fabric",
+      "screen": "S16",
+      "artifact": "screens",
+      "files": {
+        "light": "S16.png",
+        "dark": "S16-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 490
+      },
+      "callouts": [
+        {
+          "x": 622,
+          "y": 247,
+          "text": "Where it's from: the source of each definition."
+        },
+        {
+          "x": 872,
+          "y": 246,
+          "text": "Confidence: how sure Countermark is."
+        },
+        {
+          "x": 1148,
+          "y": 473,
+          "text": "Choose reading or Write formula: a row that needs you."
+        }
+      ],
+      "example": true,
+      "alt": "The Measures page: 5 of 8 will be tested, 1 needs a choice, 2 need a formula. Eight rows, such as Net Sales from your semantic model with High confidence, Customers suggested with Medium, Revenue with a Choose reading button and Avg Basket with a Write formula button."
+    },
+    {
+      "id": "first-check-questions",
+      "page": "first-check",
+      "section": "4. Choose the questions and pass mark",
+      "source": "fabric",
+      "screen": "S21",
+      "artifact": "screens",
+      "files": {
+        "light": "S21.png",
+        "dark": "S21-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 360
+      },
+      "callouts": [
+        {
+          "x": 482,
+          "y": 256,
+          "text": "Kinds of question."
+        },
+        {
+          "x": 682,
+          "y": 334,
+          "text": "How many times to ask each."
+        },
+        {
+          "x": 434,
+          "y": 376,
+          "text": "The pass mark: a score, and the share of questions that get the same answer every time."
+        }
+      ],
+      "example": true,
+      "alt": "The Questions page: 84 questions, each asked 3 times, about 12 minutes. Kinds of question are ticked: Totals, Split by, Top N, Compare periods and Reworded. Ask each 3 times. Pass mark: score at least 90, and same answer every time on at least 95% of questions."
+    },
+    {
+      "id": "first-check-run",
+      "page": "first-check",
+      "section": "5. Run it",
+      "source": "fabric",
+      "screen": "S25",
+      "artifact": "screens",
+      "files": {
+        "light": "S25.png",
+        "dark": "S25-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 280
+      },
+      "callouts": [
+        {
+          "x": 596,
+          "y": 253,
+          "text": "The question it's on and the time left."
+        },
+        {
+          "x": 1180,
+          "y": 185,
+          "text": "Stop run, at any time."
+        },
+        {
+          "x": 430,
+          "y": 374,
+          "text": "The same run in the Monitoring hub."
+        }
+      ],
+      "example": true,
+      "alt": "A run in progress: Running, 84 questions times 3, started by you at 14:35. Question 52 of 84, about 5 minutes left, with a progress bar, 41 passed, 6 failed, 4 no clear number and 1 two readings so far, a Stop run button and a See it in Monitoring hub link."
+    },
+    {
+      "id": "first-check-score",
+      "page": "first-check",
+      "section": "6. Read the score",
+      "source": "fabric",
+      "screen": "S28",
+      "artifact": "screens",
+      "files": {
+        "light": "S28.png",
+        "dark": "S28-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 550
+      },
+      "callouts": [
+        {
+          "x": 444,
+          "y": 252,
+          "text": "The score, from 0 to 100."
+        },
+        {
+          "x": 446,
+          "y": 184,
+          "text": "Above or below your pass mark."
+        },
+        {
+          "x": 513,
+          "y": 421,
+          "text": "The share passed for each measure."
+        },
+        {
+          "x": 803,
+          "y": 421,
+          "text": "Answers that need a look: what the agent said, the right answer and why."
+        }
+      ],
+      "example": true,
+      "alt": "The Overview: a score of 91, above pass mark (90), 74 passed, 7 failed, 2 no clear number and 1 two readings, same answer every time 97.6%. Below, Passed by measure shows Revenue at 56% and the rest at 100%, and Needs a look lists failed questions with what the agent said, the right answer and why."
+    },
+    {
+      "id": "first-check-failure",
+      "page": "first-check",
+      "section": "6. Read the score",
+      "source": "fabric",
+      "screen": "S30",
+      "artifact": "screens",
+      "files": {
+        "light": "S30.png",
+        "dark": "S30-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 72,
+        "y": 150,
+        "w": 1008,
+        "h": 530
+      },
+      "callouts": [
+        {
+          "x": 545,
+          "y": 320,
+          "text": "What the agent said."
+        },
+        {
+          "x": 1040,
+          "y": 320,
+          "text": "The right answer, and where it was worked out."
+        },
+        {
+          "x": 244,
+          "y": 426,
+          "text": "Why they differ, and what to try."
+        }
+      ],
+      "example": true,
+      "alt": "One failed answer, Revenue in Kano, March 2026: the agent said 1,200,000, with 2 different answers in 3 tries; the right answer is 1,050,000, worked out from Sales model, read only. Why they differ: it left out the completed-orders filter, with the agent's query and the right query side by side."
+    },
+    {
+      "id": "first-check-runs",
+      "page": "first-check",
+      "section": "6. Read the score",
+      "source": "fabric",
+      "screen": "S33",
+      "artifact": "screens",
+      "files": {
+        "light": "S33.png",
+        "dark": "S33-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 600
+      },
+      "callouts": [
+        {
+          "x": 487,
+          "y": 233,
+          "text": "The score over time, against the pass mark."
+        },
+        {
+          "x": 395,
+          "y": 455,
+          "text": "Tick two runs."
+        },
+        {
+          "x": 1150,
+          "y": 173,
+          "text": "Compare selected."
+        }
+      ],
+      "example": true,
+      "alt": "The Runs page: a line of the score over six runs against a pass mark of 90, and a table of runs from 17 to 21 December with who started each, the score, passed and failed counts, the engine version and whether it was above or below the pass mark."
+    },
+    {
+      "id": "permissions-no-access",
+      "page": "permissions",
+      "section": "What you need on each source",
+      "source": "fabric",
+      "screen": "S14",
+      "artifact": "screens",
+      "files": {
+        "light": "S14.png",
+        "dark": "S14-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 370,
+        "y": 560,
+        "w": 750,
+        "h": 240
+      },
+      "callouts": [
+        {
+          "x": 728,
+          "y": 618,
+          "text": "What's missing."
+        },
+        {
+          "x": 451,
+          "y": 786,
+          "text": "Copy request copies a message for the owner."
+        }
+      ],
+      "example": true,
+      "alt": "Access: a red cross says you can read Sales model, but testing needs Build, and a green tick says you can ask Sales Copilot questions. A note says testing needs Build permission on Sales model and to ask Tunde Bello, the model owner, with Copy request and Check again buttons."
+    },
+    {
+      "id": "trusted-labels",
+      "page": "trusted-definitions",
+      "section": "Where a definition comes from",
+      "source": "fabric",
+      "screen": "S16L",
+      "artifact": "screens",
+      "files": {
+        "light": "S16L.png",
+        "dark": "S16L-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 312,
+        "y": 150,
+        "w": 1000,
+        "h": 530
+      },
+      "callouts": [
+        {
+          "x": 424,
+          "y": 216,
+          "text": "Confirm all suggested."
+        },
+        {
+          "x": 587,
+          "y": 216,
+          "text": "Add a measure."
+        },
+        {
+          "x": 618,
+          "y": 294,
+          "text": "Where it's from, with the label."
+        },
+        {
+          "x": 1048,
+          "y": 345,
+          "text": "Confirm, Edit or Skip, on each row."
+        }
+      ],
+      "example": true,
+      "alt": "The Measures page for a lakehouse: 4 of 6 will be tested, 1 needs a choice, 3 confirmed, 2 suggested. Rows show labels such as From your agent's examples (High), Confirmed by you, by Ada Okafor on 23 Dec 2026 (High), Suggested from query history (Medium) and Suggested (Low), each with Confirm, Edit and Skip."
+    },
+    {
+      "id": "trusted-edit",
+      "page": "trusted-definitions",
+      "section": "Confirm, edit or skip",
+      "source": "fabric",
+      "screen": "S16E",
+      "artifact": "screens",
+      "files": {
+        "light": "S16E.png",
+        "dark": "S16E-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 420,
+        "y": 190,
+        "w": 600,
+        "h": 520
+      },
+      "callouts": [
+        {
+          "x": 968,
+          "y": 372,
+          "text": "Expression, in the source's own language."
+        },
+        {
+          "x": 968,
+          "y": 461,
+          "text": "Table."
+        },
+        {
+          "x": 968,
+          "y": 519,
+          "text": "Date column."
+        },
+        {
+          "x": 968,
+          "y": 595,
+          "text": "Rows to leave out."
+        },
+        {
+          "x": 934,
+          "y": 644,
+          "text": "Check and save."
+        }
+      ],
+      "example": true,
+      "alt": "The Edit Quantity dialog: Countermark runs it once, read-only, and saves it only if it returns a number. Fields for the expression SUM(Quantity), the table dbo.sales, the date column OrderDate and rows to leave out, a plain-words line, and Cancel and Check and save buttons."
+    },
+    {
+      "id": "schedule-set",
+      "page": "schedules-and-alerts",
+      "section": "Set a schedule",
+      "source": "fabric",
+      "screen": "S36",
+      "artifact": "screens",
+      "files": {
+        "light": "S36.png",
+        "dark": "S36-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 420,
+        "y": 0,
+        "w": 600,
+        "h": 315
+      },
+      "callouts": [
+        {
+          "x": 493,
+          "y": 72,
+          "text": "Every day, every week, or only when someone presses Run."
+        },
+        {
+          "x": 526,
+          "y": 239,
+          "text": "Time zone."
+        },
+        {
+          "x": 646,
+          "y": 301,
+          "text": "The next run."
+        }
+      ],
+      "example": true,
+      "alt": "The Schedule and alerts dialog: Run every day at 02:00 is chosen, with Every week on and Only when someone presses Run as the other choices. Time zone: Lagos time. Next run: 26 Dec, 02:00 Lagos time."
+    },
+    {
+      "id": "alerts-when",
+      "page": "schedules-and-alerts",
+      "section": "Choose when to be told",
+      "source": "fabric",
+      "screen": "AlertSettings",
+      "artifact": "screens",
+      "files": {
+        "light": "AlertSettings.png",
+        "dark": "AlertSettings-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 420,
+        "y": 230,
+        "w": 600,
+        "h": 660
+      },
+      "callouts": [
+        {
+          "x": 560,
+          "y": 242,
+          "text": "When to send an alert."
+        },
+        {
+          "x": 510,
+          "y": 445,
+          "text": "Email addresses, separated by commas."
+        },
+        {
+          "x": 700,
+          "y": 641,
+          "text": "Also post to a Teams channel."
+        },
+        {
+          "x": 658,
+          "y": 683,
+          "text": "The channel's incoming webhook URL."
+        }
+      ],
+      "example": true,
+      "alt": "The alert part of the Schedule and alerts dialog: Tell me when, with The score falls below the pass mark and A scheduled run doesn't finish ticked. Send to holds an address and a mistyped one, flagged Check this address. Also post to a Teams channel is on, and a webhook URL starting http is flagged Use the https address Teams gave you."
+    },
+    {
+      "id": "alerts-email",
+      "page": "schedules-and-alerts",
+      "section": "Email",
+      "source": "console",
+      "screen": "email-score-dropped",
+      "artifact": "web-screens-emails",
+      "files": {
+        "light": "email-score-dropped-light-680.png",
+        "dark": "email-score-dropped-dark-680.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 680,
+        "h": 710
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "An alert email: Sales agent scored 82. The latest run of the Agent check Sales agent scored 82, below your pass mark of 90. Boxes show the score and the pass mark, then an Open the run button and a line saying it carries the check name, score and a link to the run only, and questions and answers stay in your workspace. The footer links to stop alert and reminder emails."
+    },
+    {
+      "id": "alerts-teams",
+      "page": "schedules-and-alerts",
+      "section": "Teams",
+      "source": "console",
+      "screen": "teams-score-dropped",
+      "artifact": "web-screens-emails",
+      "files": {
+        "light": "teams-score-dropped-light.png",
+        "dark": "teams-score-dropped-dark.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 12,
+        "y": 12,
+        "w": 576,
+        "h": 290
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "A Teams alert card from Countermark: Sales agent scored 82, below your pass mark of 90, with the score, the pass mark, the same line about what it carries, and an Open the run button."
+    },
+    {
+      "id": "trial-start",
+      "page": "trial",
+      "section": "Start it",
+      "source": "fabric",
+      "screen": "S41",
+      "artifact": "screens",
+      "files": {
+        "light": "S41.png",
+        "dark": "S41-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 420,
+        "y": 219,
+        "w": 600,
+        "h": 463
+      },
+      "callouts": [
+        {
+          "x": 947,
+          "y": 618,
+          "text": "Start trial starts it at once."
+        }
+      ],
+      "example": true,
+      "alt": "The Start 7-day Team trial dialog: what the trial includes, that it's one per organization, the end date and the reminders on day 5 and day 7, that it's read-only from day 8, that no card is needed, and that starting it sends Countermark your tenant ID. Not now and Start trial buttons."
+    },
+    {
+      "id": "trial-day5",
+      "page": "trial",
+      "section": "Reminders",
+      "source": "fabric",
+      "screen": "TrialDay5",
+      "artifact": "screens",
+      "files": {
+        "light": "TrialDay5.png",
+        "dark": "TrialDay5-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 56,
+        "y": 133,
+        "w": 904,
+        "h": 42
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "The day 5 banner: Your Team trial ends in 3 days. It ends Mon 28 Dec. From then on this check is read-only until you buy Team. Nothing you set up is deleted."
+    },
+    {
+      "id": "trial-ended",
+      "page": "trial",
+      "section": "From day 8: read-only",
+      "source": "fabric",
+      "screen": "TrialEnded",
+      "artifact": "screens",
+      "files": {
+        "light": "TrialEnded.png",
+        "dark": "TrialEnded-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 56,
+        "y": 133,
+        "w": 744,
+        "h": 42
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "The banner from day 8: Your Team trial has ended. Your free trial has ended. Everything stays here to read; buy Team to run checks again."
+    },
+    {
+      "id": "buying-activate",
+      "page": "buying",
+      "section": "Buy a plan",
+      "source": "console",
+      "screen": "account-activate-ready",
+      "artifact": "web-screens-account",
+      "files": {
+        "light": "account-activate-ready-light-1280.png",
+        "dark": "account-activate-ready-dark-1280.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 200,
+        "y": 80,
+        "w": 880,
+        "h": 830
+      },
+      "callouts": [
+        {
+          "x": 400,
+          "y": 281,
+          "text": "Check what you bought."
+        },
+        {
+          "x": 380,
+          "y": 583,
+          "text": "Check the Fabric tenant and the account you signed in with."
+        },
+        {
+          "x": 362,
+          "y": 855,
+          "text": "Activate."
+        }
+      ],
+      "example": true,
+      "alt": "Activate your Countermark plan on account.countermark.sh, step 2 of 3. What you bought: the Team plan, monthly, 5 active Agent checks, billed by Microsoft. What it links to: a Fabric tenant ID, your name and email, with Switch account, then an Activate button."
+    },
+    {
+      "id": "partners-client",
+      "page": "partners",
+      "section": "For partners",
+      "source": "console",
+      "screen": "account-activate-partner-fields",
+      "artifact": "web-screens-account",
+      "files": {
+        "light": "account-activate-partner-fields-light-1280.png",
+        "dark": "account-activate-partner-fields-dark-1280.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 200,
+        "y": 535,
+        "w": 880,
+        "h": 545
+      },
+      "callouts": [
+        {
+          "x": 432,
+          "y": 720,
+          "text": "The client's Fabric tenant ID."
+        },
+        {
+          "x": 405,
+          "y": 830,
+          "text": "Their admin's email."
+        },
+        {
+          "x": 416,
+          "y": 1028,
+          "text": "Send for approval."
+        }
+      ],
+      "example": true,
+      "alt": "Which client it's for, after buying a Partner plan: a Partner plan covers one client. Fields for the client's Fabric tenant ID and the client admin's email, both required, and a Send for approval button. The plan starts, and billing begins, once the admin approves."
+    },
+    {
+      "id": "partners-approve",
+      "page": "partners",
+      "section": "For clients",
+      "source": "console",
+      "screen": "account-approve-ready",
+      "artifact": "web-screens-account",
+      "files": {
+        "light": "account-approve-ready-light-1280.png",
+        "dark": "account-approve-ready-dark-1280.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 200,
+        "y": 560,
+        "w": 880,
+        "h": 490
+      },
+      "callouts": [
+        {
+          "x": 606,
+          "y": 932,
+          "text": "Share check scores, off unless you tick it."
+        },
+        {
+          "x": 362,
+          "y": 998,
+          "text": "Approve."
+        }
+      ],
+      "example": true,
+      "alt": "What approving does: Northwind Consulting pays for the plan. Approving lets them run Agent checks in your Fabric tenant, see the plan's status and how many checks are active, and see each check's score only if you tick the box. It doesn't let them see your questions, answers or data, or sign in to your tenant. A Share check scores box, unticked, and an Approve button."
+    },
+    {
+      "id": "partners-stop",
+      "page": "partners",
+      "section": "Stop sharing scores",
+      "source": "console",
+      "screen": "account-home-client-partners",
+      "artifact": "web-screens-account",
+      "files": {
+        "light": "account-home-client-partners-light-1280.png",
+        "dark": "account-home-client-partners-dark-1280.png"
+      },
+      "run": 51769265579,
+      "commit": "459a6605819de7161c2e60a45ba323de04ee5e94",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 200,
+        "y": 610,
+        "w": 880,
+        "h": 255
+      },
+      "callouts": [
+        {
+          "x": 644,
+          "y": 761,
+          "text": "Stop sharing scores."
+        }
+      ],
+      "example": true,
+      "alt": "Partners working in your organization, on account.countermark.sh: Northwind Consulting, approved 3 Dec 2026, sees your scores, with a Stop sharing scores with Northwind Consulting button. Tailspin Analytics, approved 13 Nov 2026, scores not shared."
+    },
+    {
+      "id": "trouble-paused",
+      "page": "troubleshooting",
+      "section": "Your Fabric capacity is paused, so checks can't run",
+      "source": "fabric",
+      "screen": "S46",
+      "artifact": "screens",
+      "files": {
+        "light": "S46.png",
+        "dark": "S46-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 56,
+        "y": 133,
+        "w": 864,
+        "h": 42
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "The message in the item: Your Fabric capacity is paused, so checks can't run. Contoso-F64 is paused. Ask your capacity admin to resume it, then check again."
+    },
+    {
+      "id": "trouble-runner",
+      "page": "troubleshooting",
+      "section": "The runner notebook is missing, or the engine is missing",
+      "source": "fabric",
+      "screen": "S48",
+      "artifact": "screens",
+      "files": {
+        "light": "S48.png",
+        "dark": "S48-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 56,
+        "y": 133,
+        "w": 1020,
+        "h": 42
+      },
+      "callouts": [],
+      "example": true,
+      "alt": "The message in the item: The runner notebook is missing. Someone deleted cm_runner. Runs and schedules can't start until it's back. Your results and settings are safe in cm_lakehouse."
+    },
+    {
+      "id": "trouble-support",
+      "page": "troubleshooting",
+      "section": "Still stuck",
+      "source": "fabric",
+      "screen": "Support",
+      "artifact": "screens",
+      "files": {
+        "light": "Support.png",
+        "dark": "Support-dark.png"
+      },
+      "run": 51793369673,
+      "commit": "0a3a90bcffd016bca8d9696cb6b04a8eb30de1a5",
+      "syncedOn": "2026-12-25",
+      "crop": {
+        "x": 420,
+        "y": 465,
+        "w": 600,
+        "h": 420
+      },
+      "callouts": [
+        {
+          "x": 597,
+          "y": 478,
+          "text": "The versions and error codes it adds."
+        },
+        {
+          "x": 979,
+          "y": 531,
+          "text": "Remove any line you don't want to send."
+        },
+        {
+          "x": 932,
+          "y": 839,
+          "text": "Send to support."
+        }
+      ],
+      "example": true,
+      "alt": "The lower part of the Contact support dialog: Diagnostic bundle, versions and error codes, that is all the bundle holds. Editable rows for the workload, engine, runner build and plan versions, each with a delete button, Add a version, Error codes, and Cancel and Send to support buttons."
+    }
+  ]
+}

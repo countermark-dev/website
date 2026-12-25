@@ -1,0 +1,139 @@
+---
+// A simple diagram for the docs: boxes from top to bottom, joined by arrows,
+// with an optional box to the side of a step (an alert, a branch). Drawn as
+// inline SVG in the brand's colours and Inter, from the site's own colour
+// variables, so it follows the light, dark and high contrast themes. It reads
+// as one image with a title and a description, and the same content is
+// written out in text under it. No animation.
+//
+// Boxes are laid out on a 440-unit-wide grid and text is wrapped by count of
+// characters, so keep each piece short. One column, so it stays readable on
+// a phone and at 200% zoom.
+type Tone = 'plain' | 'start' | 'ok' | 'stop' | 'info';
+type Box = { head?: string; text?: string; list?: string[]; tone?: Tone };
+type Step = Box & { side?: Box; next?: string; loose?: boolean };
+interface Props {
+  id: string;
+  title: string;
+  desc: string;
+  steps: Step[];
+  /** The text alternative the reader sees: a sentence, or the steps as a list. */
+  alt: string | string[];
+  ordered?: boolean;
+}
+const { id, title, desc, steps, alt, ordered = true } = Astro.props;
+
+const W = 440, PAD = 12, LINE = 19, GAP = 26, GAP_LABEL = 40;
+const hasSide = steps.some((s) => s.side);
+const mainW = hasSide ? 214 : 420, mainX = 10;
+const sideX = mainX + mainW + 26, sideW = W - 10 - sideX;
+
+// Wraps text by characters: Inter at 14px averages under 7.3 units a letter.
+function wrap(text: string, width: number, bold = false, indent = 0): string[] {
+  const max = Math.max(8, Math.floor((width - 2 * PAD - indent) / (bold ? 7.9 : 7.3)));
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    if (!line) line = word;
+    else if ((line + ' ' + word).length <= max) line += ' ' + word;
+    else { out.push(line); line = word; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+type Line = { t: string; bold?: boolean; bullet?: boolean; indent?: number };
+function lines(b: Box, width: number): Line[] {
+  const out: Line[] = [];
+  if (b.head) for (const t of wrap(b.head, width, true)) out.push({ t, bold: true });
+  if (b.text) for (const t of wrap(b.text, width)) out.push({ t });
+  for (const item of b.list ?? []) wrap(item, width, false, 14).forEach((t, i) => out.push({ t, bullet: i === 0, indent: 14 }));
+  return out;
+}
+const height = (n: number) => 2 * PAD + n * LINE - 3;
+
+let y = 4;
+const rows = steps.map((s, i) => {
+  const main = lines(s, mainW);
+  const side = s.side ? lines(s.side, sideW) : [];
+  const h = Math.max(height(main.length), s.side ? height(side.length) : 0);
+  const row = { s, y, h, main, side, gapAfter: i < steps.length - 1 ? (s.next ? GAP_LABEL : GAP) : 0 };
+  y += h + row.gapAfter;
+  return row;
+});
+const H = y + 4;
+const tid = `${id}-title`, did = `${id}-desc`;
+---
+<figure class="flow not-content">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${tid} ${did}`} class="flow-svg">
+    <title id={tid}>{title}</title>
+    <desc id={did}>{desc}</desc>
+    <defs>
+      <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="flow-head" />
+      </marker>
+    </defs>
+    {rows.map((r, i) => {
+      const cx = mainX + mainW / 2;
+      const next = rows[i + 1];
+      return (
+        <g>
+          <rect x={mainX} y={r.y} width={mainW} height={r.h} rx="10" class={`flow-box t-${r.s.tone ?? 'plain'}`} />
+          {r.main.map((l, k) => (
+            <text x={mainX + PAD + (l.indent ?? 0)} y={r.y + PAD + 14 + k * LINE} class={`flow-text t-${r.s.tone ?? 'plain'}${l.bold ? ' b' : ''}`}>{l.t}</text>
+          ))}
+          {r.main.filter((l) => l.bullet).map((l) => {
+            const k = r.main.indexOf(l);
+            return <circle cx={mainX + PAD + 4} cy={r.y + PAD + 9 + k * LINE} r="2.6" class={`flow-dot t-${r.s.tone ?? 'plain'}`} />;
+          })}
+          {r.s.side && (
+            <g>
+              <line x1={mainX + mainW} y1={r.y + r.h / 2} x2={sideX - 2} y2={r.y + r.h / 2} class="flow-line" marker-end={`url(#${id}-arrow)`} />
+              <rect x={sideX} y={r.y} width={sideW} height={r.h} rx="10" class={`flow-box t-${r.s.side.tone ?? 'stop'}`} />
+              {r.side.map((l, k) => (
+                <text x={sideX + PAD} y={r.y + PAD + 14 + k * LINE} class={`flow-text t-${r.s.side!.tone ?? 'stop'}${l.bold ? ' b' : ''}`}>{l.t}</text>
+              ))}
+            </g>
+          )}
+          {next && !next.s.loose && (
+            <line x1={cx} y1={r.y + r.h} x2={cx} y2={next.y - 2} class="flow-line" marker-end={`url(#${id}-arrow)`} />
+          )}
+          {next && r.s.next && (
+            <text x={cx + 10} y={r.y + r.h + r.gapAfter / 2 + 4} class="flow-label">{r.s.next}</text>
+          )}
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption class="flow-alt">
+    {typeof alt === 'string' ? <p>{alt}</p> : ordered ? <ol>{alt.map((a) => <li>{a}</li>)}</ol> : <ul>{alt.map((a) => <li>{a}</li>)}</ul>}
+  </figcaption>
+</figure>
+<style is:global>
+  /* The brand's stamp green: the mark's light and dark greens. High
+     contrast uses the theme's ink. */
+  :root { --flow-accent: #0B6E4F; }
+  :root[data-theme='dark'] { --flow-accent: #2FA37A; }
+  @media (prefers-color-scheme: dark) { :root[data-theme='system'] { --flow-accent: #2FA37A; } }
+  :root[data-contrast='high'] { --flow-accent: var(--ink); }
+
+  .flow { margin: 1.6rem 0; }
+  .flow-svg { display: block; width: 100%; max-width: 30rem; height: auto; }
+  .flow-box { fill: var(--card); stroke: var(--line2); stroke-width: 1.5; }
+  .flow-box.t-start { stroke: var(--flow-accent); stroke-width: 2.5; }
+  .flow-box.t-ok { fill: var(--ok-bg); stroke: var(--ok); }
+  .flow-box.t-stop { fill: var(--warn-bg); stroke: var(--warn); }
+  .flow-box.t-info { fill: var(--info-bg); stroke: var(--info); }
+  .flow-text { font-family: var(--sans); font-size: 14px; fill: var(--ink2); }
+  .flow-text.b { font-weight: 700; fill: var(--ink); }
+  .flow-text.t-ok, .flow-dot.t-ok { fill: var(--ok); }
+  .flow-text.t-stop, .flow-dot.t-stop { fill: var(--warn); }
+  .flow-text.t-info, .flow-dot.t-info { fill: var(--info); }
+  .flow-dot { fill: var(--ink2); }
+  .flow-line { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .flow-head { fill: var(--muted); }
+  .flow-label { font-family: var(--sans); font-size: 12.5px; font-weight: 600; fill: var(--muted); }
+  .flow-alt { margin-top: .7rem; font-size: .92rem; color: var(--muted); }
+  .flow-alt p, .flow-alt ol, .flow-alt ul { margin: 0; }
+  .flow-alt ol, .flow-alt ul { padding-left: 1.3rem; }
+  .flow-alt li + li { margin-top: .15rem; }
+</style>

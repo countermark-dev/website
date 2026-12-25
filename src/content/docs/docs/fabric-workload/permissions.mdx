@@ -3,6 +3,7 @@ title: Permissions per source
 description: What you need on each data agent source to ask the agent and to test it, the Microsoft Entra permissions the item asks for, and why Countermark wants its own workspace.
 kind: reference
 ---
+import ProductScreen from '../../../../components/docs/ProductScreen.astro';
 
 Countermark runs every check as you: the person who starts the run, or who saved the schedule. Your data never leaves your organization.
 
@@ -22,7 +23,9 @@ To test an agent, you need what the agent needs, and on a semantic model, Build 
 | Warehouse | ReadData (db_datareader) | The same | As for a lakehouse. |
 | KQL database | Viewer on the database | The same | Countermark queries the database as you, as the agent does. |
 
-When you can ask the agent but not test it, the item says so and names what to ask the owner for, like "Ask the model owner for Build permission on Sales Sample. It's read only."
+When you can ask the agent but not test it, the item says so and names what to ask the owner for.
+
+<ProductScreen id="permissions-no-access" />
 
 Optional, for better suggestions:
 

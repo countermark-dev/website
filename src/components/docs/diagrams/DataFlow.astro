@@ -1,0 +1,27 @@
+---
+// What stays in the customer's tenant and what reaches Countermark's
+// service, from the permissions page, the FAQ and src/data/facts.ts.
+import Flow from '../Flow.astro';
+import { facts } from '../../../data/facts';
+const steps = [
+  {
+    head: 'Stays in your tenant', tone: 'ok' as const, next: 'Only this leaves',
+    list: ['Your data, agents and semantic models', 'Questions and answers', 'Results and run history, in cm_lakehouse', 'The runs, on your capacity, as you', 'Teams alerts, sent straight from your workspace'],
+  },
+  {
+    head: "Reaches Countermark's service", tone: 'info' as const,
+    list: ['Your tenant ID and plan', 'A count of active checks, with a fingerprint of each, not its content', 'Versions and error codes', 'Support tickets you write', `Alert emails, with ${facts.alerts.short}`, 'If you turn on sharing: scores for your partner'],
+  },
+];
+---
+<Flow
+  id="data-flow"
+  title="What stays in your tenant, and what reaches Countermark's service"
+  desc="Your data, questions, answers, results and runs stay in your tenant. Only your tenant ID and plan, a count of checks with fingerprints, versions and error codes, support tickets, alert emails and, if you turn it on, shared scores reach Countermark's service."
+  steps={steps}
+  ordered={false}
+  alt={[
+    'Stays in your tenant: your data, agents and models, questions and answers, results and history, the runs, and Teams alerts.',
+    "Reaches Countermark's service: your tenant ID and plan, a count of checks with a fingerprint of each, versions and error codes, support tickets, alert emails, and shared scores if you turn sharing on.",
+  ]}
+/>

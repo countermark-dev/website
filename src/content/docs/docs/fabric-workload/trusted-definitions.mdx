@@ -3,6 +3,7 @@ title: Trusted definitions
 description: Where each trusted definition in an Agent check comes from, how sure Countermark is of it, and how your team confirms, edits, adds or skips a measure.
 kind: how-to
 ---
+import ProductScreen from '../../../../components/docs/ProductScreen.astro';
 
 A trusted definition is what an answer is scored against: a measure in a semantic model, a SQL or KQL query, or a value you enter. Countermark works out the right answer to each question from it, then compares the agent's answer.
 
@@ -17,6 +18,8 @@ A semantic model already holds its measures' definitions, so on a model there's 
 | Suggested from query history | Your team's past queries work it out this way | Medium |
 | Suggested | The table's columns only | Low, or Medium when one query answers it |
 
+<ProductScreen id="trusted-labels" />
+
 Answers on High and Medium definitions count toward the score. Answers on Low ones are shown but not counted, and the Overview says how many there were. Key columns are never proposed as measures.
 
 ## Confirm, edit or skip
@@ -24,9 +27,11 @@ Answers on High and Medium definitions count toward the score. Answers on Low on
 On each row of the Measures page:
 
 - **Confirm** keeps the definition as it is, under your name and today's date.
-- **Edit** opens the expression, table, date column and rows to leave out. **Check and save** runs it once, read-only, in cm_runner (usually 1 to 3 minutes) and saves it only if it returns a number.
+- **Edit** opens the definition. **Check and save** runs it once, read-only, in cm_runner (usually 1 to 3 minutes) and saves it only if it returns a number.
 - **Skip** leaves the measure out of every run until you bring it back.
 - **Confirm all suggested** confirms every suggestion at once.
+
+<ProductScreen id="trusted-edit" />
 
 The page, the run results and the sign-off report say who confirmed each definition and when, and how much of the score rests on confirmed ones, like "20 of 20 questions use definitions your team confirmed". A confirmed definition stays yours when you run Find measures again.
 

@@ -3,18 +3,25 @@ title: Countermark for Fabric FAQ
 description: Short answers about Countermark for Fabric, from the trial and what counts as a check to data, permissions, billing and partners.
 kind: reference
 ---
+import { facts } from '../../../../data/facts';
+import DataFlow from '../../../../components/docs/diagrams/DataFlow.astro';
+import OfflineFlow from '../../../../components/docs/diagrams/OfflineFlow.astro';
 
 ## Does my data leave my organization?
 
-No. Every run happens on your capacity, in your workspace, as you. Questions, answers and results are written only to cm_lakehouse. What reaches Countermark's service: {{facts.reachesUs}} Alert emails carry {{facts.alerts.short}}. See [Privacy](/privacy).
+No. Every run happens on your capacity, in your workspace, as you. Questions, answers and results are written only to cm_lakehouse. What reaches Countermark's service: {facts.reachesUs} Alert emails carry {facts.alerts.short}. See [Privacy](/privacy).
+
+<DataFlow />
 
 ## Where does Countermark's service run?
 
-On Azure. {{facts.regions.sentence}} Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
+On Azure. {facts.regions.sentence} Your questions, answers and results aren't there: they stay in your OneLake. See [Privacy](/privacy#fabric).
 
 ## What if Countermark's service is down?
 
-{{facts.offline.cache}} {{facts.offline.after}} Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
+{facts.offline.cache} {facts.offline.after} Backups, restore tests and recovery targets are on [Continuity and recovery](/fabric/continuity).
+
+<OfflineFlow />
 
 ## What if a partner manages our plan?
 
