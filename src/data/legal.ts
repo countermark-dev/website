@@ -72,7 +72,7 @@ const r = facts.regions;
 export const azureParts: [string, string, string][] = [
   ['Licence service', 'Azure Container Apps', r.licenceService],
   ['Account and console sites, and countermark.sh', 'Azure Static Web Apps', r.websites],
-  ['Licence database', 'Azure SQL Database', r.licenceDatabase],
+  ['Licence database', 'Azure SQL Database', `${r.licenceDatabase}, with geo-redundant backup copies in ${r.licenceDatabaseBackups}`],
   ["Licence signing key and the service's secrets", 'Azure Key Vault', r.keyVault],
   ['Logs and monitoring', 'Log Analytics and Application Insights', r.monitoring],
   ['Container images (no personal data)', 'Azure Container Registry', r.registry],

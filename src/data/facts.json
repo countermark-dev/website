@@ -111,11 +111,13 @@
     "licenceService": "West Europe",
     "websites": "West Europe",
     "licenceDatabase": "Sweden Central",
+    "licenceDatabaseBackups": "Sweden South",
     "keyVault": "UK South",
     "monitoring": "UK South",
     "registry": "UK South",
     "media": "West Europe",
-    "sentence": "The licence service and the websites run in West Europe, the licence database is in Sweden Central, and the Key Vault with the service's keys and secrets, the logs and monitoring, and the container registry are in UK South."
+    "database": "The licence database is in Sweden Central, with geo-redundant backup copies in Sweden South.",
+    "sentence": "The licence service and the websites run in West Europe. The licence database is in Sweden Central, with geo-redundant backup copies in Sweden South. The Key Vault with the service's keys and secrets, the logs and monitoring, and the container registry are in UK South."
   },
   "sla": {
     "target": "99.5%",
