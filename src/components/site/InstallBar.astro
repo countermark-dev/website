@@ -44,22 +44,22 @@ const variants = [
     position: fixed; z-index: 14; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom));
     transform: translateX(-50%); width: min(42rem, calc(100% - 2rem));
     display: flex; align-items: flex-start; gap: .4rem; padding: .7rem .6rem .7rem 1rem;
-    border-radius: 18px; background: var(--card); color: var(--ink); border: 1px solid var(--line2);
-    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45);
+    border-radius: 20px; background: var(--card); color: var(--ink); border: 2px solid var(--border);
+    box-shadow: var(--hard);
   }
   .ib[hidden], .ib-v[hidden] { display: none; }
   .ib-v { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
   .ib-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; padding-top: .3rem; }
   .ib-l { margin: 0; font-size: .9rem; font-weight: 600; }
-  .ib-more { font-size: .875rem; min-height: 24px; display: inline-flex; align-items: center; }
+  .ib-more { font-size: .875rem; font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
   .ib-cmd { padding: .3rem .3rem .3rem .9rem; border-radius: 12px; }
   .ib-cmd code { font-size: .85rem; }
   .ib-go { align-self: flex-start; }
   .ib-x {
     flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; background: var(--card); color: var(--ink); border: 2px solid var(--border);
   }
-  .ib-x:hover { background: var(--soft2); }
+  .ib-x:hover { background: var(--soft); }
   :global(:root[data-contrast='high']) .ib { border: 2px solid var(--ink); }
   /* Slides up a little when it first shows; with motion off it just appears
      (install-bar.ts adds .ib-anim only when motion is on). */

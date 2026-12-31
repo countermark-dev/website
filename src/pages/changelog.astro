@@ -1,6 +1,7 @@
 ---
 // Only real releases go here, in the words of CHANGELOG.md in the code repo.
 // The one exception is the next release, marked upcoming, with no date or link.
+import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
@@ -8,17 +9,42 @@ import { repoUrl } from '../site.config';
 import release from '../data/release.json';
 import platforms from '../data/platforms.json';
 const ga = platforms.stages.ga.name;
+// The months in the list, counted from the entries on this page.
+const self = readFileSync('src/pages/changelog.astro', 'utf8');
+const months: { name: string; count: number }[] = [];
+for (const m of self.matchAll(/<article class="rel"[^>]*data-month="([^"]+)"/g)) {
+  const last = months[months.length - 1];
+  if (last?.name === m[1]) last.count++; else months.push({ name: m[1], count: 1 });
+}
+const filters = [
+  { id: 'all', name: 'Everything' },
+  { id: 'new', name: 'New features' },
+  { id: 'breaking', name: 'Breaking changes' },
+  { id: 'fixes', name: 'Fixes' },
+];
 ---
 <Base title="Changelog · Countermark" description="Every Countermark release, in plain words.">
-<PageHero eyebrow="Changelog" title="What's new in each release." lede="Every Countermark release, newest first, in plain words." />
-<div class="wrap pbody prose">
+<PageHero art="calcheck" eyebrow="Changelog" title="What's new." lede={`Every release, newest first. You want ${release.version}.`}>
+<Fragment slot="links"><a href={`${repoUrl}/releases`}>All releases on GitHub</a></Fragment>
+</PageHero>
+<div class="wrap pbody clog">
+<aside class="cside" aria-label="Releases">
+{months.map((m) => <p class="cmonth"><strong>{m.name}</strong><span>{m.count} {m.count === 1 ? 'release' : 'releases'}</span></p>)}
+<div class="cfilters js-only" role="group" aria-label="Show">
+{filters.map((f, i) => <button type="button" data-show={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.name}</button>)}
+</div>
+<p class="sr" role="status" data-shown></p>
+</aside>
+<div class="clist prose">
 <p>The current version is {release.version}. Each release, with its files, checksums and signatures, is also on <a href={`${repoUrl}/releases`}>GitHub Releases</a>.</p>
 <div class="note"><Icon name="info" /><p>Each entry keeps the words used on the day it was released. Entries up to 0.2.2 say "tested live" for what is now called {ga}. <a href="/docs/release-stages">Release stages</a> defines each stage and lists every platform's current one.</p></div>
 
+<article class="rel" data-tags="new breaking changes" data-month="December 2026" aria-labelledby="v0.6.1">
 <h2 id="v0.6.1">0.6.1, December 23, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-breaking">Breaking</span><span class="tag t-changes">Changes</span></p>
 <p>KQL database sources of Fabric data agents, and a token for each source.</p>
 <h3>Breaking</h3>
-<ul>
+<ul class="breaking">
 <li>With <code>auth.method: token</code>, a config from 0.6.0 that sets only <code>token_env</code> no longer works against a Fabric lakehouse SQL endpoint or warehouse, SQL Server or Azure SQL, or Kusto. Add <code>sql_token_env</code> for SQL or <code>kusto_token_env</code> for Kusto. See <a href="/docs/sign-in">Sign in</a>.</li>
 </ul>
 <h3>Added</h3>
@@ -32,8 +58,11 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.6.1`}>v0.6.1 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new fixes changes" data-month="December 2026" aria-labelledby="v0.6.0">
 <h2 id="v0.6.0">0.6.0, December 23, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Trusted measure definitions for lakehouses, warehouses and KQL databases, token sign-in, and questions that read as English.</p>
 <h3>Added</h3>
 <ul>
@@ -55,8 +84,11 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.6.0`}>v0.6.0 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.5.2">
 <h2 id="v0.5.2">0.5.2, December 22, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>Discovery on Fabric lakehouse SQL endpoints and warehouses.</p>
 <h3>Fixed</h3>
 <ul>
@@ -64,8 +96,11 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.5.2`}>v0.5.2 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.5.1">
 <h2 id="v0.5.1">0.5.1, December 21, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>KQL on Fabric Eventhouse and on Log Analytics generally available after their live tests.</p>
 <h3>Fixed</h3>
 <ul>
@@ -76,11 +111,14 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.5.1`}>v0.5.1 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new breaking fixes changes" data-month="December 2026" aria-labelledby="v0.5.0">
 <h2 id="v0.5.0">0.5.0, December 21, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-breaking">Breaking</span><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Browser sign-in for KQL, and KQL on Azure Data Explorer generally available after its live test.</p>
 <h3>Breaking</h3>
-<ul>
+<ul class="breaking">
 <li>KQL with no <code>auth.method</code>, or <code>user</code>, used to sign in through the Azure CLI. It now signs in in the browser. To keep the Azure CLI, set <code>auth: {'{ method: azure-cli }'}</code> under <code>engine.kql</code>. <code>ci init</code> says so for KQL.</li>
 </ul>
 <h3>Added</h3>
@@ -98,8 +136,11 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.5.0`}>v0.5.0 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new changes" data-month="December 2026" aria-labelledby="v0.4.0">
 <h2 id="v0.4.0">0.4.0, December 20, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-changes">Changes</span></p>
 <p>Power BI report visuals and Databricks AI/BI dashboards as sources of truth, KQL in Public preview, questions from query history, phrasing checks and retail calendars.</p>
 <h3>Added</h3>
 <ul>
@@ -132,11 +173,14 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.4.0`}>v0.4.0 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new breaking fixes changes" data-month="December 2026" aria-labelledby="v0.3.0">
 <h2 id="v0.3.0">0.3.0, December 20, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-breaking">Breaking</span><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Discovery, in Public preview, the ambiguous outcome, <code>countermark verify</code> and the trust contract.</p>
 <h3>Breaking</h3>
-<ul>
+<ul class="breaking">
 <li>Exit codes are now fixed, and won't change without a major version: 0 passed, 1 a gate failed (the score, consistency, or an ambiguous answer with <code>--fail-on-ambiguous</code>) or <code>verify</code> found a change, 2 a problem in the config, the command or a permission, 3 can't reach or sign in to the platform or agent, 4 a bug in Countermark, 130 interrupted. Two of them moved: an interrupted run, or a no to "Go on?", now exits 130, the code shells expect after Ctrl+C. It was 4. Exit 4 now means a bug in Countermark. A failed sign-in now exits 3, with can't reach, instead of 2. If a script checks for 4 after Ctrl+C, change it to 130. See <a href="/docs/exit-codes">Exit codes</a>.</li>
 <li><code>doctor --json</code> is now an object: <code>{'{"schema": "countermark.doctor/1", "ok": true, "checks": [...]}'}</code>, with each check's <code>name</code>, <code>status</code> (ok, warn or fail), <code>detail</code>, <code>why</code>, <code>fix</code>, <code>command</code>, <code>note</code> and <code>code</code>. It was a bare list with capitalized keys.</li>
 </ul>
@@ -169,16 +213,22 @@ const ga = platforms.stages.ga.name;
 </ul>
 
 <p><a href={`${repoUrl}/releases/tag/v0.3.0`}>v0.3.0 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.2.18">
 <h2 id="v0.2.18">0.2.18, December 19, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>A fix for replies with digits from other scripts.</p>
 <h3>Fixed</h3>
 <ul>
 <li>A run no longer hangs when an agent's reply has a digit from a script other than Latin, like ٣ or ߇. Countermark doesn't read such digits as numbers, and reading the reply stopped moving past them, so the run never finished. They're now skipped, and numbers after them are read as before. A fuzz test covers number reading from now on.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.18`}>v0.2.18 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new" data-month="December 2026" aria-labelledby="v0.2.17">
 <h2 id="v0.2.17">0.2.17, December 19, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span></p>
 <p>BigQuery, in Public preview.</p>
 <h3>Added</h3>
 <ul>
@@ -186,48 +236,66 @@ const ga = platforms.stages.ga.name;
 <li><code>auth.method: google</code>, for BigQuery.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.17`}>v0.2.17 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="changes" data-month="December 2026" aria-labelledby="v0.2.16">
 <h2 id="v0.2.16">0.2.16, December 19, 2026</h2>
+<p class="tags"><span class="tag t-changes">Changes</span></p>
 <p>Postgres is Generally available.</p>
 <h3>Changed</h3>
 <ul>
 <li>Postgres is now Generally available, from Public preview, after a live test: an HTTP agent on gpt-4.1-nano over an Azure Database for PostgreSQL server with 10,943 orders, signed in with Microsoft Entra through the Azure CLI, with right answers from 4 measures. The released 0.2.15 was checked against the same server. Limits: you list the measures by hand, and without them it asks about the tables (grade C). Microsoft Entra sign-in works with the Azure CLI, a service principal or env. It only reads.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.16`}>v0.2.16 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new" data-month="December 2026" aria-labelledby="v0.2.15">
 <h2 id="v0.2.15">0.2.15, December 19, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span></p>
 <p>Postgres, in Public preview.</p>
 <h3>Added</h3>
 <ul>
 <li>Postgres as a source of right answers, in Public preview: <code>engine: postgres</code> with a host, a database and a sign-in (a password in an environment variable, or Microsoft Entra for Azure Database for PostgreSQL). List measures for scored answers, grade A, or leave them out for table mode, grade C. Every query is one SELECT, checked before it's sent, and runs in a read-only transaction that is rolled back, on a read-only session. <code>doctor</code> checks the sign-in, the connection, each measure's table and columns, and runs a test query. See <a href="/docs/postgres">Postgres</a>.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.15`}>v0.2.15 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="changes" data-month="December 2026" aria-labelledby="v0.2.14">
 <h2 id="v0.2.14">0.2.14, December 19, 2026</h2>
+<p class="tags"><span class="tag t-changes">Changes</span></p>
 <p>CSV, Parquet and Excel files are Generally available.</p>
 <h3>Changed</h3>
 <ul>
 <li>CSV, Parquet and Excel files are now Generally available, from Public preview, after a live test: an HTTP agent on gpt-4.1-nano over a CSV file with 10,943 orders, with right answers from 4 measures, read with the DuckDB command line. The released 0.2.13 was checked against the same file. Limits: it needs the DuckDB command line, version 1.2 or later, and its excel extension for Excel files. You list the measures by hand, and without them it asks about the tables (grade C). It only reads.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.14`}>v0.2.14 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new" data-month="December 2026" aria-labelledby="v0.2.13">
 <h2 id="v0.2.13">0.2.13, December 19, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span></p>
 <p>CSV, Parquet and Excel files, in Public preview.</p>
 <h3>Added</h3>
 <ul>
 <li>CSV, Parquet and Excel files as a source of right answers, in Public preview: <code>engine: files</code> with a name and a file (or a glob) for each table under <code>tables:</code>. Countermark reads them with the DuckDB command line when it's on PATH, so the countermark binary stays one file with nothing to install. Excel files need DuckDB's excel extension: run <code>duckdb -c "INSTALL excel"</code> once. List measures for scored answers, grade A, or leave them out for table mode, grade C. Before each query, DuckDB is limited to the folders of the files listed and that setting is locked, and every query is one SELECT, checked before it's sent. <code>doctor</code> checks DuckDB, reads each file, checks each measure's columns and runs a test query. See <a href="/docs/files">CSV, Parquet and Excel files</a>.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.13`}>v0.2.13 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="changes" data-month="December 2026" aria-labelledby="v0.2.12">
 <h2 id="v0.2.12">0.2.12, December 19, 2026</h2>
+<p class="tags"><span class="tag t-changes">Changes</span></p>
 <p>SQL Server and Azure SQL are Generally available.</p>
 <h3>Changed</h3>
 <ul>
 <li>SQL Server and Azure SQL are now Generally available, from Public preview, after a live test: an HTTP agent on gpt-4.1-nano over an Azure SQL database with 10,943 orders, signed in with Microsoft Entra through the Azure CLI, with right answers from 4 measures. The released 0.2.11 was checked against the same database. Limits: you list the measures by hand, and without them it asks about the tables (grade C). It only reads.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.12`}>v0.2.12 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new changes" data-month="December 2026" aria-labelledby="v0.2.11">
 <h2 id="v0.2.11">0.2.11, December 19, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-changes">Changes</span></p>
 <p>SQL Server and Azure SQL, in Public preview.</p>
 <h3>Added</h3>
 <ul>
@@ -239,24 +307,33 @@ const ga = platforms.stages.ga.name;
 <li>gen words two more kinds of filter the way people say them: "for the Partner channel", not "for Partner", and "for Non-Member customers", not "for customer types that weren't Member". Found in the SQL Server live test.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.11`}>v0.2.11 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.2.10">
 <h2 id="v0.2.10">0.2.10, December 18, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>Questions from gen read the way people ask them, on every platform.</p>
 <h3>Fixed</h3>
 <ul>
 <li>gen words questions the way people ask them, on every platform. Counts with a filter read "How many orders were there in France in 2025?", and "How many units did we sell in Germany in 2025?" for sold measures. Plural measures take "were": "What were cancellations in CA in 2025?". A measure that already names a place, like "cancellations in Mexico", gets no second place. A dimension with two values like "Quick Buy" and "Not Quick Buy" reads "for Quick Buy transactions" and "for transactions that weren't Quick Buy". Found in the dbt live test.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.10`}>v0.2.10 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="changes" data-month="December 2026" aria-labelledby="v0.2.9">
 <h2 id="v0.2.9">0.2.9, December 18, 2026</h2>
+<p class="tags"><span class="tag t-changes">Changes</span></p>
 <p>dbt is Generally available.</p>
 <h3>Changed</h3>
 <ul>
 <li>dbt (MetricFlow) is now Generally available, from Public preview, after a live test: an HTTP agent over the MetricFlow sample project on DuckDB, with right answers from <code>mf query</code>. Limits: it uses the MetricFlow CLI (<code>mf query</code>) locally, it was tested on DuckDB only, it only reads, and questions cover full years, last quarter and last month.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.9`}>v0.2.9 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes changes" data-month="December 2026" aria-labelledby="v0.2.8">
 <h2 id="v0.2.8">0.2.8, December 18, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Foundry hosted agents are Generally available, and dbt questions read the way people ask them.</p>
 <h3>Changed</h3>
 <ul>
@@ -268,8 +345,11 @@ const ga = platforms.stages.ga.name;
 <li>dbt: questions are worded from each metric's label and use plain dimension names, so they read "What was revenue in the US in 2024?" and not "revenue usd" or "customer__customer_country". Dimensions that hold only true and false are left out, so there are no more questions like "for False". Found in the dbt live test.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.8`}>v0.2.8 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new changes" data-month="December 2026" aria-labelledby="v0.2.7">
 <h2 id="v0.2.7">0.2.7, December 18, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-changes">Changes</span></p>
 <p><code>countermark ci init</code> writes a CI workflow, <code>doctor --ci</code> checks a setup can run with nobody there, and dbt MetricFlow metrics are a source of right answers, in Public preview.</p>
 <h3>Added</h3>
 <ul>
@@ -283,8 +363,11 @@ const ga = platforms.stages.ga.name;
 <li>Usage data says whether a run is in CI from more CI services (GitHub Actions, Azure Pipelines, GitLab, Buildkite, CircleCI, Jenkins and others), not only from <code>CI</code>. It also sends <code>internal</code>, true when <code>COUNTERMARK_INTERNAL=1</code>, which the Countermark team sets on its own runs so they're left out of the numbers. Nothing else is added.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.7`}>v0.2.7 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.2.6">
 <h2 id="v0.2.6">0.2.6, December 17, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>Foundry hosted agents answer again, and <code>init</code> keeps the Power BI workspace for a Foundry agent.</p>
 <h3>Fixed</h3>
 <ul>
@@ -292,8 +375,11 @@ const ga = platforms.stages.ga.name;
 <li><code>init --agent foundry:&lt;name&gt; --endpoint &lt;url&gt; --engine powerbi --workspace &lt;name&gt;</code> now writes the workspace under <code>engine.powerbi</code>. Before, it was dropped.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.6`}>v0.2.6 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes changes" data-month="December 2026" aria-labelledby="v0.2.5">
 <h2 id="v0.2.5">0.2.5, December 17, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>HTTP and MCP agents are Generally available, countermark.exe carries Windows version information, <code>run --resume</code> keeps <code>--repeat</code>, and Genie test conversations are deleted even when a run is throttled.</p>
 <h3>Changed</h3>
 <ul>
@@ -306,8 +392,11 @@ const ga = platforms.stages.ga.name;
 <li>A Databricks run could leave a test conversation in the Genie space and say "1 test conversation couldn't be deleted". A run asks Genie near its rate limit, and a delete that was throttled had only 15 seconds to get through. Deletes now wait up to 2 minutes for their turn, any that still fail are tried again at the end of the run, and the warning says what Databricks answered. Found in the Databricks live test, where each run left one.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.5`}>v0.2.5 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.2.4">
 <h2 id="v0.2.4">0.2.4, December 16, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>HTTP and MCP agents now work with <code>engine: databricks</code>, a wrong answer is called rounding only when it is the right one rounded, and <code>init</code> says what its config still needs.</p>
 <h3>Fixed</h3>
 <ul>
@@ -316,8 +405,11 @@ const ga = platforms.stages.ga.name;
 <li><code>init</code> for an HTTP, MCP or Foundry agent with a real data platform, like <code>--engine databricks</code>, wrote countermark.yaml and said "Next: countermark doctor", though the file still lacked what that platform needs, like its sources or SQL warehouse. It now says what's missing and how to set it, the same way <code>doctor</code> does. Found in the HTTP live test.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.4`}>v0.2.4 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes changes" data-month="December 2026" aria-labelledby="v0.2.3">
 <h2 id="v0.2.3">0.2.3, December 15, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Every command's help shows examples, every error says why and how to fix it, and sign-out works on machines with no keychain.</p>
 <h3>Changed</h3>
 <ul>
@@ -332,8 +424,11 @@ const ga = platforms.stages.ga.name;
 <li>On a Linux machine with no keychain service, like a server, a container or a CI runner, <code>countermark auth signout</code> deleted the saved sign-ins but then failed with exit code 2, because it couldn't reach the keychain to delete their key. It now finishes and says so: without the saved sign-ins, that key opens nothing. Found by running the uninstall steps from the docs in an Ubuntu container.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.3`}>v0.2.3 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes changes" data-month="December 2026" aria-labelledby="v0.2.2">
 <h2 id="v0.2.2">0.2.2, December 15, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Databricks Genie is tested live, Fabric runs say what they cost, and two fixes found in the Genie live test.</p>
 <h3>Changed</h3>
 <ul>
@@ -347,16 +442,22 @@ const ga = platforms.stages.ga.name;
 <li>In a narrow terminal, a long line in <code>run</code>'s live view, like a failed answer with its expected value, wrapped onto a second row, and each redraw then left old progress lines stacked on screen. Every live line is now cut to the terminal's width, and the note before the first answer goes on two lines when it doesn't fit on one.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.2`}>v0.2.2 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="fixes" data-month="December 2026" aria-labelledby="v0.2.1">
 <h2 id="v0.2.1">0.2.1, December 14, 2026</h2>
+<p class="tags"><span class="tag t-fixes">Fixes</span></p>
 <p>A Fabric data agent's one-off server errors are now asked again, so they no longer end a run unfinished.</p>
 <h3>Fixed</h3>
 <ul>
 <li>A Fabric data agent that answered HTTP 500, 502, 503, 429 or 408 had that question given up at once, so a one-off server error left the run unfinished. Those are now asked again, like any other agent's, with the usual waits. In a live run, one question of 20 got HTTP 500 "The server was unable to complete your request due to an internal error".</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.1`}>v0.2.1 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new fixes changes" data-month="December 2026" aria-labelledby="v0.2.0">
 <h2 id="v0.2.0">0.2.0, December 14, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-fixes">Fixes</span><span class="tag t-changes">Changes</span></p>
 <p>Repeated runs with a flip rate, a gate on consistency, Fabric data agents tested live, and a new cause for an agent that can't reach its data.</p>
 <h3>Added</h3>
 <ul>
@@ -390,8 +491,11 @@ const ga = platforms.stages.ga.name;
 <li>"Agent can't access the data" missed replies that said the data "isn't accessible", or asked "Please grant access". Those now count as not answered too. A reply that says only that the query failed stays unclear, since that can be any error.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.2.0`}>v0.2.0 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="new fixes" data-month="December 2026" aria-labelledby="v0.1.1">
 <h2 id="v0.1.1">0.1.1, December 13, 2026</h2>
+<p class="tags"><span class="tag t-new">New</span><span class="tag t-fixes">Fixes</span></p>
 <p>Fixes from a first-run audit, and sign-in for personal Microsoft accounts.</p>
 <h3>Added</h3>
 <ul>
@@ -416,7 +520,9 @@ const ga = platforms.stages.ga.name;
 <li>Network errors now say what went wrong and how to fix it, instead of a raw Go error: nothing listening at the address, a host that doesn't exist, http where https was expected, a certificate this machine doesn't trust (often a company proxy), a web page where JSON was expected, or an answer that can't be read. This covers doctor and run for every platform.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.1.1`}>v0.1.1 on GitHub</a></p>
+</article>
 
+<article class="rel" data-tags="" data-month="December 2026" aria-labelledby="v0.1.0">
 <h2 id="v0.1.0">0.1.0, December 12, 2026</h2>
 <p>First public release.</p>
 <ul>
@@ -432,5 +538,35 @@ const ga = platforms.stages.ga.name;
 <li>Every release has a checksums file, an SBOM for each archive, and a cosign signature.</li>
 </ul>
 <p><a href={`${repoUrl}/releases/tag/v0.1.0`}>v0.1.0 on GitHub</a></p>
+</article>
 </div>
+</div>
+<style>
+  .clog { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem 4rem; padding-bottom: 6rem; }
+  .cside { position: sticky; top: 6rem; align-self: start; }
+  .cmonth { margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: .2rem; }
+  .cmonth strong { font: 800 1.6rem/1.1 var(--display); letter-spacing: -.03em; }
+  .cmonth span { color: var(--muted); }
+  .cfilters { flex-direction: column; gap: .5rem; align-items: stretch; }
+  .js .cfilters.js-only { display: flex; }
+  .cfilters button { min-height: 44px; padding: 0 1rem; text-align: left; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .cfilters button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .clist { max-width: 47rem; }
+  .clist :global(.rel) { margin-top: 2.5rem; padding: 2rem; border: 2px solid var(--border); border-radius: 24px; background: var(--card); scroll-margin-top: 6rem; }
+  .clist :global(.rel:first-of-type) { box-shadow: var(--hard); }
+  .clist :global(.rel[hidden]) { display: none; }
+  .clist :global(.rel h2) { margin: 0; font-size: 1.9rem; }
+  .clist :global(.rel h3) { margin: 1.6rem 0 .4rem; font-size: 1.1rem; }
+  .clist :global(.rel ul.breaking) { border: 2px solid var(--wrong); border-radius: 16px; padding: 1rem 1rem 1rem 2.2rem; background: var(--wrongTint); }
+  .clist :global(.rel > p:last-child) { margin: 1.4rem 0 0; font-weight: 600; }
+  .clist :global(.tags) { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 0; }
+  .clist :global(.tag) { font: 600 .8rem/1 var(--mono); padding: .4em .6em; border-radius: 6px; background: var(--soft); color: var(--ink2); }
+  .clist :global(.t-new) { background: var(--mint); color: var(--green); }
+  .clist :global(.t-breaking) { background: var(--wrongTint); color: var(--wrong); }
+  @media (max-width: 900px) { .clog { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .cside { position: static; } .cfilters { flex-direction: row !important; flex-wrap: wrap; } .clist :global(.rel) { padding: 1.25rem; border-radius: 20px; } }
+</style>
+<script>
+  import { changelogFilters } from '../scripts/changelog';
+  changelogFilters();
+</script>
 </Base>

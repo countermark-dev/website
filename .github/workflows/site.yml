@@ -97,35 +97,59 @@ jobs:
           out: ${{ runner.temp }}/cli
           binary: ${{ runner.temp }}/countermark
           wasm: public/demo
-      - run: npm run build
+      - id: build
+        run: npm run build
+      # The built site, kept at once so a failing check can still be looked at.
+      - name: Keep the built site for review
+        if: steps.build.outcome == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-review
+          path: dist
+          include-hidden-files: true
+          retention-days: 3
+      - name: Every page keeps its address, title, description, canonical link, anchor ids, frozen headings and Markdown (scripts/page-baseline.json)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/page-baseline.mjs check dist scripts/page-baseline.json
       - name: Page views leave out automated agents
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test scripts/test-agents.mjs
       - name: Words and em dashes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-copy.mjs
       - name: Placeholders, claims, dead links and addresses, private details, sharing tags
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-site.mjs
       - name: No unfinished copy (To be set, TBD, TODO, coming soon, not yet, planned, placeholder and the rest), no todo class
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-placeholders.mjs
       - name: Shared facts (prices, reply times, regions, the 7 days, alerts, availability, status page) come from src/data/facts.ts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-facts.mjs
       - name: Release stages match src/data/platforms.json on every page and in the CLI README
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-stages.mjs
       - name: Every command, flag, config key and output on the site, against the CLI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-snippets.mjs "$RUNNER_TEMP/countermark"
       - name: Firefox and WebKit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npx playwright-core install --with-deps firefox webkit
-      - name: Every page in Chromium, Firefox and WebKit, from 320 to 1400 pixels, by keyboard and without JavaScript
+      - name: Every page in Chromium, Firefox and WebKit, from 320 to 1440 pixels, by keyboard and without JavaScript
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/check-pages.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
-      - name: Lighthouse, 95 or more in every category
+      - name: Lighthouse, on a phone (95 or more on the four main pages)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npx lhci autorun --config=lighthouserc.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Lighthouse scores
-        if: always()
+        if: always() && steps.build.outcome == 'success'
         run: node scripts/lighthouse-summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Links, inside the site and out
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"

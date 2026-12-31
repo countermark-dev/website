@@ -3,10 +3,9 @@
    tokens.css, so light, dark and high contrast all work. See
    docs/site-redesign.md. */
 
-.pp-hero { padding-top: 3rem; }
-.pp-hero .lede { font-size: 1.15rem; }
+.pp-hero .lede { font-size: 1.2rem; }
 .pp-hero .row { margin-top: 1.6rem; }
-.pp-hero .shot { margin-top: 2.6rem; }
+.pp-hero .shot { margin-top: 3rem; }
 .pp-hero .soon { margin: 1rem 0 0; }
 
 .pp-sec { margin-top: 6rem; }
@@ -32,7 +31,7 @@
 .dg-head { fill: var(--muted); }
 
 .pp-steps { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); counter-reset: step; }
-.pp-steps > li { counter-increment: step; border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.2rem 1.3rem; }
+.pp-steps > li { counter-increment: step; border-radius: 20px; background: var(--card); border: 2px solid var(--border); padding: 1.2rem 1.3rem; }
 .pp-steps > li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 700; font-size: .9rem; }
 .pp-steps h3 { margin: .8rem 0 .35rem; font-size: 1.05rem; letter-spacing: -.01em; }
 .pp-steps p { margin: 0; color: var(--muted); }
@@ -63,7 +62,7 @@
 .pp-band .facts p { color: var(--muted); }
 
 /* Expandable sections and the FAQ: native <details>, keyboard and no-JS friendly. */
-.pp-more, .pp-faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.pp-more, .pp-faq details { border: 2px solid var(--border); border-radius: 18px; background: var(--card); }
 .pp-more { margin-top: 1.4rem; }
 .pp-more > summary, .pp-faq summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -83,7 +82,7 @@
 .pp-faq .a p + p { margin-top: .6rem; }
 
 /* Tables inside the expandable section. */
-.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.tablewrap { overflow-x: auto; }
 .tablewrap + .small, .tablewrap + p { margin-top: .8rem; }
 .pp-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .pp-table th, .pp-table td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
@@ -97,7 +96,7 @@
 
 /* Plan cards. */
 .pp-plans { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
-.pp-plans > li { position: relative; display: flex; flex-direction: column; border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 1.4rem; }
+.pp-plans > li { position: relative; display: flex; flex-direction: column; border-radius: 22px; background: var(--card); border: 2px solid var(--border); padding: 1.4rem; }
 .pp-plans > li.popular { border: 2px solid var(--ink); }
 .pp-plans h3 { margin: 0; font-size: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .pp-plans .price { margin: .5rem 0 0; font-weight: 600; color: var(--ink); font-size: 1.05rem; }
@@ -105,14 +104,14 @@
 .pp-plans ul li + li { margin-top: .3rem; }
 .pp-plans .badge.pop { background: var(--ink); color: var(--bg); }
 .pp-fine { margin-top: 1.4rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-.pp-fine > div { border-radius: 18px; border: 1px solid var(--line); padding: 1.2rem 1.4rem; }
+.pp-fine > div { border-radius: 20px; border: 2px solid var(--border); padding: 1.2rem 1.4rem; }
 .pp-fine h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
 .pp-fine ul { margin: 0; padding-left: 1.1rem; color: var(--ink2); }
 .pp-fine li + li { margin-top: .3rem; }
 .pp-fine p { margin: 0; color: var(--ink2); }
 
 /* Closing call to action. */
-.pp-cta { margin-top: 6rem; padding: 3rem clamp(1.2rem, 4vw, 3rem); border-radius: 24px; border: 1px solid var(--line); background: var(--card); text-align: center; }
+.pp-cta { margin-top: 6rem; padding: 3rem clamp(1.2rem, 4vw, 3rem); border-radius: 24px; border: 2px solid var(--border); background: var(--card); box-shadow: var(--hard); text-align: center; }
 .pp-cta h2 { margin: 0 auto; font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -.03em; line-height: 1.12; max-width: 18em; }
 .pp-cta p { margin: .8rem auto 0; max-width: 34rem; color: var(--muted); font-size: 1.05rem; }
 .pp-cta .row { justify-content: center; margin-top: 1.6rem; }

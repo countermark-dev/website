@@ -4,14 +4,16 @@
 //
 // Chromium, every page:
 // - axe finds no problems (WCAG 2.2 A and AA, and best practices), at 390
-//   pixels in the dark theme and at 1400 in the light one;
+//   pixels in the dark theme and at 1440 in the light one, and one page of
+//   each type also at 390 light and 1440 dark;
+// - buttons and fields are at least 44 pixels each way, menu links 24;
 // - every element Tab reaches shows a visible focus ring;
 // - every image has alt text; no cookies; nothing loaded from another site;
 // - with reduced motion, nothing moves: no running animation, and two
 //   screenshots a moment apart are the same;
 // - what the page weighs (page-budget.json sets the landing page's limit);
 // - without JavaScript: no sideways scroll, and every section can be seen.
-// Chromium, Firefox and WebKit, every page, at 320, 390, 768 and 1400 pixels,
+// Chromium, Firefox and WebKit, every page, at 320, 390, 768, 1024 and 1440 pixels,
 // and Chromium at 200% and 400% zoom: no script errors, no sideways scroll,
 // no text cut off.
 // Then, in all three browsers, the visitor journeys, with the keyboard only:
@@ -24,7 +26,9 @@
 // screens the menu and "On this page" stay in place while the page scrolls,
 // each scrolls on its own, the menu shows the current page, "On this page"
 // marks the section being read, focus in the menu shows, and nothing shifts;
-// on phones the menu stays behind its button. The browser demo loads only when Run is pressed, and is 5 MB or less
+// on phones the menu stays behind its button. The redesign's parts: the
+// install tabs, the results tiles, the platform rows, the docs menu groups
+// and, in Chromium, the clip's switch to 100 and the pause button. The browser demo loads only when Run is pressed, and is 5 MB or less
 // gzipped.
 //
 // Pages are served with the headers in dist/staticwebapp.config.json, the
@@ -203,7 +207,7 @@ async function full(browser, base, page, width, scheme) {
   );
   for (const v of result.violations) fail(at, `axe ${v.id} (${v.impact}): ${v.help}. ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
 
-  if (width === 1400) {
+  if (width === 1440 && scheme === 'light') {
     // Reduced motion: scroll through so anything that starts on view starts,
     // then nothing may be running.
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });
@@ -217,6 +221,21 @@ async function full(browser, base, page, width, scheme) {
     await Promise.all(bodies);
     weights.push({ page, bytes, packed });
   }
+
+  // Touch targets: buttons, menu buttons and fields at least 44 by 44 pixels;
+  // links in menus at least 24 (WCAG 2.2 AA). Links inside text are exempt.
+  const small = await p.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('button, summary, input:not([type=radio]):not([type=checkbox]), select, nav a, .textlinks a')) {
+      if (el.closest('.sr, .sr-only, [hidden], details:not([open]) > :not(summary)') || el.matches('.skip, .sl-skip-link, .sl-anchor-link')) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+      const need = el.matches('a') ? 24 : 44;
+      if (Math.min(r.width, r.height) < need - 0.5) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+    }
+    return out.slice(0, 3);
+  });
+  for (const t of small) fail(at, `touch target too small: ${t}`);
 
   // Keyboard: Tab through the page; each stop must show a focus ring.
   const seen = new Set();
@@ -425,7 +444,7 @@ async function a11yPanel(browser, name, base) {
     await p.goto(base + page, { waitUntil: 'load' });
     const at = `the accessibility panel on ${page} in ${name}`;
     const start = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor }));
-    if (start.theme !== 'light' || start.bg !== 'rgb(251, 251, 252)') fail(at, `a browser in dark mode doesn't open light (data-theme ${start.theme}, background ${start.bg})`);
+    if (start.theme !== 'light' || start.bg !== 'rgb(251, 250, 247)') fail(at, `a browser in dark mode doesn't open light (data-theme ${start.theme}, background ${start.bg})`);
     let reached = false;
     if (name === 'webkit') reached = await p.evaluate(() => { const b = document.querySelector('.a11y-fab'); b?.focus(); return document.activeElement === b; });
     for (let i = 0; !reached && i < 400; i++) {
@@ -510,6 +529,113 @@ async function axePanel(browser, base, page, prefs, open) {
   await context.close();
 }
 
+// One page of each type, also checked with axe in light at 390 and dark at
+// 1440 (every page gets dark at 390 and light at 1440).
+const typePages = ['/', '/platforms', '/fabric', '/docs', '/docs/quickstart', '/changelog', '/security', '/download', '/404.html'];
+
+// The redesign's moving parts, in each browser.
+async function designParts(browser, name, base) {
+  const ctx = (o = {}) => browser.newContext({ viewport: { width: 1440, height: 900 }, ...o });
+  // Install tabs: the visitor's computer first, the others a press away.
+  {
+    const c = await ctx({ reducedMotion: 'reduce', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+    const p = await c.newPage();
+    await p.goto(base + '/', { waitUntil: 'load' });
+    const at = `install tabs on / in ${name}`;
+    const shown = () => p.evaluate(() => [...document.querySelectorAll('.endcmds li')].filter((li) => !li.hidden).map((li) => `${li.dataset.os}:${li.querySelector('code')?.textContent}`));
+    const a = await shown();
+    if (a.length !== 1 || !a[0].startsWith('windows:')) fail(at, `a Windows visitor sees ${a.join(', ') || 'nothing'}`);
+    else if (!a[0].includes('https://countermark.sh/install.ps1')) fail(at, `the Windows command has no https:// address: ${a[0]}`);
+    await p.click('.ostabs button[data-os=linux]');
+    const b = await shown();
+    if (b.length !== 1 || !b[0].startsWith('linux:') || !b[0].includes('https://countermark.sh/install')) fail(at, `after picking Linux it shows ${b.join(', ')}`);
+    if ((await p.getAttribute('.ostabs button[data-os=linux]', 'aria-pressed')) !== 'true') fail(at, "the Linux button doesn't show as picked");
+    await c.close();
+  }
+  // The results tiles: a tile shows its question, a cause shows its misses.
+  {
+    const c = await ctx({ reducedMotion: 'reduce' });
+    const p = await c.newPage();
+    await p.goto(base + '/', { waitUntil: 'load' });
+    const at = `results tiles on / in ${name}`;
+    const n = await p.locator('[data-tiles] button').count();
+    if (n !== 60) fail(at, `${n} tiles; the run asked 60 questions`);
+    await p.locator('[data-tiles] button').nth(0).click();
+    const q = await p.textContent('[data-d-q]');
+    if (q !== (await p.getAttribute('[data-tiles] button >> nth=0', 'data-q'))) fail(at, "picking the first tile doesn't show its question");
+    await p.click('[data-filter]');
+    const dim = await p.locator('[data-tiles] button.dim').count();
+    if (!dim) fail(at, 'a cause button dims nothing');
+    await c.close();
+  }
+  // Platform rows: an anchor link opens its row, and a row opens and closes.
+  {
+    const c = await ctx({ reducedMotion: 'reduce' });
+    const p = await c.newPage();
+    await p.goto(base + '/platforms#databricks', { waitUntil: 'load' });
+    const at = `platform rows in ${name}`;
+    const open = await p.evaluate(() => [...document.querySelectorAll('details.prow[open]')].map((d) => d.id));
+    if (open.join() !== 'databricks') fail(at, `/platforms#databricks opens ${open.join(', ') || 'nothing'}`);
+    await p.click('#foundry > summary');
+    if (!(await p.evaluate(() => document.getElementById('foundry').open))) fail(at, "a row doesn't open when pressed");
+    await p.focus('#foundry > summary');
+    await p.keyboard.press('Enter');
+    if (await p.evaluate(() => document.getElementById('foundry').open)) fail(at, "a row doesn't close with Enter");
+    await c.close();
+  }
+  // Docs menu: behind its button on a phone; on a wide screen the groups
+  // fold and the menu remembers the ones opened.
+  {
+    const c = await ctx({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+    const p = await c.newPage();
+    await p.goto(base + '/docs/quickstart', { waitUntil: 'load' });
+    const at = `docs menu in ${name}`;
+    if (await p.evaluate(() => document.getElementById('dmenu').open)) fail(at, 'the docs menu is open on a phone');
+    await p.click('#dmenu > summary');
+    const cur = await p.evaluate(() => { const a = document.querySelector('#dmenu a[aria-current=page]'); return !!a && a.getBoundingClientRect().height > 0; });
+    if (!cur) fail(at, "the phone docs menu doesn't show the current page");
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.goto(base + '/docs/quickstart', { waitUntil: 'load' });
+    const g = await p.evaluate(() => { const d = [...document.querySelectorAll('details.sgroup')].find((x) => !x.open); return d?.dataset.group ?? null; });
+    if (!g) fail(at, 'every docs menu group is already open');
+    else {
+      await p.click(`details.sgroup[data-group="${g}"] > summary`);
+      await p.reload({ waitUntil: 'load' });
+      if (!(await p.evaluate((g) => document.querySelector(`details.sgroup[data-group="${g}"]`)?.open, g))) fail(at, `the menu forgets that ${g} was opened`);
+    }
+    await c.close();
+  }
+  // The clip: it switches to 100 at the second the fixed run starts, and the
+  // pause button stops it and every animation. Chromium only: the test
+  // browsers of Firefox and WebKit can't play H.264.
+  if (name === 'chromium') {
+    const c = await ctx({ reducedMotion: 'no-preference' });
+    const p = await c.newPage();
+    await p.goto(base + '/', { waitUntil: 'load' });
+    const at = `the home clip in ${name}`;
+    const started = await p.waitForFunction(() => { const v = document.getElementById('hero-clip'); return v && !v.paused && v.readyState >= 2; }, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!started) fail(at, "the clip doesn't start by itself with motion on");
+    else {
+      const at2 = Number(await p.getAttribute('[data-hero-clip]', 'data-switch-at'));
+      await p.evaluate((t) => { document.getElementById('hero-clip').currentTime = t - 1; }, at2);
+      const before = await p.evaluate(() => document.querySelector('[data-stage-art]').hasAttribute('data-right'));
+      await p.waitForFunction((t) => document.getElementById('hero-clip').currentTime > t + 0.3, at2, { timeout: 10000 });
+      const after = await p.evaluate(() => document.querySelector('[data-stage-art]').hasAttribute('data-right'));
+      if (before || !after) fail(at, `the stamp doesn't turn to 100 at ${at2} s (before: ${before}, after: ${after})`);
+      await p.click('.vid .pause');
+      await p.waitForTimeout(200);
+      const st = await p.evaluate(() => ({ paused: document.getElementById('hero-clip').paused, page: document.documentElement.hasAttribute('data-paused'), running: document.getAnimations().filter((a) => a.playState === 'running').length, tool: getComputedStyle(document.querySelector('.hstamp .tool')).display }));
+      if (!st.paused || !st.page) fail(at, "the pause button doesn't stop the clip and the page");
+      if (st.running) fail(at, `${st.running} animations still run after pause`);
+      if (st.tool !== 'none') fail(at, 'the stamper still shows after pause');
+      await p.click('.vid .pause');
+      await p.waitForTimeout(300);
+      if (await p.evaluate(() => document.getElementById('hero-clip').paused)) fail(at, "play doesn't start the clip again");
+    }
+    await c.close();
+  }
+}
+
 const list = pages();
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -558,13 +684,14 @@ try {
       for (const page of list) {
         if (name === 'chromium') {
           await full(browser, base, page, 390, 'dark');
-          await full(browser, base, page, 1400, 'light');
-          for (const width of [320, 768]) await layout(browser, name, base, page, { width });
+          await full(browser, base, page, 1440, 'light');
+          if (typePages.includes(page)) { await full(browser, base, page, 390, 'light'); await full(browser, base, page, 1440, 'dark'); }
+          for (const width of [320, 768, 1024]) await layout(browser, name, base, page, { width });
           await layout(browser, name, base, page, { width: 640, scale: 2, zoom: '200%' });
           await layout(browser, name, base, page, { width: 320, scale: 4, zoom: '400%' });
           await noJs(browser, base, page);
         } else {
-          for (const width of [320, 390, 768, 1400]) await layout(browser, name, base, page, { width });
+          for (const width of [320, 390, 768, 1024, 1440]) await layout(browser, name, base, page, { width });
         }
       }
       for (const j of journeys) await journey(browser, name, base, j);
@@ -576,6 +703,7 @@ try {
         for (const page of list) await axePanel(browser, base, page, allOn, true);
         for (const prefs of settings) for (const page of settingPages) await axePanel(browser, base, page, prefs, false);
       }
+      await designParts(browser, name, base);
       await browserDemo(browser, name, base);
     } finally {
       await browser.close();

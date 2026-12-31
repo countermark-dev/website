@@ -28,9 +28,10 @@ export const paths = {
   user: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0', key: 'M14 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9.5 13.5L3 20v1h3l1-1v-2h2l1.5-1.5',
 };
 export const filled = { play: 'M7 4l13 8-13 8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z' };
-interface Props { name: keyof typeof paths | keyof typeof filled; size?: number; label?: string; class?: string; width?: number }
-const { name, size = 20, label, class: cls, width = 1.9 } = Astro.props;
+// duo: the drawing style, a mint copy of the shape set off behind the line.
+interface Props { name: keyof typeof paths | keyof typeof filled; size?: number; label?: string; class?: string; width?: number; duo?: boolean }
+const { name, size = 20, label, class: cls, width = 1.9, duo = false } = Astro.props;
 const fill = name in filled;
 const d = fill ? filled[name as keyof typeof filled] : paths[name as keyof typeof paths];
 ---
-<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} stroke-width={width} stroke-linecap="round" stroke-linejoin="round" focusable="false" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}><path d={d} /></svg>
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} stroke-width={width} stroke-linecap="round" stroke-linejoin="round" focusable="false" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}>{duo && !fill && <path d={d} class="duo" stroke="none" transform="translate(1.6 1.6)" />}<path d={d} /></svg>

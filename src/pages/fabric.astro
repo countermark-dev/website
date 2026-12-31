@@ -6,6 +6,7 @@
 // item's Connect screen. Every screen is real: the item's layout test
 // screens (example data, and captioned so), the email and Teams renders from console-api
 // docs/emails/screens, and one screen from a real Fabric tenant.
+import Art from '../components/art/Art.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Shot from '../components/site/Shot.astro';
@@ -105,7 +106,8 @@ const faq = [
 ];
 ---
 <Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. How it works, what stays in your organization, plans and the 7-day trial.">
-<header class="wrap pp-hero">
+<header class="pp-hero">
+<div class="ruled phero"><div class="wrap"><div class="ptext">
   <p class="eyebrow">Countermark for Fabric · Preview</p>
   <h1 class="h1">Test your Fabric data agents inside Fabric.</h1>
   <p class="lede">An Agent check asks your data agent real questions and scores every answer against your trusted definitions.</p>
@@ -116,6 +118,8 @@ const faq = [
     <a class="btn ghost" href="/docs/fabric-workload/">Read the docs</a>
   </div>
   {!marketplaceUrl && <p class="small soon">Countermark for Fabric is in Preview. The Preview list is an email to {email.support}; we write when you can add it.</p>}
+</div><div class="part"><Art name="layers" still size={170} /></div></div></div>
+<div class="wrap">
   <Shot
     light={overviewL}
     dark={overviewD}
@@ -125,6 +129,7 @@ const faq = [
     caption="Example data."
     alt="The Overview of an Agent check: a score of 91, above the pass mark of 90, with 74 answers passed and 7 failed, the share passed for each measure, and each failed answer with what the agent said, the right answer and why."
   />
+</div>
 </header>
 
 <div class="wrap">

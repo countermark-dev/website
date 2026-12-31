@@ -1,16 +1,17 @@
 // The short silent clips. Without this script each is a plain <video> with
 // the browser's own controls, which loads nothing until you press play.
 // With it:
-//   [data-hero-clip]   the home page loop: autoplay, muted, looping, no
-//                      controls, a small pause button in its corner (WCAG 2.2.2).
-//                      An inline script after it turns autoplay on only when
-//                      motion is allowed, so with motion off nothing downloads.
+//   [data-hero-clip]   the home page loop: muted, looping, no controls, the
+//                      page's pause button in its corner (WCAG 2.2.2). It
+//                      starts after the page has loaded, only when motion is
+//                      allowed, so with motion off nothing downloads.
 //   video[data-clip]   a docs page clip: plays muted while in view, keeps its
 //                      controls so readers can pause it.
 //   video[data-hover]  a platforms card: plays muted while hovered or focused.
 // With motion off (reduced motion, or the panel) none of them starts by
 // itself: the poster shows, and the reader can still press play.
 import { motionOff } from './prefs';
+import { paused } from './motion';
 
 /** Plays while at least half in view, unless motion is off or the reader paused it. */
 function whileInView(v: HTMLVideoElement, held: () => boolean, onShow = () => {}): void {
@@ -23,23 +24,34 @@ function whileInView(v: HTMLVideoElement, held: () => boolean, onShow = () => {}
 
 function heroClip(box: HTMLElement): void {
   const v = box.querySelector<HTMLVideoElement>('video');
-  const btn = box.querySelector<HTMLButtonElement>('[data-clip-toggle]');
-  if (!v || !btn) return;
+  if (!v) return;
   v.muted = true;
-  // Set once the reader presses pause, so scrolling back doesn't restart it.
-  let held = false;
-  const show = () => {
-    const on = !v.paused;
-    box.toggleAttribute('data-playing', on);
-    btn.setAttribute('aria-label', on ? 'Pause the clip' : 'Play the clip');
-  };
-  btn.addEventListener('click', () => {
-    if (v.paused) { held = false; v.play().catch(show); } else { held = true; v.pause(); }
-  });
+  // The page's pause button (data-global, motion.ts) stops the clip too, and
+  // its play starts it again. Scrolling away pauses it; scrolling back plays
+  // it only if nobody paused the page.
+  const held = () => paused(box);
+  const show = () => box.toggleAttribute('data-playing', !v.paused);
   for (const e of ['play', 'pause']) v.addEventListener(e, show);
-  whileInView(v, () => held, show);
-  // Turning motion off stops it; turning it back on doesn't start it.
-  document.addEventListener('cm:prefs', () => { if (motionOff() && !v.paused) { held = true; v.pause(); } });
+  // A press on Play is a choice to watch, so it plays even with motion off.
+  document.addEventListener('cm:pause', (e) => { if ((e as CustomEvent<boolean>).detail) v.pause(); else v.play().catch(show); });
+  document.addEventListener('cm:prefs', () => { if (motionOff() && !v.paused) v.pause(); });
+  // The robot and the stamp follow the clip: from the second the fixed run
+  // starts, they show 100 instead of 83 ([data-right] on the stage).
+  const stage = box.closest<HTMLElement>('[data-stage-art]');
+  const at = Number(box.dataset.switchAt);
+  if (stage && at) {
+    const sync = () => stage.toggleAttribute('data-right', v.currentTime >= at);
+    const rvfc = (v as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback;
+    if (rvfc) {
+      const tick = () => { sync(); rvfc.call(v, tick); };
+      rvfc.call(v, tick);
+    }
+    v.addEventListener('timeupdate', sync);
+    v.addEventListener('seeked', sync);
+  }
+  // Starts after the page has loaded, so the clip never holds up first view.
+  const go = () => whileInView(v, held, show);
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   show();
 }
 

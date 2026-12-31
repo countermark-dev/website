@@ -29,9 +29,11 @@ const installBar = (Astro.url.pathname.replace(/\/$/, '') || '/') !== '/download
     <Footer />
     <A11yPanel />
     <script>
-      import { pauseButtons } from '../scripts/motion';
+      import { pauseButtons, drawingsOnScreen, eyesFollow } from '../scripts/motion';
       import { clips } from '../scripts/clips';
       pauseButtons();
+      drawingsOnScreen();
+      eyesFollow();
       clips();
     </script>
   </body>

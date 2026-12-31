@@ -5,15 +5,21 @@
 import Stage from '../stage/Stage.astro';
 import { byId } from '../../data/platforms';
 import release from '../../data/release.json';
+import Art from '../art/Art.astro';
 const { entry, sidebar } = Astro.locals.starlightRoute;
 const inGroup = (e: any): boolean => (e.type === 'link' ? e.isCurrent : e.entries.some(inGroup));
 const group = sidebar.find((g) => g.type === 'group' && g.entries.some(inGroup));
 const p = entry.data.platform ? byId(entry.data.platform) : undefined;
 if (entry.data.platform && !p) throw new Error(`${entry.id}: unknown platform "${entry.data.platform}"`);
+// Guides (Get started and How-to guides) get one small still drawing by
+// the title, as the design draws Quickstart; reference pages get none.
+const guide = ['Get started', 'How-to guides'].includes(group?.label ?? '');
 const md = `/${entry.id.replace(/\/index$/, '')}.md`;
 ---
+<div class="dhead"><div>
 <p class="eyebrow">{group ? group.label : 'Docs'}</p>
 <h1 class="h1 dtitle" id="_top" tabindex="-1">{entry.data.title}</h1>
+</div>{guide && <Art name="plane" still size={84} />}</div>
 {entry.data.description && <p class="lede">{entry.data.description}</p>}
 <div class="pmeta">
   {p && <p class="pstage"><span class="small-label">Release stage</span> <Stage stage={p.stage} link long /></p>}

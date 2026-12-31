@@ -1,0 +1,40 @@
+---
+// The robot that holds up a verdict card. It draws both verdicts; the page
+// shows one with [data-right] on a parent (none: the cross, set: the tick),
+// or `verdict` fixes it. Its eyes follow the pointer through --ex and --ey
+// (src/scripts/motion.ts). Decoration only: hidden from screen readers.
+interface Props { size?: number; verdict?: 'right' | 'both'; class?: string }
+const { size = 196, verdict = 'both', class: cls = '' } = Astro.props;
+const h = Math.round((size * 200) / 230);
+---
+<svg class:list={['art robot', verdict, cls]} data-art viewBox="0 0 230 200" width={size} height={h} fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="loop a-arm">
+    <path d="M150 160q34 0 36-44" /><path d="M187 116V84" />
+    <rect x="158" y="28" width="64" height="60" rx="12" class="fill-warm" stroke="none" transform="translate(5 5)" />
+    <rect x="158" y="28" width="64" height="60" rx="12" class="fill-card" />
+    <g transform="translate(190 58)">
+      {verdict === 'both' && <g class="v-wrong"><path d="M-13 -13L13 13M13 -13L-13 13" class="s-wrong" style="stroke-width:8" /></g>}
+      <g class="v-right"><path d="M-15 1L-4 12 16 -11" class="s-green" style="stroke-width:8" /></g>
+    </g>
+  </g>
+  <path d="M62 200v-34a14 14 0 0 1 14-14h36a14 14 0 0 1 14 14v34" class="fill-card" /><path d="M82 174h24" class="s-green" />
+  <g class="loop a-nod">
+    <path d="M94 40V22" /><circle cx="94" cy="15" r="8" class="loop a-ping f-green" />
+    <rect x="30" y="40" width="128" height="98" rx="30" class="fill-mint" stroke="none" transform="translate(7 7)" />
+    <path d="M30 76h-8a6 6 0 0 0-6 6v16a6 6 0 0 0 6 6h8M158 76h8a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-8" class="fill-card" />
+    <rect x="30" y="40" width="128" height="98" rx="30" class="fill-card" />
+    <rect x="46" y="58" width="96" height="64" rx="20" class="screen" />
+    <g class="look"><g class="loop a-blink"><rect x="67" y="74" width="14" height="20" rx="7" class="eye" stroke="none" /><rect x="107" y="74" width="14" height="20" rx="7" class="eye" stroke="none" /></g></g>
+    {verdict === 'both' && <path d="M84 112h20" class="v-wrong mouth-flat" />}
+    <path d="M82 108q12 11 24 0" class="v-right mouth" />
+  </g>
+</svg>
+<style>
+  .robot .screen { fill: #16181D; stroke: var(--ink); }
+  .robot .eye { fill: #8FE0BC; }
+  .robot .mouth { stroke: #8FE0BC; }
+  .robot .mouth-flat { stroke: #FFFFFF; }
+  .robot.both .v-right { display: none; }
+  :global([data-right]) .robot.both .v-right { display: inline; }
+  :global([data-right]) .robot.both .v-wrong { display: none; }
+</style>
