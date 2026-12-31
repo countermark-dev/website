@@ -25,6 +25,8 @@
 //   api/src/lib/mail/messages.ts.
 // - Regions, the availability target, credits and the status page: the
 //   owner, 24 December 2026.
+// - The sent-email record (sentEmails): console api/src/lib/emailLog.ts and
+//   db/migrations/010_sent_emails.sql, 31 December 2026.
 import data from './facts.json' with { type: 'json' };
 
 export const facts = data;

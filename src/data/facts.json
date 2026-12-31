@@ -126,6 +126,11 @@
     "measured": "Our health checks measure it: an availability test requests https://api.countermark.sh/healthz from 3 Azure locations every 15 minutes.",
     "credits": "There are no service credits during the Preview. We review this at general availability."
   },
+  "sentEmails": {
+    "days": 90,
+    "kept": "when it was sent, the type of email, the tenant and the subscription or support ticket it was about, our email provider's message ID, and whether it was sent or failed",
+    "notKept": "its subject or content, or the address: only the address's domain and a SHA-256 hash of it"
+  },
   "statusUrl": "https://status.countermark.sh",
   "statusPageLive": true,
   "fabric": {
