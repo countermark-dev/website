@@ -71,7 +71,7 @@ function pages(dir = DIST, out = []) {
   return out.sort();
 }
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.vtt': 'text/vtt', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.gz': 'application/gzip' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.vtt': 'text/vtt', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.mp4': 'video/mp4' };
 function serve() {
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -82,8 +82,20 @@ function serve() {
     // Route headers, like the home page's own policy, replace the global ones.
     const route = swa.routes.find((r) => r.headers && !r.route.includes('*') && r.route === path);
     const own = route ? Object.fromEntries(Object.entries(route.headers).map(([k, v]) => [k, k === 'Content-Security-Policy' ? v.replace(/;\s*upgrade-insecure-requests/, '') : v])) : {};
-    res.writeHead(200, { ...headers, ...own, 'Content-Type': types[extname(file)] ?? 'text/plain' });
-    res.end(readFileSync(file));
+    const type = { ...headers, ...own, 'Content-Type': types[extname(file)] ?? 'text/plain', 'Accept-Ranges': 'bytes' };
+    const body = readFileSync(file);
+    // Byte ranges, as Azure Static Web Apps sends them: a video can seek.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+      if (start > end || start >= body.length) { res.writeHead(416, { 'Content-Range': `bytes */${body.length}` }); res.end(); return; }
+      res.writeHead(206, { ...type, 'Content-Range': `bytes ${start}-${end}/${body.length}`, 'Content-Length': end - start + 1 });
+      res.end(body.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, type);
+    res.end(body);
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
 }
@@ -623,7 +635,7 @@ async function designParts(browser, name, base) {
       const at2 = Number(await p.getAttribute('[data-hero-clip]', 'data-switch-at'));
       await p.evaluate((t) => { document.getElementById('hero-clip').currentTime = t - 1; }, at2);
       const before = await p.evaluate(() => document.querySelector('[data-stage-art]').hasAttribute('data-right'));
-      await p.waitForFunction((t) => document.getElementById('hero-clip').currentTime > t + 0.3, at2, { timeout: 10000 });
+      await p.waitForFunction((t) => document.getElementById('hero-clip').currentTime > t + 0.3, at2, { timeout: 15000 }).catch(() => fail(at, `the clip doesn't play past ${at2} s after a seek`));
       const after = await p.evaluate(() => document.querySelector('[data-stage-art]').hasAttribute('data-right'));
       if (before || !after) fail(at, `the stamp doesn't turn to 100 at ${at2} s (before: ${before}, after: ${after})`);
       await p.click('.vid .pause');
