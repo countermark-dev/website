@@ -99,7 +99,7 @@
   --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
   --line: #FFFFFF; --line2: #FFFFFF; --border: #FFFFFF;
   --green: #8CFFB4; --onGreen: #000000; --link: #FFFF66; --accent: #8CFFB4; --focus: #FFFF66;
-  --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A;
+  --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A; --mint: #000000; --mint2: #000000; --wrongTint: #000000; --wrongArt: #000000; --unclearBg: #000000; --previewBg: #000000; --warm: #000000;
   --code: #000000; --codeInk: #FFFFFF; --codeMuted: #EBEBEB; --term: #000000;
   --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
 }
@@ -109,7 +109,7 @@
     --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
     --line: #FFFFFF; --line2: #FFFFFF; --border: #FFFFFF;
     --green: #8CFFB4; --onGreen: #000000; --link: #FFFF66; --accent: #8CFFB4; --focus: #FFFF66;
-    --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A;
+    --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A; --mint: #000000; --mint2: #000000; --wrongTint: #000000; --wrongArt: #000000; --unclearBg: #000000; --previewBg: #000000; --warm: #000000;
     --code: #000000; --codeInk: #FFFFFF; --codeMuted: #EBEBEB; --term: #000000;
     --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
   }

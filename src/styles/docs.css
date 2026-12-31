@@ -2,7 +2,7 @@
    as the design draws docs. Starlight's own styles sit in cascade layers, so
    these win. */
 
-:root { --sl-main-pad: 0; --sl-content-width: 100%; --sl-nav-height: 0px; --docs-top: 6rem; }
+:root { --sl-main-pad: 0; --sl-content-width: 100%; --sl-nav-height: 0px; --docs-top: calc(73px + 2.5rem); }
 .sl-skip-link { background: var(--ink); color: var(--bg); font-weight: 600; border-radius: 10px; padding: .7em 1em; text-decoration: none; }
 
 /* Layout: menu, page, "On this page". */
@@ -108,7 +108,7 @@
 /* Terminal screens and pasted prompts. */
 /* Terminal captures stay dark, as the brand draws terminals (#0E1116). */
 .tw { margin: .4rem 0 1.2rem; border-radius: 16px; overflow: hidden; background: #0E1116; border: 2px solid var(--border); color: #E6E6E6; }
-.tw .tt { display: flex; align-items: center; gap: .45rem; padding: .6rem .9rem; border-bottom: 1px solid #262630; color: var(--codeMuted); font-size: .78rem; font-family: var(--mono); }
+.tw .tt { display: flex; align-items: center; gap: .45rem; padding: .6rem .9rem; border-bottom: 1px solid #262630; color: #A8ADB6; font-size: .78rem; font-family: var(--mono); }
 .tw .tt i { width: 9px; height: 9px; border-radius: 50%; background: #3A3A46; }
 .dbody .tw pre { margin: 0; border-radius: 0; font-size: .8rem; background: #0E1116; color: #E6E6E6; }
 .tw .t-d { color: #9AA0AA; }
@@ -133,10 +133,12 @@
 .pipe svg { color: var(--muted); flex: 0 0 auto; }
 
 /* Copy buttons on code blocks. */
-.codewrap { position: relative; }
-.codecopy { position: absolute; top: .45rem; right: .45rem; min-height: 44px; min-width: 4.5rem; padding: 0 .9rem; border: 0; border-radius: 10px; background: var(--green); color: var(--onGreen); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+/* Code with its Copy button beside it, never on top of it. */
+.codewrap { display: flex; align-items: flex-start; gap: .5rem; margin: 1rem 0; padding: .45rem; border-radius: 16px; background: var(--code); }
+.codewrap > pre { flex: 1 1 auto; min-width: 0; margin: 0 !important; padding: .65rem .7rem !important; background: none !important; }
+.tw .codewrap { margin: 0; border-radius: 0; background: #0E1116; }
+.codecopy { flex: 0 0 auto; min-height: 44px; min-width: 4.5rem; padding: 0 .9rem; border: 0; border-radius: 10px; background: var(--green); color: var(--onGreen); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .codecopy:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.codewrap pre { padding-right: 6.5rem; }
 
 /* Generated reference. */
 .ref-msg { margin: .8rem 0; padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
@@ -172,7 +174,7 @@
 /* Menu: pills and the folding commands group. */
 .dside a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .dside a .stage { font-size: .66rem; flex: none; }
-.dside .sub summary { cursor: pointer; padding: .4rem .7rem; border-radius: 8px; font-size: .92rem; color: var(--muted); }
+.dside .sub summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: .4rem .7rem; border-radius: 8px; font-size: .92rem; color: var(--muted); }
 .dside .sub summary:hover { color: var(--ink); background: var(--soft); }
 .dside .sub summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dside .sub ul { padding-left: .6rem; }
@@ -235,3 +237,6 @@
 .dbody .dcard .p { font-size: .9rem; color: var(--muted); }
 .dbody .dtasks { columns: 2 18rem; margin: 1rem 0; }
 .dbody .dtasks li { break-inside: avoid; margin: .25rem 0; }
+
+/* Details in the docs text: each summary is a 44 pixel target. */
+.dbody details > summary { min-height: 44px; padding: .55rem 0; box-sizing: border-box; cursor: pointer; }

@@ -549,10 +549,10 @@ const filters = [
   .cmonth span { color: var(--muted); }
   .cfilters { flex-direction: column; gap: .5rem; align-items: stretch; }
   .js .cfilters.js-only { display: flex; }
-  .cfilters button { min-height: 44px; padding: 0 1rem; text-align: left; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .cfilters button { width: 100%; min-height: 44px; padding: 0 1rem; text-align: left; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .cfilters button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
   .clist { max-width: 47rem; }
-  .clist :global(.rel) { margin-top: 2.5rem; padding: 2rem; border: 2px solid var(--border); border-radius: 24px; background: var(--card); scroll-margin-top: 6rem; }
+  .clist :global(.rel) { margin-top: 2.5rem; padding: 2rem; border: 2px solid var(--border); border-radius: 24px; background: var(--card); scroll-margin-top: 6rem; overflow-wrap: anywhere; }
   .clist :global(.rel:first-of-type) { box-shadow: var(--hard); }
   .clist :global(.rel[hidden]) { display: none; }
   .clist :global(.rel h2) { margin: 0; font-size: 1.9rem; }
@@ -563,7 +563,7 @@ const filters = [
   .clist :global(.tag) { font: 600 .8rem/1 var(--mono); padding: .4em .6em; border-radius: 6px; background: var(--soft); color: var(--ink2); }
   .clist :global(.t-new) { background: var(--mint); color: var(--green); }
   .clist :global(.t-breaking) { background: var(--wrongTint); color: var(--wrong); }
-  @media (max-width: 900px) { .clog { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .cside { position: static; } .cfilters { flex-direction: row !important; flex-wrap: wrap; } .clist :global(.rel) { padding: 1.25rem; border-radius: 20px; } }
+  @media (max-width: 900px) { .clog { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .cside { position: static; } .cfilters { flex-direction: row !important; flex-wrap: wrap; } .cfilters button { width: auto; } .clist :global(.rel) { padding: 1.25rem; border-radius: 20px; } }
 </style>
 <script>
   import { changelogFilters } from '../scripts/changelog';

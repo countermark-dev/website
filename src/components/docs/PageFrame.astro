@@ -5,7 +5,8 @@
 // tap to open on phones, and it works without JavaScript. On wide screens a
 // search box sits above it, and the menu scrolls on its own: before it
 // paints, it scrolls so the current page is in view, and the groups the
-// reader opened before open again (localStorage, cm-docs-open). Phones get the search
+// reader opened before open again (localStorage, cm-docs-open, saved on each
+// toggle and when the page goes, as toggle events come late). Phones get the search
 // box inside the menu instead.
 import Footer from '../Footer.astro';
 import A11yPanel from '../A11yPanel.astro';
@@ -17,7 +18,7 @@ const onHome = Astro.locals.starlightRoute.entry.id === 'docs';
   <nav class="dside" aria-label="Docs">
     {!onHome && <div class="dsearch-wide"><DocsSearch id="side-search-wide" /></div>}
     <details class="dmenu" id="dmenu"><summary>Docs menu</summary><slot name="sidebar" /></details>
-    <script is:inline>(function(){var n=document.getElementById('dmenu'),k='cm-docs-open',o=[];try{o=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}n.querySelectorAll('details.sgroup').forEach(function(d){if(o.indexOf(d.dataset.group)>=0)d.open=true;d.addEventListener('toggle',function(){var s=[];n.querySelectorAll('details.sgroup[open]').forEach(function(x){if(!x.querySelector('a[aria-current=page]'))s.push(x.dataset.group)});try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}})});if(innerWidth>900){n.open=true;var a=n.querySelector('a[aria-current=page]');if(a&&n.scrollHeight>n.clientHeight){var r=a.getBoundingClientRect(),b=n.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)n.scrollTop+=r.top-b.top-(n.clientHeight-r.height)/2}}})()</script>
+    <script is:inline>(function(){var n=document.getElementById('dmenu'),k='cm-docs-open',o=[];try{o=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}function save(){var s=[];n.querySelectorAll('details.sgroup[open]').forEach(function(x){if(!x.querySelector('a[aria-current=page]'))s.push(x.dataset.group)});try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}}n.querySelectorAll('details.sgroup').forEach(function(d){if(o.indexOf(d.dataset.group)>=0)d.open=true;d.addEventListener('toggle',save)});addEventListener('pagehide',save);if(innerWidth>900){n.open=true;var a=n.querySelector('a[aria-current=page]');if(a&&n.scrollHeight>n.clientHeight){var r=a.getBoundingClientRect(),b=n.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)n.scrollTop+=r.top-b.top-(n.clientHeight-r.height)/2}}})()</script>
   </nav>
   <div class="dmain"><slot /></div>
 </div>

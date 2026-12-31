@@ -27,9 +27,9 @@
 .hlede { margin: 1.6rem 0 0; max-width: 31em; font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.5; color: var(--ink2); }
 .hhero .cta { margin-top: 2.2rem; gap: 1rem; }
 
-.stage { position: relative; margin-top: 15rem; }
-.stage .bot { position: absolute; z-index: 1; left: 36px; bottom: calc(100% - 26px); }
-.stage .bot svg { width: 196px; height: auto; }
+.hstage { position: relative; margin-top: 15rem; }
+.hstage .bot { position: absolute; z-index: 1; left: 36px; bottom: calc(100% - 26px); }
+.hstage .bot svg { width: 196px; height: auto; }
 .hstamp { position: absolute; z-index: 1; right: 44px; bottom: calc(100% + 22px); border: 0; padding: 0; background: none; display: block; }
 .hstamp .sb { border: 5px solid currentColor; border-radius: 14px; background: var(--card); padding: 9px 16px; font: 700 2.5rem/1 var(--mono); letter-spacing: -.05em; white-space: nowrap; }
 .hstamp .sb span { font-size: 1rem; letter-spacing: 0; }
@@ -48,12 +48,12 @@
 .herofoot { margin: 1.75rem 0 0; font-size: .875rem; line-height: 1.9; color: var(--ink2); }
 .herofoot span { background: var(--bg); padding: 2px 10px; }
 .herofoot a { font-weight: 600; }
-@media (max-width: 1120px) { .stage { margin-top: 13rem; } }
+@media (max-width: 1120px) { .hstage { margin-top: 13rem; } }
 @media (max-width: 760px) {
   .hhero .wrap { padding-top: 3.5rem; padding-bottom: 3.5rem; }
-  .stage { margin-top: 11rem; }
-  .stage .bot { left: 4px; }
-  .stage .bot svg { width: 158px; }
+  .hstage { margin-top: 11rem; }
+  .hstage .bot { left: 4px; }
+  .hstage .bot svg { width: 158px; }
   .paw { transform: translateX(-40px); }
   .paw.p2 { transform: translateX(-54px); }
   .hstamp { right: 6px; transform: scale(.78); transform-origin: 100% 100%; }
@@ -108,7 +108,7 @@
 .rcause svg { flex: 0 0 auto; }
 .rcn { flex: 1; min-width: 0; }
 .rcn > span:first-child { display: block; }
-.rcn .bar { display: block; height: 6px; width: var(--w); border-radius: 3px; background: var(--wrong); margin-top: 10px; transform-origin: 0 50%; }
+.rcn .cbar { display: block; height: 6px; width: var(--w); border-radius: 3px; background: var(--wrong); margin-top: 10px; transform-origin: 0 50%; }
 .rcc { font: 700 1.75rem var(--mono); color: var(--wrong); }
 .rnote { margin: 1.5rem 0 0; color: var(--muted); }
 .rnote a { font-weight: 600; }
@@ -116,12 +116,12 @@
   :root.js:not([data-motion='off']) [data-results][data-seen] .tiles button { animation: h-pop .28s ease-out backwards; animation-delay: calc(.1s + var(--i, 0) * 16ms); }
   :root.js:not([data-motion='off']) [data-results][data-seen] .tiles .t-wrong { animation-delay: .8s; }
   :root.js:not([data-motion='off']) [data-results][data-seen] .rscore .stampbox { animation: h-slam .32s 1.2s ease-out backwards; }
-  :root.js:not([data-motion='off']) [data-results][data-seen] .rcn .bar { animation: h-grow .5s 1.2s ease-out backwards; }
+  :root.js:not([data-motion='off']) [data-results][data-seen] .rcn .cbar { animation: h-grow .5s 1.2s ease-out backwards; }
   :root.js:not([data-motion='off']) .hh > span { animation: h-word .5s ease-out both; }
   :root.js:not([data-motion='off']) .hh .w2 { animation-delay: .08s; }
   :root.js:not([data-motion='off']) .hh .w3 { animation-delay: .16s; }
   :root.js:not([data-motion='off']) .hh .w3 path { stroke-dasharray: 520; animation: h-draw .8s .6s ease-out both; }
-  :root.js:not([data-motion='off']) .stage .bot { animation: h-rise .7s .5s cubic-bezier(.2, .9, .3, 1.15) both; }
+  :root.js:not([data-motion='off']) .hstage .bot { animation: h-rise .7s .5s cubic-bezier(.2, .9, .3, 1.15) both; }
   :root.js:not([data-motion='off']) .hstamp .sb { animation: h-mark .9s ease-out both; }
   :root.js:not([data-motion='off']) .hstamp .tool { animation: h-press .9s ease-in-out both; }
   :root.js:not([data-motion='off']) [data-right] .hstamp .tool { animation-name: h-press2; }
@@ -171,7 +171,7 @@
 #run [role='status']:empty { display: none; }
 
 /* Platforms. */
-.duo { display: grid; grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr); margin-top: 3rem; }
+.pduo { display: grid; grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr); margin-top: 3rem; }
 .plist h3 { font-size: 1.55rem; letter-spacing: -.03em; padding-bottom: 1rem; border-bottom: 2px solid var(--border); }
 .plist.mint h3 { color: var(--green); border-color: var(--green); }
 .plist ul { margin: 0; padding: 0; list-style: none; }
@@ -180,12 +180,12 @@
 .plist a { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; min-height: 60px; padding: 10px 0; color: var(--ink); font-size: 1.1rem; font-weight: 600; text-decoration: none; }
 .plist a:hover .pn { text-decoration: underline; }
 .plist a svg { flex: 0 0 auto; }
-.plist .pn { flex: 1 0 auto; }
-.duo .link { align-self: center; width: 132px; height: 128px; }
-.duo .link .tok { fill: var(--card); font: 700 20px var(--mono); }
-.duo .link .f-green + .tok { fill: var(--onGreen); }
-.duo .link .f-ink + .tok { fill: var(--bg); }
-@media (max-width: 760px) { .duo { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; } .duo .link { display: none; } }
+.plist .pn { flex: 1 1 10rem; }
+.pduo .link { align-self: center; width: 132px; height: 128px; }
+.pduo .link .tok { fill: var(--card); font: 700 20px var(--mono); }
+.pduo .link .f-green + .tok { fill: var(--onGreen); }
+.pduo .link .f-ink + .tok { fill: var(--bg); }
+@media (max-width: 760px) { .pduo { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; } .pduo .link { display: none; } }
 
 /* Uses. */
 .uses { margin: 2.5rem 0 0; padding: 0; list-style: none; border-top: 2px solid var(--border); }

@@ -371,6 +371,9 @@ a.stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 :root[data-contrast='high'] .stage { border: 1.5px solid currentColor; }
 
 /* Shiki code: light by default, its dark colours when dark is chosen. */
+/* Two github-light colours are under 4.5:1 on the warm code background: darker ones of the same hue. The dark theme's rules below win. */
+.astro-code span[style*='color:#6E7781' i] { color: #5F646D !important; }
+.astro-code span[style*='color:#8250DF' i] { color: #6639BA !important; }
 :root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; }
 @media (prefers-color-scheme: dark) { :root[data-theme='system'] .astro-code, :root[data-theme='system'] .astro-code span { color: var(--shiki-dark) !important; } }
 .astro-code { background-color: var(--code) !important; }

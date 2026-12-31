@@ -1,1 +1,4 @@
-{ "pages": { "/": 200000 } }
+{
+  "why": "260000 since the redesign: the approved design adds Bricolage Grotesque (700 and 800, about 45 KB) to Inter and JetBrains Mono. Lighthouse mobile performance on / stays at 95 or more.",
+  "pages": { "/": 260000 }
+}

@@ -126,7 +126,7 @@ const team = facts.plans.team;
 <a class="btn ghost lg" href="#try"><Icon name="terminal" size={22} />Try it in your browser</a>
 </div>
 
-<div class="stage" data-stage-art>
+<div class="hstage" data-stage-art>
 <div class="bot"><Robot /></div>
 <div class="stampbox hstamp" aria-hidden="true">
 <div class="sb wrong">83<span>/100</span></div>
@@ -171,7 +171,7 @@ const team = facts.plans.team;
 {runCauses.map((c) => (
 <button type="button" class="rcause" data-filter={c.key} aria-pressed="false">
 <Icon name={c.icon} size={32} width={1.75} class="c-wrong" />
-<span class="rcn"><span>{c.name}</span><span class="bar" aria-hidden="true" style={`--w:${(c.count / most) * 100}%`}></span></span>
+<span class="rcn"><span>{c.name}</span><span class="cbar" aria-hidden="true" style={`--w:${(c.count / most) * 100}%`}></span></span>
 <span class="rcc">{c.count}</span>
 </button>
 ))}
@@ -219,7 +219,7 @@ const team = facts.plans.team;
 <section class="band white" id="platforms" aria-labelledby="h-strip">
 <div class="wrap sec">
 <h2 class="h2 big" id="h-strip">Works with your stack.</h2>
-<div class="duo">
+<div class="pduo">
 <div class="card plist">
 <h3>Your agent</h3>
 <ul>{agents.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><Icon name={p.icon} size={34} width={1.6} duo /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>

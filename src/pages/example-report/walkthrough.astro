@@ -145,7 +145,7 @@ const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') 
 </div>
 <style>
   .crumbs { margin: 0 0 1.4rem; }
-  .crumbs a { color: var(--muted); }
+  .crumbs a { color: var(--muted); display: inline-block; min-height: 24px; padding: .15rem 0; line-height: 1.5; }
   .wh .acts { margin-top: 1.4rem; }
   .parts { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .part { min-width: 0; display: grid; gap: 1.4rem 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; scroll-margin-top: 6rem; }
