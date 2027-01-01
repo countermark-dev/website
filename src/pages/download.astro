@@ -68,7 +68,7 @@ const sums = [
 {tabs.length === 0 ? (
 <div class="note"><Icon name="info" /><p>No install method has been checked against a release yet, so none is listed. You can <a href="/#try">run the demo in your browser</a> or read <a href="/example-report">the example report</a>.</p></div>
 ) : (
-<div class="ostabs" data-ostabs>
+<div class="osbox" data-ostabs>
 <div class="tabs js-only" role="tablist" aria-label="Your computer">
 {tabs.map((t, i) => <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>)}
 </div>
