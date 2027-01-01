@@ -66,8 +66,9 @@ jobs:
     name: build and check
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    # The page checks alone take about 24 minutes in three browsers.
-    timeout-minutes: 45
+    # The page checks alone take over half an hour in three browsers, at nine
+    # widths and two zoom levels.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

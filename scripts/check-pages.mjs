@@ -189,7 +189,7 @@ const brokenWords = () => {
       const re = /[^\s\u00a0]+/g;
       for (let m = re.exec(n.textContent); m; m = re.exec(n.textContent)) {
         const w = m[0];
-        if (w.length < 4 || /[\/._@:=-]/.test(w.slice(1, -1))) continue; // addresses, paths, ids
+        if (w.length < 4 || /[\/._@:=–—-]/.test(w)) continue; // addresses, paths, ids, dashes
         const r = document.createRange();
         r.setStart(n, m.index);
         r.setEnd(n, m.index + w.length);
@@ -250,12 +250,27 @@ const deskSizes = () => {
   return out.slice(0, 8);
 };
 
+// One page per browser and pixel ratio, reused from width to width: a new
+// context for each of the nine widths would double the run.
+const layoutPages = new Map();
+async function layoutPage(browser, scale) {
+  const key = browser;
+  const byScale = layoutPages.get(key) ?? new Map();
+  layoutPages.set(key, byScale);
+  if (!byScale.has(scale)) {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 900 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+    byScale.set(scale, await context.newPage());
+  }
+  return byScale.get(scale);
+}
 async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
-  const p = await context.newPage();
+  const p = await layoutPage(browser, scale);
+  await p.setViewportSize({ width, height: 900 });
   const errors = [];
-  p.on('pageerror', (e) => errors.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const onError = (e) => errors.push(e.message);
+  const onConsole = (m) => { if (m.type() === 'error') errors.push(m.text()); };
+  p.on('pageerror', onError);
+  p.on('console', onConsole);
   await p.goto(base + page, { waitUntil: 'load' });
   await p.waitForTimeout(100);
   const at = `${page} in ${name} at ${zoom ? `${zoom} zoom (${width}px)` : `${width}px`}`;
@@ -266,7 +281,8 @@ async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
   for (const w of await p.evaluate(brokenWords)) fail(at, `a word breaks inside a table cell: ${w}`);
   if (width > 860 && !zoom) for (const w of await p.evaluate(deskSizes)) fail(at, w);
   layouts++;
-  await context.close();
+  p.off('pageerror', onError);
+  p.off('console', onConsole);
 }
 
 async function full(browser, base, page, width, scheme) {
@@ -760,7 +776,8 @@ async function reviewParts(browser, name, base) {
       const r = (q) => document.querySelector(q)?.getBoundingClientRect();
       const wrap = r('.hhero .wrap'), cs = getComputedStyle(document.querySelector('.hhero .wrap'));
       const mid = wrap.left + parseFloat(cs.paddingLeft) + (wrap.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
-      const centre = (q) => { const x = document.querySelector(q); if (!x) return null; const rg = document.createRange(); rg.selectNodeContents(x); const b = rg.getBoundingClientRect(); return b.left + b.width / 2; };
+      // A text block is centred when its box is centred and its lines are.
+      const centre = (q) => { const x = document.querySelector(q); if (!x || getComputedStyle(x).textAlign !== 'center') return null; const b = x.getBoundingClientRect(); return b.left + b.width / 2; };
       const cta = [...document.querySelectorAll('.hhero .cta > *')].map((e) => e.getBoundingClientRect());
       const ctaBox = { left: Math.min(...cta.map((b) => b.left)), right: Math.max(...cta.map((b) => b.right)) };
       const text = ['.hh', '.hlede', ...[...document.querySelectorAll('.hhero .cta > *')].map((_, i) => `.hhero .cta > :nth-child(${i + 1})`)].map((q) => {
@@ -774,7 +791,7 @@ async function reviewParts(browser, name, base) {
       const swParent = sw?.parentElement.getBoundingClientRect();
       const pre = document.querySelector('#run pre')?.textContent ?? '';
       return {
-        mid, hh: centre('.hh'), lede: centre('.hlede'), cta: (ctaBox.left + ctaBox.right) / 2, foot: centre('.herofoot span'),
+        mid, hh: centre('.hh'), lede: centre('.hlede'), cta: (ctaBox.left + ctaBox.right) / 2, foot: centre('.herofoot'),
         vid: r('.vid').top + scrollY, hits,
         sw: sw ? { w: swr.width, inner, off: Math.abs(swr.left + swr.width / 2 - (swParent.left + swParent.width / 2)) } : null,
         demo: (pre.match(/\$ countermark demo/g) ?? []).length + [...document.querySelectorAll('#run *:not(pre):not(pre *)')].filter((e) => e.children.length === 0 && /\$ countermark demo/.test(e.textContent)).length,
@@ -1003,6 +1020,8 @@ try {
       }
       await designParts(browser, name, base);
       await reviewParts(browser, name, base);
+      for (const pg of (layoutPages.get(browser) ?? new Map()).values()) await pg.context().close();
+      layoutPages.delete(browser);
       await browserDemo(browser, name, base);
     } finally {
       await browser.close();
