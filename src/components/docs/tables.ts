@@ -19,7 +19,16 @@ const DETAIL = new Set(['Type', 'Default', 'Required']);
 const EXAMPLE = 'Example';
 
 // Plain text, for comparing and counting only: it never goes back into the page.
-const strip = (s: string) => s.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const strip = (s: string) => {
+  let text = '';
+  let inTag = false;
+  for (const ch of s) {
+    if (ch === '<') inTag = true;
+    else if (ch === '>') inTag = false;
+    else if (!inTag) text += ch;
+  }
+  return text.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+};
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Break points inside code: after . / _ , in text, never inside a tag or an entity. */
