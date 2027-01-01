@@ -559,10 +559,10 @@ async function designParts(browser, name, base) {
     const shown = () => p.evaluate(() => [...document.querySelectorAll('.endcmds li')].filter((li) => !li.hidden).map((li) => `${li.dataset.os}:${li.querySelector('code')?.textContent}`));
     const a = await shown();
     if (a.length !== 1 || !a[0].startsWith('windows:')) fail(at, `a Windows visitor sees ${a.join(', ') || 'nothing'}`);
-    else if (!a[0].includes('https://countermark.sh/install.ps1')) fail(at, `the Windows command has no https:// address: ${a[0]}`);
+    else if (!/(^|\s)https:\/\/countermark\.sh\/install\.ps1(\s|$)/.test(a[0])) fail(at, `the Windows command has no https:// address: ${a[0]}`);
     await p.click('.ostabs button[data-os=linux]');
     const b = await shown();
-    if (b.length !== 1 || !b[0].startsWith('linux:') || !b[0].includes('https://countermark.sh/install')) fail(at, `after picking Linux it shows ${b.join(', ')}`);
+    if (b.length !== 1 || !b[0].startsWith('linux:') || !/(^|\s)https:\/\/countermark\.sh\/install(\s|$)/.test(b[0])) fail(at, `after picking Linux it shows ${b.join(', ')}`);
     if ((await p.getAttribute('.ostabs button[data-os=linux]', 'aria-pressed')) !== 'true') fail(at, "the Linux button doesn't show as picked");
     await c.close();
   }

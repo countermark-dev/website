@@ -38,7 +38,9 @@ const decode = (s) => s
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
   .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const text = (h) => decode(h.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+// Tags out, again until none are left (a tag can hide inside another).
+const strip = (h) => { let s = h, was; do { was = s; s = s.replace(/<[^>]*>/g, ''); } while (s !== was); return s; };
+const text = (h) => decode(strip(h)).replace(/\s+/g, ' ').trim();
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')); return m ? decode(m[2] ?? m[3] ?? m[4] ?? '') : null; };
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 // The one allowed Markdown change: install lines with https://.
@@ -50,7 +52,7 @@ function facts(html, path) {
   const metas = head.match(/<meta\b[^>]*>/gi) || [];
   const desc = metas.map((m) => (attr(m, 'name') || '').toLowerCase() === 'description' ? attr(m, 'content') : null).find((x) => x != null) ?? null;
   const canon = (head.match(/<link\b[^>]*rel=["']?canonical[^>]*>/i) || [])[0];
-  const ld = (html.match(/<script[^>]*type=["']?application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || []).map((s) => sha(s.replace(/<[^>]+>/g, '').replace(/\s+/g, '')));
+  const ld = (html.match(/<script[^>]*type=["']?application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || []).map((s) => sha(strip(s).replace(/\s+/g, '')));
   // Ids outside the docs search dialog and other scripted bits still count:
   // anything someone could link to with #id.
   const ids = [...new Set((html.match(/\sid\s*=\s*("[^"]*"|'[^']*')/gi) || []).map((m) => decode(m.replace(/^\s*id\s*=\s*/i, '').slice(1, -1))))].sort();
