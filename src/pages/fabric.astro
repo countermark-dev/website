@@ -306,9 +306,9 @@ const faq = [
       <div class="tablewrap" tabindex="0" role="region" aria-labelledby="sources-h">
         <table class="pp-table">
           <caption class="sr">The permission you need on each source to ask the agent and to test it</caption>
-          <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col">To test it</th><th scope="col">Why</th></tr></thead>
+          <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col" class="nm">To test it</th><th scope="col">Why</th></tr></thead>
           <tbody>
-            {sources.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
+            {sources.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.ask}</td><td class="nm">{s.test}</td><td>{s.why}</td></tr>)}
           </tbody>
         </table>
       </div>

@@ -228,7 +228,7 @@ table th, table td { overflow-wrap: break-word; word-break: normal; hyphens: man
 table td code, table th code { overflow-wrap: anywhere; }
 /* A first column of names stays on one line from 1024 pixels; the other
    columns share the rest, the longest text getting the most. */
-@media (min-width: 1024px) { table th.nm, table th.nm code { white-space: nowrap; overflow-wrap: normal; } }
+@media (min-width: 1024px) { table .nm, table .nm code { white-space: nowrap; overflow-wrap: normal; } }
 @media (max-width: 860px) { .tablewrap th, .tablewrap td, .tblw th, .tblw td { min-width: 7.5rem; } }
 
 /* Footer. */
