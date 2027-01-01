@@ -132,12 +132,13 @@
 .pipe span { font-size: .85rem; color: var(--muted); }
 .pipe svg { color: var(--muted); flex: 0 0 auto; }
 
-/* Copy buttons on code blocks. */
-/* Code with its Copy button beside it, never on top of it. */
-.codewrap { display: flex; align-items: flex-start; gap: .5rem; margin: 1rem 0; padding: .45rem; border-radius: 16px; background: var(--code); }
-.codewrap > pre { flex: 1 1 auto; min-width: 0; margin: 0 !important; padding: .65rem .7rem !important; background: none !important; }
-.tw .codewrap { margin: 0; border-radius: 0; background: #0E1116; }
-.codecopy { flex: 0 0 auto; min-height: 44px; min-width: 4.5rem; padding: 0 .9rem; border: 0; border-radius: 10px; background: var(--green); color: var(--onGreen); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+/* Copy buttons on code blocks (copy.ts adds them): the room for the button is
+   kept on the block before the script runs, so nothing moves when it arrives. */
+.js .dbody pre:not(.prompt pre) { padding-right: 6.2rem; }
+.codewrap { position: relative; margin: 1rem 0; }
+.codewrap > pre { margin: 0 !important; }
+.tw .codewrap { margin: 0; }
+.codecopy { position: absolute; top: .5rem; right: .5rem; min-height: 44px; min-width: 4.5rem; padding: 0 .9rem; border: 0; border-radius: 10px; background: var(--green); color: var(--onGreen); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .codecopy:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* Generated reference. */
