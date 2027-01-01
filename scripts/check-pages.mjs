@@ -244,7 +244,7 @@ const deskSizes = () => {
     const col = box.parentElement.closest('.prereqs, .prose, .dbody, .pp-doc, .legal, .dart, .wrap, main');
     // Inside the wrapper's border: the table fills it; the wrapper fills the column.
     const tw = t.getBoundingClientRect().width, bw = box.getBoundingClientRect().width, inner = box === t.parentElement && !box.matches('.tablewrap, .tblw, .table-wrap') ? tw : box.clientWidth;
-    const cw = col ? col.getBoundingClientRect().width - parseFloat(getComputedStyle(col).paddingLeft) - parseFloat(getComputedStyle(col).paddingRight) : bw;
+    const cw = col ? col.clientWidth - parseFloat(getComputedStyle(col).paddingLeft) - parseFloat(getComputedStyle(col).paddingRight) : bw;
     if (tw < inner - 1 || bw < cw - 2) out.push(`a table is ${Math.round(tw)} pixels wide in a ${Math.round(cw)}-pixel column: "${t.textContent.trim().slice(0, 30)}"`);
   }
   return out.slice(0, 8);
