@@ -112,8 +112,7 @@ export function tryCli(): void {
   const save = root.querySelector<HTMLButtonElement>('[data-save]')!;
   // The command is the first line of the terminal, shown once.
   let cmdLine = '';
-  const promptLine = () => { const b = document.createElement('b'); b.textContent = `$ ${cmdLine}`; return b.outerHTML + '
-'; };
+  const promptLine = () => { const b = document.createElement('b'); b.textContent = `$ ${cmdLine}`; return `${b.outerHTML}\n`; };
   const sum = root.querySelector<HTMLElement>('[data-sum]');
   const bar = root.querySelector<HTMLElement>('[data-progress]');
   const meter = bar?.querySelector('progress');
