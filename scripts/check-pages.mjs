@@ -11,6 +11,8 @@
 // - from 861 pixels up: the root size is 95%, the content is 1178 pixels
 //   wide, no text is under 13 pixels and no paragraph under 15; every table
 //   fills its column and no word breaks inside a cell;
+// - from 1024 pixels up: every table fits its box, measured on the table
+//   itself, and no cell is squeezed into a tall, thin strip;
 // - every element Tab reaches shows a visible focus ring;
 // - every image has alt text; no cookies; nothing loaded from another site;
 // - with reduced motion, nothing moves: no running animation, and two
@@ -250,6 +252,31 @@ const deskSizes = () => {
   return out.slice(0, 8);
 };
 
+// In the page, from 1024 pixels up: every table fits the box it sits in,
+// measured on the table itself (its scrollWidth and its width against the
+// box's visible width), and no cell is a tall, thin strip: five lines or
+// more in a column under 150 pixels wide.
+const tableFit = () => {
+  const out = [];
+  for (const t of document.querySelectorAll('main table')) {
+    if (!t.getClientRects().length || t.closest('details:not([open])')) continue;
+    const box = t.closest('.tblw, .tablewrap, .table-wrap') ?? t.parentElement;
+    const room = box.clientWidth;
+    const name = `"${(t.querySelector('th, td')?.textContent ?? '').trim().slice(0, 24)}"`;
+    const wide = Math.max(t.scrollWidth, Math.round(t.getBoundingClientRect().width), box.scrollWidth);
+    if (wide > room + 1) out.push(`a table needs ${wide} pixels in a ${room}-pixel box: ${name} (${location.pathname})`);
+    for (const c of t.querySelectorAll('td, th')) {
+      const r = c.getBoundingClientRect();
+      if (!r.width || r.width >= 150) continue;
+      const lh = parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.5;
+      const pad = parseFloat(getComputedStyle(c).paddingTop) + parseFloat(getComputedStyle(c).paddingBottom);
+      if ((r.height - pad) / lh >= 5) { out.push(`a cell is squeezed to ${Math.round(r.width)} by ${Math.round(r.height)} pixels: "${c.textContent.trim().slice(0, 30)}" (${location.pathname})`); break; }
+    }
+    if (out.length >= 4) break;
+  }
+  return out;
+};
+
 // One page per browser and pixel ratio, reused from width to width: a new
 // context for each of the nine widths would double the run.
 const layoutPages = new Map();
@@ -280,6 +307,7 @@ async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
   for (const c of l.cut) fail(at, `text cut off: ${c}`);
   for (const w of await p.evaluate(brokenWords)) fail(at, `a word breaks inside a table cell: ${w}`);
   if (width > 860 && !zoom) for (const w of await p.evaluate(deskSizes)) fail(at, w);
+  if (width >= 1024 && !zoom) for (const w of await p.evaluate(tableFit)) fail(at, w);
   layouts++;
   p.off('pageerror', onError);
   p.off('console', onConsole);
@@ -312,6 +340,7 @@ async function full(browser, base, page, width, scheme) {
   for (const c of l.cut) fail(at, `text cut off: ${c}`);
   for (const w of await p.evaluate(brokenWords)) fail(at, `a word breaks inside a table cell: ${w}`);
   if (width > 860) for (const w of await p.evaluate(deskSizes)) fail(at, w);
+  if (width >= 1024) for (const w of await p.evaluate(tableFit)) fail(at, w);
   const noAlt = await p.evaluate(() => [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.src));
   for (const src of noAlt) fail(at, `image without alt text: ${src}`);
 
@@ -536,7 +565,8 @@ async function docsColumns(browser, name, base) {
     const f = await p.evaluate(() => { const el = document.activeElement, s = document.getElementById('dmenu'); const c = getComputedStyle(el); const r = el.getBoundingClientRect(), b = s.getBoundingClientRect(); const off = parseFloat(c.outlineOffset) || 0, w = parseFloat(c.outlineWidth) || 0; const out = Math.max(0, off + w); return { ring: c.outlineStyle !== 'none' && w > 0, inside: r.left - out >= b.left - 1 && r.right + out <= b.right + 1 }; });
     if (!f.ring) fail(at, 'no visible focus on the current page in the menu');
     else if (!f.inside && /auto|scroll/.test(m.overflow)) fail(at, "the menu's edge cuts off the focus ring");
-    await p.goto(base + '/docs/snowflake', { waitUntil: 'load' });
+    // A long page without wide tables, so it keeps its "On this page" column.
+    await p.goto(base + '/docs/edge-cases', { waitUntil: 'load' });
     const target = await p.evaluate(() => [...document.querySelectorAll('.toc a')][3]?.hash ?? null);
     const before = await p.evaluate(() => ({ side: document.querySelector('.dside').getBoundingClientRect().top, toc: document.querySelector('.toc')?.getBoundingClientRect().top }));
     if (target) await p.evaluate((h) => document.getElementById(decodeURIComponent(h.slice(1))).scrollIntoView(), target);
@@ -924,6 +954,41 @@ async function reviewParts(browser, name, base) {
       if (!r.length) fail(at, `no PowerShell or curl command shows for ${os}`);
       for (const x of r) if (x.lines > 1 || x.scroll || x.px < 12.95) fail(at, `"${x.t}" takes ${x.lines} lines at ${x.px}px${x.scroll ? ' and scrolls' : ''}`);
     }
+    await c.close();
+  }
+  // Tables. Docs pages with a table of three or more columns give the middle
+  // column the room of "On this page", which becomes a closed menu under the
+  // title: at least 830 pixels at 1440. Other docs pages keep three columns.
+  // Reference tables show two columns and keep the original columns for the
+  // Markdown; below 1024 pixels they stack. Names in the first column of the
+  // subprocessor and Fabric permission tables stay on one line at 1440.
+  {
+    const c = await ctx();
+    const p = await c.newPage();
+    const at = `tables in ${name}`;
+    for (const page of ['/docs/config', '/docs/environment', '/docs/fabric-workload/permissions', '/docs/commands/run', '/docs/release-stages']) {
+      await p.goto(base + page, { waitUntil: 'load' });
+      const d = await p.evaluate(() => ({ mid: Math.round(document.querySelector('.dart')?.getBoundingClientRect().width ?? 0), toc: !!document.querySelector('nav.toc'), menu: !!document.querySelector('details.tocm:not([open]) nav a') }));
+      if (d.mid < 830) fail(at, `the middle column on ${page} is ${d.mid} pixels at 1440, under 830`);
+      if (d.toc || !d.menu) fail(at, `${page} doesn't move "On this page" into a closed menu under the title`);
+    }
+    await p.goto(base + '/docs/edge-cases', { waitUntil: 'load' });
+    if (!(await p.evaluate(() => !!document.querySelector('nav.toc') && !document.querySelector('details.tocm')))) fail(at, '/docs/edge-cases lost its "On this page" column');
+    await p.goto(base + '/docs/config', { waitUntil: 'load' });
+    const r = await p.evaluate(() => [...document.querySelectorAll('table.reft')].map((t) => ({ cols: t.querySelector('thead tr').children.length, orig: (t.dataset.cols ?? '').split('|').length, role: t.getAttribute('role'), ex: !!t.querySelector('.rex .rl'), ids: t.querySelectorAll('tr[id]').length })));
+    if (r.length < 9) fail(at, `/docs/config has ${r.length} two-column reference tables`);
+    if (r.some((x) => x.cols !== 2 || x.orig < 3 || x.role !== 'table')) fail(at, `a reference table on /docs/config isn't two columns with its roles: ${JSON.stringify(r[0])}`);
+    if (!r.some((x) => x.ex) || !r.some((x) => x.ids)) fail(at, 'the reference tables lost their Example labels or row anchors');
+    for (const [page, want] of [['/subprocessors', ['Microsoft Azure', 'Google (Google Workspace)']], ['/fabric', ['Workspace.Read.All', 'Semantic model']]]) {
+      await p.goto(base + page, { waitUntil: 'load' });
+      await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
+      const lines = await p.evaluate((want) => want.map((w) => { const th = [...document.querySelectorAll('tbody th')].find((x) => x.textContent.trim() === w); if (!th) return `${w}: missing`; const rg = document.createRange(); rg.selectNodeContents(th); const n = new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size; return n === 1 ? null : `${w}: ${n} lines`; }).filter(Boolean), want);
+      for (const l of lines) fail(at, `on ${page} at 1440, ${l}`);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.goto(base + '/docs/config', { waitUntil: 'load' });
+    const s = await p.evaluate(() => { const tr = document.querySelector('table.reft tbody tr'); const t = tr?.closest('table'); return tr ? { row: getComputedStyle(tr).display, fit: t.scrollWidth <= t.parentElement.clientWidth + 1 } : null; });
+    if (!s || s.row !== 'block' || !s.fit) fail(at, `reference tables don't stack on a phone (${JSON.stringify(s)})`);
     await c.close();
   }
   // The changelog: the newest three in full, each earlier one a closed row

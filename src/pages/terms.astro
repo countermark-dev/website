@@ -98,7 +98,7 @@ const readOnlyDay = facts.trialDays + 1;
     <caption class="sr">Countermark for Fabric plans: price, checks, history and support reply time</caption>
     <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Checks</th><th scope="col">History</th><th scope="col">Support reply</th></tr></thead>
     <tbody>
-      {planRows.map(([name, price, checks, hist, reply]) => <tr><th scope="row">{name}</th><td>{price}</td><td>{checks}</td><td>{hist}</td><td>{reply}</td></tr>)}
+      {planRows.map(([name, price, checks, hist, reply]) => <tr><th scope="row" class="nm">{name}</th><td>{price}</td><td>{checks}</td><td>{hist}</td><td>{reply}</td></tr>)}
     </tbody>
   </table>
 </div>

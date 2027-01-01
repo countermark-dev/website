@@ -1,4 +1,5 @@
 ---
+import { docsTables } from './tables';
 // The page body. A "Prerequisites" or "Before you start" section (its h2 and
 // everything up to the next h2) is wrapped in <section class="prereqs">, so
 // every guide and platform page shows the same box (docs brief, section 3.3,
@@ -38,6 +39,9 @@ for (let o = open.exec(wrapped); o; o = open.exec(wrapped)) {
 wrapped = out + wrapped.slice(at);
 // A Markdown table gets the same box as the reference tables: the full width
 // of the column, and on phones a scroll of its own.
+// Reference tables become two columns, and code in every table gets break
+// points (./tables.ts).
+wrapped = docsTables(wrapped);
 const bareTable = new RegExp('(?<!<div class="tblw">)<table[\\s>][\\s\\S]*?</table>', 'g');
 wrapped = wrapped.replace(bareTable, (t) => `<div class="tblw">${t}</div>`);
 ---

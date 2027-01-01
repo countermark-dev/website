@@ -112,7 +112,9 @@ const rows = live.tests.map((t) => ({
   thead th { font-size: max(.8rem, var(--f13)); color: var(--muted); font-weight: 600; background: var(--soft); }
   tbody th { font-weight: 500; min-width: 16rem; }
   tbody th span { display: block; margin-top: .2rem; font-size: max(.78rem, var(--f13)); color: var(--muted); font-family: var(--mono); font-weight: 400; }
-  td.n { font-family: var(--mono); font-size: max(.85rem, var(--f13)); white-space: nowrap; }
+  /* Answers wrap at spaces; a number on its own stays whole. */
+  td.n { font-family: var(--mono); font-size: max(.85rem, var(--f13)); overflow-wrap: break-word; }
+  td :global(.badge) { white-space: nowrap; }
   tr[hidden] { display: none; }
 </style>
 <script>

@@ -1,12 +1,24 @@
 ---
 // The page, and "On this page": its h2 headings, when it has more than one.
+// A page with a table of three or more columns gives the table the room of
+// the right-hand column: "On this page" becomes a closed menu under the
+// title instead (./tables.ts counts the columns as written).
+import { widestTable } from './tables';
 const { entry, toc } = Astro.locals.starlightRoute;
 const wide = entry.data.tableOfContents === false && entry.id.endsWith('output');
 const heads = (toc?.items ?? []).flatMap((i) => (i.slug === '_top' ? i.children : [i])).filter((i) => i.depth === 2);
+const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let body = await Astro.slots.render('default');
+const tables = !wide && widestTable(body) >= 3;
+if (tables && heads.length > 1) {
+  const menu = `<details class="tocm"><summary id="tocm-h">On this page</summary><nav aria-labelledby="tocm-h"><ul>${heads.map((h) => `<li><a href="#${h.slug}">${html(h.text)}</a></li>`).join('')}</ul></nav></details>`;
+  const at = body.indexOf('<div class="dbody"');
+  body = at >= 0 ? body.slice(0, at) + menu + body.slice(at) : menu + body;
+}
 ---
-<div class:list={['dcols', { wide }]}>
-  <article class="dart"><slot /></article>
-  {heads.length > 1 && !wide && (
+<div class:list={['dcols', { wide, tables }]}>
+  <article class="dart" set:html={body} />
+  {heads.length > 1 && !wide && !tables && (
     <nav class="toc" aria-labelledby="toc-h">
       <p class="glabel" id="toc-h">On this page</p>
       <ul>{heads.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>

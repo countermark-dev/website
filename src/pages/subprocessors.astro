@@ -24,7 +24,7 @@ const L = facts.legal;
       <caption class="sr">Subprocessors for Countermark for Fabric: what for, what data and where</caption>
       <thead><tr><th scope="col">Subprocessor</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
       <tbody>
-        {subprocessors.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+        {subprocessors.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
       </tbody>
     </table>
   </div>
@@ -54,7 +54,7 @@ const L = facts.legal;
       <caption class="sr">Providers for countermark.sh: what for, what data and where</caption>
       <thead><tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
       <tbody>
-        {websiteProviders.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+        {websiteProviders.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
       </tbody>
     </table>
   </div>

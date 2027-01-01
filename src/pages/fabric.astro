@@ -308,7 +308,7 @@ const faq = [
           <caption class="sr">The permission you need on each source to ask the agent and to test it</caption>
           <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col">To test it</th><th scope="col">Why</th></tr></thead>
           <tbody>
-            {sources.map((s) => <tr><th scope="row">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
+            {sources.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
           </tbody>
         </table>
       </div>
@@ -323,7 +323,7 @@ const faq = [
           <caption class="sr">The delegated permissions Countermark for Fabric asks for, and why</caption>
           <thead><tr><th scope="col">Permission</th><th scope="col">API</th><th scope="col">Why</th></tr></thead>
           <tbody>
-            {scopes.map((s) => <tr><th scope="row"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
+            {scopes.map((s) => <tr><th scope="row" class="nm"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
           </tbody>
         </table>
       </div>

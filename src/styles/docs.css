@@ -12,7 +12,7 @@
 .dcols { display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start; }
 /* The middle column: text stays narrow for reading, tables use its full width. */
 .dart { flex: 999 1 30rem; min-width: 0; }
-.dart > :not(.dbody), .dbody > :not(.tblw):not(.table-wrap):not(.prereqs), .dbody .prereqs > :not(.tblw):not(.table-wrap) { max-width: 45rem; }
+.dart > :not(.dbody), .dbody > :not(.tblw):not(.table-wrap):not(.prereqs):not(.tbl-frame), .dbody .prereqs > :not(.tblw):not(.table-wrap):not(.tbl-frame) { max-width: 45rem; }
 .dcols.wide .dart > *, .dcols.wide .dbody > * { max-width: none; }
 .toc { flex: 0 1 13rem; min-width: 10rem; font-size: max(.88rem, var(--f13)); }
 /* On wide screens the menu and "On this page" stay in place below the
@@ -95,7 +95,43 @@
 .tblw table { display: table; }
 .dbody td, .dbody th { padding: .65rem .9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .dbody thead th { font-size: max(.85rem, var(--f13)); font-weight: 600; color: var(--ink); background: var(--soft); border-bottom: 2px solid var(--border); }
-.dbody table code { white-space: nowrap; }
+.dbody table code { white-space: normal; overflow-wrap: break-word; }
+/* Reference tables (src/components/docs/tables.ts): the name, with Type,
+   Default or Required under it; the description, with the example under it. */
+.reft th[scope='row'] { width: 34%; font-weight: 400; }
+.reft .rname { font-weight: 600; color: var(--ink); }
+.reft .rname code { white-space: nowrap; }
+.reft .rdets { margin-top: .35rem; display: flex; flex-direction: column; gap: .15rem; font-size: max(.82rem, var(--f13)); color: var(--muted); }
+.reft .rl { font-family: var(--mono); font-size: max(.72rem, var(--f13)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: .35rem; }
+.reft .rmore, .reft .rex { margin-top: .5rem; }
+.reft .rex > div, .reft .rmore > div { display: inline; }
+.reft .rex code { overflow-wrap: anywhere; }
+/* Below 1024 pixels a reference table stacks: name, details, example. It
+   keeps its table roles, so it still reads as a table. */
+@media (max-width: 1023px) {
+  .reft, .reft thead, .reft tbody, .reft tr, .reft th, .reft td { display: block; width: auto; }
+  .reft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .reft tr { padding: .75rem .9rem; border-bottom: 1px solid var(--line); }
+  .reft th[scope='row'], .reft td { padding: 0; border: 0; }
+  .reft td { margin-top: .5rem; }
+  .reft .rname code { white-space: normal; overflow-wrap: anywhere; }
+}
+/* "On this page" as a closed menu under the title, on pages with wide tables. */
+.tocm { margin: 1.2rem 0 0; max-width: 45rem; border: 2px solid var(--border); border-radius: 0.75rem; background: var(--card); }
+.tocm summary { min-height: max(2.75rem, 40px); display: flex; align-items: center; gap: .5rem; padding: 0 1rem; font-weight: 600; cursor: pointer; list-style: none; }
+.tocm summary::-webkit-details-marker { display: none; }
+.tocm summary::after { content: ''; margin-left: auto; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.tocm[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .tocm summary::after { transition: none; } }
+.tocm ul { margin: 0; padding: 0 1rem .8rem; list-style: none; }
+.tocm a { display: block; min-height: max(1.5rem, 24px); padding: .3rem 0; color: var(--ink2); }
+/* A table box that scrolls shows an edge where there is more (src/scripts/table-edges.ts). */
+.tbl-frame { position: relative; }
+.tbl-frame > .tblw, .tbl-frame > .tablewrap { margin: 0; }
+.tbl-frame::before, .tbl-frame::after { content: ''; position: absolute; top: 2px; bottom: 2px; width: 1.5rem; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 1; }
+.tbl-frame::before { left: 2px; border-radius: 1rem 0 0 1rem; background: linear-gradient(to right, rgba(0, 0, 0, .18), transparent); }
+.tbl-frame::after { right: 2px; border-radius: 0 1rem 1rem 0; background: linear-gradient(to left, rgba(0, 0, 0, .18), transparent); }
+.tbl-frame.more-left::before, .tbl-frame.more-right::after { opacity: 1; }
 .dbody blockquote { margin: 1.2rem 0; padding: .3rem 1.1rem; border-radius: 0.75rem; background: var(--info-bg); color: var(--info); border: 0; }
 .dbody blockquote p { color: inherit; }
 .dbody hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
