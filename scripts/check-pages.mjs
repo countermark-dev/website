@@ -7,8 +7,8 @@
 //   pixels in the dark theme and at 1440 in the light one, and one page of
 //   each type also at 390 light and 1440 dark;
 // - on phones buttons and fields are at least 44 pixels each way; from 861
-//   pixels up, where the site is drawn at 80%, at least 40; menu links 24;
-// - from 861 pixels up: the root size is 80%, the content is 992 pixels
+//   pixels up, where the site is drawn at 95%, at least 40; menu links 24;
+// - from 861 pixels up: the root size is 95%, the content is 1178 pixels
 //   wide, no text is under 13 pixels and no paragraph under 15; every table
 //   fills its column and no word breaks inside a cell;
 // - every element Tab reaches shows a visible focus ring;
@@ -22,7 +22,7 @@
 // and Chromium at 200% and 400% zoom: no script errors, no sideways scroll,
 // no text cut off, no word broken inside a table cell.
 // The second review's parts, in each browser: the centred home hero with the
-// clip about 425 pixels down at 1440 and the robot and stamp clear of the
+// clip about 505 pixels down at 1440 and the robot and stamp clear of the
 // text at every width, the install switch as wide as its buttons, one
 // command line in the demo, one icon for each platform, the install bar's
 // rules, and the changelog's rows, version links, filters and height.
@@ -202,8 +202,8 @@ const brokenWords = () => {
   return out;
 };
 
-// In the page, from 861 pixels up: the site is drawn at 80%, through the rem
-// size (no CSS zoom, no transform); the content is 992 pixels wide on a wide
+// In the page, from 861 pixels up: the site is drawn at 95%, through the rem
+// size (no CSS zoom, no transform); the content is 1178 pixels wide on a wide
 // screen; no text is under 13 pixels, and no paragraph of the pages' own text
 // under 15; tables fill the column they sit in.
 const deskSizes = () => {
@@ -211,13 +211,13 @@ const deskSizes = () => {
   const root = getComputedStyle(document.documentElement);
   // Pages the CLI writes (the full example report) have their own styles.
   if (!document.querySelector('link[href*="/_astro/"], style') || !document.getElementById('a11y')) return out;
-  if (Math.abs(parseFloat(root.fontSize) - 12.8) > 0.05) out.push(`the root font size is ${root.fontSize}, not 12.8px (80%)`);
+  if (Math.abs(parseFloat(root.fontSize) - 15.2) > 0.05) out.push(`the root font size is ${root.fontSize}, not 15.2px (95%)`);
   if (root.zoom && root.zoom !== '1' && root.zoom !== 'normal') out.push(`the page uses CSS zoom ${root.zoom}`);
   if (getComputedStyle(document.body).transform !== 'none') out.push('the page is scaled with a transform');
   const wrap = document.querySelector('.bar');
-  if (wrap && innerWidth >= 1100) {
+  if (wrap && innerWidth >= 1200) {
     const w = wrap.getBoundingClientRect().width;
-    if (Math.abs(w - 992) > 1) out.push(`the header is ${Math.round(w)} pixels wide, not 992`);
+    if (Math.abs(w - 1178) > 1) out.push(`the header is ${Math.round(w)} pixels wide, not 1178`);
   }
   const small = [], para = [];
   const skip = '[aria-hidden="true"], svg, script, style, .sr, .sr-only, [hidden], details:not([open]) > :not(summary), .skip, .sl-skip-link, #a11y';
@@ -347,7 +347,7 @@ async function full(browser, base, page, width, scheme) {
       if (el.closest('.sr, .sr-only, [hidden], details:not([open]) > :not(summary)') || el.matches('.skip, .sl-skip-link, .sl-anchor-link')) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
-      // Desktop is drawn at 80%: buttons and fields 40 there, 44 on phones.
+      // Desktop is drawn at 95%: buttons and fields 40 there, 44 on phones.
       const need = el.matches('a') ? 24 : innerWidth > 860 ? 40 : 44;
       if (Math.min(r.width, r.height) < need - 0.5) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
@@ -764,7 +764,7 @@ async function reviewParts(browser, name, base) {
   const win = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
   const ctx = (o = {}) => browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...o });
   // The home hero: headline, sentence and buttons centred; the robot and the
-  // stamp beside the buttons, clear of the text; the clip about 425 pixels
+  // stamp beside the buttons, clear of the text; the clip about 505 pixels
   // down at 1440; the line under it centred. The install switch only as wide
   // as its buttons, centred. One command line in the demo.
   for (const width of heroWidths) {
@@ -800,7 +800,7 @@ async function reviewParts(browser, name, base) {
     });
     for (const [k, v] of [['headline', h.hh], ['sentence', h.lede], ['buttons', h.cta], ['line under the clip', h.foot]]) if (v === null || Math.abs(v - h.mid) > 3) fail(at, `the ${k} is not centred (${v === null ? 'missing' : `${Math.round(v - h.mid)} pixels off`})`);
     if (h.hits) fail(at, 'the robot or the stamp covers the hero text');
-    if (width === 1440 && Math.abs(h.vid - 425) > 30) fail(at, `the clip starts ${Math.round(h.vid)} pixels down; it should be about 425`);
+    if (width === 1440 && Math.abs(h.vid - 505) > 30) fail(at, `the clip starts ${Math.round(h.vid)} pixels down; it should be about 505`);
     if (!h.sw) fail(at, 'no install switch in the closing install section');
     else {
       if (h.sw.w > h.sw.inner + 24) fail(at, `the install switch is ${Math.round(h.sw.w)} pixels wide for ${Math.round(h.sw.inner)} pixels of buttons`);
@@ -891,6 +891,38 @@ async function reviewParts(browser, name, base) {
     for (const page of ['/download', '/docs/quickstart', '/docs/fabric']) {
       await p.goto(base + page, { waitUntil: 'load' });
       if (await p.evaluate(() => !!document.querySelector('[data-ib]'))) fail(at, `is on ${page}`);
+    }
+    await c.close();
+  }
+  // Docs at 1440: the version and the two Markdown links on one line, or the
+  // two links together on the next. Download at 1440: the PowerShell and curl
+  // commands each on one line, at 13 pixels or more.
+  {
+    const c = await ctx();
+    const p = await c.newPage();
+    for (const page of ['/docs/quickstart', '/docs/fabric', '/docs/commands/doctor']) {
+      await p.goto(base + page, { waitUntil: 'load' });
+      const m = await p.evaluate(() => {
+        const mid = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); };
+        const one = (q) => { const e = document.querySelector(q); if (!e) return 0; const rg = document.createRange(); rg.selectNodeContents(e); return new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size; };
+        return { ver: mid('.pver'), copy: mid('.pcopy'), view: mid('.pmd'), lines: [one('.pver'), one('.pcopy'), one('.pmd')] };
+      });
+      const at = `the docs page line on ${page} in ${name}`;
+      if (m.lines.some((n) => n > 1)) fail(at, `text wraps inside it (${m.lines.join(', ')} lines)`);
+      if (m.copy !== null && Math.abs(m.copy - m.view) > 2) fail(at, 'the two Markdown links are on different lines');
+    }
+    await p.goto(base + '/download', { waitUntil: 'load' });
+    const at = `install commands on /download in ${name}`;
+    for (const os of ['windows', 'linux']) {
+      const b = await p.$(`.ostabs [data-os="${os}"], .ostabs [aria-controls*="${os}"]`);
+      if (b) await b.click();
+      const r = await p.evaluate(() => [...document.querySelectorAll('.ways .cmd code')].filter((e) => e.getClientRects().length && /install\.ps1|install \| sh/.test(e.textContent)).map((e) => {
+        const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.7;
+        const pad = parseFloat(getComputedStyle(e).paddingTop) + parseFloat(getComputedStyle(e).paddingBottom);
+        return { t: e.textContent.trim(), lines: Math.round((e.getBoundingClientRect().height - pad) / lh), px: parseFloat(getComputedStyle(e).fontSize), scroll: e.scrollWidth > e.clientWidth + 1 };
+      }));
+      if (!r.length) fail(at, `no PowerShell or curl command shows for ${os}`);
+      for (const x of r) if (x.lines > 1 || x.scroll || x.px < 12.95) fail(at, `"${x.t}" takes ${x.lines} lines at ${x.px}px${x.scroll ? ' and scrolls' : ''}`);
     }
     await c.close();
   }

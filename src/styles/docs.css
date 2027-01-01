@@ -33,7 +33,8 @@
 .toc a { display: block; padding: .45rem 0; color: var(--ink2); text-decoration: none; line-height: 1.4; }
 .toc .glabel { margin: 0 0 .5rem; padding-bottom: .6rem; border-bottom: 2px solid var(--border); font: 600 max(.9rem, var(--f13)) var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
 .toc a:hover { color: var(--ink); text-decoration: underline; }
-@media (max-width: 880px) { .toc { display: none; } }
+/* 1100px as drawn, times the desktop scale (0.95). */
+@media (max-width: 1045px) { .toc { display: none; } }
 .glabel { margin: 1.6rem 0 .5rem; font-size: max(.9rem, var(--f13)); font-weight: 600; color: var(--ink); }
 /* Menu groups fold; the page's own group starts open, and the menu
    remembers which others were opened (PageFrame.astro). */
@@ -185,6 +186,11 @@
 /* Under the title: release stage, version, copy as Markdown, limitations. */
 .pmeta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin: .9rem 0 0; font-size: max(.85rem, var(--f13)); color: var(--muted); }
 .pmeta p { margin: 0; display: flex; align-items: center; gap: .45rem; }
+/* The version and the two Markdown links share a line; when they don't fit,
+   the two links move down together. On phones the links may wrap. */
+.pver { white-space: nowrap; }
+.plinks { display: flex; align-items: center; gap: 0 1.1rem; white-space: nowrap; }
+@media (max-width: 860px) { .plinks { flex-wrap: wrap; white-space: normal; } }
 .pmeta .small-label { font-size: max(.78rem, var(--f13)); }
 .pcopy { font: inherit; font-size: max(.85rem, var(--f13)); font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; min-height: max(2.75rem, 40px); text-decoration: underline; cursor: pointer; }
 .pcopy:hover { color: var(--ink); }

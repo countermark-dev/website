@@ -137,6 +137,13 @@ const sums = [
   .wh h3 { margin: 0; font-size: max(1.05rem, var(--f13)); }
   /* Long commands wrap: none needs a scrollbar of its own. */
   .ways .cmd code { white-space: pre-wrap; background: none; color: inherit; padding: .3rem 0; border-radius: 0; font-size: max(.9rem, var(--f13)); overflow-wrap: anywhere; overflow-x: visible; }
+  /* Desktop: the command gets the whole width of its card and Copy sits
+     under it, so the PowerShell and curl commands fit on one line. */
+  @media (min-width: 861px) {
+    .ways .cmd { flex-wrap: wrap; gap: .3rem .5rem; padding: .45rem .45rem .45rem .9rem; }
+    .ways .cmd code { flex: 1 1 calc(100% - 1.5rem); }
+    .ways .cmd button { margin-left: auto; }
+  }
   .kv { margin: 0; display: grid; gap: .9rem; }
   .kv dt { font-family: var(--mono); font-size: max(.72rem, var(--f13)); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .kv dd { margin: .25rem 0 0; color: var(--ink2); font-size: max(.93rem, var(--f15)); overflow-wrap: anywhere; }

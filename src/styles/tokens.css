@@ -37,7 +37,7 @@
   --ribbon: 0;
   --scale: 1; --leading: 1.55; --tracking: normal; --words: normal;
   /* Size. Phones and tablets (up to 860px) are as drawn. From 861px the
-     whole page is drawn at 0.8: the root font size (site.css html) and
+     whole page is drawn at 0.95 (--desk, set only below): the root font size (site.css html) and
      every length, in rem, with it. Text keeps a floor there: 15px for
      paragraphs and docs text (--f15), 13px for labels, captions, code and
      tables (--f13). Both are in rem, so browser zoom, the browser's font
@@ -46,13 +46,13 @@
   --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
-  --wrap: 77.5rem;            /* 77.5rem */
+  --wrap: 77.5rem;            /* 1240px as drawn, 1178px on desktop */
   --r-card: 1.5rem; --r-cell: 1.25rem; --r-btn: 0.75rem;
   color-scheme: light;
 }
 
 @media (min-width: 861px) {
-  :root { --desk: .8; --f13: calc(13rem / 12.8); --f15: calc(15rem / 12.8); }
+  :root { --desk: .95; --f13: calc(13rem / (16 * var(--desk))); --f15: calc(15rem / (16 * var(--desk))); }
 }
 
 /* Dark: only when someone picks it, or picks "Match my system" and the
