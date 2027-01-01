@@ -10,7 +10,7 @@ import { facts } from '../data/facts';
 const statusHost = facts.statusUrl.replace('https://', '');
 ---
 <Base title="Support · Countermark" description="How to open a support ticket for Countermark, what to include, and how fast each plan gets a reply.">
-<PageHero eyebrow="Support" title="Get help with Countermark." lede="Open a ticket from Countermark for Fabric or by email. Say what happened and what you expected, and we reply at the address you give." />
+<PageHero plain eyebrow="Support" title="Get help with Countermark." lede="Open a ticket from Countermark for Fabric or by email. Say what happened and what you expected, and we reply at the address you give." />
 <div class="wrap pbody">
 <h2 class="sec" id="open">Open a ticket</h2>
 <div class="facts">
@@ -60,11 +60,10 @@ const statusHost = facts.statusUrl.replace('https://', '');
   .sec:first-child { margin-top: 0; }
   .facts h3 { display: flex; align-items: center; gap: .5rem; }
   .prose { margin-top: 1rem; }
-  .tablewrap { max-width: 44rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-size: max(.95rem, var(--f13)); }
   th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
   tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  thead th { font-size: max(.8rem, var(--f13)); color: var(--muted); font-weight: 600; background: var(--soft); }
   tbody th { font-weight: 600; white-space: nowrap; }
   td { color: var(--ink2); }
   .tablewrap + .small { margin-top: .8rem; }

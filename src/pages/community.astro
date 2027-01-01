@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import { launched, repoUrl, email } from '../site.config';
 ---
 <Base title="Community · Countermark" description="Where to ask questions, report bugs and ask for platforms.">
-<PageHero eyebrow="Community" title="Ask questions, report bugs and request platforms." lede="Questions, bugs and platform requests go on GitHub, so the answer helps the next person." />
+<PageHero art="people" eyebrow="Community" title="Ask questions, report bugs and request platforms." lede="Questions, bugs and platform requests go on GitHub, so the answer helps the next person." />
 <div class="wrap pbody">
 <div class="facts">
 <div><h2>GitHub Discussions</h2><p>Ask how to do something, share an idea, or say what you tested. {launched ? <a href={`${repoUrl}/discussions`}>Open Discussions</a> : 'Opens when the repository goes public.'}</p></div>

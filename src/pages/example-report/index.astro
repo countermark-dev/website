@@ -5,6 +5,7 @@
 // /example-report/full/.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import Art from '../../components/art/Art.astro';
 import { live, liveDate, liveDuration, asked, scored, failures, causeOf, causeName } from '../../data/live';
 
 const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') : s);
@@ -27,17 +28,16 @@ const rows = live.tests.map((t) => ({
 }));
 ---
 <Base title="Example report · Countermark" description={`A real Countermark report: ${asked} questions asked of our test agent on Microsoft Foundry, over sample sales data. Score ${live.score}, with every failure explained.`}>
-<div class="wrap pbody rep">
-<div class="note"><Icon name="info" /><p>An example report from a live run on our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer.</p></div>
-
-<header class="rh">
-<div>
+<header class="ruled phero rh"><div class="wrap"><div class="ptext">
 <p class="eyebrow">Countermark report · Sales agent</p>
 <h1 class="h1">{live.score} out of 100.</h1>
 <p class="lede">{asked} questions in {took}. Grade A and B tests count toward the score.</p>
-</div>
 <div class="row"><a class="btn primary" href="/example-report/walkthrough"><Icon name="info" size={18} />What each part means</a><a class="btn ghost" href="/example-report/full/"><Icon name="file" size={18} />The report as the CLI wrote it</a></div>
-</header>
+</div><div class="part"><Art name="report" still size={170} /></div></div></header>
+<div class="wrap pbody rep">
+<div class="note"><Icon name="info" /><p>An example report from a live run on our own Microsoft Foundry test agent over sample data, {liveDate}. Not a customer.</p></div>
+
+
 
 <dl class="stats">
 <div><dt>Score</dt><dd>{live.score}</dd></div>
@@ -89,30 +89,32 @@ const rows = live.tests.map((t) => ({
 </div>
 <style>
   .rep .note { margin-bottom: 2rem; }
-  .rh { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: space-between; align-items: flex-end; }
+  .rh .row { margin-top: 1.6rem; }
   .stats { margin: 2rem 0 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-  .stats div { border-radius: 16px; background: var(--card); border: 1px solid var(--line); padding: 1rem 1.2rem; }
-  .stats dt { font-size: .85rem; color: var(--muted); }
+  .stats div { border-radius: 1.25rem; background: var(--card); border: 2px solid var(--border); padding: 1rem 1.2rem; }
+  .stats dt { font-size: max(.85rem, var(--f13)); color: var(--muted); }
   .stats dd { margin: .2rem 0 0; font-size: 2rem; font-weight: 700; letter-spacing: -.03em; }
   .sec { margin: 3rem 0 1rem; font-size: 1.6rem; letter-spacing: -.02em; }
   .causes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
   .causes article { display: flex; flex-direction: column; gap: .8rem; }
   .causes article > p { margin: 0; }
   .ch { display: flex; gap: .8rem; align-items: center; }
-  .ch h3 { margin: 0; font-size: 1.05rem; }
+  .ch h3 { margin: 0; font-size: max(1.05rem, var(--f13)); }
   .ch p { margin: .1rem 0 0; }
   .q { font-weight: 600; }
-  .cmp { margin: 0; padding: .8rem 1rem; border-radius: 12px; background: var(--code); color: var(--codeInk); font-size: .85rem; overflow-x: auto; }
+  .cmp { margin: 0; padding: .8rem 1rem; border-radius: 0.75rem; background: var(--code); color: var(--codeInk); font-size: max(.85rem, var(--f13)); overflow-x: auto; }
   .cmp:focus-visible { outline-offset: 2px; }
   .filt { margin-bottom: .6rem; }
   .filt button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
-  .tablewrap { margin-top: .6rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tablewrap { margin-top: .6rem; }
+  table { width: 100%; border-collapse: collapse; font-size: max(.9rem, var(--f13)); }
   th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  thead th { font-size: max(.8rem, var(--f13)); color: var(--muted); font-weight: 600; background: var(--soft); }
   tbody th { font-weight: 500; min-width: 16rem; }
-  tbody th span { display: block; margin-top: .2rem; font-size: .78rem; color: var(--muted); font-family: var(--mono); font-weight: 400; }
-  td.n { font-family: var(--mono); font-size: .85rem; white-space: nowrap; }
+  tbody th span { display: block; margin-top: .2rem; font-size: max(.78rem, var(--f13)); color: var(--muted); font-family: var(--mono); font-weight: 400; }
+  /* Answers wrap at spaces; a number on its own stays whole. */
+  td.n { font-family: var(--mono); font-size: max(.85rem, var(--f13)); overflow-wrap: break-word; }
+  td :global(.badge) { white-space: nowrap; }
   tr[hidden] { display: none; }
 </style>
 <script>

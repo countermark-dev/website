@@ -1,9 +1,12 @@
 // The install bar (src/components/site/InstallBar.astro). It shows the
-// command for the visitor's computer once the hero has scrolled away, and
-// hides again when the hero comes back, unless focus is inside it. While
-// it shows, the page gets room underneath, so the bar never covers anything.
-// Closed, it stays closed for the rest of the session. A screen reader hears
-// about it once a session, politely, never on every scroll.
+// command for the visitor's computer once they have scrolled past the first
+// two screens, and hides while any install command is already on screen
+// (the closing install section, the footer, any install code block), unless
+// focus is inside it. While it shows, the page gets room underneath, and a
+// control that takes focus behind it is scrolled clear. Closed, it stays
+// closed on this device. A screen reader hears about it once a session,
+// politely, never on every scroll. The Download page and the docs don't load
+// it (src/layouts/Base.astro).
 // It also turns on the Copy buttons for the whole page (copy.ts).
 import { copyButtons } from './copy';
 import { motionOff } from './prefs';
@@ -28,20 +31,25 @@ export function detectOS(nav: Navigator = navigator): OS {
   return 'other';
 }
 
-function session(key: string, value?: string): string | null {
+function store(area: 'local' | 'session', key: string, value?: string): string | null {
   try {
-    if (value !== undefined) sessionStorage.setItem(key, value);
-    return sessionStorage.getItem(key);
+    const s = area === 'local' ? localStorage : sessionStorage;
+    if (value !== undefined) s.setItem(key, value);
+    return s.getItem(key);
   } catch {
     return null; // storage blocked: the setting lasts for this page
   }
 }
+const session = (key: string, value?: string) => store('session', key, value);
+
+/** Install commands already on the page: while one is on screen the bar stays away. */
+export const COMMANDS = 'main .cmd, main pre, #install, .foot';
 
 export function installBar(): void {
   copyButtons();
   const bar = document.querySelector<HTMLElement>('[data-ib]');
   const say = document.querySelector<HTMLElement>('[data-ib-say]');
-  if (!bar || session(CLOSED) === 'closed') return;
+  if (!bar || store('local', CLOSED) === 'closed') return;
 
   const os = detectOS();
   const variant = bar.querySelector<HTMLElement>(`[data-os="${os}"]`) ?? bar.querySelector<HTMLElement>('[data-os="other"]');
@@ -49,11 +57,17 @@ export function installBar(): void {
   variant.hidden = false;
 
   const root = document.documentElement;
-  // The bar shows once this has scrolled off the top of the screen: the
-  // hero's buttons on the home page, the page header elsewhere. Pages
-  // without either show it after a short scroll.
-  const after = document.querySelector<HTMLElement>('main [data-ib-after], main .phero');
-  const past = () => (after ? after.getBoundingClientRect().bottom < 0 : scrollY > 240);
+  // Elements with an install command that are on screen now.
+  const onScreen = new Set<Element>();
+  const cmds = [...document.querySelectorAll(COMMANDS)].filter((el) => !el.closest('[data-ib]')).filter((el) => el.tagName !== 'PRE' || /\binstall\b/i.test(el.textContent ?? ''));
+  const past = () => scrollY > innerHeight * 2 && onScreen.size === 0;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((list) => {
+      for (const e of list) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      check();
+    });
+    cmds.forEach((el) => io.observe(el));
+  }
 
   let shown = false;
   let closed = false;
@@ -69,6 +83,12 @@ export function installBar(): void {
     bar.hidden = !on;
     bar.classList.toggle('ib-anim', on && !motionOff());
     room();
+    const f = document.activeElement;
+    if (on && f instanceof HTMLElement && f !== document.body) {
+      const r = f.getBoundingClientRect();
+      const top = bar.getBoundingClientRect().top - 8;
+      if (r.bottom > top) scrollBy({ top: r.bottom - top, behavior: 'instant' as ScrollBehavior });
+    }
     if (on && say && session(SAID) !== 'yes') {
       session(SAID, 'yes');
       const what = os === 'other' ? 'A link to install Countermark' : 'The install command for your computer';
@@ -77,11 +97,11 @@ export function installBar(): void {
   };
 
   let queued = false;
-  const check = () => {
+  function check() {
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; set(past()); });
-  };
+  }
   addEventListener('scroll', check, { passive: true });
   addEventListener('resize', check, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(room).observe(bar);
@@ -92,7 +112,13 @@ export function installBar(): void {
 
   let before: HTMLElement | null = null;
   document.addEventListener('focusin', (e) => {
-    if (e.target instanceof HTMLElement && !bar.contains(e.target)) before = e.target;
+    if (!(e.target instanceof HTMLElement) || bar.contains(e.target)) return;
+    before = e.target;
+    // Never cover a focused control: scroll it clear of the bar.
+    if (!shown) return;
+    const r = e.target.getBoundingClientRect();
+    const top = bar.getBoundingClientRect().top - 8;
+    if (r.bottom > top) scrollBy({ top: r.bottom - top, behavior: 'instant' as ScrollBehavior });
   });
 
   const close = () => {
@@ -101,7 +127,7 @@ export function installBar(): void {
     shown = false;
     bar.hidden = true;
     room();
-    session(CLOSED, 'closed');
+    store('local', CLOSED, 'closed');
     removeEventListener('scroll', check);
     removeEventListener('resize', check);
     if (say) say.textContent = 'Install bar closed.';

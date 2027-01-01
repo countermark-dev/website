@@ -12,7 +12,7 @@ import { subprocessors, azureParts, websiteProviders } from '../data/legal';
 const L = facts.legal;
 ---
 <Base title="Subprocessors · Countermark" description="Who processes personal data for Countermark for Fabric and countermark.sh, what for and where, and how we give notice of a new subprocessor.">
-<PageHero eyebrow="Countermark for Fabric" title="Subprocessors" lede="Who processes personal data for us, what for and where." />
+<PageHero plain eyebrow="Countermark for Fabric" title="Subprocessors" lede="Who processes personal data for us, what for and where." />
 <div class="wrap pbody">
 <div class="pp-doc legal">
   <p class="small">Version of {L.versionText}. Published by {L.publisher}.</p>
@@ -24,7 +24,7 @@ const L = facts.legal;
       <caption class="sr">Subprocessors for Countermark for Fabric: what for, what data and where</caption>
       <thead><tr><th scope="col">Subprocessor</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
       <tbody>
-        {subprocessors.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+        {subprocessors.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
       </tbody>
     </table>
   </div>
@@ -54,7 +54,7 @@ const L = facts.legal;
       <caption class="sr">Providers for countermark.sh: what for, what data and where</caption>
       <thead><tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Data</th><th scope="col">Where</th></tr></thead>
       <tbody>
-        {websiteProviders.map((s) => <tr><th scope="row">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
+        {websiteProviders.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.what}</td><td>{s.data}</td><td>{s.where}</td></tr>)}
       </tbody>
     </table>
   </div>

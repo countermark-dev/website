@@ -145,7 +145,7 @@ const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') 
 </div>
 <style>
   .crumbs { margin: 0 0 1.4rem; }
-  .crumbs a { color: var(--muted); }
+  .crumbs a { color: var(--muted); display: inline-block; min-height: max(1.5rem, 24px); padding: .15rem 0; line-height: 1.5; }
   .wh .acts { margin-top: 1.4rem; }
   .parts { margin: 3rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .part { min-width: 0; display: grid; gap: 1.4rem 2.4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; scroll-margin-top: 6rem; }
@@ -153,7 +153,7 @@ const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') 
   .fig p { margin: 0; }
   .cap { min-width: 0; }
   .cap h2 { margin: 0 0 .6rem; font-size: 1.4rem; letter-spacing: -.02em; display: flex; align-items: center; gap: .7rem; }
-  .n { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: .95rem; font-weight: 700; }
+  .n { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: max(.95rem, var(--f13)); font-weight: 700; }
   .cap p { margin: .6rem 0 0; color: var(--ink2); }
   .cap .rel { font-weight: 600; }
   .scorebig { display: flex; align-items: baseline; gap: .6rem; }
@@ -162,21 +162,21 @@ const num = (s = '') => (/^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-US') 
   .flip { display: flex; align-items: baseline; gap: .6rem; }
   .counts { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; color: var(--muted); }
   .counts b { color: var(--ink); }
-  .term, .prompt { margin: 0; padding: .9rem 1rem; border-radius: 12px; background: var(--code); color: var(--codeInk); font-size: .84rem; line-height: 1.7; overflow-x: auto; }
+  .term, .prompt { margin: 0; padding: .9rem 1rem; border-radius: 0.75rem; background: var(--code); color: var(--codeInk); font-size: max(.84rem, var(--f13)); line-height: 1.7; overflow-x: auto; }
   .term { white-space: pre; }
   .prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
   .term:focus-visible, .prompt:focus-visible { outline-offset: 2px; }
-  .figh { margin: 0; font-size: 1rem; font-weight: 700; }
+  .figh { margin: 0; font-size: max(1rem, var(--f13)); font-weight: 700; }
   .bars { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
-  .bars li { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; align-items: center; font-size: .92rem; }
-  .bar { grid-column: 1; display: block; width: 100%; height: 8px; border-radius: 99px; background: var(--soft2); overflow: hidden; }
-  .bar b { display: block; height: 100%; border-radius: 99px; background: var(--warn); }
+  .bars li { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; align-items: center; font-size: max(.92rem, var(--f13)); }
+  .bar { grid-column: 1; display: block; width: 100%; height: 0.5rem; border-radius: 6.1875rem; background: var(--soft2); overflow: hidden; }
+  .bar b { display: block; height: 100%; border-radius: 6.1875rem; background: var(--warn); }
   .bl { grid-column: 1; }
   .bc { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--mono); font-weight: 600; }
-  .q { font-weight: 600; font-size: 1.05rem; }
+  .q { font-weight: 600; font-size: max(1.05rem, var(--f13)); }
   .said { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-  .said div { border-radius: 12px; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .2rem; }
-  .said span { font-size: .8rem; font-weight: 600; }
+  .said div { border-radius: 0.75rem; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .2rem; }
+  .said span { font-size: max(.8rem, var(--f13)); font-weight: 600; }
   .said b { font-size: 1.5rem; letter-spacing: -.02em; }
   .said .bad { background: var(--warn-bg); color: var(--warn); }
   .said .good { background: var(--ok-bg); color: var(--ok); }

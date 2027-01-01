@@ -1,92 +1,133 @@
-/* Colours, type and spacing for every page, docs included.
+/* Colours, type and spacing for every page, docs included (design B).
    The site opens light. The accessibility panel can pick dark, or "Match my
    system" (data-theme="system"), which follows prefers-color-scheme. The
    panel's settings are data-* attributes on <html> (src/scripts/prefs.ts).
-   Text colours meet WCAG AAA (7:1) on their backgrounds, apart from muted2,
-   which is only used for large headings (AAA for large text is 4.5:1). */
+   Green means pass, a main button or a link. Red means wrong. Neither is
+   ever used alone: a tick, a cross or a word goes with it. */
 
 :root {
-  --bg: #FBFBFC; --card: #FFFFFF; --soft: #F3F3F6; --soft2: #ECECF1;
-  --glass: rgba(255, 255, 255, .86);
-  --ink: #111114; --ink2: #2A2A33; --muted: #4A4A55; --muted2: #696976;
-  --line: #E2E2E9; --line2: #CACAD4;
-  --link: #1F40C7; --accent: #2E5BFF; --focus: #2E5BFF;
-  --code: #111117; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
-  --stage: linear-gradient(160deg, #15151C, #0B0B10);
-  --stageInk: #E8E8EE; --stageMuted: #B4B4C2;
-  --ok-bg: #D1FADF; --ok: #05603A;
-  --warn-bg: #FEF0C7; --warn: #7A2E0E;
-  --info-bg: #E0EAFF; --info: #1A3399;
-  --shadow: 0 40px 80px -40px rgba(20, 20, 40, .45);
-  --ribbon: .7;
+  /* Surfaces. */
+  --bg: #FBFAF7; --card: #FFFFFF; --soft: #F3F1EC; --soft2: #EAE7E0;
+  --glass: rgba(251, 250, 247, .94);
+  --rule: #EFECE4;            /* the ruled paper lines on heroes */
+  /* Text. */
+  --ink: #16181D; --ink2: #3F444C; --muted: #5F646D; --muted2: #5F646D;
+  /* Lines. The strong border is the 2px card outline. */
+  --line: #E7E4DD; --line2: #D5D1C7; --border: #16181D;
+  /* Green: pass, main buttons, links. */
+  --green: #0B6E4F; --onGreen: #FFFFFF; --mint: #E3F1E9; --mint2: #BFE3D0;
+  --link: #0B6E4F; --accent: #0B6E4F; --focus: #0B6E4F;
+  /* Red: wrong. Amber: unclear. Orange: public preview. */
+  --wrong: #B42318; --wrongTint: #FDF3F1; --wrongArt: #F9D3CE;
+  --unclear: #9A3D06; --unclearBg: #F5C98A; --unclearInk: #5C2E05;
+  --preview: #9A3D06; --previewBg: #FEF0E1;
+  --warm: #F5C98A;            /* the drawings' second fill */
+  /* Code blocks and terminals: light paper, ink text. */
+  --code: #F3F1EC; --codeInk: #16181D; --codeMuted: #5F646D;
+  --term: #FFFFFF;
+  /* The hard shadow: main buttons, the video and one key card per section. */
+  --hard: 0.375rem 0.375rem 0 var(--border);
+  --hard-sm: 0.25rem 0.25rem 0 var(--border);
+  --shadow: 0 1.5rem 3rem -1.75rem rgba(22, 24, 29, .35);
+  /* Kept for parts that still read them. */
+  --ok-bg: #E3F1E9; --ok: #0B6E4F;
+  --warn-bg: #FEF0E1; --warn: #9A3D06;
+  --info-bg: #E3F1E9; --info: #0B6E4F;
+  --stage: var(--card); --stageInk: var(--ink); --stageMuted: var(--muted);
+  --ribbon: 0;
   --scale: 1; --leading: 1.55; --tracking: normal; --words: normal;
+  /* Size. Phones and tablets (up to 860px) are as drawn. From 861px the
+     whole page is drawn at 0.95 (--desk, set only below): the root font size (site.css html) and
+     every length, in rem, with it. Text keeps a floor there: 15px for
+     paragraphs and docs text (--f15), 13px for labels, captions, code and
+     tables (--f13). Both are in rem, so browser zoom, the browser's font
+     size and the panel's Text size still scale them. */
+  --desk: 1; --f13: 0px; --f15: 0px;
+  --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
-  --wrap: 72rem;
+  --wrap: 77.5rem;            /* 1240px as drawn, 1178px on desktop */
+  --r-card: 1.5rem; --r-cell: 1.25rem; --r-btn: 0.75rem;
   color-scheme: light;
 }
 
-/* Dark: chosen, or from the system when "Match my system" is chosen. */
+@media (min-width: 861px) {
+  :root { --desk: .95; --f13: calc(13rem / (16 * var(--desk))); --f15: calc(15rem / (16 * var(--desk))); }
+}
+
+/* Dark: only when someone picks it, or picks "Match my system" and the
+   system is dark. Its own values, not a flip of the light ones. */
 :root[data-theme='dark'] {
-  --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
-  --glass: rgba(22, 22, 28, .86);
-  --ink: #F3F3F6; --ink2: #DCDCE4; --muted: #BDBDCA; --muted2: #9C9CAB;
-  --line: #2C2C37; --line2: #42424F;
-  --link: #A9BEFF; --accent: #7C9BFF; --focus: #8EA9FF;
-  --code: #08080B; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
-  --stage: linear-gradient(160deg, #1C1C26, #0B0B10);
-  --ok-bg: #0A3D27; --ok: #A6F4C5;
-  --warn-bg: #4A2A06; --warn: #FEDF89;
-  --info-bg: #17255C; --info: #C7D5FF;
-  --shadow: 0 40px 80px -40px rgba(0, 0, 0, .8);
-  --ribbon: .45;
+  --bg: #14161A; --card: #1D2026; --soft: #24282F; --soft2: #2E333B;
+  --glass: rgba(20, 22, 26, .94); --rule: #1E2126;
+  --ink: #F4F1EA; --ink2: #DCD8CF; --muted: #A9AFBA; --muted2: #A9AFBA;
+  --line: #2E333B; --line2: #4A505B; --border: #7C8391;
+  --green: #4CC394; --onGreen: #0F1115; --mint: #16352A; --mint2: #1F4A3A;
+  --link: #4CC394; --accent: #4CC394; --focus: #4CC394;
+  --wrong: #FF8A7D; --wrongTint: #2E1B19; --wrongArt: #4A2723;
+  --unclear: #F2A65A; --unclearBg: #3D2A14; --unclearInk: #F2A65A;
+  --preview: #F2A65A; --previewBg: #3A2814; --warm: #5A4224;
+  --code: #24282F; --codeInk: #F4F1EA; --codeMuted: #A9AFBA; --term: #1D2026;
+  --hard: 0.375rem 0.375rem 0 #000; --hard-sm: 0.25rem 0.25rem 0 #000;
+  --shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, .8);
+  --ok-bg: #16352A; --ok: #4CC394; --warn-bg: #3A2814; --warn: #F2A65A; --info-bg: #16352A; --info: #4CC394;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
-    --bg: #0E0E12; --card: #16161C; --soft: #1E1E26; --soft2: #2A2A34;
-    --glass: rgba(22, 22, 28, .86);
-    --ink: #F3F3F6; --ink2: #DCDCE4; --muted: #BDBDCA; --muted2: #9C9CAB;
-    --line: #2C2C37; --line2: #42424F;
-    --link: #A9BEFF; --accent: #7C9BFF; --focus: #8EA9FF;
-    --code: #08080B; --codeInk: #E8E8EE; --codeMuted: #A9A9B8;
-    --stage: linear-gradient(160deg, #1C1C26, #0B0B10);
-    --ok-bg: #0A3D27; --ok: #A6F4C5;
-    --warn-bg: #4A2A06; --warn: #FEDF89;
-    --info-bg: #17255C; --info: #C7D5FF;
-    --shadow: 0 40px 80px -40px rgba(0, 0, 0, .8);
-    --ribbon: .45;
+    --bg: #14161A; --card: #1D2026; --soft: #24282F; --soft2: #2E333B;
+    --glass: rgba(20, 22, 26, .94); --rule: #1E2126;
+    --ink: #F4F1EA; --ink2: #DCD8CF; --muted: #A9AFBA; --muted2: #A9AFBA;
+    --line: #2E333B; --line2: #4A505B; --border: #7C8391;
+    --green: #4CC394; --onGreen: #0F1115; --mint: #16352A; --mint2: #1F4A3A;
+    --link: #4CC394; --accent: #4CC394; --focus: #4CC394;
+    --wrong: #FF8A7D; --wrongTint: #2E1B19; --wrongArt: #4A2723;
+    --unclear: #F2A65A; --unclearBg: #3D2A14; --unclearInk: #F2A65A;
+    --preview: #F2A65A; --previewBg: #3A2814; --warm: #5A4224;
+    --code: #24282F; --codeInk: #F4F1EA; --codeMuted: #A9AFBA; --term: #1D2026;
+    --hard: 0.375rem 0.375rem 0 #000; --hard-sm: 0.25rem 0.25rem 0 #000;
+    --shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, .8);
+    --ok-bg: #16352A; --ok: #4CC394; --warn-bg: #3A2814; --warn: #F2A65A; --info-bg: #16352A; --info: #4CC394;
     color-scheme: dark;
   }
 }
 
-/* High contrast: black and white, solid lines, no glow. */
+/* High contrast: black and white, solid lines, no shadows. */
 :root[data-contrast='high'] {
-  --bg: #FFFFFF; --card: #FFFFFF; --soft: #EDEDED; --soft2: #D6D6D6; --glass: #FFFFFF;
+  --bg: #FFFFFF; --card: #FFFFFF; --soft: #EDEDED; --soft2: #D6D6D6; --glass: #FFFFFF; --rule: #FFFFFF;
   --ink: #000000; --ink2: #000000; --muted: #1F1F1F; --muted2: #333333;
-  --line: #000000; --line2: #000000; --link: #0000C8; --accent: #0000C8; --focus: #0000C8;
-  --code: #000000; --codeInk: #FFFFFF; --codeMuted: #E0E0E0;
-  --stage: #000000; --stageInk: #FFFFFF; --stageMuted: #E6E6E6;
+  --line: #000000; --line2: #000000; --border: #000000;
+  --green: #004D26; --onGreen: #FFFFFF; --mint: #FFFFFF; --mint2: #FFFFFF;
+  --link: #0000C8; --accent: #004D26; --focus: #0000C8;
+  --wrong: #8A0000; --wrongTint: #FFFFFF; --wrongArt: #FFFFFF; --unclear: #6B1A00; --unclearBg: #FFFFFF; --unclearInk: #6B1A00;
+  --preview: #6B1A00; --previewBg: #FFFFFF; --warm: #FFFFFF;
+  --code: #FFFFFF; --codeInk: #000000; --codeMuted: #1F1F1F; --term: #FFFFFF;
   --ok-bg: #FFFFFF; --ok: #004D26; --warn-bg: #FFFFFF; --warn: #6B1A00; --info-bg: #FFFFFF; --info: #00118A;
-  --shadow: none; --ribbon: 0;
+  --hard: none; --hard-sm: none; --shadow: none;
 }
 :root[data-contrast='high'][data-theme='dark'] {
-  --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000;
+  --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000; --rule: #000000;
   --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
-  --line: #FFFFFF; --line2: #FFFFFF; --link: #FFFF66; --accent: #FFFF66; --focus: #FFFF66;
+  --line: #FFFFFF; --line2: #FFFFFF; --border: #FFFFFF;
+  --green: #8CFFB4; --onGreen: #000000; --link: #FFFF66; --accent: #8CFFB4; --focus: #FFFF66;
+  --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A; --mint: #000000; --mint2: #000000; --wrongTint: #000000; --wrongArt: #000000; --unclearBg: #000000; --previewBg: #000000; --warm: #000000;
+  --code: #000000; --codeInk: #FFFFFF; --codeMuted: #EBEBEB; --term: #000000;
   --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-contrast='high'][data-theme='system'] {
-    --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000;
+    --bg: #000000; --card: #000000; --soft: #141414; --soft2: #333333; --glass: #000000; --rule: #000000;
     --ink: #FFFFFF; --ink2: #FFFFFF; --muted: #EBEBEB; --muted2: #D6D6D6;
-    --line: #FFFFFF; --line2: #FFFFFF; --link: #FFFF66; --accent: #FFFF66; --focus: #FFFF66;
+    --line: #FFFFFF; --line2: #FFFFFF; --border: #FFFFFF;
+    --green: #8CFFB4; --onGreen: #000000; --link: #FFFF66; --accent: #8CFFB4; --focus: #FFFF66;
+    --wrong: #FF9C9C; --unclear: #FFD27A; --preview: #FFD27A; --unclearInk: #FFD27A; --mint: #000000; --mint2: #000000; --wrongTint: #000000; --wrongArt: #000000; --unclearBg: #000000; --previewBg: #000000; --warm: #000000;
+    --code: #000000; --codeInk: #FFFFFF; --codeMuted: #EBEBEB; --term: #000000;
     --ok: #8CFFB4; --ok-bg: #000000; --warn: #FFD27A; --warn-bg: #000000; --info: #C7D5FF; --info-bg: #000000;
   }
 }
 /* The system asks for more contrast and nothing is chosen. */
 @media (prefers-contrast: more) {
-  :root:not([data-contrast]) { --muted: var(--ink2); --muted2: var(--ink2); --line: var(--line2); --ribbon: 0; }
+  :root:not([data-contrast]) { --muted: var(--ink2); --muted2: var(--ink2); --line: var(--line2); }
 }
 
 /* Text size (five steps), line height, letter and word spacing, font. */
@@ -104,6 +145,7 @@
 :root[data-words='2'] { --words: .24em; }
 :root[data-words='3'] { --words: .36em; }
 :root[data-font='readable'] {
+  --display: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --mono: 'Atkinson Hyperlegible', ui-monospace, monospace;
 }

@@ -1,295 +1,308 @@
 ---
 // The landing page. Every number on it comes from a real run: the example
-// report, a live `countermark run` against our Microsoft Foundry test agent
-// (src/data/live.ts), and the test suite that run used (live-suite.json).
-// The demo in "Try it" is the CLI's own code, run in the browser on request
-// (src/scripts/try-cli.ts).
+// report, a live `countermark run --sample 60` against our Microsoft Foundry
+// test agent (src/data/live.ts). The clip is a real run on our Databricks
+// Genie test space (src/data/media.ts). The demo in "Try it here" is the
+// CLI's own code, run in the browser on request (src/scripts/try-cli.ts).
+// The page reads the same without JavaScript: the first result is shown, the
+// install commands are all listed, and the demo's output is a real run.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { live, asked, test, causeName } from '../data/live';
-import suite from '../data/live-suite.json';
+import Art from '../components/art/Art.astro';
+import Robot from '../components/art/Robot.astro';
 import Stage from '../components/stage/Stage.astro';
+import PlatformIcon from '../components/PlatformIcon.astro';
+import { live, asked, scored, causeOf, liveDate, type LiveTest } from '../data/live';
 import { platforms } from '../data/platforms';
-import { oneLiner } from '../data/install';
+import { methods } from '../data/install';
+import { facts } from '../data/facts';
+import { marketplaceUrl } from '../data/fabric';
 import { launched } from '../site.config';
 import { clipDatabricks } from '../data/media';
-import gen from '../data/cli/screens/05-gen.plain.txt?raw';
 import '../styles/home.css';
 
-// The cause card: t-0006, with the filters both queries really used.
-const hook = test('t-0006');
-for (const part of ["df['FY']==2026", "'Date'[Year] = 2026"]) {
-  if (!`${hook.agent_query}${hook.expected_query}`.includes(part)) throw new Error(`t-0006's queries no longer contain ${part}.`);
-}
+// The second of the clip where the fixed run starts: the robot and the stamp
+// turn from 83 to 100 there. Found frame by frame (frame 425 at 30 fps).
+const switchAt = 14.167;
 
-// The three steps. Lines are what the CLI printed and ran.
-const genLines = gen.trim().split('\n').filter((l) => l.startsWith('[ok]') && !/sampling/.test(l)).map((l) => l.replace('[ok] ', ''));
-if (genLines.length !== 3) throw new Error('The gen screen changed; update the home page steps.');
-if (hook.expected !== '4.155%') throw new Error('t-0006 changed; update "= 0.04155" in the steps.');
-const steps = [
-  { title: 'Write the tests', icon: 'file' as const, body: 'It reads your semantic model and example queries, writes the questions people ask, and gets each right answer with real DAX or SQL on your own platform.',
-    lines: [{ t: '$ countermark gen', c: 'w' }, ...genLines.map((t) => ({ t, c: 'g' })), { t: '', c: 'm' },
-      ...hook.expected_query!.split('\n').map((t, i) => ({ t, c: i > 1 ? 'b' : 'w' })), { t: '= 0.04155', c: 'g' }] },
-  { title: 'Ask your agent', icon: 'chat' as const, body: 'Every question goes to your agent in a new conversation, the way people ask it.',
-    lines: [{ t: `> ${hook.question}`, c: 'm' }, { t: `agent: ${hook.got}`, c: 'w' }, { t: "query: df[(df['FY']==2026) & ...]", c: 'm' }] },
-  { title: 'Explain every miss', icon: 'explain' as const, body: 'A wrong answer gets a named cause and a fix, not just a red mark.',
-    lines: [{ t: 'FAIL  returns rate, clothing, 2026', c: 'o' }, { t: `      agent ${hook.got}   right ${hook.expected}`, c: 'w' }, { t: `cause ${causeName['fiscal-calendar'].toLowerCase()}`, c: 'w' }, { t: 'fix   a year on its own means the calendar year', c: 'g' }] },
+// The 60 results, in the report's order.
+type Kind = 'right' | 'wrong' | 'unclear' | 'out';
+const num = (s?: string) => (s == null ? NaN : Number(s.replace(/[$,%\s]/g, '')));
+const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim();
+const kindOf = (t: LiveTest): Kind => (t.verdict === 'fail' || t.verdict === 'error' ? 'wrong' : t.verdict === 'unclear' ? 'unclear' : !t.in_score ? 'out' : 'right');
+const glyph: Record<Kind, string> = { right: '✓', wrong: '✗', unclear: '?', out: '–' };
+const word: Record<Kind, string> = { right: 'right', wrong: 'wrong', unclear: 'unclear', out: 'right, not scored' };
+const stamp: Record<Kind, string> = { right: 'Right', wrong: 'Wrong', unclear: 'Unclear', out: 'Right' };
+const results = live.tests.map((t, i) => {
+  const k = kindOf(t);
+  const close = k === 'right' && !Number.isNaN(num(t.got)) && num(t.got) !== num(t.expected);
+  const why = k === 'out' ? 'Right, but kept out of the score.'
+    : k === 'right' ? (close ? `Within the allowed ${live.tolerance}.` : 'Matches your data.')
+    : t.why ? firstSentence(t.why) : `${(t.note ?? 'Unclear').replace(/^./, (c) => c.toUpperCase())}.`;
+  return { n: i + 1, k, q: t.question, said: t.got ?? (k === 'unclear' ? 'no clear number' : 'no answer'), right: t.expected, why, cause: k === 'wrong' ? causeOf(t) : '' };
+});
+if (results.length !== asked) throw new Error('The live run changed size.');
+const count = (k: Kind) => results.filter((r) => r.k === k).length;
+if (count('right') !== live.counts.pass || count('wrong') !== live.counts.fail || count('unclear') !== live.counts.unclear) throw new Error('The tiles disagree with the report counts.');
+// The question shown first: the first miss.
+const first = results.find((r) => r.k === 'wrong')!;
+
+// The causes the run found, as the report counts them.
+const causeIcon: Record<string, 'cal' | 'clock' | 'explain'> = { 'fiscal-calendar': 'cal', 'other-period': 'clock', 'no-answer': 'explain' };
+const causeShort: Record<string, string> = { 'fiscal-calendar': 'Calendar year read as fiscal', 'other-period': 'Different period', 'no-answer': 'No answer in its query' };
+const runCauses = live.causes.map((c) => ({ key: c.cause, name: causeShort[c.cause] ?? c.text, count: c.count, icon: causeIcon[c.cause] ?? 'explain' }));
+const most = Math.max(...runCauses.map((c) => c.count));
+
+// The mistakes the CLI names (internal/score/cause.go in the CLI repo).
+const mistakes = [
+  { art: 'fiscal', name: 'Fiscal or calendar year', text: 'Fiscal 2026 when you asked about 2026.' },
+  { art: 'clock', name: 'Wrong period', text: 'The wrong month or quarter for "last month".' },
+  { art: 'scale', name: 'Wrong measure', text: 'Gross sales where your model means revenue.' },
+  { art: 'units', name: 'Wrong units', text: 'A count where you asked for a rate.' },
+  { art: 'filter', name: 'Missed filter', text: 'Left out the country, category or year.' },
+  { art: 'bars', name: 'Change as a count', text: 'The difference, when you asked what percent.' },
+] as const;
+
+// Platforms: agents are the ones Countermark asks; the rest hold the data.
+const agents = platforms.filter((p) => p.stage !== 'planned' && p.asks);
+// Power BI holds data too: its semantic models are where the Fabric and Power
+// BI data agents get their answers. It comes first, as in the design.
+const fabricPlatform = platforms.find((p) => p.id === 'fabric')!;
+const sources = [
+  { ...fabricPlatform, id: 'powerbi', nav: 'Power BI', href: fabricPlatform.href },
+  ...platforms.filter((p) => p.stage !== 'planned' && !p.asks),
 ];
 
-const srcIcon: Record<string, 'layers' | 'chat' | 'table' | 'file'> = { 'semantic-model': 'layers', 'example-queries': 'chat', table: 'table', file: 'file' };
-
-const tiles = [
-  { title: 'It never writes', icon: 'lock' as const, tile: 'blue', body: 'Read queries only. It stores nothing in your platform.', demo: 'reads    SELECT, WITH, SHOW, EVALUATE\nrefuses  INSERT, UPDATE, DELETE, DROP' },
-  { title: 'It asks before it costs', icon: 'coin' as const, tile: 'amber', body: 'On platforms that bill per question, it says how many it will send, and waits for a yes.', demo: 'This run sends 12 questions to the\nDatabricks Genie space.\nGo on? [y/N]' },
-  { title: 'It runs in CI', icon: 'pr' as const, tile: 'green', body: 'The GitHub Action fails the pull request when the score drops below your gate.', demo: `Score ${live.score}, at or above the gate of 80.` },
-];
-
-// Causes the CLI names (internal/score/cause.go in the CLI repo).
-const causes = [
-  { title: 'Fiscal or calendar year', icon: 'cal' as const, tile: 'amber', body: 'Answered for fiscal 2026 when asked about 2026, or the other way round.' },
-  { title: 'Wrong period', icon: 'clock' as const, tile: 'blue', body: 'Answered for the wrong month or quarter when asked about last month or last quarter.' },
-  { title: 'Wrong measure', icon: 'layers' as const, tile: 'violet', body: 'Used gross sales where your model defines revenue.' },
-  { title: 'Wrong units', icon: 'pct' as const, tile: 'green', body: 'Gave a count where the question needs a rate, or the other way round.' },
-  { title: 'Missed filter', icon: 'filter' as const, tile: 'pink', body: 'Left out a country, a category or a year the question asked for.' },
-  { title: 'Change as a count', icon: 'trend' as const, tile: 'cyan', body: 'Gave the difference when the question asked by what percent.' },
-];
-
-// What you can use it for: the core uses from the use cases page.
 const uses = [
-  { title: "Check a finance agent's numbers", icon: 'trend' as const, tile: 'green', body: 'Revenue, margin and forecast answers, checked against your semantic model.', who: 'Data engineers who own the agent' },
-  { title: 'Check an agent before you share it', icon: 'chat' as const, tile: 'blue', body: 'Test a sales or operations agent before your team starts to rely on it.', who: 'Whoever builds the agent' },
-  { title: 'Catch fiscal-year and date mistakes', icon: 'cal' as const, tile: 'amber', body: 'Find answers to "last quarter" or "FY2025" that use the wrong period, before your users do.', who: 'Teams with a fiscal calendar' },
-  { title: 'Prove a fix worked', icon: 'check' as const, tile: 'violet', body: 'Score before, score after, on the same questions. Re-run only the ones that failed.', who: 'Team leads and reviewers' },
-];
+  { art: 'ledger', name: "Check a finance agent's numbers", who: 'Data engineers', href: '/docs/use-cases' },
+  { art: 'plane', name: 'Check an agent before you share it', who: 'Whoever builds the agent', href: '/docs/use-cases' },
+  { art: 'calcheck', name: 'Catch fiscal-year and date mistakes', who: 'Teams with a fiscal calendar', href: '/docs/use-cases' },
+  { art: 'gauge', name: 'Prove a fix worked', who: 'Team leads and reviewers', href: '/docs/use-cases' },
+  { art: 'gate', name: 'Block a release when the score drops', who: 'GitHub Actions', href: '/docs/github-actions' },
+] as const;
 
-// Why it's safe to try at work. Each line links to where it's shown.
-const trust = [
-  { title: 'Open source', icon: 'github' as const, body: 'Apache 2.0. Every line is public, the usage data code included.', href: '/open-source', link: 'How the project works' },
-  { title: 'Read-only', icon: 'lock' as const, body: 'Read queries only. It never writes to your models, tables or agents.', href: '/docs/read-only', link: 'Read-only by design' },
-  { title: 'Your data stays on your machine', icon: 'shield' as const, body: 'It runs on your computer or in your CI. Only anonymous usage counts reach us, and you can turn them off.', href: '/docs/privacy', link: 'What leaves your machine' },
-  { title: 'Verified publisher', icon: 'key' as const, body: "Microsoft's sign-in screen shows the Countermark app with Microsoft's verified publisher badge.", href: '/docs/security', link: 'Security and permissions' },
-];
+// Why it's safe to try at work. The publisher badge was checked on the
+// Countermark app in Entra (verified publisher: Izusoft Technologies Limited).
+const safe = [
+  { art: 'eye', name: 'It only reads.', text: 'INSERT, UPDATE, DELETE and DROP are refused.' },
+  { art: 'laptop', name: 'It stays with you.', text: 'Runs on your machine or CI. We only get anonymous usage counts, and you can turn those off.' },
+  { art: 'shield', name: 'It is verified.', text: "Microsoft's verified publisher badge shows when you sign in." },
+  { art: 'coin', name: 'It asks first.', text: 'If a platform bills per question, you say yes before it runs.' },
+  { art: 'padlock', name: 'It is open.', text: "The CLI's code is public, under Apache 2.0." },
+] as const;
+
+// The install command for each computer. The page shows the visitor's first.
+const pick = (id: string) => methods.find((m) => m.id === id && m.works);
+const oses = [
+  { id: 'mac', name: 'macOS', m: pick('brew') },
+  { id: 'windows', name: 'Windows', m: pick('ps') },
+  { id: 'linux', name: 'Linux', m: pick('curl') },
+].filter((o) => o.m);
+const canInstall = launched && oses.length > 0;
 
 // The browser demo, if this build has it (CI builds it from the CLI).
 const wasmFile = 'public/demo/countermark.wasm.gz';
 const hasWasm = existsSync(wasmFile);
 const mb = (n: number) => (n / 1e6).toFixed(1) + ' MB';
-const wasmSize = hasWasm ? `${mb(statSync(wasmFile).size)} compressed, ${mb(gunzipSync(readFileSync(wasmFile)).length)} unpacked` : '';
-const canInstall = launched && oneLiner.works;
----
-<Base title="Countermark: tests for data agents" description="Tests for the AI agent that answers questions about your data. It writes tests from your semantic model, gets right answers from your platform, and says why each wrong answer is wrong.">
-<div class="home">
-
-<section class="wrap hhero" aria-labelledby="h1" data-motion-scope>
-<p class="counter"><span class="live" aria-hidden="true"></span><span>Questions checked in our last live run: <strong><span class="sr">{asked}</span><span aria-hidden="true" data-count={asked}>{asked}</span></strong></span></p>
-<h1 class="h1 big" id="h1">Know when your data agent is wrong. <span class="dim">And exactly why, checked against your own data.</span></h1>
-<p class="lede hlede">Countermark<sup class="tm">™</sup> asks your data agent real questions, checks each answer against your own data, and tells you why every wrong answer is wrong.</p>
-<p class="hwho">For data teams who build AI agents on Microsoft Fabric, Databricks Genie, Microsoft Foundry, Snowflake or their own stack.</p>
-<div class="row cta" data-ib-after>
-<a class="btn primary" href="/download"><Icon name="download" size={18} width={2} />Install Countermark</a>
-<a class="btn ghost" href="/example-report"><Icon name="file" size={18} />See an example report</a>
-</div>
-
-<div class="stagewrap">
-<div class="ribbon" aria-hidden="true"></div>
-<figure class="window hclip" data-hero-clip aria-labelledby="win-cap">
-<div class="winbar" aria-hidden="true"><span></span><span></span><span></span><span class="url">Countermark on Databricks Genie</span></div>
-<div class="clipframe">
-<video id="hero-clip" muted loop playsinline preload="none" poster={clipDatabricks.poster} width="1280" height="720" aria-label={`Clip, ${clipDatabricks.length}, no sound: ${clipDatabricks.label}`}>
-<source src={clipDatabricks.src} type="video/mp4" />
-</video>
-<script is:inline>(function(){var v=document.getElementById('hero-clip'),p={};try{p=JSON.parse(localStorage.getItem('cm-prefs')||'{}')||{}}catch(e){}if(p.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=true}})()</script>
-<button type="button" class="cliptoggle js-only" data-clip-toggle aria-label="Play the clip"><Icon name="pause" size={14} class="i-pause" /><Icon name="play" size={14} class="i-play" /></button>
-</div>
-</figure>
-</div>
-<p class="small herofoot" id="win-cap">Real runs of Countermark 0.2.4 on our own Databricks Genie test space, recorded December 17, 2026. Not a customer. <a href="/docs/databricks">How to test a Genie space</a>.</p>
-</section>
-
-
-<section class="wrap hs strip" id="platforms" aria-labelledby="h-strip">
-<h2 class="eyebrow" id="h-strip">Built for the platforms your agents run on</h2>
-<ul>{platforms.map((p) => <li data-platform={p.id} data-stage={p.stage}><Icon name={p.icon} size={22} /><a href={p.href}>{p.nav}</a><Stage stage={p.stage} /></li>)}</ul>
-<p class="small stripnote"><a href="/docs/release-stages">What GA and Public preview mean</a> · <a href="/platforms">Every platform and what you can test on it</a></p>
-</section>
-
-<section class="wrap hs" id="uses" aria-labelledby="h-uses">
-<h2 class="h2" id="h-uses">What you can use it for.</h2>
-<ul class="uses">
-{uses.map((u) => (
-<li class="card">
-<span class={`tile ${u.tile}`}><Icon name={u.icon} size={22} /></span>
-<h3><a href="/docs/use-cases">{u.title}</a></h3>
-<p>{u.body}</p>
-<p class="who"><span>For</span> {u.who}</p>
-</li>
-))}
-</ul>
-<p class="more"><a href="/docs/use-cases">Every use case, including agents that don't answer about data</a></p>
-</section>
-
-<section class="wrap hs" id="how" aria-labelledby="h-how">
-<h2 class="h2" id="h-how">Three steps. <span class="dim">None of them yours to do by hand.</span></h2>
-<div class="darkstage steps" data-motion-scope>
-<div class="tabs js-only" role="tablist" aria-label="How Countermark works">
-{steps.map((s, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`step-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><Icon name={s.icon} size={24} /><span class="sr">{i + 1}. {s.title}</span></button>)}
-</div>
-{steps.map((s, i) => (
-<div class="panel" role="tabpanel" id={`step-${i}`} aria-labelledby={`step-${i}-h`} data-step={i}>
-<p class="sh"><strong id={`step-${i}-h`}>{i + 1}. {s.title}.</strong> <span>{s.body}</span></p>
-<pre class="term" tabindex="0" aria-label={`${s.title}: example output`}>{s.lines.map((l, j) => <span class={`ln ${l.c}`} style={`--j:${j}`}>{l.t}{'\n'}</span>)}</pre>
-</div>
-))}
-<button type="button" class="pause js-only" data-what="the steps" aria-label="Pause the steps"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
-</div>
-</section>
-
-<section class="wrap hs" id="try" aria-labelledby="h-try">
-<div class="tryg">
-<div>
-<p class="eyebrow">Try it now</p>
-<h2 class="h2" id="h-try">Run the demo in your browser.</h2>
-<p class="lede">The same <code>countermark demo</code> you'd run in a terminal: a sample sales model, and a sample agent built to make common mistakes. It's the CLI's own code compiled to WebAssembly. It runs on your device and sends nothing.</p>
-{hasWasm ? <p class="small">Downloads {wasmSize}, only when you press Run.</p> : <p class="small">This build of the site doesn't include the browser demo. The output here is from a real run.</p>}
-</div>
-<div id="run" data-base="/demo/" data-size={wasmSize}>
-<div class="tbox">
-<div class="tbar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><p class="cmdline">$ <code>countermark demo</code></p></div>
-<pre tabindex="0" aria-label="Terminal output">$ countermark demo
+const wasmSize = hasWasm ? mb(statSync(wasmFile).size) : '';
+const wasmFull = hasWasm ? `${wasmSize} compressed, ${mb(gunzipSync(readFileSync(wasmFile)).length)} unpacked` : '';
+// A real run of `countermark demo`, shown until Run is pressed.
+const demoOut = `$ countermark demo
 Using the built-in sample: a sales model and a sample agent
 [ok] Wrote 48 tests from 3 sources
 [....] asking 48 questions.
 [ok] done in 115ms
 wrote countermark-demo-report.html
 wrote /home/you/.cache/countermark/demo/quick/20261211-164403.882.json
-score=77 pass=37 fail=8 unclear=3 gate=0</pre>
+score=77 pass=37 fail=8 unclear=3 gate=0`;
+const demoScore = demoOut.match(/score=(\d+) pass=(\d+) fail=(\d+) unclear=(\d+)/)!;
+
+const team = facts.plans.team;
+---
+<Base title="Countermark: tests for data agents" description="Tests for the AI agent that answers questions about your data. It writes tests from your semantic model, gets right answers from your platform, and says why each wrong answer is wrong.">
+<div class="home">
+
+<section class="ruled hhero" id="top" aria-labelledby="h1">
+<div class="wrap">
+<h1 class="hh" id="h1"><span class="w1">Is your</span> <span class="w2">data agent</span> <span class="w3">right?<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 14 C 60 2, 120 22, 180 10 S 270 6, 296 12" /></svg></span></h1>
+<p class="hlede">The open-source CLI that asks it real questions and checks every answer against your own data.</p>
+<div class="row cta" data-ib-after>
+<a class="btn primary lg" href="#install"><Icon name="download" size={22} />Install free</a>
+<a class="btn ghost lg" href="#try"><Icon name="terminal" size={22} />Try it in your browser</a>
+</div>
+
+<div class="hstage" data-stage-art>
+<div class="bot"><Robot /></div>
+<div class="stampbox hstamp" aria-hidden="true">
+<div class="sb wrong">83<span>/100</span></div>
+<div class="sb right">100<span>/100</span></div>
+<div class="tool"><svg class="sz" style="--s:6.5rem;--sh:7.0625rem" viewBox="0 0 120 130" width="104" height="113" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M60 12a20 20 0 0 1 14 34c-6 6-4 16 0 24H46c4-8 6-18 0-24a20 20 0 0 1 14-34z" class="fill-warm" /><rect x="16" y="70" width="88" height="26" rx="9" class="fill-card" /><rect x="22" y="96" width="76" height="14" rx="4" class="f-green" /></svg></div>
+</div>
+<figure class="vid" data-hero-clip data-switch-at={switchAt} aria-labelledby="win-cap">
+<video id="hero-clip" muted loop playsinline preload="none" poster={clipDatabricks.poster} width="1280" height="720" aria-label={`Clip, ${clipDatabricks.length}, no sound: ${clipDatabricks.label}`}>
+<source src={clipDatabricks.src} type="video/mp4" />
+</video>
+<button type="button" class="pause js-only" data-global data-what="the video and animations" aria-label="Pause the video and animations"><Icon name="pause" size={18} class="i-pause" /><Icon name="play" size={18} class="i-play" /></button>
+</figure>
+<span aria-hidden="true" class="paw"></span><span aria-hidden="true" class="paw p2"></span>
+</div>
+<p class="herofoot" id="win-cap"><span>Real run on our own Databricks Genie test space. Not a customer. <a href="/docs/databricks">How to test a Genie space</a></span></p>
+</div>
+</section>
+
+<section class="wrap sec" id="how" aria-labelledby="h-how" data-results>
+<div class="rhead">
+<h2 class="h2 big" id="h-how">{asked} questions.<br />{live.counts.fail} misses. {runCauses.length} causes.</h2>
+<div class="rscore"><p class="stampbox right big"><span class="sr">Score </span>{live.score}<span>/100</span></p><p class="small">{live.counts.pass} of {scored} scored</p></div>
+</div>
+<div class="rgrid">
+<div class="card key rtiles" id="report">
+<div class="tiles" role="group" aria-label={`The ${asked} questions. Pick one to see its answer.`} data-tiles>
+{results.map((r) => (
+<button type="button" class={`t-${r.k}`} style={`--i:${r.n}`} data-k={r.k} data-cause={r.cause || undefined} data-q={r.q} data-said={r.said} data-right={r.right} data-why={r.why} aria-pressed={r.n === first.n ? 'true' : 'false'} tabindex={r.n === first.n ? 0 : -1} aria-label={`Question ${r.n}: ${word[r.k]}`}>{glyph[r.k]}</button>
+))}
+</div>
+<p class="legend"><span><b class="c-right" aria-hidden="true">✓</b> {count('right')} right</span><span><b class="c-wrong" aria-hidden="true">✗</b> {count('wrong')} wrong</span><span><b class="c-unclear" aria-hidden="true">?</b> {count('unclear')} unclear</span><span><b class="c-out" aria-hidden="true">–</b> {count('out')} not scored</span></p>
+</div>
+<div class="card rdetail" data-detail aria-live="polite">
+<div class="dtop"><p class="mono muted"><span data-d-n>{first.n}</span> of {asked}</p><span class={`vstamp v-${first.k}`} data-d-stamp>{stamp[first.k]}</span></div>
+<h3 data-d-q>{first.q}</h3>
+<dl class="dvals"><dt>agent</dt><dd class={`v-${first.k}`} data-d-said>{first.said}</dd><dt>data</dt><dd data-d-right>{first.right}</dd></dl>
+<p class={`dwhy v-${first.k}`} data-d-why>{first.why}</p>
+<div class="dnav js-only"><button type="button" class="sq" data-prev aria-label="Previous question"><Icon name="arrow" size={20} width={2} class="flip" /></button><button type="button" class="sq" data-next aria-label="Next question"><Icon name="arrow" size={20} width={2} /></button></div>
+</div>
+</div>
+<div class="rcauses" role="group" aria-label="Show the misses by cause">
+{runCauses.map((c) => (
+<button type="button" class="rcause" data-filter={c.key} aria-pressed="false">
+<Icon name={c.icon} size={32} width={1.75} class="c-wrong" />
+<span class="rcn"><span>{c.name}</span><span class="cbar" aria-hidden="true" style={`--w:${(c.count / most) * 100}%`}></span></span>
+<span class="rcc">{c.count}</span>
+</button>
+))}
+</div>
+<p class="small rnote">Real run on our own Microsoft Foundry test agent, sample data, {liveDate}. <a href="/example-report">Open the report</a></p>
+</section>
+
+<section class="band white" id="causes" aria-labelledby="h-causes">
+<div class="wrap sec">
+<h2 class="h2 big" id="h-causes">It names the mistake.</h2>
+<ul class="mistakes">
+{mistakes.map((m, i) => (
+<li class={`card${i === 0 ? ' key' : ''}`}><div class="mart"><Art name={m.art} tone="wrong" /></div><div class="mtext"><h3>{m.name}</h3><p>{m.text}</p></div></li>
+))}
+</ul>
+</div>
+</section>
+
+<section class="ruled band" id="try" aria-labelledby="h-try">
+<div class="wrap sec tryg" id="run" data-base="/demo/" data-size={wasmFull}>
+<div class="tryc">
+<h2 class="h2 big" id="h-try">Try it here.</h2>
+<p class="lede">The real CLI, in your browser, on a sample agent built to make mistakes. It sends nothing.</p>
+{hasWasm && <button type="button" class="btn primary lg js-only" data-run><Icon name="play" size={18} />Run the demo</button>}
+{hasWasm ? <p class="small">{wasmSize}, only when you press Run</p> : <p class="small">This build of the site doesn't include the browser demo. The output here is from a real run.</p>}
+</div>
+<div class="tryt">
+<div class="card key tbox">
+<pre tabindex="0" aria-label="Terminal output">{demoOut}</pre>
+<p class="tsum" data-sum aria-hidden="true">score {demoScore[1]} <span class="c-right">✓ {demoScore[2]}</span> <span class="c-wrong">✗ {demoScore[3]}</span> <span class="c-unclear">? {demoScore[4]}</span></p>
+<div class="tprog" hidden data-progress><progress max="100" value="0" aria-label="Downloading the CLI"></progress></div>
 </div>
 {hasWasm && (
-<div class="row js-only runbar">
-<button type="button" class="btn primary" data-run><Icon name="play" size={16} />Run countermark demo</button>
-<button type="button" class="btn ghost" data-fix disabled>Run it with --fix</button>
-<button type="button" class="btn ghost" data-save disabled><Icon name="download" size={16} width={2} />Save the report</button>
-</div>
+<p class="runbar js-only">
+<button type="button" class="linkbtn" data-fix disabled>Run it with --fix</button>
+<button type="button" class="linkbtn" data-save disabled><Icon name="download" size={16} width={2} />Save the report</button>
+</p>
 )}
-<p class="small" role="status">{hasWasm ? 'The output above is from a real run in a plain terminal. Press Run for the live one.' : ''}</p>
+<p class="small" role="status" data-install={oses.find((o) => o.id === 'linux')?.m?.cmd ?? ''}>{hasWasm ? 'The output above is from a real run in a plain terminal. Press Run for the live one.' : ''}</p>
 </div>
 </div>
 </section>
 
-<section class="wrap hs" aria-labelledby="h-bento">
-<h2 class="h2" id="h-bento">Every answer, checked against the source. <span class="dim">Not another model's opinion.</span></h2>
-<div class="bento">
-<div class="card wide" data-motion-scope>
-<ul class="sources" aria-label="Where the tests came from">
-{suite.sources.map((s, i) => (
-<li style={`--i:${i}`}><span class="tile sm"><Icon name={srcIcon[s.kind]} size={18} /></span><span class="sn"><b>{s.name}</b><span>{s.tests} tests</span></span><span class="ok"><Icon name="check" size={14} width={3} /></span></li>
-))}
+<section class="band white" id="platforms" aria-labelledby="h-strip">
+<div class="wrap sec">
+<h2 class="h2 big" id="h-strip">Works with your stack.</h2>
+<div class="pduo">
+<div class="card plist">
+<h3>Your agent</h3>
+<ul>{agents.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><PlatformIcon id={p.id} /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
+</div>
+<svg class="art link" data-art viewBox="0 0 132 128" width="132" height="128" fill="none" aria-hidden="true">
+<path d="M0 30h132" class="ink" stroke-width="3" stroke-dasharray="8 6" /><path d="M0 96h132" class="s-green" stroke-width="3" stroke-dasharray="8 6" />
+<g class="loop a-go"><rect x="1" y="11" width="38" height="38" rx="11" class="f-ink" /><text x="20" y="38" text-anchor="middle" class="tok">?</text></g>
+<g class="loop a-back"><rect x="1" y="77" width="38" height="38" rx="11" class="f-green" /><text x="20" y="104" text-anchor="middle" class="tok">✓</text></g>
+</svg>
+<div class="card mint plist">
+<h3>Your data</h3>
+<ul>{sources.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><PlatformIcon id={p.id} /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
+</div>
+</div>
+<p class="textlinks"><a href="/platforms">What you can test on each</a><a href="/docs/release-stages">What public preview means</a></p>
+</div>
+</section>
+
+<section class="wrap sec" id="uses" aria-labelledby="h-uses">
+<h2 class="h2 big" id="h-uses">Use it to</h2>
+<ul class="uses">
+{uses.map((u) => <li><a href={u.href}><span class="uart"><Art name={u.art} size={68} /></span><span class="un">{u.name}</span><span class="uw">{u.who}</span></a></li>)}
 </ul>
-<div class="flow" aria-hidden="true"><div class="line"><span></span><span></span><span></span></div><span class="hub"><Icon name="check" size={30} width={2.6} /></span></div>
-<div class="suite">
-<h3>Test suite</h3>
-<p class="small">{suite.tests} questions · {suite.rightAnswers} right answers · {suite.conflicts} conflicts held back</p>
-<ul>{suite.examples.map((e, i) => <li style={`--i:${i}`}><span>{e.kind}</span>{e.question}</li>)}</ul>
-<p class="small">The suite behind the live run. That run asked a sample of {asked}.</p>
-</div>
-<button type="button" class="pause js-only" data-what="the test suite animation" aria-label="Pause the test suite animation"><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
-</div>
-{tiles.map((b) => (
-<div class="card tilecard">
-<span class={`tile ${b.tile}`}><Icon name={b.icon} size={22} /></span>
-<p><strong>{b.title}.</strong> <span class="muted">{b.body}</span></p>
-<pre class="demo">{b.demo}</pre>
-</div>
-))}
-</div>
+<p class="textlinks"><a href="/docs/use-cases">Every use case</a></p>
 </section>
 
-<section class="wrap hs" id="causes" aria-labelledby="h-causes">
-<h2 class="h2" id="h-causes">It names the mistake. <span class="dim">So you know what to fix.</span></h2>
-<ul class="causes">
-{causes.map((c) => <li><span class={`tile ${c.tile}`}><Icon name={c.icon} size={22} /></span><h3>{c.title}</h3><p>{c.body}</p></li>)}
+<section class="band mint" id="trust" aria-labelledby="h-trust">
+<div class="wrap sec">
+<h2 class="h2 big" id="h-trust">Safe to try at work.</h2>
+<ul class="safe">
+{safe.map((s) => <li><Art name={s.art} size={104} /><h3>{s.name}</h3><p>{s.text}</p></li>)}
 </ul>
-</section>
-
-<section class="wrap hs" id="report" aria-labelledby="h-report">
-<div class="card teaser">
-<div class="tcopy">
-<p class="eyebrow">Example report</p>
-<h2 class="h2" id="h-report">Read a real report.</h2>
-<p class="lede">A live run on our own Microsoft Foundry test agent over sample data: {asked} questions, a score of {live.score}, and every failure with its cause and a fix you can paste.</p>
-<div class="row">
-<a class="btn primary" href="/example-report"><Icon name="file" size={18} />Open the example report</a>
-<a class="btn ghost" href="/example-report/walkthrough">What each part means</a>
-</div>
-</div>
-<dl class="tstats">
-<div><dt>Score</dt><dd>{live.score}</dd></div>
-<div><dt>Passed</dt><dd>{live.counts.pass}</dd></div>
-<div><dt>Failed</dt><dd>{live.counts.fail}</dd></div>
-<div><dt>Causes named</dt><dd>{live.causes.length}</dd></div>
-</dl>
+<p class="textlinks"><a href="/docs/security">Security and permissions</a></p>
 </div>
 </section>
 
-<section class="wrap hs" id="trust" aria-labelledby="h-trust">
-<h2 class="eyebrow" id="h-trust">Safe to try at work</h2>
-<ul class="trust">
-{trust.map((t) => (
-<li>
-<span class="tile sm"><Icon name={t.icon} size={18} /></span>
-<div><h3>{t.title}</h3><p>{t.body} <a href={t.href}>{t.link}</a></p></div>
+<section class="wrap sec" id="pricing" aria-labelledby="h-pricing">
+<h2 class="h2 big" id="h-pricing">The CLI is free.</h2>
+<div class="prices">
+<div class="card key">
+<h3>Countermark CLI</h3>
+<p class="price">$0</p>
+<p>Your terminal or your CI. Open source.</p>
+<a class="more" href="#install">Install</a>
+</div>
+<div class="card soft">
+<div class="ptop"><h3>Countermark for Fabric</h3>{!marketplaceUrl && <span class="badge warn">Preview</span>}</div>
+<p class="price">${team.monthUsd.toLocaleString('en-US')}<span> a month</span></p>
+<p>Scheduled checks inside Fabric. No terminal.</p>
+<a class="more" href="/fabric">See what's coming</a>
+</div>
+</div>
+</section>
+
+<section class="ruled band last" id="install" aria-labelledby="h-end">
+<div class="wrap sec endc">
+<div class="hop"><Robot size={184} verdict="right" /></div>
+<h2 class="h2 huge" id="h-end">Check yours.</h2>
+{canInstall ? (
+<div data-ostabs-home>
+<div class="ostabs js-only" role="group" aria-label="Your computer">
+{oses.map((o, i) => <button type="button" data-os={o.id} aria-pressed={i === 0 ? 'true' : 'false'}>{o.name}</button>)}
+</div>
+<ul class="endcmds">
+{oses.map((o, i) => (
+<li data-os={o.id}>
+<p class="osname">{o.name}</p>
+<div class="cmd key"><code id={i === 0 ? 'endCmd' : `endCmd-${o.id}`} tabindex="0">{o.m!.cmd}</code><button type="button" class="js-only" data-copy={i === 0 ? 'endCmd' : `endCmd-${o.id}`} aria-label={`Copy the ${o.name} install command`}><Icon name="copy" size={18} width={2} /><span data-label>Copy</span></button></div>
 </li>
 ))}
 </ul>
-</section>
-
-<section class="wrap hs last" id="install" aria-labelledby="h-end">
-<div class="darkstage endbox">
-<h2 id="h-end">Find out before your users do.</h2>
-<p>Open source. Runs on your machine. {canInstall ? 'One line to install.' : 'The demo runs in your browser.'}</p>
-{canInstall && (
-<div class="cmd"><span class="p" aria-hidden="true">$</span><code id="endCmd" tabindex="0">{oneLiner.cmd}</code><button type="button" class="js-only" data-copy="endCmd" aria-label="Copy the install command"><Icon name="copy" size={16} width={2} /><span data-label>Copy</span></button></div>
-)}
-<div class="row center">
-<a class="btn light" href="#try"><Icon name="play" size={18} />Run the demo</a>
-<a class="btn dark" href="/docs/quickstart">Read the docs</a>
-{canInstall && <a class="btn dark" href="/download">Every way to install</a>}
 </div>
+) : <p class="lede">The demo runs in your browser.</p>}
+<p class="textlinks center"><a href="/docs/quickstart">Read the docs</a><a href="/download">Every way to install</a></p>
 </div>
 </section>
 </div>
-<style>
-  .hwho { margin: .8rem 0 0; max-width: 38em; color: var(--ink2); }
-  .strip li a { color: inherit; text-decoration: none; }
-  .strip li a:hover { text-decoration: underline; }
-  .strip li :global(.stage) { margin-left: .15rem; }
-  .stripnote { margin: 1.2rem 0 0; }
-  .uses { margin: 2.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-  .uses li { position: relative; display: flex; flex-direction: column; gap: .8rem; }
-  .uses h3 { font-size: 1.05rem; letter-spacing: -.01em; }
-  .uses h3 a { color: var(--ink); text-decoration: none; }
-  /* The whole card is the link. */
-  .uses h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
-  .uses li:hover h3 a { text-decoration: underline; }
-  .uses p { margin: 0; color: var(--muted); font-size: .93rem; }
-  .uses .who { margin-top: auto; color: var(--ink2); font-size: .85rem; }
-  .uses .who span { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: .3rem; }
-  .more { margin: 1.4rem 0 0; font-weight: 600; }
-  .teaser { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); border-radius: 22px; }
-  .tcopy { flex: 2 1 22rem; min-width: 0; }
-  .tcopy .row { margin-top: 1.6rem; }
-  .tstats { flex: 1 1 14rem; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
-  .tstats div { border-radius: 14px; background: var(--soft); padding: .9rem 1rem; }
-  .tstats dt { font-size: .85rem; color: var(--muted); }
-  .tstats dd { margin: .2rem 0 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
-  .home #trust { padding-top: 5rem; }
-  .trust { margin: 1.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-  .trust li { display: flex; gap: .8rem; align-items: flex-start; }
-  .trust h3 { font-size: 1rem; }
-  .trust p { margin: .3rem 0 0; color: var(--muted); font-size: .92rem; }
-</style>
 <script>
   import { home } from '../scripts/home';
   home();

@@ -6,6 +6,7 @@
 // item's Connect screen. Every screen is real: the item's layout test
 // screens (example data, and captioned so), the email and Teams renders from console-api
 // docs/emails/screens, and one screen from a real Fabric tenant.
+import Art from '../components/art/Art.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Shot from '../components/site/Shot.astro';
@@ -105,7 +106,8 @@ const faq = [
 ];
 ---
 <Base title="Countermark for Fabric · Countermark" description="Countermark for Fabric tests Microsoft Fabric data agents from inside Fabric. How it works, what stays in your organization, plans and the 7-day trial.">
-<header class="wrap pp-hero">
+<header class="pp-hero">
+<div class="ruled phero"><div class="wrap"><div class="ptext">
   <p class="eyebrow">Countermark for Fabric · Preview</p>
   <h1 class="h1">Test your Fabric data agents inside Fabric.</h1>
   <p class="lede">An Agent check asks your data agent real questions and scores every answer against your trusted definitions.</p>
@@ -116,6 +118,8 @@ const faq = [
     <a class="btn ghost" href="/docs/fabric-workload/">Read the docs</a>
   </div>
   {!marketplaceUrl && <p class="small soon">Countermark for Fabric is in Preview. The Preview list is an email to {email.support}; we write when you can add it.</p>}
+</div><div class="part"><Art name="layers" still size={170} /></div></div></div>
+<div class="wrap">
   <Shot
     light={overviewL}
     dark={overviewD}
@@ -125,6 +129,7 @@ const faq = [
     caption="Example data."
     alt="The Overview of an Agent check: a score of 91, above the pass mark of 90, with 74 answers passed and 7 failed, the share passed for each measure, and each failed answer with what the agent said, the right answer and why."
   />
+</div>
 </header>
 
 <div class="wrap">
@@ -301,9 +306,9 @@ const faq = [
       <div class="tablewrap" tabindex="0" role="region" aria-labelledby="sources-h">
         <table class="pp-table">
           <caption class="sr">The permission you need on each source to ask the agent and to test it</caption>
-          <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col">To test it</th><th scope="col">Why</th></tr></thead>
+          <thead><tr><th scope="col">Source</th><th scope="col">To ask the agent</th><th scope="col" class="nm">To test it</th><th scope="col">Why</th></tr></thead>
           <tbody>
-            {sources.map((s) => <tr><th scope="row">{s.name}</th><td>{s.ask}</td><td>{s.test}</td><td>{s.why}</td></tr>)}
+            {sources.map((s) => <tr><th scope="row" class="nm">{s.name}</th><td>{s.ask}</td><td class="nm">{s.test}</td><td>{s.why}</td></tr>)}
           </tbody>
         </table>
       </div>
@@ -318,7 +323,7 @@ const faq = [
           <caption class="sr">The delegated permissions Countermark for Fabric asks for, and why</caption>
           <thead><tr><th scope="col">Permission</th><th scope="col">API</th><th scope="col">Why</th></tr></thead>
           <tbody>
-            {scopes.map((s) => <tr><th scope="row"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
+            {scopes.map((s) => <tr><th scope="row" class="nm"><code>{s.name}</code></th><td>{s.api}</td><td>{s.why}</td></tr>)}
           </tbody>
         </table>
       </div>

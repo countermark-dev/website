@@ -1,10 +1,22 @@
 ---
-// The top of every page outside the home page and the docs.
-interface Props { eyebrow: string; title: string; lede?: string }
-const { eyebrow, title, lede } = Astro.props;
+// The top of every page outside the home page and the docs: ruled paper, the
+// title and a still drawing on the right. Legal and trust pages pass plain:
+// no drawing, a smaller title. Links under the lede go in the "links" slot.
+import Art from './art/Art.astro';
+import type { DrawingName, Tone } from './art/drawings';
+interface Props { eyebrow?: string; title: string; lede?: string; art?: DrawingName; tone?: Tone; plain?: boolean }
+const { eyebrow, title, lede, art, tone, plain = false } = Astro.props;
+const hasLinks = Astro.slots.has('links');
 ---
-<header class="wrap phero">
-  <p class="eyebrow">{eyebrow}</p>
-  <h1 class="h1">{title}</h1>
-  {lede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+<header class:list={['phero', 'ruled', { plain }]}>
+  <div class="wrap">
+    <div class="ptext">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 class="h1">{title}</h1>
+      {lede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+      {hasLinks && <p class="textlinks"><slot name="links" /></p>}
+      <slot />
+    </div>
+    {art && !plain && <div class="part"><Art name={art} size={170} tone={tone} still /></div>}
+  </div>
 </header>

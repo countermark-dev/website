@@ -58,7 +58,7 @@ pool:
 
 steps:
   - script: |
-      curl -fsSL countermark.sh/install | sh
+      curl -fsSL https://countermark.sh/install | sh
       echo "##vso[task.prependpath]$HOME/.local/bin"
     displayName: Install Countermark
     env:

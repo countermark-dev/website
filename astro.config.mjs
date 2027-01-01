@@ -14,8 +14,9 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: {
-    // A dark theme whose comments are readable on the site's dark code blocks.
-    shikiConfig: { theme: 'github-dark-default' },
+    // Light code blocks, and dark ones when dark is chosen (site.css swaps
+    // to the --shiki-dark colours).
+    shikiConfig: { themes: { light: 'github-light-default', dark: 'github-dark-default' }, defaultColor: 'light' },
   },
   integrations: [
     // Starlight adds a sitemap by itself, but it leaves out pages that aren't
@@ -48,12 +49,15 @@ export default defineConfig({
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
       ],
       customCss: [
+        '@fontsource/bricolage-grotesque/latin-700.css',
+        '@fontsource/bricolage-grotesque/latin-800.css',
         '@fontsource/inter/latin-400.css',
         '@fontsource/inter/latin-500.css',
         '@fontsource/inter/latin-600.css',
         '@fontsource/inter/latin-700.css',
         '@fontsource/jetbrains-mono/latin-400.css',
         '@fontsource/jetbrains-mono/latin-500.css',
+        '@fontsource/jetbrains-mono/latin-700.css',
         '@fontsource/atkinson-hyperlegible/latin-400.css',
         '@fontsource/atkinson-hyperlegible/latin-700.css',
         './src/styles/tokens.css',

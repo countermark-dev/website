@@ -1,6 +1,7 @@
 ---
-// The site header: a glass bar that stays at the top. On narrow screens the
-// links move into a menu, a <details>, so it opens without JavaScript.
+// The site header: the wordmark, four links and "Try the demo". On narrow
+// screens the links move into a menu, a <details>, so it opens without
+// JavaScript. The links are the same as before the redesign.
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 interface Props { current?: string }
@@ -14,12 +15,12 @@ const links = [
 ---
 <div class="top">
   <header class="bar">
-    <a class="logo" href="/"><Logo /><span>Countermark<sup class="tm" aria-hidden="true">™</sup></span></a>
+    <a class="logo" href="/"><Logo /><span>countermark</span></a>
     <nav class="nav" aria-label="Main">
-      {links.map((l) => <a class="navlink" href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
-      <a class="btn primary sm demo" href="/#try">Try the demo<Icon name="arrow" size={16} width={2.2} /></a>
+      <div class="links">{links.map((l) => <a class="navlink" href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}</div>
+      <a class="btn ink sm demo" href="/#try">Try the demo</a>
       <details class="mnav">
-        <summary class="mtoggle" aria-label="Menu"><Icon name="menu" size={20} width={2} /></summary>
+        <summary class="mtoggle" aria-label="Menu"><Icon name="menu" size={24} width={1.9} /></summary>
         <div class="mmenu">
           <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
           {links.map((l) => <a href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
@@ -32,5 +33,7 @@ const links = [
 </div>
 <script>
   import { escapeClosesMenus } from '../scripts/menus';
+  import { tableEdges } from '../scripts/table-edges';
   escapeClosesMenus();
+  tableEdges();
 </script>

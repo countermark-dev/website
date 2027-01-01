@@ -4,6 +4,7 @@
 // docs/site-redesign.md. Facts: console-api docs/architecture.md (Partners)
 // and docs/glossary.md. The screens are the account site's test screens
 // (console web-screens-account artifact), which say "Example data".
+import Art from '../components/art/Art.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Shot from '../components/site/Shot.astro';
@@ -50,7 +51,8 @@ const faq = [
 ];
 ---
 <Base title="Partners · Countermark" description="The Countermark Partner plan: Countermark for Fabric for Microsoft partners who test data agents for their clients. How it works, what clients allow, and how to apply.">
-<header class="wrap pp-hero">
+<header class="pp-hero">
+<div class="ruled phero"><div class="wrap"><div class="ptext">
   <p class="eyebrow">Partners</p>
   <h1 class="h1">Run Countermark for your clients.</h1>
   <p class="lede">The Partner plan is for Microsoft partners who test their clients' Fabric data agents with Countermark for Fabric.</p>
@@ -59,6 +61,8 @@ const faq = [
     <a class="btn ghost" href="/docs/fabric-workload/partners/">Read the partner guide</a>
   </div>
   <p class="small soon">In Preview. {partner.price}, through Microsoft Marketplace once the offer is published.</p>
+</div><div class="part"><Art name="handshake" still size={170} /></div></div></div>
+<div class="wrap">
   <Shot
     light={portalL}
     dark={portalD}
@@ -68,6 +72,7 @@ const faq = [
     caption="Example data."
     alt="The partner portal with example data: 4 clients, 2 approved, 1 waiting for the client and 1 sharing scores, the four steps to set up a client, and a table of client tenants with approval, plan, active checks, whether they share scores and the next step."
   />
+</div>
 </header>
 
 <div class="wrap">

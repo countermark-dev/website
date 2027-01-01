@@ -4,7 +4,7 @@ export function escapeClosesMenus(): void {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     for (const d of document.querySelectorAll<HTMLDetailsElement>('details.mnav[open], details.dmenu[open]')) {
-      if (d.classList.contains('dmenu') && innerWidth > 900) continue; // the docs menu is always open on wide screens
+      if (d.classList.contains('dmenu') && innerWidth > 860) continue; // the docs menu is always open on wide screens
       d.open = false;
       d.querySelector('summary')?.focus();
     }

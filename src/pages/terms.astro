@@ -26,7 +26,7 @@ const planRows = [
 const readOnlyDay = facts.trialDays + 1;
 ---
 <Base title="Terms · Countermark" description="Terms of use for Countermark: the open source CLI is under the Apache License 2.0, and Countermark for Fabric is sold under Microsoft's Standard Contract with our Product Terms.">
-<PageHero eyebrow="Terms" title="Terms of use." lede="What covers your use of Countermark's software: the CLI's open source licence, and the terms for Countermark for Fabric." />
+<PageHero plain eyebrow="Terms" title="Terms of use." lede="What covers your use of Countermark's software: the CLI's open source licence, and the terms for Countermark for Fabric." />
 <div class="wrap pbody">
 <div class="pp-doc legal">
 <ul>
@@ -98,7 +98,7 @@ const readOnlyDay = facts.trialDays + 1;
     <caption class="sr">Countermark for Fabric plans: price, checks, history and support reply time</caption>
     <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Checks</th><th scope="col">History</th><th scope="col">Support reply</th></tr></thead>
     <tbody>
-      {planRows.map(([name, price, checks, hist, reply]) => <tr><th scope="row">{name}</th><td>{price}</td><td>{checks}</td><td>{hist}</td><td>{reply}</td></tr>)}
+      {planRows.map(([name, price, checks, hist, reply]) => <tr><th scope="row" class="nm">{name}</th><td>{price}</td><td>{checks}</td><td>{hist}</td><td>{reply}</td></tr>)}
     </tbody>
   </table>
 </div>
@@ -224,7 +224,7 @@ const readOnlyDay = facts.trialDays + 1;
 </div>
 <style>
   .legal { overflow-wrap: anywhere; }
-  .legal h4 { font-size: 1.02rem; margin: 1.6rem 0 .4rem; }
+  .legal h4 { font-size: max(1.02rem, var(--f13)); margin: 1.6rem 0 .4rem; }
   .legal blockquote ol { padding-left: 1.2rem; }
   .legal blockquote li + li { margin-top: .5rem; }
 </style>

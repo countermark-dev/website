@@ -41,8 +41,8 @@ const title = (m: Message) => (m.kind === 'check' ? `${m.title}: failed` : cap(m
 
 <style>
   .msg-find { margin: 0 0 1rem; }
-  .msg-find label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
-  .msg-find input { width: 100%; box-sizing: border-box; font: inherit; font-size: .92rem; padding: .55rem .75rem; border: 1px solid var(--line2); border-radius: 10px; background: var(--card); color: var(--ink); }
+  .msg-find label { display: block; font-size: max(.85rem, var(--f13)); color: var(--muted); margin-bottom: .3rem; }
+  .msg-find input { width: 100%; box-sizing: border-box; min-height: max(3rem, 40px); font: inherit; font-size: max(.92rem, var(--f13)); padding: .55rem .75rem; border: 2px solid var(--border); border-radius: 0.625rem; background: var(--card); color: var(--ink); }
   .msg-find input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 </style>
 

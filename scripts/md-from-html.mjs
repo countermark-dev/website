@@ -102,7 +102,26 @@ function list(n, depth) {
   }).join('\n') + '\n\n';
 }
 
+// A reference table the docs show in two columns (src/components/docs/tables.ts)
+// keeps its original headings in data-cols and each original cell in an
+// element with data-col: the Markdown gets the original table back.
+function refTable(n) {
+  const head = n.attrs['data-cols'].split('|');
+  const rows = [];
+  const visit = (x) => { for (const c of x.children ?? []) { if (c.tag === 'tr') rows.push(c); else visit(c); } };
+  visit(n);
+  const cell = (d) => (d ? inline(d.children).replace(/\s+/g, ' ').trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : '');
+  const body = rows.slice(1).map((r) => {
+    const by = {};
+    const find = (x) => { for (const c of x.children ?? []) { if (c.attrs?.['data-col'] !== undefined) by[c.attrs['data-col']] = c; else find(c); } };
+    find(r);
+    return '| ' + head.map((_, i) => cell(by[i])).join(' | ') + ' |';
+  });
+  return ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...body].join('\n') + '\n\n';
+}
+
 function table(n) {
+  if (n.attrs['data-cols']) return refTable(n);
   const rows = [];
   const visit = (x) => { for (const c of x.children ?? []) { if (c.tag === 'tr') rows.push(c.children.filter((d) => d.tag === 'th' || d.tag === 'td')); else visit(c); } };
   visit(n);

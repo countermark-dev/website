@@ -59,7 +59,7 @@ class Screen {
 }
 
 let loading: Promise<void> | null = null;
-function load(base: string): Promise<void> {
+function load(base: string, progress: (done: number, total: number) => void): Promise<void> {
   if (window.countermarkDemo) return Promise.resolve();
   loading ??= new Promise<void>((resolve, reject) => {
     const s = document.createElement('script');
@@ -71,7 +71,21 @@ function load(base: string): Promise<void> {
         if (!res.ok || !res.body) throw new Error(`The download failed (${res.status}).`);
         // Gzipped, as the host doesn't compress .wasm. Unpacked here, unless
         // something on the way already did.
-        let bytes = new Uint8Array(await res.arrayBuffer());
+        // Read in parts, to show how much has arrived.
+        const total = Number(res.headers.get('content-length')) || 0;
+        const reader = res.body.getReader();
+        const parts: Uint8Array[] = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          got += value.length;
+          progress(got, total);
+        }
+        let bytes = new Uint8Array(got);
+        let at = 0;
+        for (const p of parts) { bytes.set(p, at); at += p.length; }
         if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
           const out = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
           bytes = new Uint8Array(await new Response(out).arrayBuffer());
@@ -96,7 +110,13 @@ export function tryCli(): void {
   const go = root.querySelector<HTMLButtonElement>('[data-run]')!;
   const fix = root.querySelector<HTMLButtonElement>('[data-fix]')!;
   const save = root.querySelector<HTMLButtonElement>('[data-save]')!;
-  const prompt = root.querySelector<HTMLElement>('.cmdline code')!;
+  // The command is the first line of the terminal, shown once.
+  let cmdLine = '';
+  const promptLine = () => { const b = document.createElement('b'); b.textContent = `$ ${cmdLine}`; return `${b.outerHTML}\n`; };
+  const sum = root.querySelector<HTMLElement>('[data-sum]');
+  const bar = root.querySelector<HTMLElement>('[data-progress]');
+  const meter = bar?.querySelector('progress');
+  const label = go.lastChild;
   const base = root.dataset.base!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let report = '';
@@ -106,15 +126,27 @@ export function tryCli(): void {
     if (busy) return;
     busy = true;
     [go, fix, save].forEach((b) => (b.disabled = true));
-    prompt.textContent = withFix ? 'countermark demo --fix' : 'countermark demo';
+    cmdLine = withFix ? 'countermark demo --fix' : 'countermark demo';
     status.textContent = window.countermarkDemo ? 'Running the demo.' : `Downloading the CLI (${root!.dataset.size}).`;
-    term.innerHTML = '';
+    term.innerHTML = promptLine();
+    if (sum) sum.hidden = true;
+    if (label) label.textContent = 'Running';
     try {
-      await load(base);
+      let said = -1;
+      if (!window.countermarkDemo && bar && meter) { bar.hidden = false; meter.removeAttribute('value'); }
+      await load(base, (done, total) => {
+        if (!meter || !total) return;
+        meter.max = total;
+        meter.value = Math.min(done, total);
+        // Said in quarters, so a screen reader isn't flooded.
+        const q = Math.min(100, Math.floor((done / total) * 4) * 25);
+        if (q !== said) { said = q; status.textContent = `Downloading the CLI: ${q}%.`; }
+      });
+      if (bar) bar.hidden = true;
       status.textContent = 'Running the demo.';
       const screen = new Screen();
       let queued = false;
-      const draw = () => { queued = false; term.innerHTML = screen.html(); term.scrollTop = term.scrollHeight; };
+      const draw = () => { queued = false; term.innerHTML = promptLine() + screen.html(); term.scrollTop = term.scrollHeight; };
       // Columns that fit the pane, so the live view lines up as in a terminal.
       const ch = parseFloat(getComputedStyle(term).fontSize) * 0.6;
       const width = Math.max(40, Math.min(100, Math.floor((term.clientWidth - 32) / ch)));
@@ -125,11 +157,20 @@ export function tryCli(): void {
       draw();
       report = res.report;
       status.textContent = `Done. Score ${res.score} out of 100: ${res.pass} pass, ${res.fail} fail, ${res.unclear} unclear. The report is ready to save.`;
+      if (sum) {
+        const n = sum.querySelectorAll('span');
+        sum.firstChild!.textContent = `score ${res.score} `;
+        if (n.length === 3) { n[0].textContent = `✓ ${res.pass}`; n[1].textContent = `✗ ${res.fail}`; n[2].textContent = `? ${res.unclear}`; }
+        sum.hidden = false;
+      }
       save.disabled = false;
     } catch (e) {
-      status.textContent = `${(e as Error).message} Reload the page to try again, or open the example report instead.`;
+      if (bar) bar.hidden = true;
+      const cmd = status.dataset.install;
+      status.textContent = `The demo couldn't run here: ${(e as Error).message} Reload the page to try again${cmd ? `, or run it on your computer: ${cmd}, then countermark demo` : ''}.`;
     } finally {
       busy = false;
+      if (label) label.textContent = 'Run the demo';
       go.disabled = false;
       fix.disabled = false;
     }
