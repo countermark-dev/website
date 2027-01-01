@@ -7,11 +7,13 @@ import { widestTable } from './tables';
 const { entry, toc } = Astro.locals.starlightRoute;
 const wide = entry.data.tableOfContents === false && entry.id.endsWith('output');
 const heads = (toc?.items ?? []).flatMap((i) => (i.slug === '_top' ? i.children : [i])).filter((i) => i.depth === 2);
-const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let body = await Astro.slots.render('default');
 const tables = !wide && widestTable(body) >= 3;
-if (tables && heads.length > 1) {
-  const menu = `<details class="tocm"><summary id="tocm-h">On this page</summary><nav aria-labelledby="tocm-h"><ul>${heads.map((h) => `<li><a href="#${h.slug}">${html(h.text)}</a></li>`).join('')}</ul></nav></details>`;
+// The menu reads the h2 headings from the page itself, so it also lists the
+// ones a component writes (countermark.yaml's "version", "agent" and so on).
+const h2s = [...body.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => ({ slug: m[1], text: m[2].replace(/<[^>]*>/g, '').trim() })).filter((h) => h.text);
+if (tables && h2s.length > 1) {
+  const menu = `<details class="tocm"><summary id="toc-h">On this page</summary><nav aria-labelledby="toc-h"><ul>${h2s.map((h) => `<li><a href="#${h.slug}">${h.text}</a></li>`).join('')}</ul></nav></details>`;
   const at = body.indexOf('<div class="dbody"');
   body = at >= 0 ? body.slice(0, at) + menu + body.slice(at) : menu + body;
 }

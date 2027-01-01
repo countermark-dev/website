@@ -232,6 +232,9 @@ table td code, table th code { overflow-wrap: anywhere; }
 @media (max-width: 860px) { .tablewrap th, .tablewrap td, .tblw th, .tblw td { min-width: 7.5rem; } }
 /* A column of long text (marked by table-edges.ts) is wider on a phone. */
 @media (max-width: 860px) { .tablewrap :is(th, td).long, .tblw :is(th, td).long { min-width: 14rem; } }
+/* From 1024 pixels, a floor every engine keeps: an empty line as wide as
+   the column's least width. */
+@media (min-width: 1024px) { .tablewrap :is(th, td).long::before, .tblw :is(th, td).long::before { content: ''; display: block; width: 10rem; } }
 
 /* Footer. */
 .foot { border-top: 1px solid var(--line); background: var(--bg); }

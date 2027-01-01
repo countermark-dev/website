@@ -971,7 +971,7 @@ async function reviewParts(browser, name, base) {
     const at = `tables in ${name}`;
     for (const page of ['/docs/config', '/docs/environment', '/docs/fabric-workload/permissions', '/docs/commands/run', '/docs/release-stages']) {
       await p.goto(base + page, { waitUntil: 'load' });
-      const d = await p.evaluate(() => ({ mid: Math.round(document.querySelector('.dart')?.getBoundingClientRect().width ?? 0), toc: !!document.querySelector('nav.toc'), menu: !!document.querySelector('details.tocm:not([open]) nav a') }));
+      const d = await p.evaluate(() => ({ mid: Math.round(document.querySelector('.dart')?.getBoundingClientRect().width ?? 0), toc: !!document.querySelector('.dcols > nav.toc'), menu: !!document.querySelector('details.tocm:not([open]) nav a') }));
       if (d.mid < 830) fail(at, `the middle column on ${page} is ${d.mid} pixels at 1440, under 830`);
       if (d.toc || !d.menu) fail(at, `${page} doesn't move "On this page" into a closed menu under the title`);
     }

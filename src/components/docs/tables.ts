@@ -67,7 +67,8 @@ const textLength = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&[#\w
 
 /** Break points in every cell but the first of each row: that one is a name.
  *  A column whose longest cell is short ("The same", "Fabric") is marked, so
- *  from 1024 pixels it keeps to one line and the long columns take the rest. */
+ *  from 1024 pixels it keeps to one line and the long columns take the rest.
+ *  A column of long text is marked too, so no engine squeezes it (site.css). */
 const breakCells = (table: string) => {
   const rows = table.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/g) ?? [];
   const longest: number[] = [];
@@ -76,7 +77,8 @@ const breakCells = (table: string) => {
     let i = -1;
     return row.replace(CELL, (m, tag: string, attrs: string, inner: string) => {
       i++;
-      const short = longest[i] <= 16 && !/\bclass=/.test(attrs) ? ' class="short"' : '';
+      const kind = /\bclass=/.test(attrs) ? '' : longest[i] <= 16 ? 'short' : longest[i] > 45 ? 'long' : '';
+      const short = kind ? ` class="${kind}"` : '';
       if (i === 0) return short ? `<${tag}${attrs}${short}>${inner}</${tag}>` : m;
       return `<${tag}${attrs}${short}>${breakCode(inner)}</${tag}>`;
     });

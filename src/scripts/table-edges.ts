@@ -21,12 +21,12 @@ export function tableEdges(): void {
   }
 }
 
-// A column of long text gets the class "long", so on a phone it is wider
-// than the short columns instead of a tall, thin strip (site.css).
+// A column of long text gets the class "long" (docs tables have it from the
+// build), so it is never a tall, thin strip (site.css).
 function markLongColumns(box: HTMLElement): void {
   for (const table of box.querySelectorAll<HTMLTableElement>('table:not(.reft)')) {
     const longest: number[] = [];
     for (const row of table.rows) [...row.cells].forEach((c, i) => { longest[i] = Math.max(longest[i] ?? 0, (c.textContent ?? '').trim().length); });
-    for (const row of table.rows) [...row.cells].forEach((c, i) => { if (longest[i] > 60) c.classList.add('long'); });
+    for (const row of table.rows) [...row.cells].forEach((c, i) => { if (longest[i] > 45) c.classList.add('long'); });
   }
 }
