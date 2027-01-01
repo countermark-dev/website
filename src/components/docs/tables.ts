@@ -62,14 +62,26 @@ function reference(table: string): string | null {
   return out.join('');
 }
 
-/** Break points in every cell but the first of each row: that one is a name. */
-const breakCells = (table: string) => table.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row) => {
-  let first = true;
-  return row.replace(/<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag: string, attrs: string, inner: string) => {
-    if (first) { first = false; return m; }
-    return `<${tag}${attrs}>${breakCode(inner)}</${tag}>`;
+const CELL = /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g;
+const textLength = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, ' ').trim().length;
+
+/** Break points in every cell but the first of each row: that one is a name.
+ *  A column whose longest cell is short ("The same", "Fabric") is marked, so
+ *  from 1024 pixels it keeps to one line and the long columns take the rest. */
+const breakCells = (table: string) => {
+  const rows = table.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/g) ?? [];
+  const longest: number[] = [];
+  for (const row of rows) [...row.matchAll(CELL)].forEach((c, i) => { longest[i] = Math.max(longest[i] ?? 0, textLength(c[3])); });
+  return table.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row) => {
+    let i = -1;
+    return row.replace(CELL, (m, tag: string, attrs: string, inner: string) => {
+      i++;
+      const short = longest[i] <= 16 && !/\bclass=/.test(attrs) ? ' class="short"' : '';
+      if (i === 0) return short ? `<${tag}${attrs}${short}>${inner}</${tag}>` : m;
+      return `<${tag}${attrs}${short}>${breakCode(inner)}</${tag}>`;
+    });
   });
-});
+};
 
 /** Rewrites every table in a docs page body. */
 export function docsTables(html: string): string {

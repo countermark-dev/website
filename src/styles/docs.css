@@ -100,6 +100,8 @@
 .dbody td, .dbody th { padding: .65rem .9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .dbody thead th { font-size: max(.85rem, var(--f13)); font-weight: 600; color: var(--ink); background: var(--soft); border-bottom: 2px solid var(--border); }
 .dbody table code { white-space: normal; overflow-wrap: break-word; }
+/* A column of short cells keeps to one line from 1024 pixels (tables.ts). */
+@media (min-width: 1024px) { .dbody :is(td, th).short { white-space: nowrap; } }
 /* Reference tables (src/components/docs/tables.ts): the name, with Type,
    Default or Required under it; the description, with the example under it. */
 .reft th[scope='row'] { width: 34%; font-weight: 400; }
@@ -116,7 +118,7 @@
 /* Below 1024 pixels a reference table stacks: name, details, example. It
    keeps its table roles, so it still reads as a table. */
 @media (max-width: 1023px) {
-  .reft, .reft thead, .reft tbody, .reft tr, .reft th, .reft td { display: block; width: auto; }
+  .tblw table.reft, .reft thead, .reft tbody, .reft tr, .reft th, .reft td { display: block; width: auto; }
   .reft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .reft tr { padding: .75rem .9rem; border-bottom: 1px solid var(--line); }
   .reft th[scope='row'], .reft td { padding: 0; border: 0; }
