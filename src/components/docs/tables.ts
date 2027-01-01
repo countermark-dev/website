@@ -18,8 +18,9 @@ const NAME = new Set(['Key', 'Variable', 'Flag', 'Input', 'Command']);
 const DETAIL = new Set(['Type', 'Default', 'Required']);
 const EXAMPLE = 'Example';
 
-const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+// Plain text, for comparing and counting only: it never goes back into the page.
+const strip = (s: string) => s.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Break points inside code: after . / _ , in text, never inside a tag or an entity. */
 export function breakCode(html: string): string {
@@ -37,7 +38,8 @@ function reference(table: string): string | null {
   const head = /<thead\b[^>]*>([\s\S]*?)<\/thead>/.exec(table);
   const body = /<tbody\b[^>]*>([\s\S]*?)<\/tbody>/.exec(table);
   if (!head || !body) return null;
-  const names = cellsOf(head[1]).map((c) => strip(c.html));
+  const heads = cellsOf(head[1]).map((c) => c.html);
+  const names = heads.map(strip);
   if (names.length < 2 || !NAME.has(names[0])) return null;
   if (!names.some((n) => n === EXAMPLE || DETAIL.has(n))) return null;
   const details = names.map((n, i) => (i > 0 && DETAIL.has(n) ? i : -1)).filter((i) => i > 0);
@@ -48,13 +50,13 @@ function reference(table: string): string | null {
   const tableAttrs = (/<table\b([^>]*)>/.exec(table)?.[1] ?? '').replace(/\s*role="[^"]*"/, '');
   const out: string[] = [];
   out.push(`<table${tableAttrs} class="reft" role="table" data-cols="${esc(names.join('|'))}">`);
-  out.push(`<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${names[0]}</th><th scope="col" role="columnheader">${names[texts[0]]}</th></tr></thead>`);
+  out.push(`<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${heads[0]}</th><th scope="col" role="columnheader">${heads[texts[0]]}</th></tr></thead>`);
   out.push('<tbody role="rowgroup">');
   for (const [, attrs, inner] of rows) {
     const c = cellsOf(inner);
     if (c.length !== names.length) return null; // not a plain grid: leave it as it is
-    const det = details.filter((i) => c[i].html).map((i) => `<span class="rdet"><span class="rl">${names[i]}</span> <span data-col="${i}">${breakCode(c[i].html)}</span></span>`).join('');
-    const more = texts.slice(1).filter((i) => c[i].html).map((i) => `<div class="rmore"><span class="rl">${names[i]}</span> <div data-col="${i}">${breakCode(c[i].html)}</div></div>`).join('');
+    const det = details.filter((i) => c[i].html).map((i) => `<span class="rdet"><span class="rl">${heads[i]}</span> <span data-col="${i}">${breakCode(c[i].html)}</span></span>`).join('');
+    const more = texts.slice(1).filter((i) => c[i].html).map((i) => `<div class="rmore"><span class="rl">${heads[i]}</span> <div data-col="${i}">${breakCode(c[i].html)}</div></div>`).join('');
     const ex = example > 0 && c[example].html ? `<div class="rex"><span class="rl">Example</span> <div data-col="${example}">${breakCode(c[example].html)}</div></div>` : '';
     out.push(`<tr${attrs} role="row"><th scope="row" role="rowheader"><div class="rname" data-col="0">${breakCode(c[0].html)}</div>${det ? `<div class="rdets">${det}</div>` : ''}</th><td role="cell"><div data-col="${texts[0]}">${breakCode(c[texts[0]].html)}</div>${more}${ex}</td></tr>`);
   }
@@ -63,7 +65,7 @@ function reference(table: string): string | null {
 }
 
 const CELL = /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g;
-const textLength = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, ' ').trim().length;
+const textLength = (html: string) => strip(html.replace(/&[#\w]+;/g, ' ')).length;
 
 /** Break points in every cell but the first of each row: that one is a name.
  *  A column whose longest cell is short ("The same", "Fabric") is marked, so
