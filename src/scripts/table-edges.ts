@@ -9,6 +9,7 @@ export function tableEdges(): void {
     frame.style.margin = getComputedStyle(box).margin;
     box.before(frame);
     frame.append(box);
+    markLongColumns(box);
     const update = () => {
       const more = box.scrollWidth - box.clientWidth;
       frame.classList.toggle('more-left', more > 1 && box.scrollLeft > 1);
@@ -17,5 +18,15 @@ export function tableEdges(): void {
     box.addEventListener('scroll', update, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(box);
     update();
+  }
+}
+
+// A column of long text gets the class "long", so on a phone it is wider
+// than the short columns instead of a tall, thin strip (site.css).
+function markLongColumns(box: HTMLElement): void {
+  for (const table of box.querySelectorAll<HTMLTableElement>('table:not(.reft)')) {
+    const longest: number[] = [];
+    for (const row of table.rows) [...row.cells].forEach((c, i) => { longest[i] = Math.max(longest[i] ?? 0, (c.textContent ?? '').trim().length); });
+    for (const row of table.rows) [...row.cells].forEach((c, i) => { if (longest[i] > 60) c.classList.add('long'); });
   }
 }
