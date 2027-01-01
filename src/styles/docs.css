@@ -121,7 +121,7 @@
   .tblw table.reft, .reft thead, .reft tbody, .reft tr, .reft th, .reft td { display: block; width: auto; }
   .reft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .reft tr { padding: .75rem .9rem; border-bottom: 1px solid var(--line); }
-  .reft th[scope='row'], .reft td { padding: 0; border: 0; }
+  .reft th[scope='row'], .reft td { width: auto; padding: 0; border: 0; }
   .reft td { margin-top: .5rem; }
   .reft .rname code { white-space: normal; overflow-wrap: anywhere; }
 }

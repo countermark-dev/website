@@ -990,8 +990,8 @@ async function reviewParts(browser, name, base) {
     }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.goto(base + '/docs/config', { waitUntil: 'load' });
-    const s = await p.evaluate(() => { const tr = document.querySelector('table.reft tbody tr'); const t = tr?.closest('table'); return tr ? { row: getComputedStyle(tr).display, fit: t.scrollWidth <= t.parentElement.clientWidth + 1 } : null; });
-    if (!s || s.row !== 'block' || !s.fit) fail(at, `reference tables don't stack on a phone (${JSON.stringify(s)})`);
+    const s = await p.evaluate(() => { const ts = [...document.querySelectorAll('table.reft')]; const tr = ts[0]?.querySelector('tbody tr'); return tr ? { row: getComputedStyle(tr).display, tooWide: ts.filter((t) => t.scrollWidth > t.parentElement.clientWidth + 1).length, narrowNames: ts.filter((t) => [...t.querySelectorAll('tbody tr')].some((r) => r.cells[0].getBoundingClientRect().width < r.cells[1].getBoundingClientRect().width - 1)).length } : null; });
+    if (!s || s.row !== 'block' || s.tooWide || s.narrowNames) fail(at, `reference tables don't stack on a phone, each part the full width of the box (${JSON.stringify(s)})`);
     await c.close();
   }
   // The changelog: the newest three in full, each earlier one a closed row
