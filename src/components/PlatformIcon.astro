@@ -1,0 +1,29 @@
+---
+// One icon per platform, in the approved design's style: an ink line on a
+// 26 grid with a mint copy set off behind it. Home ("Your stack") and
+// /platforms use the same ones. The two Snowflake products and Power BI
+// each have their own; check-pages.mjs fails if two platforms share one.
+interface Props { id: string; size?: number; class?: string }
+export const platformPaths: Record<string, string> = {
+  fabric: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
+  databricks: 'M4 5h16v11H9l-5 4z',
+  foundry: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  snowflake: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
+  'cortex-agents': 'M5 9h14v10H5zM12 9V5M9 13v2M15 13v2',
+  http: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18',
+  mcp: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  // Power BI: a report page with its bars (the design drew it like Cortex
+  // Analyst's chart, so it gets its own).
+  powerbi: 'M4 4h16v16H4zM8 16v-3M12 16V9M16 16v-5',
+  dbt: 'M7 4v16M7 14h6a4 4 0 0 0 4-4V4M15 6l2-2 2 2',
+  sqlserver: 'M4 6c0-4 16-4 16 0s-16 4-16 0zM4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',
+  postgres: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14',
+  bigquery: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM9 10v5M12 8v8M15 11v4',
+  kql: 'M4 5h16v14H4zM8 10l3 2.5-3 2.5M13 15h4',
+  files: 'M6 3h8l4 4v14H6zM14 3v4h4',
+};
+const { id, size = 34, class: cls } = Astro.props;
+const d = platformPaths[id];
+if (!d) throw new Error(`No icon for platform ${id} (src/components/PlatformIcon.astro)`);
+---
+<svg class:list={['picon sz', cls]} style={`--s:${size / 16}rem`} width={size} height={size} viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon={id}><path d={d} class="duo" transform="translate(2 2)" /><path d={d} stroke="currentColor" stroke-width="1.6" /></svg>

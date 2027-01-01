@@ -1,11 +1,11 @@
 ---
 // The install bar: a floating bar at the bottom centre of the page that
 // shows the install command for the visitor's computer, with a Copy button
-// (docs brief, section 10.1). The commands come from src/data/install.ts.
+// (docs brief, section 10.1). On desktop it is one line: the command, Copy
+// and close; the label and the link to other ways show on phones. The commands come from src/data/install.ts.
 // Every variant is in the HTML; src/scripts/install-bar.ts picks one, shows
-// the bar once the hero has scrolled away, adds room under the page so it
-// never covers anything, and hides it for the rest of the session when it's
-// closed. Without JavaScript the bar never shows, and a plain link to
+// the bar after two screens of scrolling, adds room under the page so it
+// never covers anything, and keeps it closed on this device once closed. Without JavaScript the bar never shows, and a plain link to
 // /download sits at the end of the page instead.
 import Icon from '../Icon.astro';
 import { methods } from '../../data/install';
@@ -44,19 +44,19 @@ const variants = [
     position: fixed; z-index: 14; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom));
     transform: translateX(-50%); width: min(42rem, calc(100% - 2rem));
     display: flex; align-items: flex-start; gap: .4rem; padding: .7rem .6rem .7rem 1rem;
-    border-radius: 20px; background: var(--card); color: var(--ink); border: 2px solid var(--border);
+    border-radius: 1.25rem; background: var(--card); color: var(--ink); border: 2px solid var(--border);
     box-shadow: var(--hard);
   }
   .ib[hidden], .ib-v[hidden] { display: none; }
   .ib-v { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
   .ib-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; padding-top: .3rem; }
-  .ib-l { margin: 0; font-size: .9rem; font-weight: 600; }
-  .ib-more { font-size: .875rem; font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
-  .ib-cmd { padding: .3rem .3rem .3rem .9rem; border-radius: 12px; }
-  .ib-cmd code { font-size: .85rem; }
+  .ib-l { margin: 0; font-size: max(.9rem, var(--f13)); font-weight: 600; }
+  .ib-more { font-size: max(.875rem, var(--f13)); font-weight: 600; min-height: 1.5rem; display: inline-flex; align-items: center; }
+  .ib-cmd { padding: .3rem .3rem .3rem .9rem; border-radius: 0.75rem; }
+  .ib-cmd code { font-size: max(.85rem, var(--f13)); }
   .ib-go { align-self: flex-start; }
   .ib-x {
-    flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+    flex: 0 0 auto; width: max(2.75rem, 40px); height: max(2.75rem, 40px); border: 0; border-radius: 0.75rem; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; background: var(--card); color: var(--ink); border: 2px solid var(--border);
   }
   .ib-x:hover { background: var(--soft); }
@@ -67,10 +67,17 @@ const variants = [
   @keyframes ib-up { from { transform: translate(-50%, 1.2rem); } }
   @media (prefers-reduced-motion: reduce) { .ib.ib-anim { animation: none; } }
   .ib-go { white-space: nowrap; }
+  @media (min-width: 861px) {
+    .ib { width: auto; max-width: calc(100% - 2rem); align-items: center; padding: .5rem; }
+    .ib-v { flex-direction: row; align-items: center; }
+    .ib-top { display: none; }
+    .ib-cmd { margin: 0; }
+    .ib-cmd code { white-space: nowrap; }
+  }
   @media (max-width: 480px) {
     .ib { width: calc(100% - 1.2rem); bottom: max(.6rem, env(safe-area-inset-bottom)); padding: .5rem .4rem .5rem .8rem; }
     .ib-how, .ib-cmd .p, .ib-cmd :global(svg), .ib-go :global(svg) { display: none; }
-    .ib-l { font-size: .85rem; }
+    .ib-l { font-size: max(.85rem, var(--f13)); }
     .ib-top { padding-top: .1rem; }
     .ib-v { gap: .4rem; }
   }

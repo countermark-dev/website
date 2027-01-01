@@ -6,16 +6,26 @@
 // - axe finds no problems (WCAG 2.2 A and AA, and best practices), at 390
 //   pixels in the dark theme and at 1440 in the light one, and one page of
 //   each type also at 390 light and 1440 dark;
-// - buttons and fields are at least 44 pixels each way, menu links 24;
+// - on phones buttons and fields are at least 44 pixels each way; from 861
+//   pixels up, where the site is drawn at 80%, at least 40; menu links 24;
+// - from 861 pixels up: the root size is 80%, the content is 992 pixels
+//   wide, no text is under 13 pixels and no paragraph under 15; every table
+//   fills its column and no word breaks inside a cell;
 // - every element Tab reaches shows a visible focus ring;
 // - every image has alt text; no cookies; nothing loaded from another site;
 // - with reduced motion, nothing moves: no running animation, and two
 //   screenshots a moment apart are the same;
 // - what the page weighs (page-budget.json sets the landing page's limit);
 // - without JavaScript: no sideways scroll, and every section can be seen.
-// Chromium, Firefox and WebKit, every page, at 320, 390, 768, 1024 and 1440 pixels,
+// Chromium, every page, at 320, 390, 768, 860, 861, 1024, 1280, 1440 and 1920
+// pixels; Firefox and WebKit at 320, 390, 768, 861, 1024 and 1440,
 // and Chromium at 200% and 400% zoom: no script errors, no sideways scroll,
-// no text cut off.
+// no text cut off, no word broken inside a table cell.
+// The second review's parts, in each browser: the centred home hero with the
+// clip about 425 pixels down at 1440 and the robot and stamp clear of the
+// text at every width, the install switch as wide as its buttons, one
+// command line in the demo, one icon for each platform, the install bar's
+// rules, and the changelog's rows, version links, filters and height.
 // Then, in all three browsers, the visitor journeys, with the keyboard only:
 // Tab, Enter and Escape, the skip link, the phone menu and the accessibility
 // panel (a browser in dark mode opens light, Alt+A, Escape, focus stays in
@@ -166,6 +176,79 @@ const layoutInfo = () => {
   return { overflow, wide, cut };
 };
 
+// In the page: words split across two lines inside a table cell. Long
+// addresses and code may break; a word may not.
+const brokenWords = () => {
+  const out = [];
+  for (const cell of document.querySelectorAll('main td, main th')) {
+    if (out.length >= 3) break;
+    if (!cell.getClientRects().length || cell.closest('details:not([open])')) continue;
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement?.closest('code, kbd, pre, a[href^="http"]')) continue;
+      const re = /[^\s\u00a0]+/g;
+      for (let m = re.exec(n.textContent); m; m = re.exec(n.textContent)) {
+        const w = m[0];
+        if (w.length < 4 || /[\/._@:=-]/.test(w.slice(1, -1))) continue; // addresses, paths, ids
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + w.length);
+        const tops = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+        if (tops.size > 1) { out.push(`"${w}" in "${cell.textContent.trim().slice(0, 40)}" (${location.pathname})`); break; }
+      }
+      if (out.length >= 3) break;
+    }
+  }
+  return out;
+};
+
+// In the page, from 861 pixels up: the site is drawn at 80%, through the rem
+// size (no CSS zoom, no transform); the content is 992 pixels wide on a wide
+// screen; no text is under 13 pixels, and no paragraph of the pages' own text
+// under 15; tables fill the column they sit in.
+const deskSizes = () => {
+  const out = [];
+  const root = getComputedStyle(document.documentElement);
+  // Pages the CLI writes (the full example report) have their own styles.
+  if (!document.querySelector('link[href*="/_astro/"], style') || !document.getElementById('a11y')) return out;
+  if (Math.abs(parseFloat(root.fontSize) - 12.8) > 0.05) out.push(`the root font size is ${root.fontSize}, not 12.8px (80%)`);
+  if (root.zoom && root.zoom !== '1' && root.zoom !== 'normal') out.push(`the page uses CSS zoom ${root.zoom}`);
+  if (getComputedStyle(document.body).transform !== 'none') out.push('the page is scaled with a transform');
+  const wrap = document.querySelector('.bar');
+  if (wrap && innerWidth >= 1100) {
+    const w = wrap.getBoundingClientRect().width;
+    if (Math.abs(w - 992) > 1) out.push(`the header is ${Math.round(w)} pixels wide, not 992`);
+  }
+  const small = [], para = [];
+  const skip = '[aria-hidden="true"], svg, script, style, .sr, .sr-only, [hidden], details:not([open]) > :not(summary), .skip, .sl-skip-link, #a11y';
+  const label = 'table, figcaption, small, .small, code, kbd, pre, nav, .foot, .badge, .tag, .tags, .kicker, .eyebrow, .cap, .caption, .meta, .note, .crumbs, button, label, .btn, summary, h1, h2, h3, h4, h5, h6, dt';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(skip)) continue;
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || !el.getClientRects().length) continue;
+    const px = parseFloat(s.fontSize);
+    const what = `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''} "${n.textContent.trim().slice(0, 24)}" ${px.toFixed(1)}px`;
+    if (px < 12.95) { if (small.length < 3) small.push(what); continue; }
+    const p = el.closest('p, li, dd');
+    if (p && px < 14.95 && p.closest('main .prose, main .dbody, main .pp-doc, main .legal') && !el.closest(label) && para.length < 3) para.push(what);
+  }
+  for (const w of small) out.push(`text under 13 pixels: ${w}`);
+  for (const w of para) out.push(`paragraph text under 15 pixels: ${w}`);
+  // Tables: as wide as the column (the wrapper that scrolls them, or their parent).
+  for (const t of document.querySelectorAll('main table')) {
+    if (!t.getClientRects().length || t.closest('details:not([open])')) continue;
+    const box = t.closest('.tablewrap, .tblw, .table-wrap') ?? t.parentElement;
+    const col = box.parentElement.closest('.prose, .dbody, .pp-doc, .legal, .dart, .wrap, main');
+    const tw = t.getBoundingClientRect().width, bw = box.getBoundingClientRect().width;
+    const cw = col ? col.getBoundingClientRect().width - parseFloat(getComputedStyle(col).paddingLeft) - parseFloat(getComputedStyle(col).paddingRight) : bw;
+    if (tw < bw - 2 || bw < cw - 2) out.push(`a table is ${Math.round(tw)} pixels wide in a ${Math.round(cw)}-pixel column: "${t.textContent.trim().slice(0, 30)}"`);
+  }
+  return out.slice(0, 8);
+};
+
 async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
   const p = await context.newPage();
@@ -179,6 +262,8 @@ async function layout(browser, name, base, page, { width, scale = 1, zoom }) {
   const l = await p.evaluate(layoutInfo);
   if (l.overflow > 0) fail(at, `scrolls sideways by ${l.overflow}px (${l.wide.join(', ')})`);
   for (const c of l.cut) fail(at, `text cut off: ${c}`);
+  for (const w of await p.evaluate(brokenWords)) fail(at, `a word breaks inside a table cell: ${w}`);
+  if (width > 860 && !zoom) for (const w of await p.evaluate(deskSizes)) fail(at, w);
   layouts++;
   await context.close();
 }
@@ -208,6 +293,8 @@ async function full(browser, base, page, width, scheme) {
   const l = await p.evaluate(layoutInfo);
   if (l.overflow > 0) fail(at, `scrolls sideways by ${l.overflow}px (${l.wide.join(', ')})`);
   for (const c of l.cut) fail(at, `text cut off: ${c}`);
+  for (const w of await p.evaluate(brokenWords)) fail(at, `a word breaks inside a table cell: ${w}`);
+  if (width > 860) for (const w of await p.evaluate(deskSizes)) fail(at, w);
   const noAlt = await p.evaluate(() => [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.src));
   for (const src of noAlt) fail(at, `image without alt text: ${src}`);
 
@@ -234,15 +321,17 @@ async function full(browser, base, page, width, scheme) {
     weights.push({ page, bytes, packed });
   }
 
-  // Touch targets: buttons, menu buttons and fields at least 44 by 44 pixels;
-  // links in menus at least 24 (WCAG 2.2 AA). Links inside text are exempt.
+  // Touch targets: buttons, menu buttons and fields at least 44 by 44 pixels
+  // on phones and 40 from 861 up; links in menus at least 24 (WCAG 2.2 AA).
+  // Links inside text are exempt.
   const small = await p.evaluate(() => {
     const out = [];
     for (const el of document.querySelectorAll('button, summary, input:not([type=radio]):not([type=checkbox]), select, nav a, .textlinks a')) {
       if (el.closest('.sr, .sr-only, [hidden], details:not([open]) > :not(summary)') || el.matches('.skip, .sl-skip-link, .sl-anchor-link')) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
-      const need = el.matches('a') ? 24 : 44;
+      // Desktop is drawn at 80%: buttons and fields 40 there, 44 on phones.
+      const need = el.matches('a') ? 24 : innerWidth > 860 ? 40 : 44;
       if (Math.min(r.width, r.height) < need - 0.5) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
     return out.slice(0, 3);
@@ -403,7 +492,7 @@ async function docsColumns(browser, name, base) {
     if (name === 'chromium') await p.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
     const at = `docs columns at ${width}x${height}${prefs ? ' with wide letter spacing' : ''} in ${name}`;
     await p.goto(base + '/docs/commands/version', { waitUntil: 'load' });
-    const wide = width > 900;
+    const wide = width > 860;
     const m = await p.evaluate(() => {
       // The column (.dside) holds the search box, then the menu (#dmenu),
       // which scrolls on its own.
@@ -652,6 +741,198 @@ async function designParts(browser, name, base) {
   }
 }
 
+// The second review's parts, in each browser.
+const heroWidths = [320, 390, 768, 860, 861, 1024, 1280, 1440, 1920];
+async function reviewParts(browser, name, base) {
+  const win = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+  const ctx = (o = {}) => browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...o });
+  // The home hero: headline, sentence and buttons centred; the robot and the
+  // stamp beside the buttons, clear of the text; the clip about 425 pixels
+  // down at 1440; the line under it centred. The install switch only as wide
+  // as its buttons, centred. One command line in the demo.
+  for (const width of heroWidths) {
+    const c = await ctx({ viewport: { width, height: 900 } });
+    const p = await c.newPage();
+    await p.goto(base + '/', { waitUntil: 'load' });
+    const at = `the home hero at ${width}px in ${name}`;
+    const h = await p.evaluate(() => {
+      const r = (q) => document.querySelector(q)?.getBoundingClientRect();
+      const wrap = r('.hhero .wrap'), cs = getComputedStyle(document.querySelector('.hhero .wrap'));
+      const mid = wrap.left + parseFloat(cs.paddingLeft) + (wrap.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
+      const centre = (q) => { const x = document.querySelector(q); if (!x) return null; const rg = document.createRange(); rg.selectNodeContents(x); const b = rg.getBoundingClientRect(); return b.left + b.width / 2; };
+      const cta = [...document.querySelectorAll('.hhero .cta > *')].map((e) => e.getBoundingClientRect());
+      const ctaBox = { left: Math.min(...cta.map((b) => b.left)), right: Math.max(...cta.map((b) => b.right)) };
+      const text = ['.hh', '.hlede', ...[...document.querySelectorAll('.hhero .cta > *')].map((_, i) => `.hhero .cta > :nth-child(${i + 1})`)].map((q) => {
+        if (q === '.hh' || q === '.hlede') { const x = document.querySelector(q); const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()]; }
+        return [r(q)];
+      }).flat();
+      const art = [r('.hstage .bot svg'), ...[...document.querySelectorAll('.hstamp .sb')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect())];
+      const hits = art.some((a) => text.some((t) => t.width && a.left < t.right - 1 && a.right > t.left + 1 && a.top < t.bottom - 1 && a.bottom > t.top + 1));
+      const sw = document.querySelector('#install .ostabs'), btns = sw ? [...sw.querySelectorAll('button')].map((b) => b.getBoundingClientRect()) : [];
+      const swr = sw?.getBoundingClientRect(), inner = btns.length ? Math.max(...btns.map((b) => b.right)) - Math.min(...btns.map((b) => b.left)) : 0;
+      const swParent = sw?.parentElement.getBoundingClientRect();
+      const pre = document.querySelector('#run pre')?.textContent ?? '';
+      return {
+        mid, hh: centre('.hh'), lede: centre('.hlede'), cta: (ctaBox.left + ctaBox.right) / 2, foot: centre('.herofoot span'),
+        vid: r('.vid').top + scrollY, hits,
+        sw: sw ? { w: swr.width, inner, off: Math.abs(swr.left + swr.width / 2 - (swParent.left + swParent.width / 2)) } : null,
+        demo: (pre.match(/\$ countermark demo/g) ?? []).length + [...document.querySelectorAll('#run *:not(pre):not(pre *)')].filter((e) => e.children.length === 0 && /\$ countermark demo/.test(e.textContent)).length,
+        grey: [...document.querySelectorAll('#run pre b, #install .cmd code')].some((e) => !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)),
+      };
+    });
+    for (const [k, v] of [['headline', h.hh], ['sentence', h.lede], ['buttons', h.cta], ['line under the clip', h.foot]]) if (v === null || Math.abs(v - h.mid) > 3) fail(at, `the ${k} is not centred (${v === null ? 'missing' : `${Math.round(v - h.mid)} pixels off`})`);
+    if (h.hits) fail(at, 'the robot or the stamp covers the hero text');
+    if (width === 1440 && Math.abs(h.vid - 425) > 30) fail(at, `the clip starts ${Math.round(h.vid)} pixels down; it should be about 425`);
+    if (!h.sw) fail(at, 'no install switch in the closing install section');
+    else {
+      if (h.sw.w > h.sw.inner + 24) fail(at, `the install switch is ${Math.round(h.sw.w)} pixels wide for ${Math.round(h.sw.inner)} pixels of buttons`);
+      if (h.sw.off > 2) fail(at, `the install switch is ${Math.round(h.sw.off)} pixels off centre`);
+    }
+    if (h.demo !== 1) fail(at, `"$ countermark demo" shows ${h.demo} times before the demo runs`);
+    if (h.grey) fail(at, 'a command has a grey box behind it');
+    await c.close();
+  }
+  // One icon for each platform on the home page and the platforms page; only
+  // the two Snowflake rows may share one.
+  for (const page of ['/', '/platforms']) {
+    const c = await ctx();
+    const p = await c.newPage();
+    await p.goto(base + page, { waitUntil: 'load' });
+    const at = `platform icons on ${page} in ${name}`;
+    const seen = await p.evaluate(() => [...document.querySelectorAll('svg[data-icon]')].map((s) => {
+      const row = s.closest('li, summary, a, .prow') ?? s.parentElement;
+      return { id: s.dataset.icon, d: [...s.querySelectorAll('path')].map((x) => x.getAttribute('d')).join('|'), label: (row.querySelector('b, strong, .name, h3') ?? row).textContent.trim().split('\n')[0].slice(0, 40) };
+    }));
+    if (seen.length < 7) fail(at, `only ${seen.length} platform icons`);
+    const byD = new Map();
+    for (const x of seen) { const l = byD.get(x.d) ?? new Set(); l.add(x.id); byD.set(x.d, l); }
+    for (const ids of byD.values()) {
+      const list = [...ids];
+      if (list.length > 1 && !list.every((i) => /snowflake|cortex/.test(i))) fail(at, `${list.join(' and ')} share an icon`);
+    }
+    if (page === '/') {
+      const rows = await p.evaluate(() => [...document.querySelectorAll('#platforms ul:not(.uses)')].map((u) => [...u.querySelectorAll(':scope > li')].map((li) => li.textContent.trim().slice(0, 30))));
+      if (rows.length < 2 || rows.some((r) => r.length !== 7)) fail(at, `the two platform lists have ${rows.map((r) => r.length).join(' and ')} rows, not 7 each`);
+      else if (!/^Power BI/.test(rows[1][0])) fail(at, `the first data row is "${rows[1][0]}", not Power BI`);
+    }
+    await c.close();
+  }
+  // The install bar. Not before two screens of scrolling, not while an install
+  // command is on screen, one line on desktop, never over a focused control,
+  // and once closed it stays closed on this device. None on Download or docs.
+  {
+    const c = await ctx({ userAgent: win });
+    const p = await c.newPage();
+    await p.goto(base + '/', { waitUntil: 'load' });
+    const at = `the install bar in ${name}`;
+    const shown = async (y) => { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(250); return p.evaluate(() => { const b = document.querySelector('[data-ib]'); return !!b && !b.hidden && b.getBoundingClientRect().height > 0; }); };
+    if (await shown(0)) fail(at, 'shows at the top of the page');
+    if (await shown(900 * 1.8)) fail(at, 'shows before two screens of scrolling');
+    // Somewhere past two screens with no install command on screen.
+    const free = await p.evaluate(() => {
+      const cmds = [...document.querySelectorAll('main .cmd, main pre, #install, .foot')].filter((e) => e.tagName !== 'PRE' || /\binstall\b/i.test(e.textContent)).map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+      for (let y = innerHeight * 2 + 100; y < document.body.scrollHeight - innerHeight; y += 100) if (!cmds.some(([t, b]) => t < y + innerHeight && b > y)) return y;
+      return null;
+    });
+    if (free === null) fail(at, 'no place on the home page to test it');
+    else if (!(await shown(free))) fail(at, `doesn't show past two screens (at ${free})`);
+    else {
+      const one = await p.evaluate(() => { const b = document.querySelector('[data-ib]'); const r = b.getBoundingClientRect(); const code = b.querySelector('.ib-v:not([hidden]) code'); return { h: r.height, code: code ? code.getBoundingClientRect().height : 0, copy: !!b.querySelector('.ib-v:not([hidden]) [data-copy]'), x: !!b.querySelector('[data-ib-close]') }; });
+      if (one.h > 76 || !one.copy || !one.x) fail(at, `isn't one line with the command, Copy and close (${Math.round(one.h)} pixels tall)`);
+      // A control that takes focus behind the bar is scrolled clear of it.
+      const hid = await p.evaluate(() => {
+        const bar = document.querySelector('[data-ib]').getBoundingClientRect();
+        const a = [...document.querySelectorAll('main a[href], main button')].find((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top > innerHeight && !e.closest('#install, .cmd, pre'); });
+        if (!a) return null;
+        a.dataset.t = '1';
+        scrollBy(0, a.getBoundingClientRect().bottom - (bar.top + bar.height / 2));
+        return true;
+      });
+      await p.waitForTimeout(250);
+      if (hid && (await p.evaluate(() => !document.querySelector('[data-ib]').hidden))) {
+        await p.focus('[data-t="1"]');
+        await p.waitForTimeout(100);
+        const over = await p.evaluate(() => { const bar = document.querySelector('[data-ib]'); if (bar.hidden) return false; const a = document.querySelector('[data-t="1"]').getBoundingClientRect(); return a.bottom > bar.getBoundingClientRect().top; });
+        if (over) fail(at, 'covers a focused control');
+      }
+    }
+    for (const q of ['#install', '.foot']) {
+      await p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center' }), q);
+      await p.waitForTimeout(300);
+      if (await p.evaluate(() => !document.querySelector('[data-ib]').hidden)) fail(at, `shows while ${q} is on screen`);
+    }
+    if (free !== null) {
+      await shown(free);
+      await p.click('[data-ib-close]').catch(() => fail(at, "can't be closed"));
+      await p.goto(base + '/platforms', { waitUntil: 'load' });
+      await p.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+      await p.waitForTimeout(300);
+      if (await p.evaluate(() => { const b = document.querySelector('[data-ib]'); return !!b && !b.hidden; })) fail(at, 'comes back on the next page after it was closed');
+      if ((await p.evaluate(() => localStorage.getItem('cm-install-bar'))) !== 'closed') fail(at, "isn't kept closed on this device");
+    }
+    for (const page of ['/download', '/docs/quickstart', '/docs/fabric']) {
+      await p.goto(base + page, { waitUntil: 'load' });
+      if (await p.evaluate(() => !!document.querySelector('[data-ib]'))) fail(at, `is on ${page}`);
+    }
+    await c.close();
+  }
+  // The changelog: the newest three in full, each earlier one a closed row
+  // that opens; "Show all N releases"; a link to a version opens it; the
+  // filters open what they show; under 7,500 pixels at 1440; 8 pixels
+  // between the filter buttons.
+  {
+    const c = await ctx();
+    const p = await c.newPage();
+    await p.goto(base + '/changelog', { waitUntil: 'load' });
+    const at = `the changelog in ${name}`;
+    const s = await p.evaluate(() => {
+      const rels = [...document.querySelectorAll('.rel')];
+      const fb = [...document.querySelectorAll('.cfilters button')].map((b) => b.getBoundingClientRect());
+      let gap = Infinity;
+      for (let i = 1; i < fb.length; i++) gap = Math.min(gap, Math.abs(fb[i].top - fb[i - 1].top) < 2 ? fb[i].left - fb[i - 1].right : fb[i].top - fb[i - 1].bottom);
+      return {
+        n: rels.length, full: rels.slice(0, 3).every((r) => !r.querySelector('details.rx')),
+        rows: rels.slice(3).map((r) => { const d = r.querySelector('details.rx'); return d ? { open: d.open, id: d.querySelector('summary [id]')?.id, sum: d.querySelector('summary').textContent.trim() } : null; }),
+        all: document.querySelector('[data-showall]')?.textContent.trim(), height: document.documentElement.scrollHeight, gap,
+      };
+    });
+    if (!s.full) fail(at, 'the newest three releases are not all in full');
+    if (s.rows.some((r) => !r)) fail(at, 'an earlier release is not a row that opens');
+    else {
+      if (s.rows.some((r) => r.open)) fail(at, 'an earlier release is open on load');
+      if (s.rows.some((r) => !/^v?\d/.test(r.id ?? '') || !/\d{4}/.test(r.sum))) fail(at, 'a row lacks its version id or date');
+    }
+    if (s.all !== `Show all ${s.n} releases`) fail(at, `the button says "${s.all}" for ${s.n} releases`);
+    if (s.height > 7500) fail(at, `the page is ${s.height} pixels tall on load; the limit is 7,500`);
+    if (s.gap < 7.5) fail(at, `the filter buttons are ${s.gap} pixels apart`);
+    if (s.rows[5]?.id) {
+      const id = s.rows[5].id;
+      await p.goto(base + '/changelog#' + id, { waitUntil: 'load' });
+      await p.waitForTimeout(200);
+      const o = await p.evaluate((id) => { const h = document.getElementById(id); const d = h?.closest('details'); const r = h?.getBoundingClientRect(); return { open: !!d?.open, inView: !!r && r.top >= -2 && r.top < innerHeight }; }, id);
+      if (!o.open || !o.inView) fail(at, `a link to #${id} doesn't open that release (${JSON.stringify(o)})`);
+    }
+    await p.goto(base + '/changelog', { waitUntil: 'load' });
+    await p.click('[data-showall]');
+    if (await p.evaluate(() => [...document.querySelectorAll('details.rx')].some((d) => !d.open))) fail(at, '"Show all" leaves releases closed');
+    await p.click('[data-showall]');
+    const f = await p.evaluate(() => [...document.querySelectorAll('[data-show]')].find((b) => b.dataset.show !== 'all')?.dataset.show);
+    if (f) {
+      await p.click(`[data-show="${f}"]`);
+      const r = await p.evaluate(() => { const v = [...document.querySelectorAll('.rel')].filter((x) => !x.hidden); return { n: v.length, closed: v.filter((x) => { const d = x.querySelector('details.rx'); return d && !d.open; }).length }; });
+      if (!r.n) fail(at, `the ${f} filter shows nothing`);
+      if (r.closed) fail(at, `the ${f} filter leaves ${r.closed} matching releases closed`);
+    }
+    await c.close();
+    // Without JavaScript every release is there to read.
+    const nc = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+    const np = await nc.newPage();
+    await np.goto(base + '/changelog', { waitUntil: 'load' });
+    if (await np.evaluate(() => [...document.querySelectorAll('details.rx')].some((d) => !d.open))) fail(`${at} without JavaScript`, 'a release is closed');
+    await nc.close();
+  }
+}
+
 const list = pages();
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -702,12 +983,12 @@ try {
           await full(browser, base, page, 390, 'dark');
           await full(browser, base, page, 1440, 'light');
           if (typePages.includes(page)) { await full(browser, base, page, 390, 'light'); await full(browser, base, page, 1440, 'dark'); }
-          for (const width of [320, 768, 1024]) await layout(browser, name, base, page, { width });
+          for (const width of [320, 768, 860, 861, 1024, 1280, 1920]) await layout(browser, name, base, page, { width });
           await layout(browser, name, base, page, { width: 640, scale: 2, zoom: '200%' });
           await layout(browser, name, base, page, { width: 320, scale: 4, zoom: '400%' });
           await noJs(browser, base, page);
         } else {
-          for (const width of [320, 390, 768, 1024, 1440]) await layout(browser, name, base, page, { width });
+          for (const width of [320, 390, 768, 861, 1024, 1440]) await layout(browser, name, base, page, { width });
         }
       }
       for (const j of journeys) await journey(browser, name, base, j);
@@ -720,6 +1001,7 @@ try {
         for (const prefs of settings) for (const page of settingPages) await axePanel(browser, base, page, prefs, false);
       }
       await designParts(browser, name, base);
+      await reviewParts(browser, name, base);
       await browserDemo(browser, name, base);
     } finally {
       await browser.close();

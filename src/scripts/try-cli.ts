@@ -110,7 +110,10 @@ export function tryCli(): void {
   const go = root.querySelector<HTMLButtonElement>('[data-run]')!;
   const fix = root.querySelector<HTMLButtonElement>('[data-fix]')!;
   const save = root.querySelector<HTMLButtonElement>('[data-save]')!;
-  const prompt = root.querySelector<HTMLElement>('.cmdline code')!;
+  // The command is the first line of the terminal, shown once.
+  let cmdLine = '';
+  const promptLine = () => { const b = document.createElement('b'); b.textContent = `$ ${cmdLine}`; return b.outerHTML + '
+'; };
   const sum = root.querySelector<HTMLElement>('[data-sum]');
   const bar = root.querySelector<HTMLElement>('[data-progress]');
   const meter = bar?.querySelector('progress');
@@ -124,9 +127,9 @@ export function tryCli(): void {
     if (busy) return;
     busy = true;
     [go, fix, save].forEach((b) => (b.disabled = true));
-    prompt.textContent = withFix ? 'countermark demo --fix' : 'countermark demo';
+    cmdLine = withFix ? 'countermark demo --fix' : 'countermark demo';
     status.textContent = window.countermarkDemo ? 'Running the demo.' : `Downloading the CLI (${root!.dataset.size}).`;
-    term.innerHTML = '';
+    term.innerHTML = promptLine();
     if (sum) sum.hidden = true;
     if (label) label.textContent = 'Running';
     try {
@@ -144,7 +147,7 @@ export function tryCli(): void {
       status.textContent = 'Running the demo.';
       const screen = new Screen();
       let queued = false;
-      const draw = () => { queued = false; term.innerHTML = screen.html(); term.scrollTop = term.scrollHeight; };
+      const draw = () => { queued = false; term.innerHTML = promptLine() + screen.html(); term.scrollTop = term.scrollHeight; };
       // Columns that fit the pane, so the live view lines up as in a terminal.
       const ch = parseFloat(getComputedStyle(term).fontSize) * 0.6;
       const width = Math.max(40, Math.min(100, Math.floor((term.clientWidth - 32) / ch)));

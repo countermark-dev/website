@@ -69,7 +69,7 @@ const sums = [
 <div class="note"><Icon name="info" /><p>No install method has been checked against a release yet, so none is listed. You can <a href="/#try">run the demo in your browser</a> or read <a href="/example-report">the example report</a>.</p></div>
 ) : (
 <div class="osbox" data-ostabs>
-<div class="tabs js-only" role="tablist" aria-label="Your computer">
+<div class="ostabs tabs js-only" role="tablist" aria-label="Your computer">
 {tabs.map((t, i) => <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>)}
 </div>
 {tabs.map((t) => (
@@ -122,12 +122,8 @@ const sums = [
 <p class="small next"><a href="/docs/install">Install docs</a> · <a href="/docs/quickstart">Quickstart</a> · <a href="/security">Security</a></p>
 </div>
 <style>
-  .tabs { gap: .4rem; flex-wrap: wrap; margin-bottom: 1.4rem; padding: .3rem; border-radius: 14px; background: var(--soft); width: fit-content; max-width: 100%; }
-  :global(.js) .tabs { display: flex; }
-  [role='tab'] { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 11px; background: transparent; color: var(--ink2); font: inherit; font-weight: 600; cursor: pointer; }
-  [role='tab']:hover { background: var(--soft2); }
-  [role='tab'][aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 4px 12px -6px rgba(0, 0, 0, .3); }
-  :global(:root[data-contrast='high']) [role='tab'][aria-selected='true'] { outline: 2px solid var(--ink); }
+  /* The same switch as the home page (site.css .ostabs). */
+  .tabs { flex-wrap: wrap; margin-bottom: 1.4rem; max-width: 100%; }
   .ospanel + .ospanel { margin-top: 2.4rem; }
   :global(.js) .ospanel + .ospanel { margin-top: 0; }
   .ospanel[hidden] { display: none; }
@@ -138,29 +134,30 @@ const sums = [
   .ways > li { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
   .kv > div, .kv dd, .sums li { min-width: 0; }
   .wh { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
-  .wh h3 { margin: 0; font-size: 1.05rem; }
-  .ways .cmd code { white-space: pre; background: none; color: inherit; padding: .3rem 0; border-radius: 0; font-size: .9rem; overflow-wrap: normal; }
+  .wh h3 { margin: 0; font-size: max(1.05rem, var(--f13)); }
+  /* Long commands wrap: none needs a scrollbar of its own. */
+  .ways .cmd code { white-space: pre-wrap; background: none; color: inherit; padding: .3rem 0; border-radius: 0; font-size: max(.9rem, var(--f13)); overflow-wrap: anywhere; overflow-x: visible; }
   .kv { margin: 0; display: grid; gap: .9rem; }
-  .kv dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .kv dd { margin: .25rem 0 0; color: var(--ink2); font-size: .93rem; overflow-wrap: anywhere; }
-  .kv dd p { margin: .35rem 0 0; color: var(--muted); font-size: .88rem; }
-  .mini { display: flex; align-items: center; gap: .5rem; padding: .25rem .25rem .25rem .8rem; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
-  .mini code { background: none; border-radius: 0; overflow-wrap: normal; flex: 1; min-width: 0; overflow-x: auto; white-space: pre; font-size: .84rem; padding: .35rem 0; color: var(--ink); }
-  .mini button, .copyb { flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0 .8rem; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .kv dt { font-family: var(--mono); font-size: max(.72rem, var(--f13)); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .kv dd { margin: .25rem 0 0; color: var(--ink2); font-size: max(.93rem, var(--f15)); overflow-wrap: anywhere; }
+  .kv dd p { margin: .35rem 0 0; color: var(--muted); font-size: max(.88rem, var(--f13)); }
+  .mini { display: flex; align-items: center; gap: .5rem; padding: .25rem .25rem .25rem .8rem; border-radius: 0.625rem; background: var(--soft); border: 1px solid var(--line); }
+  .mini code { background: none; border-radius: 0; overflow-wrap: anywhere; flex: 1; min-width: 0; white-space: pre-wrap; font-size: max(.84rem, var(--f13)); padding: .35rem 0; color: var(--ink); }
+  .mini button, .copyb { flex: 0 0 auto; min-height: max(2.75rem, 40px); min-width: max(2.75rem, 40px); padding: 0 .8rem; border: 1px solid var(--line2); border-radius: 0.5rem; background: var(--card); color: var(--ink); font: inherit; font-size: max(.85rem, var(--f13)); font-weight: 600; cursor: pointer; }
   .then { margin: 2rem 0 0; color: var(--ink2); }
   .verify { margin-top: 3.4rem; max-width: 50rem; }
   .verify h2 { margin: 0 0 .6rem; font-size: 1.6rem; letter-spacing: -.02em; }
-  .verify h3 { margin: 1.8rem 0 .6rem; font-size: 1.1rem; }
+  .verify h3 { margin: 1.8rem 0 .6rem; font-size: max(1.1rem, var(--f13)); }
   .verify p { color: var(--ink2); }
   .untested { font-weight: 600; }
-  .codebox { position: relative; border-radius: 12px; background: var(--code); border: 1px solid #2A2A35; }
-  .codebox pre { margin: 0; padding: 1rem 1.1rem; padding-right: 5.5rem; color: var(--codeInk); font-size: .84rem; line-height: 1.7; overflow-x: auto; }
+  .codebox { position: relative; border-radius: 0.75rem; background: var(--code); border: 1px solid #2A2A35; }
+  .codebox pre { margin: 0; padding: 1rem 1.1rem; padding-right: 5.5rem; color: var(--codeInk); font-size: max(.84rem, var(--f13)); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
   .codebox pre:focus-visible { outline-color: #8EA9FF; outline-offset: -3px; }
   .codebox .copyb { position: absolute; top: .5rem; right: .5rem; background: #fff; color: #111114; border-color: transparent; }
   .codebox .copyb:focus-visible { outline-color: #8EA9FF; }
   .sums { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
   .sums li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
-  .sumn { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .sumn { font-size: max(.85rem, var(--f13)); font-weight: 600; color: var(--muted); }
   .after { margin-top: 3rem; }
   .next { margin-top: 1.6rem; }
 </style>

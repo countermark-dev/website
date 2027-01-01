@@ -13,6 +13,7 @@ import Icon from '../components/Icon.astro';
 import Art from '../components/art/Art.astro';
 import Robot from '../components/art/Robot.astro';
 import Stage from '../components/stage/Stage.astro';
+import PlatformIcon from '../components/PlatformIcon.astro';
 import { live, asked, scored, causeOf, liveDate, type LiveTest } from '../data/live';
 import { platforms } from '../data/platforms';
 import { methods } from '../data/install';
@@ -66,7 +67,13 @@ const mistakes = [
 
 // Platforms: agents are the ones Countermark asks; the rest hold the data.
 const agents = platforms.filter((p) => p.stage !== 'planned' && p.asks);
-const sources = platforms.filter((p) => p.stage !== 'planned' && !p.asks);
+// Power BI holds data too: its semantic models are where the Fabric and Power
+// BI data agents get their answers. It comes first, as in the design.
+const fabricPlatform = platforms.find((p) => p.id === 'fabric')!;
+const sources = [
+  { ...fabricPlatform, id: 'powerbi', nav: 'Power BI', href: fabricPlatform.href },
+  ...platforms.filter((p) => p.stage !== 'planned' && !p.asks),
+];
 
 const uses = [
   { art: 'ledger', name: "Check a finance agent's numbers", who: 'Data engineers', href: '/docs/use-cases' },
@@ -196,11 +203,10 @@ const team = facts.plans.team;
 <h2 class="h2 big" id="h-try">Try it here.</h2>
 <p class="lede">The real CLI, in your browser, on a sample agent built to make mistakes. It sends nothing.</p>
 {hasWasm && <button type="button" class="btn primary lg js-only" data-run><Icon name="play" size={18} />Run the demo</button>}
-{hasWasm ? <p class="small"><span class="paper">{wasmSize}, only when you press Run</span></p> : <p class="small"><span class="paper">This build of the site doesn't include the browser demo. The output here is from a real run.</span></p>}
+{hasWasm ? <p class="small">{wasmSize}, only when you press Run</p> : <p class="small">This build of the site doesn't include the browser demo. The output here is from a real run.</p>}
 </div>
 <div class="tryt">
 <div class="card key tbox">
-<p class="cmdline">$ <code>countermark demo</code></p>
 <pre tabindex="0" aria-label="Terminal output">{demoOut}</pre>
 <p class="tsum" data-sum aria-hidden="true">score {demoScore[1]} <span class="c-right">✓ {demoScore[2]}</span> <span class="c-wrong">✗ {demoScore[3]}</span> <span class="c-unclear">? {demoScore[4]}</span></p>
 <div class="tprog" hidden data-progress><progress max="100" value="0" aria-label="Downloading the CLI"></progress></div>
@@ -222,7 +228,7 @@ const team = facts.plans.team;
 <div class="pduo">
 <div class="card plist">
 <h3>Your agent</h3>
-<ul>{agents.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><Icon name={p.icon} size={34} width={1.6} duo /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
+<ul>{agents.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><PlatformIcon id={p.id} /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
 </div>
 <svg class="art link" data-art viewBox="0 0 132 128" width="132" height="128" fill="none" aria-hidden="true">
 <path d="M0 30h132" class="ink" stroke-width="3" stroke-dasharray="8 6" /><path d="M0 96h132" class="s-green" stroke-width="3" stroke-dasharray="8 6" />
@@ -231,7 +237,7 @@ const team = facts.plans.team;
 </svg>
 <div class="card mint plist">
 <h3>Your data</h3>
-<ul>{sources.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><Icon name={p.icon} size={34} width={1.6} duo /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
+<ul>{sources.map((p) => <li data-platform={p.id} data-stage={p.stage}><a href={p.href}><PlatformIcon id={p.id} /><span class="pn">{p.nav}</span>{p.stage !== 'ga' && <Stage stage={p.stage} long />}</a></li>)}</ul>
 </div>
 </div>
 <p class="textlinks"><a href="/platforms">What you can test on each</a><a href="/docs/release-stages">What public preview means</a></p>

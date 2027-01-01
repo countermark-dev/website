@@ -7,4 +7,4 @@ interface Props { name: DrawingName; size?: number; tone?: Tone; still?: boolean
 const { name, size = 116, tone, still = false, class: cls } = Astro.props;
 const inner = (drawings[name] as (t?: Tone) => string)(tone);
 ---
-<svg class:list={['art', still && 'still', cls]} data-art={name} viewBox="0 0 120 120" width={size} height={size} fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={inner} />
+<svg class:list={['art sz', still && 'still', cls]} style={`--s:${size / 16}rem`} data-art={name} viewBox="0 0 120 120" width={size} height={size} fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={inner} />

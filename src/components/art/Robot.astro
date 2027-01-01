@@ -7,7 +7,7 @@ interface Props { size?: number; verdict?: 'right' | 'both'; class?: string }
 const { size = 196, verdict = 'both', class: cls = '' } = Astro.props;
 const h = Math.round((size * 200) / 230);
 ---
-<svg class:list={['art robot', verdict, cls]} data-art viewBox="0 0 230 200" width={size} height={h} fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class:list={['art robot sz', verdict, cls]} style={`--s:${size / 16}rem;--sh:${h / 16}rem`} data-art viewBox="0 0 230 200" width={size} height={h} fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <g class="loop a-arm">
     <path d="M150 160q34 0 36-44" /><path d="M187 116V84" />
     <rect x="158" y="28" width="64" height="60" rx="12" class="fill-warm" stroke="none" transform="translate(5 5)" />

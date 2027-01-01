@@ -36,5 +36,9 @@ for (let o = open.exec(wrapped); o; o = open.exec(wrapped)) {
   open.lastIndex = at;
 }
 wrapped = out + wrapped.slice(at);
+// A Markdown table gets the same box as the reference tables: the full width
+// of the column, and on phones a scroll of its own.
+const bareTable = new RegExp('(?<!<div class="tblw">)<table[\\s>][\\s\\S]*?</table>', 'g');
+wrapped = wrapped.replace(bareTable, (t) => `<div class="tblw">${t}</div>`);
 ---
 <div class="dbody" set:html={wrapped} />

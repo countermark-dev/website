@@ -61,10 +61,10 @@ const statusHost = facts.statusUrl.replace('https://', '');
   .facts h3 { display: flex; align-items: center; gap: .5rem; }
   .prose { margin-top: 1rem; }
   .tablewrap { max-width: 45rem; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; font-size: max(.95rem, var(--f13)); }
   th, td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
   tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-  thead th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--soft); }
+  thead th { font-size: max(.8rem, var(--f13)); color: var(--muted); font-weight: 600; background: var(--soft); }
   tbody th { font-weight: 600; white-space: nowrap; }
   td { color: var(--ink2); }
   .tablewrap + .small { margin-top: .8rem; }
