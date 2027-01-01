@@ -49,6 +49,9 @@
 .herofoot a { font-weight: 600; }
 /* Narrower, the robot and the stamp move below the buttons, above the clip. */
 @media (max-width: 860px) { .hstage { margin-top: 11rem; } }
+/* Just above the phone layout the space beside the buttons is too narrow for
+   the robot: it stands between the buttons and the clip instead. */
+@media (min-width: 861px) and (max-width: 1000px) { .hstage { margin-top: 10rem; } }
 @media (max-width: 760px) {
   .hhero .wrap { padding-top: 3.5rem; padding-bottom: 3.5rem; }
   .hstage { margin-top: 11rem; }
@@ -72,10 +75,11 @@
 .rdetail { flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; }
 .tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.5rem; }
 .tiles button { aspect-ratio: 1; min-width: 0; min-height: max(2.75rem, 40px); padding: 0; border: 0; border-radius: 0.625rem; font: 700 max(1.05rem, var(--f13)) var(--mono); cursor: pointer; transition: opacity .2s ease-out, transform .2s ease-out; }
-/* Desktop: 40-pixel tiles must fit the column. Twelve across with a smaller
-   gap from 1061 pixels up; ten across just above the phone layout. */
+/* Desktop: the tiles (at least 40 pixels) must fit the card. Twelve across
+   with a smaller gap; ten across from 925 to 1090 pixels, where the card
+   sits beside the answer and is narrowest. */
 @media (min-width: 861px) { .tiles { gap: .4rem; } }
-@media (min-width: 861px) and (max-width: 1060px) { .tiles { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .3rem; } }
+@media (min-width: 925px) and (max-width: 1090px) { .tiles { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .3rem; } }
 .tiles button[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: -3px; }
 .tiles button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .tiles .t-right { background: var(--mint); color: var(--green); }
@@ -201,6 +205,8 @@
 
 /* Safe at work. */
 .safe { margin: 3.5rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 2.5rem 1.5rem; }
+/* Five across needs 1101 pixels; below that, three and two, never four and one. */
+@media (min-width: 861px) and (max-width: 1100px) { .safe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .safe svg { color: var(--ink); width: 6.5rem; height: 6.5rem; }
 .safe h3 { margin-top: .9rem; font-size: 1.55rem; letter-spacing: -.03em; }
 .safe p { margin: .4rem 0 0; color: var(--ink2); line-height: 1.5; max-width: 16rem; }
