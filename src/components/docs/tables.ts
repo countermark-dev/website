@@ -56,7 +56,7 @@ function reference(table: string): string | null {
     const det = details.filter((i) => c[i].html).map((i) => `<span class="rdet"><span class="rl">${names[i]}</span> <span data-col="${i}">${breakCode(c[i].html)}</span></span>`).join('');
     const more = texts.slice(1).filter((i) => c[i].html).map((i) => `<div class="rmore"><span class="rl">${names[i]}</span> <div data-col="${i}">${breakCode(c[i].html)}</div></div>`).join('');
     const ex = example > 0 && c[example].html ? `<div class="rex"><span class="rl">Example</span> <div data-col="${example}">${breakCode(c[example].html)}</div></div>` : '';
-    out.push(`<tr${attrs} role="row"><th scope="row" role="rowheader"><div class="rname" data-col="0">${c[0].html}</div>${det ? `<div class="rdets">${det}</div>` : ''}</th><td role="cell"><div data-col="${texts[0]}">${breakCode(c[texts[0]].html)}</div>${more}${ex}</td></tr>`);
+    out.push(`<tr${attrs} role="row"><th scope="row" role="rowheader"><div class="rname" data-col="0">${breakCode(c[0].html)}</div>${det ? `<div class="rdets">${det}</div>` : ''}</th><td role="cell"><div data-col="${texts[0]}">${breakCode(c[texts[0]].html)}</div>${more}${ex}</td></tr>`);
   }
   out.push('</tbody></table>');
   return out.join('');

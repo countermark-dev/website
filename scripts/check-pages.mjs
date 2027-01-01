@@ -268,9 +268,12 @@ const tableFit = () => {
     for (const c of t.querySelectorAll('td, th')) {
       const r = c.getBoundingClientRect();
       if (!r.width || r.width >= 150) continue;
+      // The text's own height, not the cell's: a cell is as tall as its row.
+      const text = document.createRange();
+      text.selectNodeContents(c);
+      const h = text.getBoundingClientRect().height;
       const lh = parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.5;
-      const pad = parseFloat(getComputedStyle(c).paddingTop) + parseFloat(getComputedStyle(c).paddingBottom);
-      if ((r.height - pad) / lh >= 5) { out.push(`a cell is squeezed to ${Math.round(r.width)} by ${Math.round(r.height)} pixels: "${c.textContent.trim().slice(0, 30)}" (${location.pathname})`); break; }
+      if (h / lh >= 5) { out.push(`a cell is squeezed to ${Math.round(r.width)} pixels, ${Math.round(h / lh)} lines: "${c.textContent.trim().slice(0, 30)}" (${location.pathname})`); break; }
     }
     if (out.length >= 4) break;
   }

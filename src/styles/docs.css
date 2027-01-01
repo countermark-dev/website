@@ -12,8 +12,12 @@
 .dcols { display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start; }
 /* The middle column: text stays narrow for reading, tables use its full width. */
 .dart { flex: 999 1 30rem; min-width: 0; }
-.dart > :not(.dbody), .dbody > :not(.tblw):not(.table-wrap):not(.prereqs):not(.tbl-frame), .dbody .prereqs > :not(.tblw):not(.table-wrap):not(.tbl-frame) { max-width: 45rem; }
+.dart > :not(.dbody):not(main), .dart > main > :not(.dbody), .dbody > :not(.tblw):not(.table-wrap):not(.prereqs):not(.tbl-frame), .dbody .prereqs > :not(.tblw):not(.table-wrap):not(.tbl-frame) { max-width: 45rem; }
 .dcols.wide .dart > *, .dcols.wide .dbody > * { max-width: none; }
+/* A page with wide tables has no "On this page" column: the menu column and
+   the gap give up a little more, so the middle is at least 830 pixels at 1440. */
+.docs2:has(.dcols.tables) { gap: 2.5rem; }
+.docs2:has(.dcols.tables) .dside { flex-basis: 15.5rem; }
 .toc { flex: 0 1 13rem; min-width: 10rem; font-size: max(.88rem, var(--f13)); }
 /* On wide screens the menu and "On this page" stay in place below the
    header while the page scrolls, each with its own scroll when it's taller
@@ -100,7 +104,10 @@
    Default or Required under it; the description, with the example under it. */
 .reft th[scope='row'] { width: 34%; font-weight: 400; }
 .reft .rname { font-weight: 600; color: var(--ink); }
-.reft .rname code { white-space: nowrap; }
+.reft .rname code { overflow-wrap: normal; }
+/* A long name stays on one line where the table has room, and breaks only at
+   a dot or underscore where it does not. */
+@media (min-width: 1280px) { .reft .rname code { white-space: nowrap; } }
 .reft .rdets { margin-top: .35rem; display: flex; flex-direction: column; gap: .15rem; font-size: max(.82rem, var(--f13)); color: var(--muted); }
 .reft .rl { font-family: var(--mono); font-size: max(.72rem, var(--f13)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: .35rem; }
 .reft .rmore, .reft .rex { margin-top: .5rem; }
@@ -253,7 +260,7 @@
 @media (prefers-color-scheme: dark) { :root[data-theme='system'] .dbody .starlight-aside--danger { background: #3A1512; border-left-color: #F97066; } }
 
 .dbody .table-wrap { overflow-x: auto; }
-.dbody .stages-table th[scope='row'] { font-weight: 600; white-space: nowrap; }
+.dbody .stages-table th[scope='row'] { font-weight: 600; }
 
 /* Docs search (src/components/docs/DocsSearch.astro). */
 .dsearch { position: relative; margin: 0 0 1rem; }
