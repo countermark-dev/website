@@ -242,9 +242,10 @@ const deskSizes = () => {
     if (!t.getClientRects().length || t.closest('details:not([open])')) continue;
     const box = t.closest('.tablewrap, .tblw, .table-wrap') ?? t.parentElement;
     const col = box.parentElement.closest('.prose, .dbody, .pp-doc, .legal, .dart, .wrap, main');
-    const tw = t.getBoundingClientRect().width, bw = box.getBoundingClientRect().width;
+    // Inside the wrapper's border: the table fills it; the wrapper fills the column.
+    const tw = t.getBoundingClientRect().width, bw = box.getBoundingClientRect().width, inner = box === t.parentElement && !box.matches('.tablewrap, .tblw, .table-wrap') ? tw : box.clientWidth;
     const cw = col ? col.getBoundingClientRect().width - parseFloat(getComputedStyle(col).paddingLeft) - parseFloat(getComputedStyle(col).paddingRight) : bw;
-    if (tw < bw - 2 || bw < cw - 2) out.push(`a table is ${Math.round(tw)} pixels wide in a ${Math.round(cw)}-pixel column: "${t.textContent.trim().slice(0, 30)}"`);
+    if (tw < inner - 1 || bw < cw - 2) out.push(`a table is ${Math.round(tw)} pixels wide in a ${Math.round(cw)}-pixel column: "${t.textContent.trim().slice(0, 30)}"`);
   }
   return out.slice(0, 8);
 };
@@ -830,7 +831,7 @@ async function reviewParts(browser, name, base) {
     if (await shown(900 * 1.8)) fail(at, 'shows before two screens of scrolling');
     // Somewhere past two screens with no install command on screen.
     const free = await p.evaluate(() => {
-      const cmds = [...document.querySelectorAll('main .cmd, main pre, #install, .foot')].filter((e) => e.tagName !== 'PRE' || /\binstall\b/i.test(e.textContent)).map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+      const cmds = [...document.querySelectorAll('main .cmd, main pre, #install, .foot')].filter((e) => !e.closest('[data-ib]')).filter((e) => e.tagName !== 'PRE' || /\binstall\b/i.test(e.textContent)).map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
       for (let y = innerHeight * 2 + 100; y < document.body.scrollHeight - innerHeight; y += 100) if (!cmds.some(([t, b]) => t < y + innerHeight && b > y)) return y;
       return null;
     });

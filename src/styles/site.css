@@ -32,7 +32,7 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0.375rem; }
 main:focus { outline: none; }
 code, kbd, pre, samp { font-family: var(--mono); font-variant-ligatures: none; }
-p code, li code, td code, dd code { font-size: .88em; background: var(--soft); color: var(--ink); padding: .08em .35em; border-radius: 0.3125rem; overflow-wrap: anywhere; }
+p code, li code, td code, dd code { font-size: max(.88em, var(--f13)); background: var(--soft); color: var(--ink); padding: .08em .35em; border-radius: 0.3125rem; overflow-wrap: anywhere; }
 h1, h2, h3, h4 { font-family: var(--display); line-height: 1.1; letter-spacing: -.03em; }
 ::selection { background: var(--green); color: var(--onGreen); }
 
@@ -190,6 +190,9 @@ h1, h2, h3, h4 { font-family: var(--display); line-height: 1.1; letter-spacing: 
 .ostabs [aria-selected='true'], .ostabs [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 /* Only as wide as its buttons (.js-only would make it a block). */
 .js .ostabs.js-only { display: inline-flex; }
+/* The narrowest phones: the three buttons share the width instead of running past it. */
+.ostabs { max-width: 100%; }
+@media (max-width: 360px) { .ostabs button, .ostabs [role='tab'] { padding: 0 .8rem; } }
 .ostabs button:hover:not([aria-pressed='true']):not([aria-selected='true']) { background: var(--soft); }
 :root[data-contrast='high'] .ostabs [aria-selected='true'], :root[data-contrast='high'] .ostabs [aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
 

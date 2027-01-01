@@ -59,7 +59,7 @@ export function installBar(): void {
   const root = document.documentElement;
   // Elements with an install command that are on screen now.
   const onScreen = new Set<Element>();
-  const cmds = [...document.querySelectorAll(COMMANDS)].filter((el) => el.tagName !== 'PRE' || /\binstall\b/i.test(el.textContent ?? ''));
+  const cmds = [...document.querySelectorAll(COMMANDS)].filter((el) => !el.closest('[data-ib]')).filter((el) => el.tagName !== 'PRE' || /\binstall\b/i.test(el.textContent ?? ''));
   const past = () => scrollY > innerHeight * 2 && onScreen.size === 0;
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((list) => {

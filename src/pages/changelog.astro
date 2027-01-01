@@ -631,7 +631,7 @@ const filters = [
   .cmonth strong { font: 800 1.6rem/1.1 var(--display); letter-spacing: -.03em; }
   .cmonth span { color: var(--muted); }
   .cfilters { flex-direction: column; gap: .75rem; align-items: stretch; }
-  .js .cfilters.js-only { display: flex; }
+  :global(.js) .cfilters.js-only { display: flex; }
   .cfilters button { width: 100%; min-height: max(2.75rem, 40px); padding: 0 1rem; text-align: left; border: 2px solid var(--border); border-radius: 0.75rem; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .cfilters button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
   .clist { max-width: 47rem; }
@@ -660,8 +660,8 @@ const filters = [
   .rbody { padding: 0 0 1.5rem 5.7rem; }
   .rbody > :global(p.tags) { margin-top: 0; }
   .showall { margin: 2rem 0 0; }
-  .js .showall.js-only { display: block; }
-  .js .showall.js-only[hidden] { display: none; }
+  :global(.js) .showall.js-only { display: block; }
+  :global(.js) .showall.js-only[hidden] { display: none; }
   @media (max-width: 760px) { .rx > summary h2 { flex-wrap: wrap; } .rv { flex-basis: auto; } .rd { flex-basis: 100%; order: 3; padding-left: 0; } .rbody { padding-left: 0; } }
   @media (prefers-reduced-motion: reduce) { .rx > summary h2::after { transition: none; } }
   @media (max-width: 860px) { .clog { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .cside { position: static; } .cfilters { flex-direction: row !important; flex-wrap: wrap; } .cfilters button { width: auto; } .clist :global(.rel) { padding: 1.25rem; border-radius: 1.25rem; } }
