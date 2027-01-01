@@ -234,7 +234,11 @@ table td code, table th code { overflow-wrap: anywhere; }
 @media (max-width: 860px) { .tablewrap :is(th, td).long, .tblw :is(th, td).long { min-width: 14rem; } }
 /* From 1024 pixels, a floor every engine keeps: an empty line as wide as
    the column's least width. */
-@media (min-width: 1024px) { .tablewrap :is(th, td).long::before, .tblw :is(th, td).long::before { content: ''; display: block; width: 10rem; } }
+@media (min-width: 1024px) {
+  .tablewrap :is(th, td).long::before, .tblw :is(th, td).long::before { content: ''; display: block; width: 10rem; }
+  /* A first-column name of 26 to 45 letters: a smaller floor. */
+  .tablewrap :is(th, td).mid::before, .tblw :is(th, td).mid::before { content: ''; display: block; width: 8rem; }
+}
 
 /* Footer. */
 .foot { border-top: 1px solid var(--line); background: var(--bg); }

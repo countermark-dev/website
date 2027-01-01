@@ -27,6 +27,6 @@ function markLongColumns(box: HTMLElement): void {
   for (const table of box.querySelectorAll<HTMLTableElement>('table:not(.reft)')) {
     const longest: number[] = [];
     for (const row of table.rows) [...row.cells].forEach((c, i) => { longest[i] = Math.max(longest[i] ?? 0, (c.textContent ?? '').trim().length); });
-    for (const row of table.rows) [...row.cells].forEach((c, i) => { if (longest[i] > 45) c.classList.add('long'); });
+    for (const row of table.rows) [...row.cells].forEach((c, i) => { if (longest[i] > 45) c.classList.add('long'); else if (i === 0 && longest[i] > 25) c.classList.add('mid'); });
   }
 }

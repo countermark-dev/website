@@ -77,7 +77,7 @@ const breakCells = (table: string) => {
     let i = -1;
     return row.replace(CELL, (m, tag: string, attrs: string, inner: string) => {
       i++;
-      const kind = /\bclass=/.test(attrs) ? '' : longest[i] <= 16 ? 'short' : longest[i] > 45 ? 'long' : '';
+      const kind = /\bclass=/.test(attrs) ? '' : longest[i] <= 16 ? 'short' : longest[i] > 45 ? 'long' : i === 0 && longest[i] > 25 ? 'mid' : '';
       const short = kind ? ` class="${kind}"` : '';
       if (i === 0) return short ? `<${tag}${attrs}${short}>${inner}</${tag}>` : m;
       return `<${tag}${attrs}${short}>${breakCode(inner)}</${tag}>`;
