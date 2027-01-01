@@ -221,7 +221,7 @@ const deskSizes = () => {
   }
   const small = [], para = [];
   const skip = '[aria-hidden="true"], svg, script, style, .sr, .sr-only, [hidden], details:not([open]) > :not(summary), .skip, .sl-skip-link, #a11y';
-  const label = 'table, figcaption, small, .small, code, kbd, pre, nav, .foot, .badge, .tag, .tags, .kicker, .eyebrow, .cap, .caption, .meta, .note, .crumbs, button, label, .btn, summary, h1, h2, h3, h4, h5, h6, dt';
+  const label = 'table, figcaption, small, .small, code, kbd, pre, nav, .foot, .badge, .tag, .tags, .kicker, .eyebrow, .cap, .caption, .meta, .note, .crumbs, button, label, .btn, summary, h1, h2, h3, h4, h5, h6, dt, .k, .stage, .tlabel, .ref-src';
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.textContent.trim()) continue;
@@ -241,7 +241,7 @@ const deskSizes = () => {
   for (const t of document.querySelectorAll('main table')) {
     if (!t.getClientRects().length || t.closest('details:not([open])')) continue;
     const box = t.closest('.tablewrap, .tblw, .table-wrap') ?? t.parentElement;
-    const col = box.parentElement.closest('.prose, .dbody, .pp-doc, .legal, .dart, .wrap, main');
+    const col = box.parentElement.closest('.prereqs, .prose, .dbody, .pp-doc, .legal, .dart, .wrap, main');
     // Inside the wrapper's border: the table fills it; the wrapper fills the column.
     const tw = t.getBoundingClientRect().width, bw = box.getBoundingClientRect().width, inner = box === t.parentElement && !box.matches('.tablewrap, .tblw, .table-wrap') ? tw : box.clientWidth;
     const cw = col ? col.getBoundingClientRect().width - parseFloat(getComputedStyle(col).paddingLeft) - parseFloat(getComputedStyle(col).paddingRight) : bw;

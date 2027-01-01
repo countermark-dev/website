@@ -237,7 +237,7 @@
 .dbody .dcard:hover { border-color: var(--green); }
 .dbody .dcard:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dbody .dcard .h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; }
-.dbody .dcard .p { font-size: max(.9rem, var(--f13)); color: var(--muted); }
+.dbody .dcard .p { font-size: max(.9rem, var(--f15)); color: var(--muted); }
 .dbody .dtasks { columns: 2 18rem; margin: 1rem 0; }
 .dbody .dtasks li { break-inside: avoid; margin: .25rem 0; }
 

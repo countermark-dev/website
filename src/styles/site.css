@@ -200,7 +200,10 @@ h1, h2, h3, h4 { font-family: var(--display); line-height: 1.1; letter-spacing: 
 .pbody { padding-top: 4rem; }
 .prose { max-width: none; }
 /* Text stays narrow for reading; tables take the full width. */
-.prose > :not(.tablewrap):not(table), .pp-doc > :not(.tablewrap):not(table) { max-width: 45rem; }
+/* Paragraphs stay narrow; tables use the full width. A page split into
+   <section>s gets the same rule one level down. */
+.prose > :not(.tablewrap):not(table):not(section), .pp-doc > :not(.tablewrap):not(table):not(section),
+.prose > section > :not(.tablewrap):not(table), .pp-doc > section > :not(.tablewrap):not(table) { max-width: 45rem; }
 .prose p, .prose li { color: var(--ink2); font-size: max(1.05rem, var(--f15)); line-height: 1.7; }
 .prose h2 { font-size: 1.8rem; letter-spacing: -.03em; margin: 2.8rem 0 .7rem; }
 .prose h3 { font-size: 1.3rem; margin: 2rem 0 .5rem; }
