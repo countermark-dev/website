@@ -975,6 +975,21 @@ async function reviewParts(browser, name, base) {
       if (d.mid < 830) fail(at, `the middle column on ${page} is ${d.mid} pixels at 1440, under 830`);
       if (d.toc || !d.menu) fail(at, `${page} doesn't move "On this page" into a closed menu under the title`);
     }
+    // 24 pixels between the menu and the text under it, closed and open.
+    for (const width of [390, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      await p.goto(base + '/docs/config', { waitUntil: 'load' });
+      for (const open of [false, true]) {
+        const gap = await p.evaluate((o) => {
+          const d = document.querySelector('details.tocm');
+          d.open = o;
+          const next = [...document.querySelector('.dbody').children].find((e) => e.getClientRects().length);
+          return next.getBoundingClientRect().top - d.getBoundingClientRect().bottom;
+        }, open);
+        if (Math.abs(gap - 24) > 1) fail(at, `at ${width} pixels the ${open ? 'open' : 'closed'} "On this page" menu has ${Math.round(gap)} pixels above the text, not 24`);
+      }
+    }
+    await p.setViewportSize({ width: 1440, height: 900 });
     await p.goto(base + '/docs/edge-cases', { waitUntil: 'load' });
     if (!(await p.evaluate(() => !!document.querySelector('nav.toc') && !document.querySelector('details.tocm')))) fail(at, '/docs/edge-cases lost its "On this page" column');
     await p.goto(base + '/docs/config', { waitUntil: 'load' });

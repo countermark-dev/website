@@ -126,7 +126,7 @@
   .reft .rname code { white-space: normal; overflow-wrap: anywhere; }
 }
 /* "On this page" as a closed menu under the title, on pages with wide tables. */
-.tocm { margin: 1.2rem 0 0; max-width: 45rem; border: 2px solid var(--border); border-radius: 0.75rem; background: var(--card); }
+.tocm { margin: 1.2rem 0 max(24px, 1.5rem); max-width: 45rem; border: 2px solid var(--border); border-radius: 0.75rem; background: var(--card); }
 .tocm summary { min-height: max(2.75rem, 40px); display: flex; align-items: center; gap: .5rem; padding: 0 1rem; font-weight: 600; cursor: pointer; list-style: none; }
 .tocm summary::-webkit-details-marker { display: none; }
 .tocm summary::after { content: ''; margin-left: auto; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
